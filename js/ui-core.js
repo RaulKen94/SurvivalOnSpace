@@ -206,7 +206,7 @@
     if (!mission.dropTable || mission.dropTable.length === 0) {
       return '<p class="section-subtitle">Tabella drop per questa difficoltà in arrivo nello Step 4.</p>';
     }
-    var html = '<div class="drop-list">';
+    var html = '<div class="drop-list drop-list-scroll">';
     var i, entry, name, metaHtml, weightHtml, eqIcon, itemIcon;
     for (i = 0; i < mission.dropTable.length; i += 1) {
       entry = mission.dropTable[i];
@@ -240,10 +240,51 @@
     return html;
   }
 
+  function buildExpTooltipHtml(p, lv) {
+    if (!lv.nextExp) {
+      return '<div class="hud-tooltip-title">Livello massimo raggiunto (Liv. ' + S.formatNumber(p.level) + ')</div>';
+    }
+    var nextLv = p.level < S.MAX_LEVEL ? S.getLevelData(p.level + 1) : null;
+    var nextLine = nextLv && nextLv.nextExp
+      ? 'Prossimo livello (Liv. ' + S.formatNumber(p.level + 1) + ' → ' + S.formatNumber(p.level + 2) + '): <span class="mono">' + S.formatNumber(nextLv.nextExp) + ' EXP</span>'
+      : 'Prossimo livello (Liv. ' + S.formatNumber(S.MAX_LEVEL) + '): <span class="mono">LIV. MAX</span>';
+    return (
+      '<div class="hud-tooltip-line">Tetto attuale (Liv. ' + S.formatNumber(p.level) + ' → ' + S.formatNumber(p.level + 1) + '): <span class="mono">' + S.formatNumber(p.exp) + ' / ' + S.formatNumber(lv.nextExp) + ' EXP</span></div>' +
+      '<div class="hud-tooltip-line">' + nextLine + '</div>'
+    );
+  }
+
+  function buildHpTooltipHtml() {
+    var info = typeof S.getPassiveHealInfo === 'function' ? S.getPassiveHealInfo() : null;
+    if (!info) {
+      return '';
+    }
+    if (info.reason === 'mission') {
+      return (
+        '<div class="hud-tooltip-title">Recupero passivo sospeso in missione</div>' +
+        '<div class="hud-tooltip-line">Fuori missione: <span class="mono">+' + S.formatNumber(info.hpPerTick) + ' Vita</span> ogni <span class="mono">' + S.formatNumber(info.intervalSec) + 's</span></div>'
+      );
+    }
+    if (info.reason === 'full') {
+      return (
+        '<div class="hud-tooltip-title">Vita al massimo</div>' +
+        '<div class="hud-tooltip-line">Recupero passivo: <span class="mono">+' + S.formatNumber(info.hpPerTick) + ' Vita</span> ogni <span class="mono">' + S.formatNumber(info.intervalSec) + 's</span> (fuori missione)</div>'
+      );
+    }
+    return (
+      '<div class="hud-tooltip-title">Recupero passivo attivo</div>' +
+      '<div class="hud-tooltip-line">Ripristino: <span class="mono">+' + S.formatNumber(info.hpPerTick) + ' Vita</span> ogni <span class="mono">' + S.formatNumber(info.intervalSec) + 's</span></div>' +
+      '<div class="hud-tooltip-line">Prossimo ripristino: <span class="mono">' + S.formatDuration(info.remainingSec) + '</span></div>'
+    );
+  }
+
   function renderHud() {
     var hud = document.getElementById('hud-bar');
     if (!hud) {
       return;
+    }
+    if (typeof S.tickPassiveHeal === 'function') {
+      S.tickPassiveHeal();
     }
     var p = S.state.player;
     var lv = S.getLevelData(p.level);
@@ -270,13 +311,15 @@
         '</div>' +
       '</div>' +
       '<div class="hud-bars-grid">' +
-        '<div class="stat-meter">' +
+        '<div class="stat-meter stat-meter-has-tooltip" tabindex="0">' +
           '<div class="stat-meter-head"><span class="stat-meter-title">' + icon('stats', 'exp') + ' Livello ' + S.formatNumber(p.level) + ' · EXP</span><span class="stat-meter-value">' + expLabel + '</span></div>' +
           '<div class="progress-track"><div class="progress-fill fill-exp" style="width:' + expPct + '%"></div></div>' +
+          '<div class="hud-tooltip hud-tooltip-left" role="tooltip">' + buildExpTooltipHtml(p, lv) + '</div>' +
         '</div>' +
-        '<div class="stat-meter">' +
-          '<div class="stat-meter-head"><span class="stat-meter-title">' + icon('stats', 'hp') + ' Vita</span><span class="stat-meter-value">' + S.formatNumber(p.hp) + ' / ' + S.formatNumber(lv.maxHp) + '</span></div>' +
-          '<div class="progress-track"><div class="progress-fill fill-hp" style="width:' + hpPct + '%"></div></div>' +
+        '<div class="stat-meter stat-meter-has-tooltip" tabindex="0">' +
+          '<div class="stat-meter-head"><span class="stat-meter-title">' + icon('stats', 'hp') + ' Vita</span><span class="stat-meter-value" data-hud-hp-value>' + S.formatNumber(p.hp) + ' / ' + S.formatNumber(lv.maxHp) + '</span></div>' +
+          '<div class="progress-track"><div class="progress-fill fill-hp" data-hud-hp-fill style="width:' + hpPct + '%"></div></div>' +
+          '<div class="hud-tooltip hud-tooltip-center" data-hud-hp-tooltip role="tooltip">' + buildHpTooltipHtml() + '</div>' +
         '</div>' +
         '<div class="stat-meter">' +
           '<div class="stat-meter-head"><span class="stat-meter-title">' + icon('stats', 'shield') + ' Scudo</span><span class="stat-meter-value">' + S.formatNumber(p.shield) + ' / ' + S.formatNumber(lv.maxShield) + '</span></div>' +
@@ -395,6 +438,25 @@
   }
 
   function refreshCooldownElements() {
+    if (typeof S.tickPassiveHeal === 'function') {
+      S.tickPassiveHeal();
+    }
+
+    var p = S.state.player;
+    var lv = S.getLevelData(p.level);
+    var hpValEl = document.querySelector('[data-hud-hp-value]');
+    if (hpValEl) {
+      hpValEl.textContent = S.formatNumber(p.hp) + ' / ' + S.formatNumber(lv.maxHp);
+    }
+    var hpFillEl = document.querySelector('[data-hud-hp-fill]');
+    if (hpFillEl) {
+      hpFillEl.style.width = percentInt(p.hp, lv.maxHp) + '%';
+    }
+    var hpTipEl = document.querySelector('[data-hud-hp-tooltip]');
+    if (hpTipEl) {
+      hpTipEl.innerHTML = buildHpTooltipHtml();
+    }
+
     var kinds = ['regen', 'supply'];
     var i, kind, rem, badge, btn;
     for (i = 0; i < kinds.length; i += 1) {

@@ -579,6 +579,83 @@
     };
   }
 
+  function getPassiveHealInfo(nowMs) {
+    var cfg = S.PASSIVE_HEAL_CONFIG || { intervalSec: 30, hpPerTick: 1 };
+    var intervalSec = Math.max(1, S.toInt(cfg.intervalSec, 30));
+    var hpPerTick = Math.max(1, S.toInt(cfg.hpPerTick, 1));
+    var lv = S.getLevelData(S.state.player.level);
+    var inMission = Boolean(S.state.mission && S.state.mission.active);
+
+    if (inMission) {
+      return {
+        active: false,
+        reason: 'mission',
+        remainingSec: 0,
+        intervalSec: intervalSec,
+        hpPerTick: hpPerTick
+      };
+    }
+    if (S.state.player.hp >= lv.maxHp) {
+      return {
+        active: false,
+        reason: 'full',
+        remainingSec: 0,
+        intervalSec: intervalSec,
+        hpPerTick: hpPerTick
+      };
+    }
+    var now = nowMs || Date.now();
+    var nextAt = S.toInt(S.state.passiveHealNextAt, 0);
+    var remainingSec = nextAt > 0
+      ? Math.max(0, Math.ceil((nextAt - now) / 1000))
+      : intervalSec;
+
+    return {
+      active: true,
+      reason: 'healing',
+      remainingSec: remainingSec,
+      intervalSec: intervalSec,
+      hpPerTick: hpPerTick
+    };
+  }
+
+  function tickPassiveHeal() {
+    var cfg = S.PASSIVE_HEAL_CONFIG || { intervalSec: 30, hpPerTick: 1 };
+    var intervalSec = Math.max(1, S.toInt(cfg.intervalSec, 30));
+    var intervalMs = intervalSec * 1000;
+    var hpPerTick = Math.max(1, S.toInt(cfg.hpPerTick, 1));
+    var lv = S.getLevelData(S.state.player.level);
+
+    if ((S.state.mission && S.state.mission.active) || S.state.player.hp >= lv.maxHp) {
+      S.state.passiveHealNextAt = 0;
+      return { healed: 0, changed: false };
+    }
+
+    var now = Date.now();
+    var nextAt = S.toInt(S.state.passiveHealNextAt, 0);
+    if (nextAt <= 0) {
+      S.state.passiveHealNextAt = now + intervalMs;
+      return { healed: 0, changed: false };
+    }
+    if (now < nextAt) {
+      return { healed: 0, changed: false };
+    }
+
+    var ticks = 1 + Math.floor((now - nextAt) / intervalMs);
+    var missing = Math.max(0, lv.maxHp - S.state.player.hp);
+    var healed = Math.min(missing, ticks * hpPerTick);
+    S.state.player.hp += healed;
+
+    if (S.state.player.hp >= lv.maxHp) {
+      S.state.passiveHealNextAt = 0;
+    } else {
+      var updatedNext = nextAt + ticks * intervalMs;
+      S.state.passiveHealNextAt = updatedNext > now ? updatedNext : now + intervalMs;
+    }
+
+    return { healed: healed, changed: healed > 0 };
+  }
+
   S.getItemWeight = getItemWeight;
   S.getItemsWeight = getItemsWeight;
   S.getBackpackItemsWeight = getBackpackItemsWeight;
@@ -603,4 +680,6 @@
   S.unequipSlot = unequipSlot;
   S.sellStorageEquip = sellStorageEquip;
   S.upgradeCargo = upgradeCargo;
+  S.getPassiveHealInfo = getPassiveHealInfo;
+  S.tickPassiveHeal = tickPassiveHeal;
 })();

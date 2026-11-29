@@ -223,6 +223,10 @@
             U.renderEquipSlotCard('boots', false) +
             U.renderEquipSlotCard('rifle', false) +
           '</div>' +
+        '</div>' +
+        '<div class="panel">' +
+          '<div class="panel-title"><span>Probabilità Drop Missione</span></div>' +
+          U.renderDropPreviewList(mCfg) +
         '</div>'
       );
       return;

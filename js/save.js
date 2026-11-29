@@ -193,7 +193,7 @@
     }
 
     if (raw.backpack && typeof raw.backpack === 'object') {
-      base.backpack.maxWeight = Math.max(S.BACKPACK_DEFAULT_WEIGHT, S.toInt(raw.backpack.maxWeight, S.BACKPACK_DEFAULT_WEIGHT));
+      base.backpack.maxWeight = S.BACKPACK_DEFAULT_WEIGHT;
       base.backpack.ammo = Math.max(0, S.toInt(raw.backpack.ammo, 0));
       base.backpack.items = sanitizeItemsMap(raw.backpack.items, base.backpack.items);
     }
@@ -307,6 +307,7 @@
     base.ui.activeTab = 'ship';
     base.mission = S.createEmptyMissionState();
     base.pendingLoot = null;
+    base.passiveHealNextAt = 0;
 
     return base;
   }

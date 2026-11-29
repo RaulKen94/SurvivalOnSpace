@@ -14,7 +14,12 @@
     supply: 240
   };
 
-  window.Survival.BACKPACK_DEFAULT_WEIGHT = 500;
+  window.Survival.PASSIVE_HEAL_CONFIG = {
+    intervalSec: 30,
+    hpPerTick: 1
+  };
+
+  window.Survival.BACKPACK_DEFAULT_WEIGHT = 200;
   window.Survival.CARGO_DEFAULT_WEIGHT = 200;
   window.Survival.CARGO_UPGRADE_STEP = 100;
   window.Survival.AMMO_WEIGHT = 1;

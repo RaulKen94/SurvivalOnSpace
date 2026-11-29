@@ -165,6 +165,7 @@
       storyFlags: {},
       lastMissionRecap: null,
       pendingLoot: null,
+      passiveHealNextAt: 0,
       stats: {
         aliensKilled: 0,
         shotsFired: 0,
