@@ -9,8 +9,8 @@
     activeModalKind: null,
     transferPicker: null,
     storageEquipExpanded: false,
-    lootViewCols: 2,
-    lootCarouselStart: 1,
+    lootViewCols: 4,
+    lootCarouselStart: 0,
     draggingLootEntryId: null,
     importFeedback: { text: '', ok: true },
     renameFeedback: { text: '', ok: true }
@@ -406,17 +406,18 @@
       }
       rem = S.getCooldownRemaining(kind);
       if (rem > 0) {
+        badge.classList.remove('hidden');
         badge.textContent = S.formatDuration(rem);
         badge.classList.remove('badge-ok');
         badge.classList.add('badge-warn');
         btn.disabled = true;
         btn.textContent = 'In ricarica (' + S.formatDuration(rem) + ')';
       } else {
-        badge.textContent = 'Pronta';
-        badge.classList.remove('badge-warn');
-        badge.classList.add('badge-ok');
+        badge.classList.add('hidden');
+        badge.textContent = '';
+        badge.classList.remove('badge-warn', 'badge-ok');
         btn.disabled = false;
-        btn.textContent = kind === 'regen' ? 'Rigenera Tutto' : 'Apri Capsula';
+        btn.textContent = kind === 'regen' ? icon('modules', 'regen') + ' Rigenera' : icon('modules', 'supply') + ' Rifornimenti';
       }
     }
   }

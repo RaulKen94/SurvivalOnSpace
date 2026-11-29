@@ -10,7 +10,7 @@
     var tokenCount = S.getRenameTokenCount();
     var canRename = S.hasRenameToken();
     var stats = S.state.stats;
-    var prefCols = (S.state.preferences && S.state.preferences.lootColumns) || 2;
+    var prefCols = (S.state.preferences && S.state.preferences.lootColumns) || 4;
     var impFb = S.uiState.importFeedback;
     var renFb = S.uiState.renameFeedback;
 
@@ -71,7 +71,6 @@
         '<div class="controls-row">' +
           '<span class="section-subtitle" style="margin:0;">Liste visibili nel resoconto missione</span>' +
           '<div class="btn-row" style="gap:8px;">' +
-            '<button type="button" class="btn btn-sm ' + (prefCols === 2 ? 'btn-primary' : 'btn-ghost') + '" data-set-loot-cols="2">2 Liste</button>' +
             '<button type="button" class="btn btn-sm ' + (prefCols === 3 ? 'btn-primary' : 'btn-ghost') + '" data-set-loot-cols="3">3 Liste</button>' +
             '<button type="button" class="btn btn-sm ' + (prefCols === 4 ? 'btn-primary' : 'btn-ghost') + '" data-set-loot-cols="4">4 Liste</button>' +
           '</div>' +
@@ -194,7 +193,7 @@
 
     var lootPrefBtn = e.target.closest('[data-set-loot-cols]');
     if (lootPrefBtn) {
-      var colsPref = S.toInt(lootPrefBtn.getAttribute('data-set-loot-cols'), 2);
+      var colsPref = S.toInt(lootPrefBtn.getAttribute('data-set-loot-cols'), 4);
       var prefRes = S.setLootColumnsPreference(colsPref);
       U.showToast(prefRes.message, prefRes.ok ? 'ok' : 'err');
       return true;

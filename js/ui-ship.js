@@ -148,7 +148,7 @@
       '<div class="grid-2">' +
         '<div class="panel">' +
           '<div class="panel-title">' +
-            '<span>' + U.icon('modules', 'backpack') + ' Zaino (Equipaggiato in Missione)</span>' +
+            '<span>' + U.icon('modules', 'backpack') + ' Zaino</span>' +
             '<span class="weight-text">' + S.formatNumber(bpTotalW) + ' / ' + S.formatNumber(bpMaxW) + ' pt.</span>' +
           '</div>' +
           '<div class="progress-track" style="height:9px; margin-bottom:8px;">' +
@@ -171,7 +171,7 @@
         '</div>' +
         '<div class="panel">' +
           '<div class="panel-title">' +
-            '<span>' + U.icon('modules', 'cargo') + ' Stiva (Riserva della Nave)</span>' +
+            '<span>' + U.icon('modules', 'cargo') + ' Stiva della Nave</span>' +
             '<span class="weight-text">' + S.formatNumber(cargoItemsW) + ' / ' + S.formatNumber(cargoMaxW) + ' pt.</span>' +
           '</div>' +
           '<div class="progress-track" style="height:9px; margin-bottom:8px;">' +
@@ -217,31 +217,31 @@
           '<div>' +
             '<div class="module-card-head">' +
               '<h3 class="module-card-title">' + U.icon('modules', 'recap') + ' Recap Ultima Missione</h3>' +
-              '<span class="badge ' + (hasRecap ? 'badge-ok' : 'badge-step') + '">' + (hasRecap ? 'Disponibile' : 'Vuoto') + '</span>' +
+              (hasRecap ? '<span class="badge badge-ok">Disponibile</span>' : '') +
             '</div>' +
             '<p class="module-card-desc" style="margin-top:6px;">' + U.escapeHtml(lastRecapLabel) + '</p>' +
           '</div>' +
-          '<button type="button" class="btn btn-sm" id="btn-open-last-recap"' + (hasRecap ? '' : ' disabled') + '>' + U.icon('modules', 'recap') + ' Apri Resoconto</button>' +
+          '<button type="button" class="btn btn-sm" id="btn-open-last-recap"' + (hasRecap ? '' : ' disabled') + '>' + U.icon('modules', 'recap') + ' Resoconto</button>' +
         '</div>' +
         '<div class="module-card">' +
           '<div>' +
             '<div class="module-card-head">' +
               '<h3 class="module-card-title">' + U.icon('modules', 'regen') + ' Camera di Rigenerazione</h3>' +
-              '<span class="badge ' + (regenRem > 0 ? 'badge-warn' : 'badge-ok') + '" data-cd-label="regen">' + (regenRem > 0 ? S.formatDuration(regenRem) : 'Pronta') + '</span>' +
+              '<span class="badge badge-warn' + (regenRem > 0 ? '' : ' hidden') + '" data-cd-label="regen">' + (regenRem > 0 ? S.formatDuration(regenRem) : '') + '</span>' +
             '</div>' +
             '<p class="module-card-desc" style="margin-top:6px;">Ripristina al 100% ' + U.icon('stats', 'hp') + ' Vita e ' + U.icon('stats', 'shield') + ' Scudo senza consumare oggetti (ricarica 120s).</p>' +
           '</div>' +
-          '<button type="button" class="btn btn-primary btn-sm" id="btn-regen-chamber" data-cd-btn="regen"' + (regenRem > 0 ? ' disabled' : '') + '>' + (regenRem > 0 ? 'In ricarica (' + S.formatDuration(regenRem) + ')' : U.icon('modules', 'regen') + ' Rigenera Tutto') + '</button>' +
+          '<button type="button" class="btn btn-primary btn-sm" id="btn-regen-chamber" data-cd-btn="regen"' + (regenRem > 0 ? ' disabled' : '') + '>' + (regenRem > 0 ? 'In ricarica (' + S.formatDuration(regenRem) + ')' : U.icon('modules', 'regen') + ' Rigenera') + '</button>' +
         '</div>' +
         '<div class="module-card">' +
           '<div>' +
             '<div class="module-card-head">' +
               '<h3 class="module-card-title">' + U.icon('modules', 'supply') + ' Capsula Rifornimenti</h3>' +
-              '<span class="badge ' + (supplyRem > 0 ? 'badge-warn' : 'badge-ok') + '" data-cd-label="supply">' + (supplyRem > 0 ? S.formatDuration(supplyRem) : 'Pronta') + '</span>' +
+              '<span class="badge badge-warn' + (supplyRem > 0 ? '' : ' hidden') + '" data-cd-label="supply">' + (supplyRem > 0 ? S.formatDuration(supplyRem) : '') + '</span>' +
             '</div>' +
             '<p class="module-card-desc" style="margin-top:6px;">Consegna 25–40 ' + U.icon('stats', 'ammo') + ' Munizioni in Stiva e 1 consumabile base (ricarica 240s).</p>' +
           '</div>' +
-          '<button type="button" class="btn btn-primary btn-sm" id="btn-supply-capsule" data-cd-btn="supply"' + (supplyRem > 0 ? ' disabled' : '') + '>' + (supplyRem > 0 ? 'In ricarica (' + S.formatDuration(supplyRem) + ')' : U.icon('modules', 'supply') + ' Apri Capsula') + '</button>' +
+          '<button type="button" class="btn btn-primary btn-sm" id="btn-supply-capsule" data-cd-btn="supply"' + (supplyRem > 0 ? ' disabled' : '') + '>' + (supplyRem > 0 ? 'In ricarica (' + S.formatDuration(supplyRem) + ')' : U.icon('modules', 'supply') + ' Rifornimenti') + '</button>' +
         '</div>' +
       '</div>' +
       '<div class="panel">' +
@@ -264,7 +264,6 @@
         '<div class="panel">' +
           '<div class="panel-title">' +
             '<span>' + U.icon('modules', 'upgrades') + ' Potenziamenti Nave</span>' +
-            '<span class="badge badge-cyan">Stiva Lv. ' + S.formatNumber(upgInfo.level) + ' / ' + S.formatNumber(upgInfo.maxLevel) + '</span>' +
           '</div>' +
           '<p class="section-subtitle" style="margin-bottom:10px;">Espandi la capienza degli oggetti nella Stiva di <span class="weight-text">+100 pt.</span> per livello (attuale: <span class="weight-text">' + S.formatNumber(upgInfo.currentMaxWeight) + ' pt.</span>' + (upgInfo.isMaxed ? ' · MASSIMO' : ' → <span class="weight-text">' + S.formatNumber(upgInfo.nextMaxWeight) + ' pt.</span>') + ').</p>' +
           '<button type="button" class="btn btn-primary" id="btn-upgrade-cargo"' + (upgInfo.isMaxed || S.state.player.credits < upgInfo.nextCost ? ' disabled' : '') + '>' +
@@ -274,7 +273,7 @@
           '</button>' +
         '</div>' +
         '<div class="panel">' +
-          '<div class="panel-title"><span>' + U.icon('modules', 'library') + ' Biblioteca di bordo</span><span class="badge badge-step">Step 5</span></div>' +
+          '<div class="panel-title"><span>' + U.icon('modules', 'library') + ' Biblioteca di bordo</span></div>' +
           '<p class="section-subtitle">I Libri trovati durante le missioni e le esplorazioni verranno archiviati qui per la lettura integrale e sbloccheranno potenziamenti passivi permanenti.</p>' +
         '</div>' +
       '</div>' +

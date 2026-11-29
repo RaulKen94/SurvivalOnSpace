@@ -188,8 +188,8 @@
     }
 
     if (raw.preferences && typeof raw.preferences === 'object') {
-      var rawCols = S.toInt(raw.preferences.lootColumns, 2);
-      base.preferences.lootColumns = (rawCols === 2 || rawCols === 3 || rawCols === 4) ? rawCols : 2;
+      var rawCols = S.toInt(raw.preferences.lootColumns, 4);
+      base.preferences.lootColumns = (rawCols === 3 || rawCols === 4) ? rawCols : 4;
     }
 
     if (raw.backpack && typeof raw.backpack === 'object') {

@@ -159,7 +159,7 @@
         cargoLevel: 0
       },
       preferences: {
-        lootColumns: 2
+        lootColumns: 4
       },
       booksUnlocked: [],
       storyFlags: {},
@@ -327,12 +327,12 @@
   }
 
   function setLootColumnsPreference(cols) {
-    var n = toInt(cols, 2);
-    if (n !== 2 && n !== 3 && n !== 4) {
+    var n = toInt(cols, 4);
+    if (n !== 3 && n !== 4) {
       return { ok: false, message: 'Numero liste non valido.' };
     }
     if (!S.state.preferences) {
-      S.state.preferences = { lootColumns: 2 };
+      S.state.preferences = { lootColumns: 4 };
     }
     S.state.preferences.lootColumns = n;
     notifyUI();

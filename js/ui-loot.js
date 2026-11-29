@@ -132,9 +132,9 @@
     if (!draft || !stats) {
       return '';
     }
-    var prefCols = (S.state.preferences && S.state.preferences.lootColumns) || 2;
+    var prefCols = (S.state.preferences && S.state.preferences.lootColumns) || 4;
     var curCols = S.uiState.lootViewCols;
-    var cols = (curCols === 2 || curCols === 3 || curCols === 4) ? curCols : 2;
+    var cols = (curCols === 3 || curCols === 4) ? curCols : 4;
     var isFav = prefCols === cols;
     var listOrder = [1, 2, 3, 4];
     var startIdx = cols === 4 ? 0 : ((S.uiState.lootCarouselStart % 4) + 4) % 4;
@@ -161,7 +161,6 @@
       '<div class="loot-toolbar">' +
         '<div class="btn-row" style="gap:6px;">' +
           '<span class="loot-toolbar-label">Vista:</span>' +
-          '<button type="button" class="btn btn-sm ' + (cols === 2 ? 'btn-primary' : 'btn-ghost') + '" data-loot-view="2">2</button>' +
           '<button type="button" class="btn btn-sm ' + (cols === 3 ? 'btn-primary' : 'btn-ghost') + '" data-loot-view="3">3</button>' +
           '<button type="button" class="btn btn-sm ' + (cols === 4 ? 'btn-primary' : 'btn-ghost') + '" data-loot-view="4">4</button>' +
           '<button type="button" class="btn btn-ghost btn-sm loot-star-btn' + (isFav ? ' active' : '') + '" id="btn-loot-fav-star" title="Imposta come vista preferita">' + (isFav ? '⭐' : '☆') + '</button>' +
@@ -238,13 +237,10 @@
     if (!S.state.pendingLoot) {
       return '';
     }
-    if (S.uiState.lootViewCols === 4) {
-      return 'full';
-    }
     if (S.uiState.lootViewCols === 3) {
       return 'xl';
     }
-    return 'wide';
+    return 'full';
   }
 
   function openRecapModal(recap) {
@@ -252,8 +248,8 @@
       return;
     }
     if (S.state.pendingLoot) {
-      var pref = (S.state.preferences && S.state.preferences.lootColumns) || 2;
-      S.uiState.lootViewCols = (pref === 2 || pref === 3 || pref === 4) ? pref : 2;
+      var pref = (S.state.preferences && S.state.preferences.lootColumns) || 4;
+      S.uiState.lootViewCols = (pref === 3 || pref === 4) ? pref : 4;
       S.uiState.lootCarouselStart = S.uiState.lootViewCols === 4 ? 0 : 1;
       S.uiState.draggingLootEntryId = null;
     }
@@ -306,8 +302,8 @@
 
     var lootViewBtn = e.target.closest('[data-loot-view]');
     if (lootViewBtn) {
-      var nextCols = S.toInt(lootViewBtn.getAttribute('data-loot-view'), 2);
-      if (nextCols === 2 || nextCols === 3 || nextCols === 4) {
+      var nextCols = S.toInt(lootViewBtn.getAttribute('data-loot-view'), 4);
+      if (nextCols === 3 || nextCols === 4) {
         S.uiState.lootViewCols = nextCols;
         S.uiState.lootCarouselStart = nextCols === 4 ? 0 : 1;
         refreshRecapModal();
