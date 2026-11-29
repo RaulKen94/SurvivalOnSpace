@@ -580,28 +580,36 @@
     syncHudVitalsAndFloats(S.state.player, S.getLevelData(S.state.player.level));
 
     var kinds = ['regen', 'supply'];
-    var i, kind, rem, badge, btn;
+    var i, kind, rem, total, pct, btn, fillEl, textEl;
     for (i = 0; i < kinds.length; i += 1) {
       kind = kinds[i];
-      badge = document.querySelector('[data-cd-label="' + kind + '"]');
       btn = document.querySelector('[data-cd-btn="' + kind + '"]');
-      if (!badge || !btn) {
+      if (!btn) {
         continue;
       }
+      fillEl = btn.querySelector('[data-cd-fill="' + kind + '"]');
+      textEl = btn.querySelector('[data-cd-text="' + kind + '"]');
       rem = S.getCooldownRemaining(kind);
+      total = S.toInt(S.COOLDOWN_TARGETS && S.COOLDOWN_TARGETS[kind], kind === 'regen' ? 120 : 240);
       if (rem > 0) {
-        badge.classList.remove('hidden');
-        badge.textContent = S.formatDuration(rem);
-        badge.classList.remove('badge-ok');
-        badge.classList.add('badge-warn');
+        pct = percentInt(Math.max(0, total - rem), total);
         btn.disabled = true;
-        btn.textContent = 'In ricarica (' + S.formatDuration(rem) + ')';
+        btn.classList.add('is-recharging');
+        if (fillEl) {
+          fillEl.style.width = pct + '%';
+        }
+        if (textEl) {
+          textEl.textContent = pct + '%';
+        }
       } else {
-        badge.classList.add('hidden');
-        badge.textContent = '';
-        badge.classList.remove('badge-warn', 'badge-ok');
         btn.disabled = false;
-        btn.textContent = kind === 'regen' ? icon('modules', 'regen') + ' Rigenera' : icon('modules', 'supply') + ' Rifornimenti';
+        btn.classList.remove('is-recharging');
+        if (fillEl) {
+          fillEl.style.width = '0%';
+        }
+        if (textEl) {
+          textEl.textContent = kind === 'regen' ? icon('modules', 'regen') + ' Rigenera' : icon('modules', 'supply') + ' Rifornimenti';
+        }
       }
     }
   }

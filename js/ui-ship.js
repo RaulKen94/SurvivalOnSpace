@@ -198,6 +198,10 @@
     var upgInfo = S.getCargoUpgradeInfo();
     var regenRem = S.getCooldownRemaining('regen');
     var supplyRem = S.getCooldownRemaining('supply');
+    var regenTotal = S.toInt(S.COOLDOWN_TARGETS && S.COOLDOWN_TARGETS.regen, 120);
+    var supplyTotal = S.toInt(S.COOLDOWN_TARGETS && S.COOLDOWN_TARGETS.supply, 240);
+    var regenPct = regenRem > 0 ? U.percentInt(Math.max(0, regenTotal - regenRem), regenTotal) : 0;
+    var supplyPct = supplyRem > 0 ? U.percentInt(Math.max(0, supplyTotal - supplyRem), supplyTotal) : 0;
     var hasRecap = Boolean(S.state.lastMissionRecap);
     var lastRecapLabel = hasRecap
       ? S.state.lastMissionRecap.planetName + ' (Diff. ' + S.state.lastMissionRecap.difficulty + ') · ' + S.formatNumber(S.state.lastMissionRecap.aliensKilled) + ' alieni'
@@ -226,21 +230,25 @@
           '<div>' +
             '<div class="module-card-head">' +
               '<h3 class="module-card-title">' + U.icon('modules', 'regen') + ' Camera di Rigenerazione</h3>' +
-              '<span class="badge badge-warn' + (regenRem > 0 ? '' : ' hidden') + '" data-cd-label="regen">' + (regenRem > 0 ? S.formatDuration(regenRem) : '') + '</span>' +
             '</div>' +
             '<p class="module-card-desc" style="margin-top:6px;">Ripristina al 100% ' + U.icon('stats', 'hp') + ' Vita e ' + U.icon('stats', 'shield') + ' Scudo senza consumare oggetti (ricarica 120s).</p>' +
           '</div>' +
-          '<button type="button" class="btn btn-primary btn-sm" id="btn-regen-chamber" data-cd-btn="regen"' + (regenRem > 0 ? ' disabled' : '') + '>' + (regenRem > 0 ? 'In ricarica (' + S.formatDuration(regenRem) + ')' : U.icon('modules', 'regen') + ' Rigenera') + '</button>' +
+          '<button type="button" class="btn btn-primary btn-sm btn-cd-bar' + (regenRem > 0 ? ' is-recharging' : '') + '" id="btn-regen-chamber" data-cd-btn="regen"' + (regenRem > 0 ? ' disabled' : '') + '>' +
+            '<span class="btn-cd-fill" data-cd-fill="regen" style="width:' + regenPct + '%"></span>' +
+            '<span class="btn-cd-text" data-cd-text="regen">' + (regenRem > 0 ? regenPct + '%' : U.icon('modules', 'regen') + ' Rigenera') + '</span>' +
+          '</button>' +
         '</div>' +
         '<div class="module-card">' +
           '<div>' +
             '<div class="module-card-head">' +
               '<h3 class="module-card-title">' + U.icon('modules', 'supply') + ' Capsula Rifornimenti</h3>' +
-              '<span class="badge badge-warn' + (supplyRem > 0 ? '' : ' hidden') + '" data-cd-label="supply">' + (supplyRem > 0 ? S.formatDuration(supplyRem) : '') + '</span>' +
             '</div>' +
             '<p class="module-card-desc" style="margin-top:6px;">Consegna 25–40 ' + U.icon('stats', 'ammo') + ' Munizioni in Stiva e 1 consumabile base (ricarica 240s).</p>' +
           '</div>' +
-          '<button type="button" class="btn btn-primary btn-sm" id="btn-supply-capsule" data-cd-btn="supply"' + (supplyRem > 0 ? ' disabled' : '') + '>' + (supplyRem > 0 ? 'In ricarica (' + S.formatDuration(supplyRem) + ')' : U.icon('modules', 'supply') + ' Rifornimenti') + '</button>' +
+          '<button type="button" class="btn btn-primary btn-sm btn-cd-bar' + (supplyRem > 0 ? ' is-recharging' : '') + '" id="btn-supply-capsule" data-cd-btn="supply"' + (supplyRem > 0 ? ' disabled' : '') + '>' +
+            '<span class="btn-cd-fill" data-cd-fill="supply" style="width:' + supplyPct + '%"></span>' +
+            '<span class="btn-cd-text" data-cd-text="supply">' + (supplyRem > 0 ? supplyPct + '%' : U.icon('modules', 'supply') + ' Rifornimenti') + '</span>' +
+          '</button>' +
         '</div>' +
       '</div>' +
       '<div class="panel">' +

@@ -589,6 +589,49 @@ body {
   background: #063d50;
 }
 
+.btn-cd-bar {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+}
+
+.btn-cd-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0%;
+  background: linear-gradient(90deg, #063d50 0%, #0e7490 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: width 0.85s linear, opacity 0.15s ease;
+  z-index: 0;
+}
+
+.btn-cd-text {
+  position: relative;
+  z-index: 1;
+}
+
+.btn-cd-bar.is-recharging,
+.btn-cd-bar.is-recharging:disabled {
+  opacity: 1;
+  background: rgba(4, 43, 56, 0.24);
+  border-color: #063d50;
+  color: #ffffff;
+  cursor: not-allowed;
+}
+
+.btn-cd-bar.is-recharging .btn-cd-fill {
+  opacity: 1;
+}
+
+.btn-cd-bar.is-recharging .btn-cd-text {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  text-shadow: 0 1px 3px rgba(4, 38, 50, 0.95);
+}
+
 .btn-ghost {
   background: rgba(4, 43, 56, 0.72);
   border-color: var(--border-light);
