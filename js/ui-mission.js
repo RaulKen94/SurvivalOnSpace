@@ -147,6 +147,35 @@
     return '<div class="last-shot-box last-shot-miss">💨 Colpo mancato!</div>';
   }
 
+  function getLastMissionRepeatInfo() {
+    var ref = S.state.lastPlayedMission;
+    if (!ref && S.state.lastMissionRecap) {
+      ref = {
+        planetId: S.state.lastMissionRecap.planetId,
+        difficulty: S.state.lastMissionRecap.difficulty
+      };
+    }
+    if (!ref) {
+      return { hasLast: false, canRepeat: false, difficulty: 0, missionName: '', planetName: '', planetId: null };
+    }
+    var lastPlanet = S.PLANETS && S.PLANETS[ref.planetId] ? S.PLANETS[ref.planetId] : null;
+    var lastDiff = S.toInt(ref.difficulty, 0);
+    var lastMissionCfg = lastPlanet && lastPlanet.missions ? lastPlanet.missions[lastDiff] : null;
+    if (!lastPlanet || !lastMissionCfg) {
+      return { hasLast: false, canRepeat: false, difficulty: 0, missionName: '', planetName: '', planetId: null };
+    }
+    var samePlanet = ref.planetId === S.state.player.planetId;
+    var unlocked = S.isMissionUnlocked(ref.planetId, lastDiff).unlocked;
+    return {
+      hasLast: true,
+      canRepeat: Boolean(samePlanet && unlocked),
+      difficulty: lastDiff,
+      missionName: lastMissionCfg.name,
+      planetName: lastPlanet.name,
+      planetId: ref.planetId
+    };
+  }
+
   function renderMissionTab(container) {
     var ms = S.state.mission;
     var planet = S.getPlanet(ms.planetId || S.state.player.planetId);
@@ -235,11 +264,26 @@
     // Stato fuori missione senza difficoltà selezionata
     var diff = ms.selectedDifficulty;
     if (!diff || diff <= 0 || !planet.missions[diff]) {
+      var gs = S.state.globalScore;
+      var gsTarget = S.GLOBAL_SCORE_TARGET;
+      var rep = getLastMissionRepeatInfo();
       container.innerHTML = (
+        '<div class="gs-reminder-bar">' +
+          '<span class="gs-reminder-label">Global Score</span>' +
+          '<span class="badge badge-cyan">' + S.formatNumber(gs.streak) + ' / ' + S.formatNumber(gsTarget) + '</span>' +
+        '</div>' +
         '<div class="panel empty-state">' +
           '<h1 class="section-title">' + U.icon('tabs', 'mission') + ' Nessuna Missione Selezionata</h1>' +
           '<p class="section-subtitle">Sei attualmente attraccato sulla Nave Spaziale. Scegli una difficoltà disponibile dal tab <strong>' + U.icon('tabs', 'map') + ' Mappa</strong> per aprire il briefing operativo.</p>' +
-          '<button type="button" class="btn btn-primary" data-nav-tab="map">' + U.icon('tabs', 'map') + ' Apri Mappa</button>' +
+          '<div class="empty-mission-actions">' +
+            '<button type="button" class="btn btn-primary" data-nav-tab="map">' + U.icon('tabs', 'map') + ' Apri Mappa</button>' +
+            '<div class="repeat-mission-wrap">' +
+              '<button type="button" class="btn btn-primary" id="btn-repeat-last-mission"' + (rep.canRepeat ? '' : ' disabled') + '>Ripeti ultima missione</button>' +
+              (rep.hasLast
+                ? '<span class="repeat-mission-sub">Diff. ' + S.formatNumber(rep.difficulty) + ' — ' + U.escapeHtml(rep.missionName) + ' · ' + U.escapeHtml(rep.planetName) + '</span>'
+                : '') +
+            '</div>' +
+          '</div>' +
         '</div>'
       );
       return;
@@ -338,6 +382,18 @@
         wide: true,
         kind: 'backpack_cargo'
       });
+      return true;
+    }
+
+    if (e.target.closest('#btn-repeat-last-mission')) {
+      var repInfo = getLastMissionRepeatInfo();
+      if (!repInfo.canRepeat) {
+        return true;
+      }
+      var repSel = S.selectMission(repInfo.difficulty, true);
+      if (!repSel.ok) {
+        U.showToast(repSel.message, 'err');
+      }
       return true;
     }
 

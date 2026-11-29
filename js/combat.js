@@ -42,6 +42,10 @@
       weather: null,
       lastShot: null
     };
+    S.state.lastPlayedMission = {
+      planetId: planet.id,
+      difficulty: diff
+    };
     S.state.ui.activeTab = 'mission';
     S.notifyUI();
     return { ok: true };

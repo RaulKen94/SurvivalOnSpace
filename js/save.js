@@ -308,6 +308,7 @@
     base.mission = S.createEmptyMissionState();
     base.pendingLoot = null;
     base.passiveHealNextAt = 0;
+    base.lastPlayedMission = null;
 
     return base;
   }
@@ -380,6 +381,9 @@
         parsed.saveVersion = version;
       }
       S.state = migrateSave(parsed);
+      if (S.uiState) {
+        S.uiState.lastHudVitals = null;
+      }
       S.notifyUI();
       return {
         ok: true,

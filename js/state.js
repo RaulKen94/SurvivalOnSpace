@@ -166,6 +166,7 @@
       lastMissionRecap: null,
       pendingLoot: null,
       passiveHealNextAt: 0,
+      lastPlayedMission: null,
       stats: {
         aliensKilled: 0,
         shotsFired: 0,

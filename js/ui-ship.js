@@ -217,7 +217,6 @@
           '<div>' +
             '<div class="module-card-head">' +
               '<h3 class="module-card-title">' + U.icon('modules', 'recap') + ' Recap Ultima Missione</h3>' +
-              (hasRecap ? '<span class="badge badge-ok">Disponibile</span>' : '') +
             '</div>' +
             '<p class="module-card-desc" style="margin-top:6px;">' + U.escapeHtml(lastRecapLabel) + '</p>' +
           '</div>' +
