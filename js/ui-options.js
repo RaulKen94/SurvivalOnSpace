@@ -20,7 +20,7 @@
           '<h1 class="section-title">' + U.icon('tabs', 'options') + ' Opzioni, Salvataggio Locale &amp; Statistiche</h1>' +
           '<p class="section-subtitle">Nessun salvataggio automatico online: copia manualmente il tuo codice alfanumerico per salvare i progressi.</p>' +
         '</div>' +
-        '<span class="badge badge-cyan">Formato ' + U.escapeHtml(S.SAVE_PREFIX) + ' Retrocompatibile</span>' +
+        '<span class="badge badge-cyan">Formato ' + U.escapeHtml(S.SAVE_MAGIC || 'SOS') + ' Retrocompatibile</span>' +
       '</div>' +
       '<div class="grid-2">' +
         '<div class="panel panel-highlight">' +
@@ -34,7 +34,7 @@
         '<div class="panel">' +
           '<div class="panel-title"><span>' + U.icon('modules', 'save') + ' Carica Codice di Salvataggio</span></div>' +
           '<p class="section-subtitle" style="margin-bottom:8px;">Incolla un codice salvataggio precedentemente esportato per ripristinare i tuoi progressi.</p>' +
-          '<textarea id="import-code-input" class="code-box" placeholder="Incolla qui il codice (es. SOS1...)"></textarea>' +
+          '<textarea id="import-code-input" class="code-box" placeholder="Incolla qui il codice (es. ' + U.escapeHtml((S.SAVE_MAGIC || 'SOS') + (S.SAVE_SEPARATOR || '_') + S.SAVE_VERSION + (S.SAVE_SEPARATOR || '_')) + '...)"></textarea>' +
           '<div class="btn-row" style="margin-top:10px;">' +
             '<button type="button" class="btn" id="btn-load-save">' + U.icon('modules', 'save') + ' Carica Salvataggio</button>' +
           '</div>' +

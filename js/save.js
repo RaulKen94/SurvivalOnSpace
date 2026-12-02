@@ -162,62 +162,77 @@
     return clean;
   }
 
-  function migrateSave(raw) {
+  // Catena migrazioni future per versione (es. 2 -> 3)
+  var MIGRATORS = {};
+
+  function migrateSave(raw, fromVersion) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
       throw new Error('Struttura dati di salvataggio non valida.');
     }
 
+    var data = (raw.data && typeof raw.data === 'object' && !Array.isArray(raw.data)) ? raw.data : raw;
+    var curVersion = S.toInt(
+      fromVersion !== undefined ? fromVersion : (raw.v !== undefined ? raw.v : data.saveVersion),
+      S.SAVE_VERSION
+    );
+    while (curVersion < S.SAVE_VERSION) {
+      if (typeof MIGRATORS[curVersion] === 'function') {
+        data = MIGRATORS[curVersion](data) || data;
+      }
+      curVersion += 1;
+    }
+
     var base = S.createInitialState();
 
-    if (raw.player && typeof raw.player === 'object') {
-      var rawName = typeof raw.player.name === 'string' ? raw.player.name.trim().replace(/\s+/g, ' ') : '';
+    if (data.player && typeof data.player === 'object') {
+      var rawName = typeof data.player.name === 'string' ? data.player.name.trim().replace(/\s+/g, ' ') : '';
       base.player.name = rawName.length >= 2 && rawName.length <= 20 ? rawName : base.player.name;
-      base.player.level = S.clampInt(raw.player.level, 1, S.MAX_LEVEL, 1);
+      base.player.level = S.clampInt(data.player.level, 1, S.MAX_LEVEL, 1);
       var lvData = S.getLevelData(base.player.level);
       var maxExpGuard = lvData.nextExp ? Math.max(0, lvData.nextExp - 1) : 0;
       base.player.exp = lvData.nextExp
-        ? S.clampInt(raw.player.exp, 0, maxExpGuard, 0)
+        ? S.clampInt(data.player.exp, 0, maxExpGuard, 0)
         : 0;
-      base.player.hp = S.clampInt(raw.player.hp, 0, lvData.maxHp, lvData.maxHp);
-      base.player.shield = S.clampInt(raw.player.shield, 0, lvData.maxShield, lvData.maxShield);
-      base.player.credits = Math.max(0, S.toInt(raw.player.credits, base.player.credits));
-      base.player.liquids = Math.max(0, S.toInt(raw.player.liquids, base.player.liquids));
-      base.player.clues = Math.max(0, S.toInt(raw.player.clues, 0));
-      base.player.planetId = S.PLANETS[raw.player.planetId] ? raw.player.planetId : 'earth';
+      base.player.hp = S.clampInt(data.player.hp, 0, lvData.maxHp, lvData.maxHp);
+      base.player.shield = S.clampInt(data.player.shield, 0, lvData.maxShield, lvData.maxShield);
+      base.player.credits = Math.max(0, S.toInt(data.player.credits, base.player.credits));
+      base.player.liquids = Math.max(0, S.toInt(data.player.liquids, base.player.liquids));
+      base.player.clues = Math.max(0, S.toInt(data.player.clues, 0));
+      base.player.planetId = S.PLANETS[data.player.planetId] ? data.player.planetId : 'earth';
     }
 
-    if (raw.upgrades && typeof raw.upgrades === 'object') {
+    if (data.upgrades && typeof data.upgrades === 'object') {
       var maxCargoLvl = S.CARGO_UPGRADE_COSTS ? S.CARGO_UPGRADE_COSTS.length : 10;
-      base.upgrades.cargoLevel = S.clampInt(raw.upgrades.cargoLevel, 0, maxCargoLvl, 0);
+      base.upgrades.cargoLevel = S.clampInt(data.upgrades.cargoLevel, 0, maxCargoLvl, 0);
     }
 
-    if (raw.preferences && typeof raw.preferences === 'object') {
-      var rawCols = S.toInt(raw.preferences.lootColumns, 4);
+    if (data.preferences && typeof data.preferences === 'object') {
+      var rawCols = S.toInt(data.preferences.lootColumns, 4);
       base.preferences.lootColumns = (rawCols === 3 || rawCols === 4) ? rawCols : 4;
     }
 
-    if (raw.backpack && typeof raw.backpack === 'object') {
+    if (data.backpack && typeof data.backpack === 'object') {
       base.backpack.maxWeight = S.BACKPACK_DEFAULT_WEIGHT;
-      base.backpack.ammo = Math.max(0, S.toInt(raw.backpack.ammo, 0));
-      base.backpack.items = sanitizeItemsMap(raw.backpack.items, base.backpack.items);
+      base.backpack.ammo = Math.max(0, S.toInt(data.backpack.ammo, 0));
+      base.backpack.items = sanitizeItemsMap(data.backpack.items, base.backpack.items);
     }
 
-    if (raw.cargo && typeof raw.cargo === 'object') {
-      base.cargo.ammo = Math.max(0, S.toInt(raw.cargo.ammo, 0));
-      base.cargo.items = sanitizeItemsMap(raw.cargo.items, {});
+    if (data.cargo && typeof data.cargo === 'object') {
+      base.cargo.ammo = Math.max(0, S.toInt(data.cargo.ammo, 0));
+      base.cargo.items = sanitizeItemsMap(data.cargo.items, {});
     }
     base.cargo.maxWeight = S.CARGO_DEFAULT_WEIGHT + base.upgrades.cargoLevel * S.CARGO_UPGRADE_STEP;
 
-    if (raw.equipment && typeof raw.equipment === 'object') {
-      base.equipment.nextUid = Math.max(1, S.toInt(raw.equipment.nextUid, base.equipment.nextUid));
+    if (data.equipment && typeof data.equipment === 'object') {
+      base.equipment.nextUid = Math.max(1, S.toInt(data.equipment.nextUid, base.equipment.nextUid));
 
-      if (raw.equipment.equipped && typeof raw.equipment.equipped === 'object') {
+      if (data.equipment.equipped && typeof data.equipment.equipped === 'object') {
         var slotKeys = Object.keys(S.EQUIP_SLOTS);
         var sIdx, slotName, rawInst, inst;
         for (sIdx = 0; sIdx < slotKeys.length; sIdx += 1) {
           slotName = slotKeys[sIdx];
-          if (Object.prototype.hasOwnProperty.call(raw.equipment.equipped, slotName)) {
-            rawInst = raw.equipment.equipped[slotName];
+          if (Object.prototype.hasOwnProperty.call(data.equipment.equipped, slotName)) {
+            rawInst = data.equipment.equipped[slotName];
             if (rawInst === null) {
               base.equipment.equipped[slotName] = null;
             } else if (rawInst && typeof rawInst === 'object' && S.EQUIP_MODELS[rawInst.modelId]) {
@@ -234,11 +249,11 @@
         }
       }
 
-      if (Array.isArray(raw.equipment.storage)) {
+      if (Array.isArray(data.equipment.storage)) {
         base.equipment.storage = [];
         var stIdx, stRaw, stInst;
-        for (stIdx = 0; stIdx < raw.equipment.storage.length; stIdx += 1) {
-          stRaw = raw.equipment.storage[stIdx];
+        for (stIdx = 0; stIdx < data.equipment.storage.length; stIdx += 1) {
+          stRaw = data.equipment.storage[stIdx];
           if (stRaw && typeof stRaw === 'object' && S.EQUIP_MODELS[stRaw.modelId]) {
             stInst = S.makeEquipInstance(
               stRaw.uid || S.formatUid(base.equipment.nextUid++),
@@ -253,64 +268,64 @@
       }
     }
 
-    if (raw.globalScore && typeof raw.globalScore === 'object') {
-      base.globalScore.activeKey = typeof raw.globalScore.activeKey === 'string'
-        ? raw.globalScore.activeKey
+    if (data.globalScore && typeof data.globalScore === 'object') {
+      base.globalScore.activeKey = typeof data.globalScore.activeKey === 'string'
+        ? data.globalScore.activeKey
         : null;
-      base.globalScore.streak = S.clampInt(raw.globalScore.streak, 0, S.GLOBAL_SCORE_TARGET, 0);
+      base.globalScore.streak = S.clampInt(data.globalScore.streak, 0, S.GLOBAL_SCORE_TARGET, 0);
     }
 
-    if (raw.cooldowns && typeof raw.cooldowns === 'object') {
-      base.cooldowns.regenReadyAt = Math.max(0, S.toInt(raw.cooldowns.regenReadyAt, 0));
-      base.cooldowns.supplyReadyAt = Math.max(0, S.toInt(raw.cooldowns.supplyReadyAt, 0));
+    if (data.cooldowns && typeof data.cooldowns === 'object') {
+      base.cooldowns.regenReadyAt = Math.max(0, S.toInt(data.cooldowns.regenReadyAt, 0));
+      base.cooldowns.supplyReadyAt = Math.max(0, S.toInt(data.cooldowns.supplyReadyAt, 0));
     }
 
-    if (Array.isArray(raw.booksUnlocked)) {
+    if (Array.isArray(data.booksUnlocked)) {
       var seenUnlocked = {};
       base.booksUnlocked = [];
       var buIdx, buId;
-      for (buIdx = 0; buIdx < raw.booksUnlocked.length; buIdx += 1) {
-        buId = raw.booksUnlocked[buIdx];
+      for (buIdx = 0; buIdx < data.booksUnlocked.length; buIdx += 1) {
+        buId = data.booksUnlocked[buIdx];
         if (typeof buId === 'string' && buId && !seenUnlocked[buId]) {
           seenUnlocked[buId] = true;
           base.booksUnlocked.push(buId);
         }
       }
     }
-    if (Array.isArray(raw.booksOpened)) {
+    if (Array.isArray(data.booksOpened)) {
       var seenOpened = {};
       base.booksOpened = [];
       var boIdx, boId;
-      for (boIdx = 0; boIdx < raw.booksOpened.length; boIdx += 1) {
-        boId = raw.booksOpened[boIdx];
+      for (boIdx = 0; boIdx < data.booksOpened.length; boIdx += 1) {
+        boId = data.booksOpened[boIdx];
         if (typeof boId === 'string' && boId && !seenOpened[boId] && base.booksUnlocked.indexOf(boId) !== -1) {
           seenOpened[boId] = true;
           base.booksOpened.push(boId);
         }
       }
     }
-    if (raw.discoveredDrops && typeof raw.discoveredDrops === 'object' && !Array.isArray(raw.discoveredDrops)) {
+    if (data.discoveredDrops && typeof data.discoveredDrops === 'object' && !Array.isArray(data.discoveredDrops)) {
       var dropKey;
-      for (dropKey in raw.discoveredDrops) {
-        if (Object.prototype.hasOwnProperty.call(raw.discoveredDrops, dropKey) && raw.discoveredDrops[dropKey]) {
+      for (dropKey in data.discoveredDrops) {
+        if (Object.prototype.hasOwnProperty.call(data.discoveredDrops, dropKey) && data.discoveredDrops[dropKey]) {
           base.discoveredDrops[dropKey] = true;
         }
       }
     }
-    if (raw.storyFlags && typeof raw.storyFlags === 'object' && !Array.isArray(raw.storyFlags)) {
+    if (data.storyFlags && typeof data.storyFlags === 'object' && !Array.isArray(data.storyFlags)) {
       var flagKey;
-      for (flagKey in raw.storyFlags) {
-        if (Object.prototype.hasOwnProperty.call(raw.storyFlags, flagKey)) {
-          base.storyFlags[flagKey] = Boolean(raw.storyFlags[flagKey]);
+      for (flagKey in data.storyFlags) {
+        if (Object.prototype.hasOwnProperty.call(data.storyFlags, flagKey)) {
+          base.storyFlags[flagKey] = Boolean(data.storyFlags[flagKey]);
         }
       }
     }
 
-    if (raw.lastMissionRecap && typeof raw.lastMissionRecap === 'object' && !Array.isArray(raw.lastMissionRecap)) {
-      base.lastMissionRecap = raw.lastMissionRecap;
+    if (data.lastMissionRecap && typeof data.lastMissionRecap === 'object' && !Array.isArray(data.lastMissionRecap)) {
+      base.lastMissionRecap = data.lastMissionRecap;
     }
 
-    if (raw.stats && typeof raw.stats === 'object') {
+    if (data.stats && typeof data.stats === 'object') {
       var statFields = [
         'aliensKilled',
         'shotsFired',
@@ -325,12 +340,12 @@
       var fIdx, field;
       for (fIdx = 0; fIdx < statFields.length; fIdx += 1) {
         field = statFields[fIdx];
-        base.stats[field] = Math.max(0, S.toInt(raw.stats[field], 0));
+        base.stats[field] = Math.max(0, S.toInt(data.stats[field], 0));
       }
-      if (raw.stats.missionsWon && typeof raw.stats.missionsWon === 'object') {
+      if (data.stats.missionsWon && typeof data.stats.missionsWon === 'object') {
         var dIdx;
         for (dIdx = 1; dIdx <= 4; dIdx += 1) {
-          base.stats.missionsWon[dIdx] = Math.max(0, S.toInt(raw.stats.missionsWon[dIdx], 0));
+          base.stats.missionsWon[dIdx] = Math.max(0, S.toInt(data.stats.missionsWon[dIdx], 0));
         }
       }
     }
@@ -366,40 +381,57 @@
   }
 
   function exportSaveCode() {
-    var json = JSON.stringify(buildSavePayload(S.state));
+    var envelope = {
+      v: S.SAVE_VERSION,
+      data: buildSavePayload(S.state)
+    };
+    var json = JSON.stringify(envelope);
     var bytes = utf8Encode(json);
     var payload = bytesToBase62(bytes);
-    var checksum = computeChecksum(S.SAVE_PREFIX + payload);
-    return S.SAVE_PREFIX + payload + checksum;
+    var magic = S.SAVE_MAGIC || 'SOS';
+    var sep = S.SAVE_SEPARATOR || '_';
+    var headerAndPayload = magic + sep + S.SAVE_VERSION + sep + payload;
+    var checksum = computeChecksum(headerAndPayload);
+    return headerAndPayload + sep + checksum;
   }
 
   function importSaveCode(code) {
     if (typeof code !== 'string') {
       return { ok: false, message: 'Inserisci un codice di salvataggio valido.' };
     }
-    var trimmed = code.trim();
-    if (!trimmed) {
+    var cleaned = code.replace(/\s+/g, '');
+    if (!cleaned) {
       return { ok: false, message: 'Il campo del codice è vuoto.' };
     }
-    var match = trimmed.match(/^SOS(\d+)([0-9A-Za-z]+)([0-9A-Fa-f]{8})$/);
-    if (!match) {
+
+    var magic = S.SAVE_MAGIC || 'SOS';
+    var sep = S.SAVE_SEPARATOR || '_';
+    var parts = cleaned.split(sep);
+    if (
+      parts.length !== 4 ||
+      parts[0] !== magic ||
+      !/^\d+$/.test(parts[1]) ||
+      !/^[0-9A-Za-z]+$/.test(parts[2]) ||
+      !/^[0-9A-Fa-f]{8}$/.test(parts[3])
+    ) {
       return {
         ok: false,
-        message: 'Formato non valido: il codice deve iniziare con ' + S.SAVE_PREFIX + ' ed essere alfanumerico.'
+        message: 'Formato non valido: usa un codice nel formato ' + magic + sep + S.SAVE_VERSION + sep + '<dati>' + sep + '<checksum>.'
       };
     }
 
-    var version = S.toInt(match[1], 0);
-    if (version < 1 || version > S.SAVE_VERSION) {
+    var version = S.toInt(parts[1], 0);
+    var minVersion = S.toInt(S.SAVE_MIN_VERSION, 2);
+    if (version < minVersion || version > S.SAVE_VERSION) {
       return {
         ok: false,
-        message: 'Versione salvataggio SOS' + version + ' non supportata da questa build.'
+        message: 'Versione salvataggio ' + magic + sep + version + ' non supportata da questa build.'
       };
     }
 
-    var payload = match[2];
-    var givenChecksum = match[3].toUpperCase();
-    var expectedChecksum = computeChecksum('SOS' + version + payload);
+    var payload = parts[2];
+    var givenChecksum = parts[3].toUpperCase();
+    var expectedChecksum = computeChecksum(parts[0] + sep + parts[1] + sep + payload);
     if (givenChecksum !== expectedChecksum) {
       return {
         ok: false,
@@ -411,17 +443,20 @@
       var bytes = base62ToBytes(payload);
       var jsonStr = utf8Decode(bytes);
       var parsed = JSON.parse(jsonStr);
-      if (parsed.saveVersion === undefined) {
-        parsed.saveVersion = version;
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return { ok: false, message: 'Struttura interna del salvataggio non valida.' };
       }
-      S.state = migrateSave(parsed);
+      if (parsed.v !== undefined && S.toInt(parsed.v, 0) !== version) {
+        return { ok: false, message: 'Versione interna del salvataggio non coerente.' };
+      }
+      S.state = migrateSave(parsed, version);
       if (S.uiState) {
         S.uiState.lastHudVitals = null;
       }
       S.notifyUI();
       return {
         ok: true,
-        message: 'Salvataggio SOS' + version + ' caricato con successo (' + S.state.player.name + ', Liv. ' + S.state.player.level + ').'
+        message: 'Salvataggio ' + magic + sep + version + ' caricato con successo (' + S.state.player.name + ', Liv. ' + S.state.player.level + ').'
       };
     } catch (err) {
       return {

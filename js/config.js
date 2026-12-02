@@ -4,8 +4,10 @@
 
   window.Survival = window.Survival || {};
 
-  window.Survival.SAVE_VERSION = 1;
-  window.Survival.SAVE_PREFIX = 'SOS1';
+  window.Survival.SAVE_VERSION = 2;
+  window.Survival.SAVE_MIN_VERSION = 2;
+  window.Survival.SAVE_MAGIC = 'SOS';
+  window.Survival.SAVE_SEPARATOR = '_';
   window.Survival.MAX_LEVEL = 30;
   window.Survival.GLOBAL_SCORE_TARGET = 10;
 
