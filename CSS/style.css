@@ -835,18 +835,30 @@ body {
   gap: 10px;
   background-color: #041b26;
   background-image:
-    linear-gradient(90deg, rgba(4, 24, 34, 0.30) 0%, rgba(4, 24, 34, 0.58) 50%, rgba(4, 24, 34, 0.30) 100%),
+    linear-gradient(90deg, rgba(4, 24, 34, 0.08) 0%, rgba(4, 24, 34, 0.24) 50%, rgba(4, 24, 34, 0.08) 100%),
     url('../assets/bg-drop-space.jpg');
   background-size: cover;
-  background-position: center;
+  background-position: center 50%;
   background-repeat: no-repeat;
-  border: 1px solid rgba(56, 189, 248, 0.45);
+  border: 1px solid rgba(56, 189, 248, 0.52);
   color: var(--text-light);
-  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.30);
+}
+
+.drop-row-hidden:nth-child(3n + 1) {
+  background-position: center 38%;
+}
+
+.drop-row-hidden:nth-child(3n + 2) {
+  background-position: center 50%;
+}
+
+.drop-row-hidden:nth-child(3n) {
+  background-position: center 62%;
 }
 
 .drop-unlock-btn {
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
 }
 
 .drop-clue-cost {
@@ -854,8 +866,8 @@ body {
   font-weight: 800;
   font-size: 0.86rem;
   color: #e6f6fb;
-  background: rgba(4, 24, 34, 0.62);
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(4, 24, 34, 0.68);
+  border: 1px solid rgba(56, 189, 248, 0.42);
   border-radius: 6px;
   padding: 2px 7px;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
@@ -866,7 +878,11 @@ body {
   font-size: 0.82rem;
   font-weight: 700;
   color: #e6f6fb;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  background: rgba(4, 24, 34, 0.64);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  border-radius: 6px;
+  padding: 3px 10px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
   text-align: center;
 }
 
