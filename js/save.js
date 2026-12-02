@@ -262,9 +262,28 @@
     }
 
     if (Array.isArray(raw.booksUnlocked)) {
-      base.booksUnlocked = raw.booksUnlocked.filter(function (b) {
-        return typeof b === 'string';
-      });
+      var seenUnlocked = {};
+      base.booksUnlocked = [];
+      var buIdx, buId;
+      for (buIdx = 0; buIdx < raw.booksUnlocked.length; buIdx += 1) {
+        buId = raw.booksUnlocked[buIdx];
+        if (typeof buId === 'string' && buId && !seenUnlocked[buId]) {
+          seenUnlocked[buId] = true;
+          base.booksUnlocked.push(buId);
+        }
+      }
+    }
+    if (Array.isArray(raw.booksOpened)) {
+      var seenOpened = {};
+      base.booksOpened = [];
+      var boIdx, boId;
+      for (boIdx = 0; boIdx < raw.booksOpened.length; boIdx += 1) {
+        boId = raw.booksOpened[boIdx];
+        if (typeof boId === 'string' && boId && !seenOpened[boId] && base.booksUnlocked.indexOf(boId) !== -1) {
+          seenOpened[boId] = true;
+          base.booksOpened.push(boId);
+        }
+      }
     }
     if (raw.storyFlags && typeof raw.storyFlags === 'object' && !Array.isArray(raw.storyFlags)) {
       var flagKey;
@@ -325,6 +344,7 @@
       upgrades: stateObj.upgrades,
       preferences: stateObj.preferences,
       booksUnlocked: stateObj.booksUnlocked,
+      booksOpened: stateObj.booksOpened,
       storyFlags: stateObj.storyFlags,
       lastMissionRecap: stateObj.lastMissionRecap,
       stats: stateObj.stats

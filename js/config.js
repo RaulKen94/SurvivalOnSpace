@@ -29,7 +29,6 @@
   window.Survival.SUPPLY_CAPSULE_CONFIG = {
     ammoMin: 25,
     ammoMax: 40,
-    minFreeWeightRequired: 20,
     bonusPool: [
       { id: 'snack_70g', weight: 60 },
       { id: 'fluido_energizzante', weight: 30 },
@@ -75,9 +74,11 @@
       medikit: '💊',
       fluido_energizzante: '⚡',
       caricatore_std: '📦',
+      caricatore: '📦',
       chip_identita: '🪪',
       repair_specific: '🔧',
-      repair_universal: '🧰'
+      repair_universal: '🧰',
+      book: '📖'
     },
     modules: {
       regen: '🧬',
@@ -283,6 +284,15 @@
       description: 'Fornisce 30 Munizioni Standard pronte all\'uso.',
       effect: { type: 'add_ammo', value: 30 }
     },
+    caricatore: {
+      id: 'caricatore',
+      icon: '📦',
+      name: 'Caricatore',
+      category: 'ammo',
+      weight: 18,
+      description: 'Fornisce da 15 a 25 Munizioni.',
+      effect: { type: 'add_ammo_range', min: 15, max: 25 }
+    },
     chip_identita: {
       id: 'chip_identita',
       icon: '🪪',
@@ -387,6 +397,7 @@
           features: [],
           dropTable: [
             { kind: 'item', id: 'snack_70g', chance: 60, qty: 1 },
+            { kind: 'item', id: 'caricatore', chance: 50, qty: 1 },
             { kind: 'item', id: 'fluido_energizzante', chance: 35, qty: 1 },
             { kind: 'item', id: 'caricatore_std', chance: 25, qty: 1 },
             { kind: 'item', id: 'medikit', chance: 10, qty: 1 },
@@ -394,7 +405,8 @@
             { kind: 'item', id: 'rep_helmet_c', chance: 10, qty: 1 },
             { kind: 'item', id: 'rep_boots_c', chance: 10, qty: 1 },
             { kind: 'item', id: 'rep_rifle_c', chance: 10, qty: 1 },
-            { kind: 'equip', id: 'suit_advanced', chance: 1, qty: 1 }
+            { kind: 'equip', id: 'suit_advanced', chance: 1, qty: 1 },
+            { kind: 'book', id: 'segreti_degli_snack_1', chance: 1, qty: 1 }
           ]
         },
         2: {
@@ -408,7 +420,9 @@
           creditsReward: 75,
           globalScoreReward: { liquids: 2, credits: 250 },
           features: ['weather'],
-          dropTable: []
+          dropTable: [
+            { kind: 'item', id: 'caricatore', chance: 50, qty: 1 }
+          ]
         },
         3: {
           difficulty: 3,

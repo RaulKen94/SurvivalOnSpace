@@ -243,7 +243,7 @@
             '<div class="module-card-head">' +
               '<h3 class="module-card-title">' + U.icon('modules', 'supply') + ' Capsula Rifornimenti</h3>' +
             '</div>' +
-            '<p class="module-card-desc" style="margin-top:6px;">Consegna 25–40 ' + U.icon('stats', 'ammo') + ' Munizioni in Stiva e 1 consumabile base (ricarica 240s).</p>' +
+            '<p class="module-card-desc" style="margin-top:6px;">Consegna 1 consumabile base e 25–40 ' + U.icon('stats', 'ammo') + ' Munizioni (Zaino, poi Stiva · ricarica 240s).</p>' +
           '</div>' +
           '<button type="button" class="btn btn-primary btn-sm btn-cd-bar' + (supplyRem > 0 ? ' is-recharging' : '') + '" id="btn-supply-capsule" data-cd-btn="supply"' + (supplyRem > 0 ? ' disabled' : '') + '>' +
             '<span class="btn-cd-fill" data-cd-fill="supply" style="width:' + supplyPct + '%"></span>' +
@@ -281,7 +281,7 @@
         '</div>' +
         '<div class="panel">' +
           '<div class="panel-title"><span>' + U.icon('modules', 'library') + ' Biblioteca di bordo</span></div>' +
-          '<p class="section-subtitle">I Libri trovati durante le missioni e le esplorazioni verranno archiviati qui per la lettura integrale e sbloccheranno potenziamenti passivi permanenti.</p>' +
+          (typeof U.renderLibrarySection === 'function' ? U.renderLibrarySection() : '') +
         '</div>' +
       '</div>' +
       '<div class="panel">' +
@@ -334,14 +334,16 @@
     if (ammoBtn) {
       var ammoParts = ammoBtn.getAttribute('data-transfer-ammo').split('|');
       var ammoRes = S.transferAmmo(ammoParts[0], ammoParts[1]);
-      U.showToast(ammoRes.message, ammoRes.ok ? 'ok' : 'err');
+      if (!ammoRes.ok && typeof U.triggerSoftDeny === 'function') {
+        U.triggerSoftDeny(ammoBtn);
+      }
       return true;
     }
 
     var useBtn = e.target.closest('[data-use-item]');
     if (useBtn) {
       var uParts = useBtn.getAttribute('data-use-item').split('|');
-      U.handleUseItemClick(uParts[0], uParts[1]);
+      U.handleUseItemClick(uParts[0], uParts[1], useBtn);
       return true;
     }
 
@@ -386,7 +388,9 @@
       var qtyToMove = limConf.maxMovable > 0 ? S.clampInt(tpConf.qty, 1, limConf.maxMovable, 1) : 1;
       S.uiState.transferPicker = null;
       var moveRes = S.transferItem(cParts[1], cParts[0], qtyToMove);
-      U.showToast(moveRes.message, moveRes.ok ? 'ok' : 'err');
+      if (!moveRes.ok && typeof U.triggerSoftDeny === 'function') {
+        U.triggerSoftDeny(confirmBtn.closest('.inv-item-card') || confirmBtn);
+      }
       return true;
     }
 
@@ -435,29 +439,34 @@
       return true;
     }
 
-    if (e.target.closest('#btn-regen-chamber')) {
+    var regenBtn = e.target.closest('#btn-regen-chamber');
+    if (regenBtn) {
       var regRes = S.useRegenChamber();
-      U.showToast(regRes.message, regRes.ok ? 'ok' : 'err');
+      if (!regRes.ok && typeof U.triggerSoftDeny === 'function') {
+        U.triggerSoftDeny(regenBtn);
+      }
       return true;
     }
 
     if (e.target.closest('#btn-supply-capsule')) {
       var supRes = S.claimSupplyCapsule();
-      U.showToast(supRes.message, supRes.ok ? 'ok' : 'err');
+      if (supRes.ok && supRes.hasScrap) {
+        U.showToast('Rilevati scarti.', 'err');
+      } else if (!supRes.ok) {
+        U.showToast(supRes.message, 'err');
+      }
       return true;
     }
 
     var unequipBtn = e.target.closest('[data-unequip-slot]');
     if (unequipBtn) {
-      var unRes = S.unequipSlot(unequipBtn.getAttribute('data-unequip-slot'));
-      U.showToast(unRes.message, unRes.ok ? 'ok' : 'err');
+      S.unequipSlot(unequipBtn.getAttribute('data-unequip-slot'));
       return true;
     }
 
     var equipBtn = e.target.closest('[data-equip-uid]');
     if (equipBtn) {
-      var eqRes = S.equipFromStorage(equipBtn.getAttribute('data-equip-uid'));
-      U.showToast(eqRes.message, eqRes.ok ? 'ok' : 'err');
+      S.equipFromStorage(equipBtn.getAttribute('data-equip-uid'));
       return true;
     }
 

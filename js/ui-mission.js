@@ -194,7 +194,7 @@
       if (ms.completedReady) {
         actionHtml = (
           lastShotHtml +
-          '<p class="section-subtitle notice-ok" style="margin-bottom:10px;">Tutti gli alieni sono stati eliminati! Premi il pulsante qui sotto per completare la missione, raccogliere i drop e tornare al riepilogo.</p>' +
+          '<p class="section-subtitle notice-ok" style="margin-bottom:10px;">Tutti gli alieni sono stati eliminati!</p>' +
           '<button type="button" class="btn btn-success btn-combat-big" id="btn-complete-mission">Completa Missione</button>'
         );
       } else if (ammoLeft > 0) {
@@ -304,7 +304,7 @@
       '</div>' +
       '<div class="grid-2">' +
         '<div class="panel panel-highlight">' +
-          '<div class="panel-title"><span>Parametri Operativi</span><span class="badge badge-ok">Pronto al Lancio</span></div>' +
+          '<div class="panel-title"><span>Parametri Operativi</span></div>' +
           '<div class="inv-item-list" style="margin-top:0;">' +
             '<div class="inv-item-row"><span>Alieni da abbattere</span><strong class="mono">' + U.formatAliensRange(m) + '</strong></div>' +
             '<div class="inv-item-row"><span>Danno base nemico</span><strong class="mono">' + S.formatNumber(m.enemyDamage) + ' / turno</strong></div>' +

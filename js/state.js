@@ -162,6 +162,7 @@
         lootColumns: 4
       },
       booksUnlocked: [],
+      booksOpened: [],
       storyFlags: {},
       lastMissionRecap: null,
       pendingLoot: null,

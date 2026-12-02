@@ -300,15 +300,18 @@
     // Estrazione drop (prepara bozza interattiva in pendingLoot)
     var rolledItems = [];
     var rolledEquips = [];
+    var rolledBooks = [];
     var table = missionCfg.dropTable || [];
-    var i, entry, roll;
+    var i, entry, roll, effDrop, chance, qty;
     for (i = 0; i < table.length; i += 1) {
       entry = table[i];
+      effDrop = typeof S.getEffectiveDropEntry === 'function' ? S.getEffectiveDropEntry(entry) : null;
+      chance = effDrop ? effDrop.effectiveChance : S.toInt(entry.chance, 0);
+      qty = effDrop ? effDrop.effectiveQty : Math.max(1, S.toInt(entry.qty, 1));
       roll = S.randomInt(1, 100);
-      if (roll > S.toInt(entry.chance, 0)) {
+      if (roll > chance) {
         continue;
       }
-      var qty = Math.max(1, S.toInt(entry.qty, 1));
       if (entry.kind === 'equip') {
         var eqModel = S.EQUIP_MODELS[entry.id];
         if (eqModel) {
@@ -323,6 +326,22 @@
             slot: eqModel.slot,
             icon: slotMeta && slotMeta.icon ? slotMeta.icon : '',
             maxDd: eqModel.maxDd,
+            weight: 0,
+            qty: 1
+          });
+        }
+      } else if (entry.kind === 'book') {
+        var bookDef = typeof S.getBook === 'function' ? S.getBook(entry.id) : null;
+        if (bookDef) {
+          rolledBooks.push({
+            kind: 'book',
+            id: bookDef.id,
+            title: bookDef.title,
+            chapter: bookDef.chapter,
+            name: bookDef.title + ' [Capitolo ' + bookDef.chapter + ']',
+            icon: '📖',
+            alreadyOwned: typeof S.hasBook === 'function' ? S.hasBook(bookDef.id) : false,
+            duplicateCredits: S.toInt(S.BOOK_DUPLICATE_CREDITS, 2000),
             weight: 0,
             qty: 1
           });
@@ -366,7 +385,7 @@
       S.state.globalScore.streak = 0;
     }
 
-    var draft = S.createPendingLootDraft(rolledItems, rolledEquips);
+    var draft = S.createPendingLootDraft(rolledItems, rolledEquips, rolledBooks);
     S.state.pendingLoot = draft;
 
     var recap = {

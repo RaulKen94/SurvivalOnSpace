@@ -27,6 +27,8 @@
     var titleHtml = '';
     if (e.kind === 'equip') {
       titleHtml = '<span class="equip-text-' + U.escapeHtml(e.slot) + '"><strong>' + U.escapeHtml(labelIcon + e.name) + '</strong></span> <span class="badge badge-cyan">' + U.escapeHtml(e.uid) + '</span>';
+    } else if (e.kind === 'book') {
+      titleHtml = '<strong>' + U.escapeHtml(labelIcon + e.name) + '</strong>';
     } else {
       titleHtml = '<strong>' + U.escapeHtml(labelIcon + e.name) + '</strong> <span class="item-qty">×' + S.formatNumber(e.qty) + '</span> · <span class="weight-text">' + S.formatNumber(totalW) + ' pt.</span>';
     }
@@ -38,6 +40,10 @@
     if (e.list === 2) {
       if (e.kind === 'equip') {
         subHtml = '<span class="loot-item-dest">→ ' + U.icon('modules', 'equip') + ' Equipaggiamento</span>';
+      } else if (e.kind === 'book') {
+        subHtml = e.alreadyOwned
+          ? '<span class="loot-item-dest val-credits">' + U.icon('stats', 'credits') + ' + ' + S.formatNumber(e.duplicateCredits || S.BOOK_DUPLICATE_CREDITS || 2000) + '</span>'
+          : '<span class="loot-item-dest">→ ' + U.icon('modules', 'library') + ' Biblioteca</span>';
       } else {
         var destLabel = e.dest === 'cargo' ? U.icon('modules', 'cargo') + ' Stiva' : U.icon('modules', 'backpack') + ' Zaino';
         subHtml = '<span class="loot-item-dest">→ ' + destLabel + '</span>';
@@ -160,10 +166,10 @@
     return (
       '<div class="loot-toolbar">' +
         '<div class="btn-row" style="gap:6px;">' +
-          '<span class="loot-toolbar-label">Vista:</span>' +
+          '<span class="loot-toolbar-label">Modalità:</span>' +
           '<button type="button" class="btn btn-sm ' + (cols === 3 ? 'btn-primary' : 'btn-ghost') + '" data-loot-view="3">3</button>' +
           '<button type="button" class="btn btn-sm ' + (cols === 4 ? 'btn-primary' : 'btn-ghost') + '" data-loot-view="4">4</button>' +
-          '<button type="button" class="btn btn-ghost btn-sm loot-star-btn' + (isFav ? ' active' : '') + '" id="btn-loot-fav-star" title="Imposta come vista preferita">' + (isFav ? '⭐' : '☆') + '</button>' +
+          '<button type="button" class="btn btn-ghost btn-sm loot-star-btn' + (isFav ? ' active' : '') + '" id="btn-loot-fav-star" title="Imposta come modalità preferita">' + (isFav ? '⭐' : '☆') + '</button>' +
         '</div>' +
         navHtml +
       '</div>' +
@@ -186,6 +192,13 @@
           '<div class="drop-row">' +
             '<div class="drop-row-left"><span class="equip-text-' + U.escapeHtml(d.slot) + '"><strong>' + U.escapeHtml(dIcon + d.name) + '</strong></span> <span class="badge badge-cyan">' + U.escapeHtml(d.uid) + ' · ' + S.formatNumber(d.maxDd) + ' Dd</span></div>' +
             '<div class="drop-row-right"><span class="badge badge-ok">' + U.escapeHtml(d.destination) + '</span></div>' +
+          '</div>'
+        );
+      } else if (d.kind === 'book') {
+        dropsHtml += (
+          '<div class="drop-row">' +
+            '<div class="drop-row-left"><strong>' + U.escapeHtml((U.icon('items', 'book') || '📖') + ' ' + d.name) + '</strong></div>' +
+            '<div class="drop-row-right"><span class="badge badge-cyan">' + U.escapeHtml(d.destination) + '</span></div>' +
           '</div>'
         );
       } else {
@@ -276,8 +289,8 @@
     var splitBtn = e.target.closest('[data-loot-split]');
     if (splitBtn) {
       var splitRes = S.splitLootEntry(splitBtn.getAttribute('data-loot-split'));
-      if (!splitRes.ok) {
-        U.showToast(splitRes.message, 'err');
+      if (!splitRes.ok && typeof U.triggerSoftDeny === 'function') {
+        U.triggerSoftDeny(splitBtn.closest('.loot-item-row') || splitBtn);
       }
       return true;
     }
@@ -285,8 +298,8 @@
     var toggleDestRow = e.target.closest('[data-loot-toggle-dest]');
     if (toggleDestRow) {
       var tdRes = S.toggleLootDropDestination(toggleDestRow.getAttribute('data-loot-toggle-dest'));
-      if (!tdRes.ok) {
-        U.showToast(tdRes.message, 'err');
+      if (!tdRes.ok && typeof U.triggerSoftDeny === 'function') {
+        U.triggerSoftDeny(toggleDestRow);
       }
       return true;
     }
@@ -294,8 +307,8 @@
     var restoreRow = e.target.closest('[data-loot-restore]');
     if (restoreRow) {
       var restRes = S.restoreGroundEntry(restoreRow.getAttribute('data-loot-restore'));
-      if (!restRes.ok) {
-        U.showToast(restRes.message, 'err');
+      if (!restRes.ok && typeof U.triggerSoftDeny === 'function') {
+        U.triggerSoftDeny(restoreRow);
       }
       return true;
     }
@@ -312,8 +325,7 @@
     }
 
     if (e.target.closest('#btn-loot-fav-star')) {
-      var favRes = S.setLootColumnsPreference(S.uiState.lootViewCols);
-      U.showToast(favRes.message, favRes.ok ? 'ok' : 'err');
+      S.setLootColumnsPreference(S.uiState.lootViewCols);
       return true;
     }
 
@@ -404,8 +416,8 @@
     }
     e.preventDefault();
     var res = S.moveLootEntry(entryId, targetList, 1);
-    if (!res.ok) {
-      U.showToast(res.message, 'err');
+    if (!res.ok && typeof U.triggerSoftDeny === 'function') {
+      U.triggerSoftDeny(document.querySelector('#modal-body [data-loot-entry="' + entryId + '"]') || colEl);
     }
   }
 

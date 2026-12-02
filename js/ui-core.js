@@ -12,6 +12,7 @@
     lootViewCols: 4,
     lootCarouselStart: 0,
     draggingLootEntryId: null,
+    bookModal: null,
     lastHudVitals: null,
     vitalFloatSeq: 0,
     importFeedback: { text: '', ok: true },
@@ -90,6 +91,7 @@
     S.uiState.activeModalKind = null;
     S.uiState.transferPicker = null;
     S.uiState.draggingLootEntryId = null;
+    S.uiState.bookModal = null;
     if (cardEl) {
       cardEl.classList.remove('modal-wide', 'modal-xl', 'modal-full');
     }
@@ -99,6 +101,20 @@
     if (wasRecapWithPending && typeof S.commitPendingLoot === 'function') {
       S.commitPendingLoot();
     }
+  }
+
+  function triggerSoftDeny(el) {
+    if (!el || !el.classList) {
+      return;
+    }
+    el.classList.remove('ui-deny-soft');
+    void el.offsetWidth;
+    el.classList.add('ui-deny-soft');
+    setTimeout(function () {
+      if (el && el.classList) {
+        el.classList.remove('ui-deny-soft');
+      }
+    }, 380);
   }
 
   function icon(group, key) {
@@ -209,9 +225,14 @@
       return '<p class="section-subtitle">Tabella drop per questa difficoltà in arrivo nello Step 4.</p>';
     }
     var html = '<div class="drop-list drop-list-scroll">';
-    var i, entry, name, metaHtml, weightHtml, eqIcon, itemIcon;
+    var i, entry, name, metaHtml, weightHtml, eqIcon, itemIcon, effDrop, effChance, effQty, isBoosted;
     for (i = 0; i < mission.dropTable.length; i += 1) {
       entry = mission.dropTable[i];
+      effDrop = typeof S.getEffectiveDropEntry === 'function' ? S.getEffectiveDropEntry(entry) : null;
+      effChance = effDrop ? effDrop.effectiveChance : S.toInt(entry.chance, 0);
+      effQty = effDrop ? effDrop.effectiveQty : Math.max(1, S.toInt(entry.qty, 1));
+      isBoosted = Boolean(effDrop && effDrop.modified);
+
       if (entry.kind === 'equip') {
         var eqModel = S.EQUIP_MODELS[entry.id];
         var eqSlot = eqModel ? S.EQUIP_SLOTS[eqModel.slot] : null;
@@ -221,19 +242,24 @@
           '<span class="equip-text-' + (eqSlot ? eqSlot.id : 'suit') + '"><strong>' + escapeHtml(eqIcon + name) + '</strong></span>' +
           '<span class="badge badge-cyan">Equip (' + (eqModel ? eqModel.maxDd : 0) + ' Dd)</span>';
         weightHtml = '<span class="badge badge-step">Slot</span>';
+      } else if (entry.kind === 'book') {
+        var bookDef = typeof S.getBook === 'function' ? S.getBook(entry.id) : null;
+        name = bookDef ? (bookDef.title + ' [Capitolo ' + bookDef.chapter + ']') : entry.id;
+        metaHtml = '<span><strong>' + escapeHtml((icon('items', 'book') || '📖') + ' ' + name) + '</strong></span>';
+        weightHtml = '<span class="badge badge-step">Libro</span>';
       } else {
         var itemDef = S.ITEMS[entry.id];
         itemIcon = itemDef && itemDef.icon ? itemDef.icon + ' ' : '';
         name = itemDef ? itemDef.name : entry.id;
-        metaHtml = '<span><strong>' + escapeHtml(itemIcon + name) + '</strong></span>';
-        weightHtml = '<span class="weight-text">' + (itemDef ? S.formatNumber(itemDef.weight) : 0) + ' pt.</span>';
+        metaHtml = '<span><strong>' + escapeHtml(itemIcon + name) + '</strong>' + (effQty > 1 ? ' <span class="item-qty">×' + S.formatNumber(effQty) + '</span>' : '') + '</span>';
+        weightHtml = '<span class="weight-text">' + (itemDef ? S.formatNumber(itemDef.weight * effQty) : 0) + ' pt.</span>';
       }
       html += (
         '<div class="drop-row">' +
           '<div class="drop-row-left">' + metaHtml + '</div>' +
           '<div class="drop-row-right">' +
             weightHtml +
-            '<span class="drop-chance">' + S.formatNumber(entry.chance) + '%</span>' +
+            '<span class="drop-chance' + (isBoosted ? ' drop-chance-boosted' : '') + '">' + S.formatNumber(effChance) + '%</span>' +
           '</div>' +
         '</div>'
       );
@@ -544,12 +570,16 @@
     openModal('Conferma Vendita Equipaggiamento', html);
   }
 
-  function handleUseItemClick(source, itemId) {
+  function handleUseItemClick(source, itemId, triggerEl) {
     var res = S.useItem(source, itemId);
     if (res.ok) {
-      showToast(res.message, 'ok');
+      if (itemId !== 'caricatore') {
+        showToast(res.message, 'ok');
+      }
     } else if (res.needsTarget) {
       openRepairTargetModal(res);
+    } else if (itemId === 'caricatore') {
+      triggerSoftDeny(triggerEl);
     } else {
       showToast(res.message, 'err');
     }
@@ -633,6 +663,7 @@
   U.escapeHtml = escapeHtml;
   U.percentInt = percentInt;
   U.showToast = showToast;
+  U.triggerSoftDeny = triggerSoftDeny;
   U.applyModalSizeClasses = applyModalSizeClasses;
   U.openModal = openModal;
   U.closeModal = closeModal;

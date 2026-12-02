@@ -194,8 +194,7 @@
     var lootPrefBtn = e.target.closest('[data-set-loot-cols]');
     if (lootPrefBtn) {
       var colsPref = S.toInt(lootPrefBtn.getAttribute('data-set-loot-cols'), 4);
-      var prefRes = S.setLootColumnsPreference(colsPref);
-      U.showToast(prefRes.message, prefRes.ok ? 'ok' : 'err');
+      S.setLootColumnsPreference(colsPref);
       return true;
     }
 

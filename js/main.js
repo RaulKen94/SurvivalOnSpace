@@ -35,11 +35,17 @@
     if (U.handleShipClick(e)) {
       return;
     }
+    if (typeof U.handleBookClick === 'function' && U.handleBookClick(e)) {
+      return;
+    }
     U.handleOptionsClick(e);
   }
 
   function handleModalBodyClick(e) {
     if (U.handleInventoryAreaClick(e)) {
+      return;
+    }
+    if (typeof U.handleBookClick === 'function' && U.handleBookClick(e)) {
       return;
     }
     if (U.handleLootModalClick(e)) {

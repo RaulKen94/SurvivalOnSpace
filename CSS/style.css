@@ -816,6 +816,11 @@ body {
   color: var(--bg-hud);
 }
 
+.drop-chance-boosted {
+  color: #059669;
+  font-weight: 800;
+}
+
 /* Equipaggiamenti & Colori dedicati */
 .equip-card {
   border-radius: 8px;
@@ -1788,6 +1793,120 @@ body {
   border-color: #fca5a5;
   background: #7f1d1d;
   color: #ffffff;
+}
+
+/* Animazione soffice unificata per azioni non ammesse (al posto dei toast) */
+.ui-deny-soft {
+  animation: uiSoftDeny 340ms ease both;
+}
+
+@keyframes uiSoftDeny {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-3px);
+    box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.55);
+  }
+  65% {
+    transform: translateX(3px);
+    box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.35);
+  }
+}
+
+/* Biblioteca di bordo & Lettore Libri */
+.book-page-box {
+  background: var(--cream);
+  color: var(--text-dark);
+  border: 1px solid var(--cream-border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.book-page-header {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-dark-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.book-page-text {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--text-dark);
+}
+
+.book-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.book-pager-status {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text-light-soft);
+}
+
+.book-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-light);
+}
+
+.book-meta-card {
+  background: var(--cream);
+  color: var(--text-dark);
+  border: 1px solid var(--cream-border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.book-meta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.book-meta-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-dark-muted);
+}
+
+.book-meta-text {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.book-meta-spacer {
+  height: 10px;
+}
+
+.book-meta-pages {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--bg-hud-deep);
 }
 
 /* Responsive Mobile & Tablet */

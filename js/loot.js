@@ -19,6 +19,10 @@
         destText = 'Lasciato a terra';
       } else if (e.kind === 'equip') {
         destText = '👤 Equipaggiamento';
+      } else if (e.kind === 'book') {
+        destText = e.alreadyOwned
+          ? ('💳 + ' + S.formatNumber(e.duplicateCredits || S.BOOK_DUPLICATE_CREDITS || 2000))
+          : '📚 Biblioteca';
       } else if (e.dest === 'cargo') {
         destText = 'Stiva';
       } else {
@@ -29,6 +33,10 @@
         id: e.id,
         uid: e.uid,
         name: e.name,
+        title: e.title,
+        chapter: e.chapter,
+        alreadyOwned: e.alreadyOwned,
+        duplicateCredits: e.duplicateCredits,
         slot: e.slot,
         maxDd: e.maxDd,
         weight: e.weight,
@@ -39,7 +47,7 @@
     return summary;
   }
 
-  function createPendingLootDraft(rolledItems, rolledEquips) {
+  function createPendingLootDraft(rolledItems, rolledEquips, rolledBooks) {
     var startBpWeight = S.getBackpackTotalWeight();
     var ammoWeight = S.getBackpackAmmoWeight();
     var bpMax = S.state.backpack.maxWeight;
@@ -187,6 +195,28 @@
       });
     }
 
+    var bkList = rolledBooks || [];
+    var bk;
+    for (i = 0; i < bkList.length; i += 1) {
+      bk = bkList[i];
+      entries.push({
+        entryId: 'L-' + (nextId++),
+        kind: 'book',
+        id: bk.id,
+        title: bk.title,
+        chapter: bk.chapter,
+        name: bk.name,
+        icon: bk.icon || '📖',
+        alreadyOwned: Boolean(bk.alreadyOwned),
+        duplicateCredits: S.toInt(bk.duplicateCredits, S.BOOK_DUPLICATE_CREDITS || 2000),
+        weight: 0,
+        qty: 1,
+        origin: 'drop',
+        list: 2,
+        dest: 'book'
+      });
+    }
+
     return {
       startBpWeight: startBpWeight,
       ammoWeight: ammoWeight,
@@ -320,6 +350,10 @@
       kind: sourceEntry.kind,
       id: sourceEntry.id,
       uid: sourceEntry.uid,
+      title: sourceEntry.title,
+      chapter: sourceEntry.chapter,
+      alreadyOwned: sourceEntry.alreadyOwned,
+      duplicateCredits: sourceEntry.duplicateCredits,
       name: sourceEntry.name,
       slot: sourceEntry.slot,
       icon: sourceEntry.icon,
@@ -352,6 +386,8 @@
     if (target === 2) {
       if (e.kind === 'equip') {
         newDest = 'equip';
+      } else if (e.kind === 'book') {
+        newDest = 'book';
       } else if (stats.bpFree >= neededWeight) {
         newDest = 'backpack';
       } else if (stats.cargoFree >= neededWeight) {
@@ -472,6 +508,16 @@
             if (inst) {
               S.state.equipment.storage.push(inst);
             }
+          }
+        }
+      } else if (e.kind === 'book') {
+        if (e.list === 2) {
+          if (typeof S.hasBook === 'function' && S.hasBook(e.id)) {
+            var dupCr = Math.max(0, S.toInt(e.duplicateCredits, S.BOOK_DUPLICATE_CREDITS || 2000));
+            S.state.player.credits += dupCr;
+            S.state.stats.creditsEarned += dupCr;
+          } else if (typeof S.unlockBook === 'function') {
+            S.unlockBook(e.id);
           }
         }
       } else if (e.kind === 'item' && e.qty > 0) {

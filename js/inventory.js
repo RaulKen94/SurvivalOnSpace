@@ -168,28 +168,37 @@
       return { ok: false, message: 'Capsula Rifornimenti in ricarica (' + S.formatDuration(rem) + ').' };
     }
     var cfg = S.SUPPLY_CAPSULE_CONFIG;
-    if (getBackpackFreeWeight() < cfg.minFreeWeightRequired && getCargoFreeWeight() < cfg.minFreeWeightRequired) {
-      return {
-        ok: false,
-        message: 'Libera almeno ' + cfg.minFreeWeightRequired + ' pt. nello Zaino o nella Stiva prima di aprire la capsula.'
-      };
-    }
-
     var ammo = S.randomInt(cfg.ammoMin, cfg.ammoMax);
     var itemId = pickSupplyBonusItem();
     var itemDef = S.ITEMS[itemId];
-    var destLabel = 'Stiva';
+    var hasScrap = false;
+    var itemAdded = false;
+    var itemDest = null;
 
-    S.state.cargo.ammo += ammo;
-
+    // Ordine: prima l'oggetto consumabile (Zaino -> Stiva), poi le munizioni (Zaino -> Stiva)
     if (itemDef) {
       if (getBackpackFreeWeight() >= itemDef.weight) {
         S.addItemToMap(S.state.backpack.items, itemId, 1);
-        destLabel = 'Zaino';
+        itemAdded = true;
+        itemDest = 'Zaino';
       } else if (getCargoFreeWeight() >= itemDef.weight) {
         S.addItemToMap(S.state.cargo.items, itemId, 1);
-        destLabel = 'Stiva';
+        itemAdded = true;
+        itemDest = 'Stiva';
+      } else {
+        hasScrap = true;
       }
+    }
+
+    var bpAmmoFit = S.AMMO_WEIGHT > 0
+      ? Math.min(ammo, Math.floor(getBackpackFreeWeight() / S.AMMO_WEIGHT))
+      : ammo;
+    if (bpAmmoFit > 0) {
+      S.state.backpack.ammo += bpAmmoFit;
+    }
+    var cargoAmmoAdd = ammo - bpAmmoFit;
+    if (cargoAmmoAdd > 0) {
+      S.state.cargo.ammo += cargoAmmoAdd;
     }
 
     S.state.cooldowns.supplyReadyAt = Date.now() + S.COOLDOWN_TARGETS.supply * 1000;
@@ -199,10 +208,13 @@
     return {
       ok: true,
       ammo: ammo,
-      itemId: itemId,
+      bpAmmoAdded: bpAmmoFit,
+      cargoAmmoAdded: cargoAmmoAdd,
+      itemId: itemAdded ? itemId : null,
       itemName: itemDef ? itemDef.name : itemId,
-      destination: destLabel,
-      message: 'Capsula ricevuta: +' + ammo + ' Munizioni (in Stiva) e 1× ' + (itemDef ? itemDef.name : itemId) + ' (in ' + destLabel + ').'
+      itemDestination: itemDest,
+      hasScrap: hasScrap,
+      message: hasScrap ? 'Rilevati scarti.' : ''
     };
   }
 
@@ -426,6 +438,24 @@
         S.removeItemFromMap(srcMap, itemId, 1);
         S.state.cargo.ammo += ammoAdd;
         msg = 'Aggiunte +' + ammoAdd + ' Munizioni nella Stiva.';
+      }
+    } else if (eff.type === 'add_ammo_range') {
+      var minAmmo = Math.max(0, S.toInt(eff.min, 15));
+      var maxAmmo = Math.max(minAmmo, S.toInt(eff.max, 25));
+      if (source === 'backpack') {
+        var worstWeight = getBackpackTotalWeight() - def.weight + maxAmmo * S.AMMO_WEIGHT;
+        if (worstWeight > S.state.backpack.maxWeight) {
+          return { ok: false, message: 'Peso dello Zaino insufficiente per aprire il caricatore.' };
+        }
+        var rolledBp = S.randomInt(minAmmo, maxAmmo);
+        S.removeItemFromMap(srcMap, itemId, 1);
+        S.state.backpack.ammo += rolledBp;
+        msg = 'Caricato +' + rolledBp + ' Munizioni nello Zaino.';
+      } else {
+        var rolledCargo = S.randomInt(minAmmo, maxAmmo);
+        S.removeItemFromMap(srcMap, itemId, 1);
+        S.state.cargo.ammo += rolledCargo;
+        msg = 'Aggiunte +' + rolledCargo + ' Munizioni nella Stiva.';
       }
     } else if (eff.type === 'rename_token') {
       return { ok: false, message: 'Usa il Chip Cambio Identità nella scheda Opzioni.' };
