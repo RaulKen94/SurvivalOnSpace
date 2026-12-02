@@ -205,7 +205,7 @@
       } else {
         actionHtml = (
           lastShotHtml +
-          '<p class="section-subtitle notice-danger" style="margin-bottom:10px;"><strong>' + U.icon('stats', 'ammo') + ' Munizioni esaurite!</strong> Usa un Caricatore Standard nello Zaino oppure tenta la fuga d\'emergenza (tiro 1d20, serve almeno 18; in caso di successo perdi il 30% dell\'EXP attuale, altrimenti subisci il contrattacco).</p>' +
+          '<p class="section-subtitle notice-danger" style="margin-bottom:10px;"><strong>' + U.icon('stats', 'ammo') + ' Munizioni esaurite!</strong> Usa un Caricatore nello Zaino oppure tenta la fuga d\'emergenza (tiro 1d20, serve almeno 18; in caso di successo perdi il 30% dell\'EXP attuale, altrimenti subisci il contrattacco).</p>' +
           '<button type="button" class="btn btn-danger btn-combat-big" id="btn-escape-mission">FUGGI (Tira 1d20 — serve ≥ 18)</button>'
         );
       }
@@ -255,7 +255,7 @@
         '</div>' +
         '<div class="panel">' +
           '<div class="panel-title"><span>Probabilità Drop Missione</span></div>' +
-          U.renderDropPreviewList(mCfg) +
+          U.renderDropPreviewList(mCfg, planet.id) +
         '</div>'
       );
       return;
@@ -324,7 +324,7 @@
         '</div>' +
         '<div class="panel">' +
           '<div class="panel-title"><span>Probabilità Drop Missione</span></div>' +
-          U.renderDropPreviewList(m) +
+          U.renderDropPreviewList(m, planet.id) +
         '</div>' +
       '</div>' +
       '<div class="panel">' +
@@ -382,6 +382,16 @@
         wide: true,
         kind: 'backpack_cargo'
       });
+      return true;
+    }
+
+    var unlockDropBtn = e.target.closest('[data-unlock-drop]');
+    if (unlockDropBtn) {
+      var uParts = unlockDropBtn.getAttribute('data-unlock-drop').split('|');
+      var unlockRes = S.unlockMissionDrop(uParts[0], S.toInt(uParts[1], 0), S.toInt(uParts[2], -1));
+      if (!unlockRes.ok && typeof U.triggerSoftDeny === 'function') {
+        U.triggerSoftDeny(unlockDropBtn);
+      }
       return true;
     }
 

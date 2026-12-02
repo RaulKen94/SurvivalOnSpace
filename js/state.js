@@ -116,6 +116,7 @@
         shield: lv1.maxShield,
         credits: 100,
         liquids: 0,
+        clues: 0,
         planetId: 'earth'
       },
       ui: {
@@ -163,6 +164,7 @@
       },
       booksUnlocked: [],
       booksOpened: [],
+      discoveredDrops: {},
       storyFlags: {},
       lastMissionRecap: null,
       pendingLoot: null,
@@ -177,6 +179,7 @@
         suppliesClaimed: 0,
         creditsEarned: 0,
         liquidsEarned: 0,
+        cluesEarned: 0,
         missionsWon: {
           1: 0,
           2: 0,
@@ -329,6 +332,72 @@
     return { ok: true };
   }
 
+  function getDropSlotKey(planetId, difficulty, entry) {
+    var kind = entry && entry.kind ? entry.kind : 'item';
+    var id = entry && entry.id ? entry.id : '';
+    return String(planetId) + ':' + toInt(difficulty, 0) + ':' + String(kind) + ':' + String(id);
+  }
+
+  function isDropDiscovered(planetId, difficulty, entry) {
+    if (!entry) {
+      return false;
+    }
+    if (toInt(entry.clueCost, 0) <= 0) {
+      return true;
+    }
+    var key = getDropSlotKey(planetId, difficulty, entry);
+    return Boolean(S.state.discoveredDrops && S.state.discoveredDrops[key]);
+  }
+
+  function areAllMissionItemDropsDiscovered(planetId, difficulty) {
+    var planet = getPlanet(planetId);
+    var mission = planet.missions ? planet.missions[String(difficulty)] || planet.missions[difficulty] : null;
+    if (!mission || !Array.isArray(mission.dropTable)) {
+      return true;
+    }
+    var i, entry;
+    for (i = 0; i < mission.dropTable.length; i += 1) {
+      entry = mission.dropTable[i];
+      if (entry && entry.kind === 'item' && toInt(entry.clueCost, 0) > 0) {
+        if (!isDropDiscovered(planetId, difficulty, entry)) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  function unlockMissionDrop(planetId, difficulty, entryIndex) {
+    if (S.state.mission.active) {
+      return { ok: false, message: 'Non puoi sbloccare indizi durante una missione.' };
+    }
+    var planet = getPlanet(planetId);
+    var diff = toInt(difficulty, 0);
+    var mission = planet.missions ? planet.missions[String(diff)] || planet.missions[diff] : null;
+    var idx = toInt(entryIndex, -1);
+    var entry = mission && Array.isArray(mission.dropTable) ? mission.dropTable[idx] : null;
+    if (!entry) {
+      return { ok: false, message: 'Voce non valida.' };
+    }
+    var cost = Math.max(0, toInt(entry.clueCost, 0));
+    if (cost <= 0 || isDropDiscovered(planetId, diff, entry)) {
+      return { ok: false, message: 'Già scoperto.' };
+    }
+    if (entry.requiresAllItems && !areAllMissionItemDropsDiscovered(planetId, diff)) {
+      return { ok: false, message: 'Sbloccare prima tutti gli oggetti.' };
+    }
+    if (S.state.player.clues < cost) {
+      return { ok: false, message: 'Punti Indizio insufficienti.' };
+    }
+    S.state.player.clues -= cost;
+    if (!S.state.discoveredDrops) {
+      S.state.discoveredDrops = {};
+    }
+    S.state.discoveredDrops[getDropSlotKey(planetId, diff, entry)] = true;
+    notifyUI();
+    return { ok: true };
+  }
+
   function setLootColumnsPreference(cols) {
     var n = toInt(cols, 4);
     if (n !== 3 && n !== 4) {
@@ -374,6 +443,10 @@
   S.setActiveTab = setActiveTab;
   S.selectMission = selectMission;
   S.cancelSelectedMission = cancelSelectedMission;
+  S.getDropSlotKey = getDropSlotKey;
+  S.isDropDiscovered = isDropDiscovered;
+  S.areAllMissionItemDropsDiscovered = areAllMissionItemDropsDiscovered;
+  S.unlockMissionDrop = unlockMissionDrop;
   S.setLootColumnsPreference = setLootColumnsPreference;
   S.onStateChange = onStateChange;
   S.notifyUI = notifyUI;

@@ -147,12 +147,15 @@
       return fallbackMap ? Object.assign({}, fallbackMap) : {};
     }
     var clean = {};
-    var key, qty;
+    var key, targetKey, qty;
     for (key in rawMap) {
-      if (Object.prototype.hasOwnProperty.call(rawMap, key) && S.ITEMS[key]) {
-        qty = S.toInt(rawMap[key], 0);
-        if (qty > 0) {
-          clean[key] = qty;
+      if (Object.prototype.hasOwnProperty.call(rawMap, key)) {
+        targetKey = key === 'caricatore_std' ? 'caricatore' : key;
+        if (S.ITEMS[targetKey]) {
+          qty = S.toInt(rawMap[key], 0);
+          if (qty > 0) {
+            clean[targetKey] = Math.max(0, S.toInt(clean[targetKey], 0)) + qty;
+          }
         }
       }
     }
@@ -179,6 +182,7 @@
       base.player.shield = S.clampInt(raw.player.shield, 0, lvData.maxShield, lvData.maxShield);
       base.player.credits = Math.max(0, S.toInt(raw.player.credits, base.player.credits));
       base.player.liquids = Math.max(0, S.toInt(raw.player.liquids, base.player.liquids));
+      base.player.clues = Math.max(0, S.toInt(raw.player.clues, 0));
       base.player.planetId = S.PLANETS[raw.player.planetId] ? raw.player.planetId : 'earth';
     }
 
@@ -285,6 +289,14 @@
         }
       }
     }
+    if (raw.discoveredDrops && typeof raw.discoveredDrops === 'object' && !Array.isArray(raw.discoveredDrops)) {
+      var dropKey;
+      for (dropKey in raw.discoveredDrops) {
+        if (Object.prototype.hasOwnProperty.call(raw.discoveredDrops, dropKey) && raw.discoveredDrops[dropKey]) {
+          base.discoveredDrops[dropKey] = true;
+        }
+      }
+    }
     if (raw.storyFlags && typeof raw.storyFlags === 'object' && !Array.isArray(raw.storyFlags)) {
       var flagKey;
       for (flagKey in raw.storyFlags) {
@@ -307,7 +319,8 @@
         'regenUsed',
         'suppliesClaimed',
         'creditsEarned',
-        'liquidsEarned'
+        'liquidsEarned',
+        'cluesEarned'
       ];
       var fIdx, field;
       for (fIdx = 0; fIdx < statFields.length; fIdx += 1) {
@@ -345,6 +358,7 @@
       preferences: stateObj.preferences,
       booksUnlocked: stateObj.booksUnlocked,
       booksOpened: stateObj.booksOpened,
+      discoveredDrops: stateObj.discoveredDrops,
       storyFlags: stateObj.storyFlags,
       lastMissionRecap: stateObj.lastMissionRecap,
       stats: stateObj.stats

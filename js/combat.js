@@ -297,6 +297,12 @@
     S.state.stats.creditsEarned += creditsEarned;
     S.state.stats.missionsWon[diff] = S.toInt(S.state.stats.missionsWon[diff], 0) + 1;
 
+    var cluesMin = Math.max(0, S.toInt(missionCfg.cluesMin, 0));
+    var cluesMax = Math.max(cluesMin, S.toInt(missionCfg.cluesMax, cluesMin));
+    var cluesEarned = cluesMax > 0 ? S.randomInt(cluesMin, cluesMax) : 0;
+    S.state.player.clues = Math.max(0, S.toInt(S.state.player.clues, 0) + cluesEarned);
+    S.state.stats.cluesEarned = S.toInt(S.state.stats.cluesEarned, 0) + cluesEarned;
+
     // Estrazione drop (prepara bozza interattiva in pendingLoot)
     var rolledItems = [];
     var rolledEquips = [];
@@ -305,6 +311,9 @@
     var i, entry, roll, effDrop, chance, qty;
     for (i = 0; i < table.length; i += 1) {
       entry = table[i];
+      if (typeof S.isDropDiscovered === 'function' && !S.isDropDiscovered(planet.id, diff, entry)) {
+        continue;
+      }
       effDrop = typeof S.getEffectiveDropEntry === 'function' ? S.getEffectiveDropEntry(entry) : null;
       chance = effDrop ? effDrop.effectiveChance : S.toInt(entry.chance, 0);
       qty = effDrop ? effDrop.effectiveQty : Math.max(1, S.toInt(entry.qty, 1));
@@ -400,6 +409,7 @@
       levelsGained: S.state.mission.levelsGained,
       damageTaken: S.state.mission.damageTaken,
       creditsEarned: creditsEarned,
+      cluesEarned: cluesEarned,
       interactiveLoot: true,
       drops: S.buildDropsSummaryFromDraft(draft),
       globalScore: {

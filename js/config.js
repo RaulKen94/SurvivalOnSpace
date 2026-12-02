@@ -61,6 +61,7 @@
       credits: '💳',
       liquids: '⚗️',
       ammo: '🔋',
+      clues: '🔍',
       planet: '🌍'
     },
     equip: {
@@ -73,7 +74,6 @@
       snack_70g: '🍪',
       medikit: '💊',
       fluido_energizzante: '⚡',
-      caricatore_std: '📦',
       caricatore: '📦',
       chip_identita: '🪪',
       repair_specific: '🔧',
@@ -253,9 +253,9 @@
       icon: '🍪',
       name: 'Snack 70g',
       category: 'consumable',
-      weight: 5,
-      description: 'Ripristina 5 punti Vita.',
-      effect: { type: 'heal_flat', value: 5 }
+      weight: 3,
+      description: 'Ripristina da 4 a 6 punti Vita.',
+      effect: { type: 'heal_range', min: 4, max: 6 }
     },
     medikit: {
       id: 'medikit',
@@ -271,18 +271,9 @@
       icon: '⚡',
       name: 'Fluido Energizzante',
       category: 'consumable',
-      weight: 10,
-      description: 'Ripristina 10 punti Scudo.',
-      effect: { type: 'shield_flat', value: 10 }
-    },
-    caricatore_std: {
-      id: 'caricatore_std',
-      icon: '📦',
-      name: 'Caricatore Standard (x30)',
-      category: 'ammo',
-      weight: 30,
-      description: 'Fornisce 30 Munizioni Standard pronte all\'uso.',
-      effect: { type: 'add_ammo', value: 30 }
+      weight: 4,
+      description: 'Ripristina da 7 a 12 punti Scudo.',
+      effect: { type: 'shield_range', min: 7, max: 12 }
     },
     caricatore: {
       id: 'caricatore',
@@ -393,19 +384,20 @@
           aliensMax: 12,
           enemyDamage: 2,
           creditsReward: 35,
+          cluesMin: 5,
+          cluesMax: 15,
           globalScoreReward: { liquids: 1, credits: 100 },
           features: [],
           dropTable: [
             { kind: 'item', id: 'snack_70g', chance: 60, qty: 1 },
-            { kind: 'item', id: 'caricatore', chance: 50, qty: 1 },
-            { kind: 'item', id: 'fluido_energizzante', chance: 35, qty: 1 },
-            { kind: 'item', id: 'caricatore_std', chance: 25, qty: 1 },
-            { kind: 'item', id: 'medikit', chance: 10, qty: 1 },
-            { kind: 'item', id: 'rep_suit_c', chance: 15, qty: 1 },
-            { kind: 'item', id: 'rep_helmet_c', chance: 10, qty: 1 },
-            { kind: 'item', id: 'rep_boots_c', chance: 10, qty: 1 },
-            { kind: 'item', id: 'rep_rifle_c', chance: 10, qty: 1 },
-            { kind: 'equip', id: 'suit_advanced', chance: 1, qty: 1 },
+            { kind: 'item', id: 'caricatore', chance: 40, qty: 1 },
+            { kind: 'item', id: 'fluido_energizzante', chance: 25, qty: 1 },
+            { kind: 'item', id: 'medikit', chance: 10, qty: 1, clueCost: 20 },
+            { kind: 'item', id: 'rep_suit_c', chance: 15, qty: 1, clueCost: 15 },
+            { kind: 'item', id: 'rep_helmet_c', chance: 10, qty: 1, clueCost: 20 },
+            { kind: 'item', id: 'rep_boots_c', chance: 10, qty: 1, clueCost: 20 },
+            { kind: 'item', id: 'rep_rifle_c', chance: 10, qty: 1, clueCost: 20 },
+            { kind: 'equip', id: 'suit_advanced', chance: 1, qty: 1, clueCost: 50, requiresAllItems: true },
             { kind: 'book', id: 'segreti_degli_snack_1', chance: 1, qty: 1 }
           ]
         },
@@ -418,10 +410,12 @@
           aliensMax: 25,
           enemyDamage: 3,
           creditsReward: 75,
+          cluesMin: 10,
+          cluesMax: 20,
           globalScoreReward: { liquids: 2, credits: 250 },
           features: ['weather'],
           dropTable: [
-            { kind: 'item', id: 'caricatore', chance: 50, qty: 1 }
+            { kind: 'item', id: 'caricatore', chance: 40, qty: 1 }
           ]
         },
         3: {
@@ -433,6 +427,8 @@
           aliensMax: 70,
           enemyDamage: 5,
           creditsReward: 160,
+          cluesMin: 20,
+          cluesMax: 50,
           globalScoreReward: { liquids: 4, credits: 600 },
           features: ['weather', 'mutants'],
           dropTable: []
@@ -446,6 +442,8 @@
           aliensMax: 180,
           enemyDamage: 8,
           creditsReward: 400,
+          cluesMin: 50,
+          cluesMax: 120,
           globalScoreReward: { liquids: 10, credits: 1500 },
           features: ['weather', 'mutants', 'boss'],
           dropTable: []

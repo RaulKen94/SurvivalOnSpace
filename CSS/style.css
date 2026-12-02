@@ -201,6 +201,7 @@ body {
 .val-credits { color: #fde047; }
 .val-liquids { color: #f0abfc; }
 .val-ammo { color: #ffffff; }
+.val-clues { color: #7dd3fc; }
 
 .mission-option .val-credits,
 .drop-row .val-credits,
@@ -224,6 +225,14 @@ body {
 .module-card .val-ammo,
 .stat-row .val-ammo {
   color: var(--text-dark);
+}
+
+.mission-option .val-clues,
+.drop-row .val-clues,
+.inv-item-row .val-clues,
+.module-card .val-clues,
+.stat-row .val-clues {
+  color: #0369a1;
 }
 
 .hud-bars-grid {
@@ -819,6 +828,29 @@ body {
 .drop-chance-boosted {
   color: #059669;
   font-weight: 800;
+}
+
+.drop-row-hidden {
+  justify-content: center;
+  gap: 10px;
+  background: var(--cream-alt);
+  border-style: dashed;
+  border-color: #bfa97e;
+}
+
+.drop-clue-cost {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.86rem;
+  color: var(--bg-hud-deep);
+  white-space: nowrap;
+}
+
+.drop-locked-msg {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-dark-muted);
+  text-align: center;
 }
 
 /* Equipaggiamenti & Colori dedicati */

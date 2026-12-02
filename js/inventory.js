@@ -424,6 +424,28 @@
       S.state.player.shield = Math.min(lv.maxShield, S.state.player.shield + S.toInt(eff.value, 0));
       S.removeItemFromMap(srcMap, itemId, 1);
       msg = def.name + ': +' + (S.state.player.shield - beforeShield) + ' Scudo.';
+    } else if (eff.type === 'heal_range') {
+      if (S.state.player.hp >= lv.maxHp) {
+        return { ok: false, message: 'La Vita è già al massimo.' };
+      }
+      var minHeal = Math.max(1, S.toInt(eff.min, 1));
+      var maxHeal = Math.max(minHeal, S.toInt(eff.max, minHeal));
+      var rollHeal = S.randomInt(minHeal, maxHeal);
+      var prevRangeHp = S.state.player.hp;
+      S.state.player.hp = Math.min(lv.maxHp, S.state.player.hp + rollHeal);
+      S.removeItemFromMap(srcMap, itemId, 1);
+      msg = def.name + ': +' + (S.state.player.hp - prevRangeHp) + ' Vita.';
+    } else if (eff.type === 'shield_range') {
+      if (S.state.player.shield >= lv.maxShield) {
+        return { ok: false, message: 'Lo Scudo è già al massimo.' };
+      }
+      var minShield = Math.max(1, S.toInt(eff.min, 1));
+      var maxShield = Math.max(minShield, S.toInt(eff.max, minShield));
+      var rollShield = S.randomInt(minShield, maxShield);
+      var prevRangeShield = S.state.player.shield;
+      S.state.player.shield = Math.min(lv.maxShield, S.state.player.shield + rollShield);
+      S.removeItemFromMap(srcMap, itemId, 1);
+      msg = def.name + ': +' + (S.state.player.shield - prevRangeShield) + ' Scudo.';
     } else if (eff.type === 'add_ammo') {
       var ammoAdd = Math.max(0, S.toInt(eff.value, 0));
       if (source === 'backpack') {

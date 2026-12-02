@@ -217,17 +217,48 @@
     );
   }
 
-  function renderDropPreviewList(mission) {
+  function renderDropPreviewList(mission, planetId) {
     if (!mission) {
       return '';
     }
     if (!mission.dropTable || mission.dropTable.length === 0) {
       return '<p class="section-subtitle">Tabella drop per questa difficoltà in arrivo nello Step 4.</p>';
     }
+    var pid = planetId || S.state.player.planetId;
+    var diff = S.toInt(mission.difficulty, 0);
+    var inMission = Boolean(S.state.mission && S.state.mission.active);
+    var allItemsUnlocked = typeof S.areAllMissionItemDropsDiscovered === 'function'
+      ? S.areAllMissionItemDropsDiscovered(pid, diff)
+      : true;
+
     var html = '<div class="drop-list drop-list-scroll">';
-    var i, entry, name, metaHtml, weightHtml, eqIcon, itemIcon, effDrop, effChance, effQty, isBoosted;
+    var i, entry, name, metaHtml, weightHtml, eqIcon, itemIcon, effDrop, effChance, effQty, isBoosted, discovered, cost, canAfford;
     for (i = 0; i < mission.dropTable.length; i += 1) {
       entry = mission.dropTable[i];
+      discovered = typeof S.isDropDiscovered === 'function'
+        ? S.isDropDiscovered(pid, diff, entry)
+        : true;
+
+      if (!discovered) {
+        if (entry.requiresAllItems && !allItemsUnlocked) {
+          html += (
+            '<div class="drop-row drop-row-hidden">' +
+              '<span class="drop-locked-msg">Sbloccare prima tutti gli oggetti</span>' +
+            '</div>'
+          );
+        } else {
+          cost = Math.max(0, S.toInt(entry.clueCost, 0));
+          canAfford = S.state.player.clues >= cost && !inMission;
+          html += (
+            '<div class="drop-row drop-row-hidden">' +
+              '<button type="button" class="btn btn-primary btn-sm drop-unlock-btn" data-unlock-drop="' + escapeHtml(pid) + '|' + String(diff) + '|' + i + '"' + (canAfford ? '' : ' disabled') + '>Sblocca</button>' +
+              '<span class="drop-clue-cost">' + icon('stats', 'clues') + ' ' + S.formatNumber(cost) + '</span>' +
+            '</div>'
+          );
+        }
+        continue;
+      }
+
       effDrop = typeof S.getEffectiveDropEntry === 'function' ? S.getEffectiveDropEntry(entry) : null;
       effChance = effDrop ? effDrop.effectiveChance : S.toInt(entry.chance, 0);
       effQty = effDrop ? effDrop.effectiveQty : Math.max(1, S.toInt(entry.qty, 1));
@@ -240,8 +271,8 @@
         name = eqModel ? eqModel.name : entry.id;
         metaHtml =
           '<span class="equip-text-' + (eqSlot ? eqSlot.id : 'suit') + '"><strong>' + escapeHtml(eqIcon + name) + '</strong></span>' +
-          '<span class="badge badge-cyan">Equip (' + (eqModel ? eqModel.maxDd : 0) + ' Dd)</span>';
-        weightHtml = '<span class="badge badge-step">Slot</span>';
+          '<span class="badge badge-cyan">' + (eqModel ? eqModel.maxDd : 0) + ' Dd</span>';
+        weightHtml = '<span class="badge badge-step">Equip</span>';
       } else if (entry.kind === 'book') {
         var bookDef = typeof S.getBook === 'function' ? S.getBook(entry.id) : null;
         name = bookDef ? (bookDef.title + ' [Capitolo ' + bookDef.chapter + ']') : entry.id;
@@ -403,7 +434,7 @@
         '<div class="hud-currencies">' +
           '<div class="hud-chip"><span class="hud-chip-label">' + icon('stats', 'credits') + ' Crediti</span><span class="hud-chip-val val-credits" data-hud-credits></span></div>' +
           '<div class="hud-chip"><span class="hud-chip-label">' + icon('stats', 'liquids') + ' Liquidi Plusvalenti</span><span class="hud-chip-val val-liquids" data-hud-liquids></span></div>' +
-          '<div class="hud-chip"><span class="hud-chip-label">' + icon('stats', 'ammo') + ' Munizioni</span><span class="hud-chip-val val-ammo" data-hud-ammo></span></div>' +
+          '<div class="hud-chip"><span class="hud-chip-label">' + icon('stats', 'clues') + ' Punti Indizio</span><span class="hud-chip-val val-clues" data-hud-clues></span></div>' +
         '</div>' +
       '</div>' +
       '<div class="hud-bars-grid">' +
@@ -466,9 +497,9 @@
     if (liquidsEl) {
       liquidsEl.textContent = S.formatNumber(p.liquids);
     }
-    var ammoEl = hud.querySelector('[data-hud-ammo]');
-    if (ammoEl) {
-      ammoEl.textContent = S.formatNumber(S.state.backpack.ammo);
+    var cluesEl = hud.querySelector('[data-hud-clues]');
+    if (cluesEl) {
+      cluesEl.textContent = S.formatNumber(p.clues);
     }
     var expTitleEl = hud.querySelector('[data-hud-exp-title]');
     if (expTitleEl) {
