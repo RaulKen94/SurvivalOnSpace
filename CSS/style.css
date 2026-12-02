@@ -833,23 +833,40 @@ body {
 .drop-row-hidden {
   justify-content: center;
   gap: 10px;
-  background: var(--cream-alt);
-  border-style: dashed;
-  border-color: #bfa97e;
+  background-color: #041b26;
+  background-image:
+    linear-gradient(90deg, rgba(4, 24, 34, 0.30) 0%, rgba(4, 24, 34, 0.58) 50%, rgba(4, 24, 34, 0.30) 100%),
+    url('../assets/bg-drop-space.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: var(--text-light);
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.45);
+}
+
+.drop-unlock-btn {
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
 }
 
 .drop-clue-cost {
   font-family: var(--font-mono);
   font-weight: 800;
   font-size: 0.86rem;
-  color: var(--bg-hud-deep);
+  color: #e6f6fb;
+  background: rgba(4, 24, 34, 0.62);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 6px;
+  padding: 2px 7px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
   white-space: nowrap;
 }
 
 .drop-locked-msg {
   font-size: 0.82rem;
   font-weight: 700;
-  color: var(--text-dark-muted);
+  color: #e6f6fb;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
   text-align: center;
 }
 
