@@ -251,8 +251,7 @@
           canAfford = S.state.player.clues >= cost && !inMission;
           html += (
             '<div class="drop-row drop-row-hidden">' +
-              '<button type="button" class="btn btn-primary btn-sm drop-unlock-btn" data-unlock-drop="' + escapeHtml(pid) + '|' + String(diff) + '|' + i + '"' + (canAfford ? '' : ' disabled') + '>Sblocca</button>' +
-              '<span class="drop-clue-cost">' + icon('stats', 'clues') + ' ' + S.formatNumber(cost) + '</span>' +
+              '<button type="button" class="btn btn-primary btn-sm drop-unlock-btn" data-unlock-drop="' + escapeHtml(pid) + '|' + String(diff) + '|' + i + '" title="Sblocca drop"' + (canAfford ? '' : ' disabled') + '>' + icon('stats', 'clues') + ' ' + S.formatNumber(cost) + '</button>' +
             '</div>'
           );
         }

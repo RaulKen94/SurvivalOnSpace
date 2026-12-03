@@ -183,8 +183,6 @@
     // Stato attivo in missione: Combattimento a turni
     if (ms.active) {
       var mCfg = planet.missions[ms.selectedDifficulty];
-      var aliensKilled = Math.max(0, ms.aliensTotal - ms.aliensLeft);
-      var aliensLeftPct = U.percentInt(ms.aliensLeft, ms.aliensTotal);
       var bpUsed = S.getBackpackTotalWeight();
       var bpMax = S.state.backpack.maxWeight;
       var ammoLeft = S.state.backpack.ammo;
@@ -215,7 +213,6 @@
           '<div class="section-header" style="padding-bottom:6px;">' +
             '<div>' +
               '<h1 class="section-title">' + U.icon('tabs', 'mission') + ' ' + U.escapeHtml(planet.name) + ' · Difficoltà ' + ms.selectedDifficulty + ' — ' + U.escapeHtml(mCfg ? mCfg.name : '') + '</h1>' +
-              '<p class="section-subtitle">Mission = TRUE · Tutte le altre schede sono bloccate fino al termine della missione.</p>' +
             '</div>' +
             U.renderFeatureBadges(mCfg ? mCfg.features : []) +
           '</div>' +
@@ -224,12 +221,6 @@
             '<div class="combat-stat-box"><span class="combat-stat-label">Alieni Rimanenti</span><span class="combat-stat-value aliens-val">' + S.formatNumber(ms.aliensLeft) + ' / ' + S.formatNumber(ms.aliensTotal) + '</span></div>' +
             '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'ammo') + ' Munizioni Zaino</span><span class="combat-stat-value">' + S.formatNumber(ammoLeft) + '</span></div>' +
           '</div>' +
-          '<div class="progress-track" style="height:9px;" title="Alieni uccisi: ' + aliensKilled + '/' + ms.aliensTotal + '">' +
-            '<div class="progress-fill fill-hp" style="width:' + aliensLeftPct + '%"></div>' +
-          '</div>' +
-          (ms.selectedDifficulty >= 2
-            ? '<p class="section-subtitle">Nota: le meccaniche speciali di Meteo / Alieni Mutati / Boss per le Difficoltà 2–4 saranno attivate nello Step 4.</p>'
-            : '') +
         '</div>' +
         '<div class="grid-2">' +
           '<div class="panel panel-highlight">' +
@@ -244,6 +235,9 @@
             renderMissionBackpackItems() +
           '</div>' +
         '</div>' +
+        (ms.selectedDifficulty >= 2
+          ? '<p class="section-subtitle">Nota: le meccaniche speciali di Meteo / Alieni Mutati / Boss per le Difficoltà 2–4 saranno attivate nello Step 4.</p>'
+          : '') +
         '<div class="panel">' +
           '<div class="panel-title"><span>' + U.icon('stats', 'shield') + ' Equipaggiamento</span></div>' +
           '<div class="grid-4">' +
@@ -295,31 +289,30 @@
     var bpCap = S.state.backpack.maxWeight;
 
     container.innerHTML = (
-      '<div class="section-header">' +
-        '<div>' +
-          '<h1 class="section-title">' + U.icon('tabs', 'mission') + ' Briefing Missione — ' + U.icon('stats', 'planet') + ' ' + U.escapeHtml(planet.name) + ' (Difficoltà ' + diff + ')</h1>' +
-          '<p class="section-subtitle">' + U.escapeHtml(m.name) + ' · ' + U.escapeHtml(m.description) + '</p>' +
+      '<div class="combat-banner">' +
+        '<div class="section-header" style="padding-bottom:6px;">' +
+          '<div>' +
+            '<h1 class="section-title">' + U.icon('tabs', 'mission') + ' ' + U.escapeHtml(planet.name) + ' · Difficoltà ' + diff + ' — ' + U.escapeHtml(m.name) + '</h1>' +
+          '</div>' +
+          U.renderFeatureBadges(m.features) +
         '</div>' +
-        U.renderFeatureBadges(m.features) +
+        '<div class="combat-counters">' +
+          '<div class="combat-stat-box"><span class="combat-stat-label">Alieni</span><span class="combat-stat-value aliens-val">' + U.formatAliensRange(m) + '</span></div>' +
+          '<div class="combat-stat-box"><span class="combat-stat-label">Danno / Turno</span><span class="combat-stat-value">' + S.formatNumber(m.enemyDamage) + '</span></div>' +
+          '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'credits') + ' Ricompensa</span><span class="combat-stat-value val-credits">' + S.formatNumber(m.creditsReward) + '</span></div>' +
+        '</div>' +
       '</div>' +
       '<div class="grid-2">' +
         '<div class="panel panel-highlight">' +
           '<div class="panel-title"><span>Parametri Operativi</span></div>' +
-          '<div class="inv-item-list" style="margin-top:0;">' +
-            '<div class="inv-item-row"><span>Alieni da abbattere</span><strong class="mono">' + U.formatAliensRange(m) + '</strong></div>' +
-            '<div class="inv-item-row"><span>Danno base nemico</span><strong class="mono">' + S.formatNumber(m.enemyDamage) + ' / turno</strong></div>' +
-            '<div class="inv-item-row"><span>' + U.icon('stats', 'credits') + ' Ricompensa base</span><strong class="mono val-credits">' + S.formatNumber(m.creditsReward) + ' Crediti</strong></div>' +
+          '<button type="button" class="btn btn-primary btn-combat-big" id="btn-start-mission">' + U.icon('tabs', 'mission') + ' Inizia Missione</button>' +
+          '<div class="inv-item-list" style="margin-top:12px;">' +
             '<button type="button" class="inv-item-row inv-item-row-clickable" id="btn-open-prep-backpack"><span>' + U.icon('modules', 'backpack') + ' Zaino</span><span class="weight-text">' + S.formatNumber(bpTotal) + ' / ' + S.formatNumber(bpCap) + ' pt.</span></button>' +
             '<div class="inv-item-row"><span>' + U.icon('stats', 'ammo') + ' Munizioni pronte</span><strong class="mono val-ammo">' + S.formatNumber(S.state.backpack.ammo) + '</strong></div>' +
           '</div>' +
-          '<div class="briefing-actions">' +
-            '<div class="briefing-cancel-col">' +
-              '<button type="button" class="btn btn-ghost" id="btn-cancel-mission-ship">Annulla → ' + U.icon('tabs', 'ship') + ' Nave Spaziale</button>' +
-              '<button type="button" class="btn btn-ghost" id="btn-cancel-mission-map">Annulla → ' + U.icon('tabs', 'map') + ' Mappa</button>' +
-            '</div>' +
-            '<div class="briefing-start-col">' +
-              '<button type="button" class="btn btn-primary" id="btn-start-mission">' + U.icon('tabs', 'mission') + ' Inizia Missione</button>' +
-            '</div>' +
+          '<div class="briefing-cancel-row">' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="btn-cancel-mission-ship">Annulla → ' + U.icon('tabs', 'ship') + ' Nave Spaziale</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="btn-cancel-mission-map">Annulla → ' + U.icon('tabs', 'map') + ' Mappa</button>' +
           '</div>' +
         '</div>' +
         '<div class="panel">' +

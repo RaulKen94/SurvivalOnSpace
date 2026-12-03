@@ -207,7 +207,8 @@ body {
 .drop-row .val-credits,
 .inv-item-row .val-credits,
 .module-card .val-credits,
-.stat-row .val-credits {
+.stat-row .val-credits,
+.combat-stat-box .val-credits {
   color: #9a5b00;
 }
 
@@ -486,6 +487,7 @@ body {
 
 .panel-title {
   margin: 0 0 10px;
+  min-height: 24px;
   font-size: 0.98rem;
   font-weight: 700;
   color: var(--text-light);
@@ -858,20 +860,10 @@ body {
 }
 
 .drop-unlock-btn {
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
-}
-
-.drop-clue-cost {
   font-family: var(--font-mono);
   font-weight: 800;
-  font-size: 0.86rem;
-  color: #e6f6fb;
-  background: rgba(4, 24, 34, 0.68);
-  border: 1px solid rgba(56, 189, 248, 0.42);
-  border-radius: 6px;
-  padding: 2px 7px;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
-  white-space: nowrap;
+  min-width: 78px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
 }
 
 .drop-locked-msg {
@@ -1157,33 +1149,16 @@ body {
   width: 100%;
 }
 
-/* Azioni Briefing Missione: sinistra impilati (Nave + Mappa), destra Start */
-.briefing-actions {
+/* Annulla Briefing Missione (due bottoni affiancati sotto parametri) */
+.briefing-cancel-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10px;
-  align-items: stretch;
-  margin-top: 14px;
-}
-
-.briefing-cancel-col {
-  display: flex;
-  flex-direction: column;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+  margin-top: 12px;
 }
 
-.briefing-cancel-col .btn {
+.briefing-cancel-row .btn {
   width: 100%;
-}
-
-.briefing-start-col {
-  display: flex;
-}
-
-.briefing-start-col .btn {
-  width: 100%;
-  min-height: 100%;
-  font-size: 0.96rem;
 }
 
 .ammo-transfer-bar {
@@ -2029,7 +2004,7 @@ body {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
   }
-  .briefing-actions {
+  .briefing-cancel-row {
     grid-template-columns: 1fr;
   }
   .transfer-picker-grid.has-step10 {
