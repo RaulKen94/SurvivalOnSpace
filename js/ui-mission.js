@@ -191,9 +191,9 @@
       var actionHtml = '';
       if (ms.completedReady) {
         actionHtml = (
+          '<button type="button" class="btn btn-success btn-combat-big" id="btn-complete-mission">Completa Missione</button>' +
           lastShotHtml +
-          '<p class="section-subtitle notice-ok" style="margin-bottom:10px;">Tutti gli alieni sono stati eliminati!</p>' +
-          '<button type="button" class="btn btn-success btn-combat-big" id="btn-complete-mission">Completa Missione</button>'
+          '<p class="section-subtitle notice-ok" style="margin-top:10px;">Tutti gli alieni sono stati eliminati!</p>'
         );
       } else if (ammoLeft > 0) {
         actionHtml = (
@@ -297,9 +297,9 @@
           U.renderFeatureBadges(m.features) +
         '</div>' +
         '<div class="combat-counters">' +
-          '<div class="combat-stat-box"><span class="combat-stat-label">Alieni</span><span class="combat-stat-value aliens-val">' + U.formatAliensRange(m) + '</span></div>' +
-          '<div class="combat-stat-box"><span class="combat-stat-label">Danno / Turno</span><span class="combat-stat-value">' + S.formatNumber(m.enemyDamage) + '</span></div>' +
-          '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'credits') + ' Ricompensa</span><span class="combat-stat-value val-credits">' + S.formatNumber(m.creditsReward) + '</span></div>' +
+          '<div class="combat-stat-box"><span class="combat-stat-label">Turni</span><span class="combat-stat-value">0</span></div>' +
+          '<div class="combat-stat-box"><span class="combat-stat-label">Alieni Rimanenti</span><span class="combat-stat-value aliens-val">' + U.formatAliensRange(m) + '</span></div>' +
+          '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'ammo') + ' Munizioni Zaino</span><span class="combat-stat-value">' + S.formatNumber(S.state.backpack.ammo) + '</span></div>' +
         '</div>' +
       '</div>' +
       '<div class="grid-2">' +
@@ -307,6 +307,9 @@
           '<div class="panel-title"><span>Parametri Operativi</span></div>' +
           '<button type="button" class="btn btn-primary btn-combat-big" id="btn-start-mission">' + U.icon('tabs', 'mission') + ' Inizia Missione</button>' +
           '<div class="inv-item-list" style="margin-top:12px;">' +
+            '<div class="inv-item-row"><span>Alieni da abbattere</span><strong class="mono">' + U.formatAliensRange(m) + '</strong></div>' +
+            '<div class="inv-item-row"><span>Danno base nemico</span><strong class="mono">' + S.formatNumber(m.enemyDamage) + ' / turno</strong></div>' +
+            '<div class="inv-item-row"><span>' + U.icon('stats', 'credits') + ' Ricompensa base</span><strong class="mono val-credits">' + S.formatNumber(m.creditsReward) + ' Crediti</strong></div>' +
             '<button type="button" class="inv-item-row inv-item-row-clickable" id="btn-open-prep-backpack"><span>' + U.icon('modules', 'backpack') + ' Zaino</span><span class="weight-text">' + S.formatNumber(bpTotal) + ' / ' + S.formatNumber(bpCap) + ' pt.</span></button>' +
             '<div class="inv-item-row"><span>' + U.icon('stats', 'ammo') + ' Munizioni pronte</span><strong class="mono val-ammo">' + S.formatNumber(S.state.backpack.ammo) + '</strong></div>' +
           '</div>' +
