@@ -5,23 +5,82 @@
   var S = (window.Survival = window.Survival || {});
   var U = (S.ui = S.ui || {});
 
+  function formatCloudTime(tsMs) {
+    if (!tsMs) {
+      return '';
+    }
+    var d = new Date(tsMs);
+    var hh = String(d.getHours()).padStart(2, '0');
+    var mm = String(d.getMinutes()).padStart(2, '0');
+    var ss = String(d.getSeconds()).padStart(2, '0');
+    return hh + ':' + mm + ':' + ss;
+  }
+
+  function renderCloudAccountPanel() {
+    var cs = S.cloudState || {};
+    var signedIn = typeof S.isCloudSignedIn === 'function' && S.isCloudSignedIn();
+
+    if (signedIn) {
+      var timeStr = formatCloudTime(cs.lastSavedAt);
+      var statusLine = cs.saving
+        ? 'Sincronizzazione Cloud in corso...'
+        : (timeStr
+            ? 'Ultimo salvataggio Cloud: ' + timeStr + ' · Salvataggio automatico attivo a fine missione, sconfitta/fuga, cambio Nickname e import codice.'
+            : 'Salvataggio automatico attivo a fine missione, sconfitta/fuga, cambio Nickname e import codice.');
+
+      return (
+        '<div class="panel panel-highlight cloud-panel">' +
+          '<div class="panel-title">' +
+            '<span>☁️ Account &amp; Salvataggio Cloud</span>' +
+            '<span class="badge badge-ok">Connesso</span>' +
+          '</div>' +
+          '<p class="cloud-account-line">Account attivo: <strong>' + U.escapeHtml(cs.nickname || S.state.player.name) + '</strong></p>' +
+          '<p class="section-subtitle" style="margin-bottom:10px;">' + U.escapeHtml(statusLine) + '</p>' +
+          '<div class="btn-row">' +
+            '<button type="button" class="btn btn-primary" id="btn-cloud-save"' + (cs.saving || cs.busy ? ' disabled' : '') + '>☁️ Salva su Cloud</button>' +
+            '<button type="button" class="btn btn-danger-outline" id="btn-cloud-logout"' + (cs.busy ? ' disabled' : '') + '>🚪 Esci (Logout)</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    return (
+      '<div class="panel panel-highlight cloud-panel">' +
+        '<div class="panel-title">' +
+          '<span>☁️ Account &amp; Salvataggio Cloud</span>' +
+          '<span class="badge badge-warn">Modalità Ospite</span>' +
+        '</div>' +
+        '<p class="section-subtitle" style="margin-bottom:10px;">Non sei connesso a un account Cloud. Registrati per salvare i progressi attuali su Firebase oppure accedi a un account esistente.</p>' +
+        '<div class="btn-row">' +
+          '<button type="button" class="btn btn-primary" id="btn-cloud-open-register">✨ Registrati (salva partita attuale)</button>' +
+          '<button type="button" class="btn" id="btn-cloud-open-login">🚀 Accedi a un account</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
   function renderOptionsTab(container) {
     var saveCode = S.exportSaveCode();
     var tokenCount = S.getRenameTokenCount();
     var canRename = S.hasRenameToken();
+    var signedIn = typeof S.isCloudSignedIn === 'function' && S.isCloudSignedIn();
     var stats = S.state.stats;
     var prefCols = (S.state.preferences && S.state.preferences.lootColumns) || 4;
     var impFb = S.uiState.importFeedback;
     var renFb = S.uiState.renameFeedback;
+    var renameSubtitle = signedIn
+      ? 'Richiede un oggetto consumabile <strong>' + U.icon('items', 'chip_identita') + ' Chip Cambio Identità</strong> (×1 nella Stiva iniziale). Aggiorna in modo permanente sia il nome in gioco sia il tuo Nickname di accesso.'
+      : 'Richiede un oggetto consumabile <strong>' + U.icon('items', 'chip_identita') + ' Chip Cambio Identità</strong> (×1 nella Stiva iniziale). Senza chip il cambio Nickname resta bloccato.';
 
     container.innerHTML = (
       '<div class="section-header">' +
         '<div>' +
-          '<h1 class="section-title">' + U.icon('tabs', 'options') + ' Opzioni, Salvataggio Locale &amp; Statistiche</h1>' +
-          '<p class="section-subtitle">Nessun salvataggio automatico online: copia manualmente il tuo codice alfanumerico per salvare i progressi.</p>' +
+          '<h1 class="section-title">' + U.icon('tabs', 'options') + ' Opzioni, Cloud &amp; Statistiche</h1>' +
+          '<p class="section-subtitle">Salvataggio Cloud legato al tuo account e codice manuale ' + U.escapeHtml(S.SAVE_MAGIC || 'SOS') + ' sempre compatibile come backup offline.</p>' +
         '</div>' +
         '<span class="badge badge-cyan">Formato ' + U.escapeHtml(S.SAVE_MAGIC || 'SOS') + ' Retrocompatibile</span>' +
       '</div>' +
+      renderCloudAccountPanel() +
       '<div class="grid-2">' +
         '<div class="panel panel-highlight">' +
           '<div class="panel-title"><span>' + U.icon('modules', 'save') + ' Esporta Codice di Salvataggio</span><span class="badge badge-ok">Manuale</span></div>' +
@@ -46,13 +105,13 @@
       '<div class="grid-2">' +
         '<div class="panel">' +
           '<div class="panel-title">' +
-            '<span>' + U.icon('items', 'chip_identita') + ' Cambio Nome Personaggio</span>' +
+            '<span>' + U.icon('items', 'chip_identita') + ' Cambio Nickname</span>' +
             '<span>Chip Cambio Identità <span class="item-qty">×' + S.formatNumber(tokenCount) + '</span> · <span class="weight-text">0 pt.</span></span>' +
           '</div>' +
-          '<p class="section-subtitle" style="margin-bottom:10px;">Richiede un oggetto consumabile <strong>' + U.icon('items', 'chip_identita') + ' Chip Cambio Identità</strong> (presente ×1 nella Stiva iniziale). Senza chip il cambio nome resta bloccato.</p>' +
+          '<p class="section-subtitle" style="margin-bottom:10px;">' + renameSubtitle + '</p>' +
           '<div class="btn-row">' +
-            '<input type="text" id="rename-input" class="input-field" maxlength="20" placeholder="Nuovo nome (2-20 caratteri)" style="flex:1; min-width:180px;"' + (!canRename ? ' disabled' : '') + '>' +
-            '<button type="button" class="btn btn-primary" id="btn-rename-player"' + (!canRename ? ' disabled' : '') + '>Cambia Nome</button>' +
+            '<input type="text" id="rename-input" class="input-field" maxlength="20" placeholder="Nuovo Nickname (3-20 caratteri)" style="flex:1; min-width:180px;"' + (!canRename ? ' disabled' : '') + '>' +
+            '<button type="button" class="btn btn-primary" id="btn-rename-player"' + (!canRename ? ' disabled' : '') + '>Cambia Nickname</button>' +
           '</div>' +
           (renFb.text
             ? '<div class="feedback-line ' + (renFb.ok ? 'feedback-ok' : 'feedback-err') + '">' + U.escapeHtml(renFb.text) + '</div>'
@@ -142,6 +201,46 @@
   }
 
   function handleOptionsClick(e) {
+    if (e.target.closest('#btn-cloud-save')) {
+      if (typeof S.cloudSaveCurrentState === 'function') {
+        S.cloudSaveCurrentState('manual_button').then(function (res) {
+          if (res) {
+            U.showToast(res.message, res.ok ? 'ok' : 'err');
+          }
+        });
+      }
+      return true;
+    }
+
+    if (e.target.closest('#btn-cloud-logout')) {
+      if (typeof S.cloudLogout === 'function') {
+        S.cloudLogout().then(function (res) {
+          if (res) {
+            U.showToast(res.message, res.ok ? 'ok' : 'err');
+          }
+        });
+      }
+      return true;
+    }
+
+    if (e.target.closest('#btn-cloud-open-register')) {
+      if (typeof S.openCloudAuthOverlay === 'function') {
+        S.openCloudAuthOverlay('register', true);
+      }
+      return true;
+    }
+
+    if (e.target.closest('#btn-cloud-open-login')) {
+      if (typeof S.hasUnsavedGuestProgress === 'function' && S.hasUnsavedGuestProgress()) {
+        if (typeof U.openGuestOverwriteConfirmModal === 'function') {
+          U.openGuestOverwriteConfirmModal();
+        }
+      } else if (typeof S.openCloudAuthOverlay === 'function') {
+        S.openCloudAuthOverlay('login', true);
+      }
+      return true;
+    }
+
     if (e.target.closest('#btn-copy-save')) {
       handleCopySave();
       return true;
@@ -154,7 +253,23 @@
       if (loadRes.ok) {
         S.uiState.importFeedback = { text: '', ok: true };
         S.uiState.renameFeedback = { text: '', ok: true };
-        U.showToast(loadRes.message, 'ok');
+        if (typeof S.isCloudSignedIn === 'function' && S.isCloudSignedIn()) {
+          var accountNick = S.cloudState.nickname;
+          S.state.player.name = accountNick;
+          S.notifyUI();
+          S.cloudSaveCurrentState('manual_import').then(function (syncRes) {
+            if (syncRes && syncRes.ok) {
+              U.showToast(
+                'Salvataggio importato e sincronizzato sul Cloud (mantenuto il Nickname dell\'account: ' + accountNick + ').',
+                'ok'
+              );
+            } else if (syncRes) {
+              U.showToast(syncRes.message, 'err');
+            }
+          });
+        } else {
+          U.showToast(loadRes.message, 'ok');
+        }
       } else {
         S.uiState.importFeedback = { text: loadRes.message, ok: false };
         U.showToast(loadRes.message, 'err');
@@ -167,9 +282,35 @@
       return true;
     }
 
-    if (e.target.closest('#btn-rename-player')) {
+    var renameBtn = e.target.closest('#btn-rename-player');
+    if (renameBtn) {
       var nameInput = document.getElementById('rename-input');
       var proposed = nameInput ? nameInput.value : '';
+
+      if (typeof S.isCloudSignedIn === 'function' && S.isCloudSignedIn() && typeof S.cloudRenameAccount === 'function') {
+        if (renameBtn.disabled) {
+          return true;
+        }
+        renameBtn.disabled = true;
+        S.cloudRenameAccount(proposed).then(function (renRes) {
+          if (renRes && renRes.ok) {
+            S.uiState.renameFeedback = { text: renRes.message, ok: true };
+            U.showToast(renRes.message, 'ok');
+            U.renderActiveTab();
+          } else {
+            var errMsg = renRes ? renRes.message : 'Errore durante il cambio Nickname.';
+            S.uiState.renameFeedback = { text: errMsg, ok: false };
+            U.showToast(errMsg, 'err');
+            U.renderActiveTab();
+            var newNameEl = document.getElementById('rename-input');
+            if (newNameEl) {
+              newNameEl.value = proposed;
+            }
+          }
+        });
+        return true;
+      }
+
       var renRes = S.renamePlayer(proposed);
       if (renRes.ok) {
         S.uiState.renameFeedback = { text: renRes.message, ok: true };
@@ -179,9 +320,9 @@
         S.uiState.renameFeedback = { text: renRes.message, ok: false };
         U.showToast(renRes.message, 'err');
         U.renderActiveTab();
-        var newNameEl = document.getElementById('rename-input');
-        if (newNameEl) {
-          newNameEl.value = proposed;
+        var newNameElGuest = document.getElementById('rename-input');
+        if (newNameElGuest) {
+          newNameElGuest.value = proposed;
         }
       }
       return true;

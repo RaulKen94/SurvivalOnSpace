@@ -93,6 +93,9 @@
     S.state.mission = S.createEmptyMissionState();
     S.state.ui.activeTab = 'ship';
     S.notifyUI();
+    if (typeof S.cloudAutoSave === 'function') {
+      S.cloudAutoSave('mission_defeat');
+    }
     return { ok: true, outcome: 'death', summary: summary };
   }
 
@@ -263,6 +266,9 @@
       S.state.mission = S.createEmptyMissionState();
       S.state.ui.activeTab = 'ship';
       S.notifyUI();
+      if (typeof S.cloudAutoSave === 'function') {
+        S.cloudAutoSave('mission_escape');
+      }
       return { ok: true, outcome: 'escaped', summary: summary };
     }
 

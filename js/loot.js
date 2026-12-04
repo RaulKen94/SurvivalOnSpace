@@ -539,6 +539,9 @@
 
     S.state.pendingLoot = null;
     S.notifyUI();
+    if (typeof S.cloudAutoSave === 'function') {
+      S.cloudAutoSave('mission_complete');
+    }
     return { ok: true };
   }
 

@@ -30,16 +30,24 @@
     </div>
   </div>
 
+  <div class="auth-overlay hidden" id="auth-overlay" role="dialog" aria-modal="true" aria-label="Accesso account"></div>
+
   <div class="toast-container" id="toast-root" aria-live="assertive"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
   <script src="js/config.js"></script>
   <script src="js/state.js"></script>
   <script src="js/books.js"></script>
   <script src="js/save.js"></script>
   <script src="js/inventory.js"></script>
+  <script src="js/firebase-cloud.js"></script>
   <script src="js/loot.js"></script>
   <script src="js/combat.js"></script>
   <script src="js/ui-core.js"></script>
+  <script src="js/ui-firebase-auth.js"></script>
   <script src="js/ui-books.js"></script>
   <script src="js/ui-ship.js"></script>
   <script src="js/ui-mission.js"></script>

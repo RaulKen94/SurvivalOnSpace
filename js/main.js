@@ -51,6 +51,9 @@
     if (U.handleLootModalClick(e)) {
       return;
     }
+    if (typeof U.handleAuthModalClick === 'function' && U.handleAuthModalClick(e)) {
+      return;
+    }
 
     var pickBtn = e.target.closest('[data-repair-pick]');
     if (pickBtn) {
@@ -105,6 +108,10 @@
       cooldownTimerId = setInterval(U.refreshCooldownElements, 1000);
     }
 
+    if (typeof U.initAuthUI === 'function') {
+      U.initAuthUI();
+    }
+
     S.onStateChange(U.render);
   }
 
@@ -114,6 +121,9 @@
     }
     initUI();
     S.notifyUI();
+    if (typeof S.initCloud === 'function') {
+      S.initCloud();
+    }
   }
 
   U.init = initUI;

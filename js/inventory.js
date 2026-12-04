@@ -97,11 +97,27 @@
     if (S.state.mission.active) {
       return { ok: false, message: 'Non puoi cambiare nome durante una missione.' };
     }
-    var clean = String(newName === undefined || newName === null ? '' : newName)
-      .trim()
-      .replace(/\s+/g, ' ');
-    if (clean.length < 2 || clean.length > 20) {
-      return { ok: false, message: 'Il nome deve contenere tra 2 e 20 caratteri.' };
+    var clean;
+    if (typeof S.validateNickname === 'function') {
+      var nickCheck = S.validateNickname(newName);
+      if (!nickCheck.ok) {
+        return { ok: false, message: nickCheck.message };
+      }
+      clean = nickCheck.display;
+    } else {
+      clean = String(newName === undefined || newName === null ? '' : newName)
+        .trim()
+        .replace(/\s+/g, ' ');
+      if (
+        clean.length < 3 ||
+        clean.length > 20 ||
+        !/^[A-Za-z0-9\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF _-]+$/.test(clean)
+      ) {
+        return {
+          ok: false,
+          message: 'Nickname non valido: usa 3-20 caratteri (lettere, numeri, spazi, - o _).'
+        };
+      }
     }
     if (S.toInt(S.state.cargo.items.chip_identita, 0) > 0) {
       S.removeItemFromMap(S.state.cargo.items, 'chip_identita', 1);
