@@ -1437,6 +1437,12 @@ body {
   color: #334155;
 }
 
+.entity-tt-credits {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  color: #000000;
+}
+
 .entity-tt-desc {
   margin-top: 5px;
   padding-top: 5px;
@@ -1775,7 +1781,7 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .loot-toolbar-label {
@@ -1978,6 +1984,29 @@ body {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 12px;
+}
+
+.recap-summary-grid {
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.recap-summary-grid .stat-row {
+  padding: 6px 10px;
+}
+
+.recap-gs-panel {
+  padding: 7px 12px;
+  margin-bottom: 8px;
+}
+
+.recap-gs-title {
+  margin-bottom: 0;
+}
+
+.recap-gs-reward {
+  margin-top: 6px;
+  margin-bottom: 0;
 }
 
 .stat-row {

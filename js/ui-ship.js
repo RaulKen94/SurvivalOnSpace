@@ -31,7 +31,7 @@
           '</div>' +
           '<div class="equip-model-name">' + U.escapeHtml(model.name) + '</div>' +
           '<div class="equip-stats-row">' +
-            '<span>Pt: ' + S.formatNumber(model.score) + '</span>' +
+            '<span>V: ' + S.formatNumber(model.score) + '</span>' +
             '<span>Dd: ' + S.formatNumber(inst.dd) + ' / ' + S.formatNumber(model.maxDd) + '</span>' +
           '</div>' +
           '<div class="progress-track"><div class="progress-fill fill-dd" style="width:' + ddPct + '%"></div></div>' +
@@ -194,7 +194,7 @@
         '</div>' +
         '<div class="panel inv-drop-zone" data-inv-zone="cargo">' +
           '<div class="panel-title">' +
-            '<span>' + U.icon('modules', 'cargo') + ' Stiva della Nave</span>' +
+            '<span>' + U.icon('modules', 'cargo') + ' Stiva</span>' +
             renderPanelHeaderControls('cargo', cargoMode, showAmmo, showWeights) +
           '</div>' +
           '<div class="inv-cap-grid">' +

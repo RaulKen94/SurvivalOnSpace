@@ -243,15 +243,15 @@
 
     var gs = recap.globalScore || {};
     var gsHtml =
-      '<div class="panel" style="margin-bottom:12px;">' +
-        '<div class="panel-title"><span>' + U.icon('modules', 'recap') + ' Global Score (' + U.escapeHtml(recap.planetName) + ' — Difficoltà ' + recap.difficulty + ')</span><span class="badge badge-cyan">' + S.formatNumber(gs.streakShown || 0) + ' / ' + S.formatNumber(gs.target || 10) + '</span></div>' +
+      '<div class="panel recap-gs-panel">' +
+        '<div class="panel-title recap-gs-title"><span>' + U.icon('modules', 'recap') + ' Global Score (' + U.escapeHtml(recap.planetName) + ' — Difficoltà ' + recap.difficulty + ')</span><span class="badge badge-cyan">' + S.formatNumber(gs.streakShown || 0) + ' / ' + S.formatNumber(gs.target || 10) + '</span></div>' +
         (gs.completed && gs.reward
-          ? '<p class="feedback-line feedback-ok" style="margin-top:0;">STREAK 10/10 COMPLETATA! Premio ottenuto: +' + S.formatNumber(gs.reward.liquids) + ' ' + U.icon('stats', 'liquids') + ' Liquidi Plusvalenti e +' + S.formatNumber(gs.reward.credits) + ' ' + U.icon('stats', 'credits') + ' Crediti!</p>'
-          : '<p class="section-subtitle">Progresso serie attuale: ' + S.formatNumber(gs.streakAfter || 0) + ' / ' + S.formatNumber(gs.target || 10) + '</p>') +
+          ? '<p class="feedback-line feedback-ok recap-gs-reward">STREAK 10/10 COMPLETATA! Premio ottenuto: +' + S.formatNumber(gs.reward.liquids) + ' ' + U.icon('stats', 'liquids') + ' Liquidi Plusvalenti e +' + S.formatNumber(gs.reward.credits) + ' ' + U.icon('stats', 'credits') + ' Crediti!</p>'
+          : '') +
       '</div>';
 
     return (
-      '<p class="section-subtitle" style="margin-bottom:10px;"><strong>' + U.icon('stats', 'planet') + ' ' + U.escapeHtml(recap.planetName) + ' — Difficoltà ' + recap.difficulty + ': ' + U.escapeHtml(recap.missionName) + '</strong></p>' +
+      '<p class="section-subtitle" style="margin-bottom:6px;"><strong>' + U.icon('stats', 'planet') + ' ' + U.escapeHtml(recap.planetName) + ' — Difficoltà ' + recap.difficulty + ': ' + U.escapeHtml(recap.missionName) + '</strong></p>' +
       '<div class="recap-summary-grid">' +
         '<div class="stat-row"><span class="stat-row-label">Turni impiegati</span><span class="stat-row-val">' + U.formatRecapValue(recap.turns) + '</span></div>' +
         '<div class="stat-row"><span class="stat-row-label">Alieni uccisi</span><span class="stat-row-val">' + U.formatRecapValue(recap.aliensKilled) + '</span></div>' +
@@ -262,7 +262,7 @@
         '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'exp') + ' Livelli ottenuti</span><span class="stat-row-val">' + U.formatRecapValue(recap.levelsGained, '+') + '</span></div>' +
       '</div>' +
       gsHtml +
-      '<div class="panel-title" style="font-size:0.92rem;"><span>Oggetti droppati</span></div>' +
+      '<div class="panel-title" style="font-size:0.9rem; margin-bottom:6px;"><span>Oggetti droppati</span></div>' +
       dropsSectionHtml
     );
   }

@@ -203,7 +203,7 @@
             '<span>' + escapeHtml(slotTitle) + '</span>' +
           '</div>' +
           '<div class="equip-model-name">Slot vuoto</div>' +
-          '<div class="equip-stats-row"><span>Pt: 0</span><span>Dd: 0 / 0</span></div>' +
+          '<div class="equip-stats-row"><span>V: 0</span><span>Dd: 0 / 0</span></div>' +
         '</div>'
       );
     }
@@ -219,7 +219,7 @@
         '</div>' +
         '<div class="equip-model-name">' + escapeHtml(model ? model.name : inst.modelId) + '</div>' +
         '<div class="equip-stats-row">' +
-          '<span>Pt: ' + (model ? S.formatNumber(model.score) : 0) + ' · ' + escapeHtml(inst.uid) + '</span>' +
+          '<span>V: ' + (model ? S.formatNumber(model.score) : 0) + ' · ' + escapeHtml(inst.uid) + '</span>' +
           '<span>Dd: ' + S.formatNumber(inst.dd) + ' / ' + (model ? S.formatNumber(model.maxDd) : 0) + '</span>' +
         '</div>' +
         '<div class="progress-track"><div class="progress-fill fill-dd" style="width:' + ddPct + '%"></div></div>' +
@@ -785,11 +785,11 @@
         '<div class="entity-tt-head">' +
           '<span class="equip-text-' + escapeHtml(model.slot) + '"><strong class="entity-tt-name">' + escapeHtml(eqIcon + model.name) + '</strong></span>' +
           '<span class="entity-tt-sep">·</span>' +
-          '<span class="entity-tt-meta">Pt: ' + S.formatNumber(model.score) + '</span>' +
+          '<span class="entity-tt-meta">V: ' + S.formatNumber(model.score) + '</span>' +
           '<span class="entity-tt-sep">·</span>' +
           '<span class="entity-tt-meta">Dd: ' + ddText + '</span>' +
           '<span class="entity-tt-sep">·</span>' +
-          '<span class="val-credits">' + icon('stats', 'credits') + ' ' + S.formatNumber(model.sellPrice) + '</span>' +
+          '<span class="entity-tt-credits">' + icon('stats', 'credits') + ' ' + S.formatNumber(model.sellPrice) + '</span>' +
         '</div>' +
         '<div class="entity-tt-desc">' + escapeHtml(model.description || '') + '</div>'
       );
