@@ -35,7 +35,7 @@
       hoverAttrs = ' data-hover-entity="book" data-hover-id="' + U.escapeHtml(e.id) + '"';
     } else if (e.kind === 'ammo') {
       var ammoCargo = (e.list === 4 || (e.list === 2 && e.dest === 'cargo'));
-      var ammoWeightDisp = ammoCargo ? '∞' : (S.formatWeight(totalW) + ' pt.');
+      var ammoWeightDisp = ammoCargo ? '0 pt.' : (S.formatWeight(totalW) + ' pt.');
       titleHtml = '<strong>' + U.escapeHtml((U.icon('stats', 'ammo') || labelIcon) + ' Munizioni') + '</strong> <span class="item-qty">×' + S.formatNumber(e.qty) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + ammoWeightDisp + '</span>';
       hoverAttrs = ' data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + S.toInt(e.qty, 1) + '"' + (ammoCargo ? ' data-hover-cargo="1"' : '');
     } else {
@@ -217,7 +217,7 @@
         dropsHtml += (
           '<div class="drop-row" data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + S.toInt(d.qty, 1) + '"' + (dropAmmoCargo ? ' data-hover-cargo="1"' : '') + '>' +
             '<div class="drop-row-left"><strong>' + U.escapeHtml(U.icon('stats', 'ammo') + ' Munizioni') + ' <span class="item-qty">×' + S.formatNumber(d.qty) + '</span></strong></div>' +
-            '<div class="drop-row-right"><span class="weight-text">' + U.weightIconHtml() + ' ' + (dropAmmoCargo ? '∞' : (S.formatWeight(dropAmmoTotalW) + ' pt.')) + '</span><span class="badge badge-cyan">' + U.escapeHtml(d.destination) + '</span></div>' +
+            '<div class="drop-row-right"><span class="weight-text">' + U.weightIconHtml() + ' ' + (dropAmmoCargo ? '0 pt.' : (S.formatWeight(dropAmmoTotalW) + ' pt.')) + '</span><span class="badge badge-cyan">' + U.escapeHtml(d.destination) + '</span></div>' +
           '</div>'
         );
       } else {

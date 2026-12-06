@@ -118,7 +118,7 @@
                 '<span class="inv-item-qty-left">×' + S.formatNumber(qty) + '</span>' +
                 '<strong class="inv-item-name">' + U.icon('stats', 'ammo') + ' Munizioni</strong>' +
                 (showWeights
-                  ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.weightIconHtml() + ' ' + (isCargo ? '∞' : (S.formatWeight(ammoW) + ' pt.')) + '</span>'
+                  ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.weightIconHtml() + ' ' + (isCargo ? '0 pt.' : (S.formatWeight(ammoW) + ' pt.')) + '</span>'
                   : '') +
               '</span>' +
             '</div>' +
@@ -489,8 +489,19 @@
       : ((def.icon ? def.icon + ' ' : '') + def.name);
     var wIcon = U.weightIconHtml();
     var initialWText = isToCargoAmmo
-      ? '∞'
+      ? '0 pt.'
       : (S.formatWeight(S.fromWeightTenths(stateCfg.qty * S.toWeightTenths(stateCfg.weight))) + ' pt.');
+    var destFreeBeforeTenths = cfg.direction === 'toBackpack'
+      ? S.toWeightTenths(S.getBackpackFreeWeight())
+      : S.toWeightTenths(S.getCargoFreeWeight());
+    var unitWeightTenths = S.toWeightTenths(stateCfg.weight);
+    function formatRemainingSpace(qty) {
+      var remTenths = Math.max(0, destFreeBeforeTenths - qty * unitWeightTenths);
+      return S.formatWeight(S.fromWeightTenths(remTenths)) + ' pt.';
+    }
+    var spaceRowHtml = isToCargoAmmo
+      ? '<div class="inv-pop-space"><span>Disponibilità:</span> <span class="inv-pop-space-unlimited">nessun limite.</span></div>'
+      : '<div class="inv-pop-space"><span>Disponibilità:</span> <span class="weight-text">' + wIcon + ' <span data-pop-space="1">' + formatRemainingSpace(stateCfg.qty) + '</span></span></div>';
 
     pop.innerHTML = (
       '<div class="inv-pop-head">' +
@@ -501,6 +512,7 @@
         '<input type="range" class="inv-pop-range" min="1" max="' + stateCfg.maxMovable + '" step="any" value="' + stateCfg.qty + '" data-pop-range="1" aria-label="Seleziona quantità">' +
         '<strong class="mono inv-pop-qty" data-pop-qty="1">×' + S.formatNumber(stateCfg.qty) + '</strong>' +
       '</div>' +
+      spaceRowHtml +
       '<div class="inv-pop-actions">' +
         '<button type="button" class="btn btn-primary btn-sm" data-pop-confirm="1">Sposta</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-pop-cancel="1">Annulla</button>' +
@@ -520,6 +532,7 @@
     var rangeEl = pop.querySelector('[data-pop-range]');
     var qtyEl = pop.querySelector('[data-pop-qty]');
     var weightEl = pop.querySelector('[data-pop-weight]');
+    var spaceEl = pop.querySelector('[data-pop-space]');
     if (rangeEl) {
       rangeEl.addEventListener('input', function () {
         var val = parseFloat(rangeEl.value);
@@ -533,8 +546,11 @@
         }
         if (weightEl) {
           weightEl.textContent = isToCargoAmmo
-            ? '∞'
+            ? '0 pt.'
             : (S.formatWeight(S.fromWeightTenths(curQty * S.toWeightTenths(stateCfg.weight))) + ' pt.');
+        }
+        if (spaceEl && !isToCargoAmmo) {
+          spaceEl.textContent = formatRemainingSpace(curQty);
         }
       });
     }

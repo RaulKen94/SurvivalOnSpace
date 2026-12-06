@@ -1320,7 +1320,8 @@ body {
 .inv-qty-popover {
   position: fixed;
   z-index: 95;
-  width: 268px;
+  width: 276px;
+  max-width: calc(100vw - 24px);
   padding: 11px 12px;
   border-radius: 10px;
   background: var(--bg-panel-dark);
@@ -1366,6 +1367,19 @@ body {
   text-align: right;
   font-size: 0.94rem;
   color: #fde047;
+}
+
+.inv-pop-space {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.inv-pop-space-unlimited {
+  color: var(--text-light);
+  font-weight: 600;
 }
 
 .inv-pop-actions {

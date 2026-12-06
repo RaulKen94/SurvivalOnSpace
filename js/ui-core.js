@@ -704,7 +704,7 @@
       var aTotalW = aQty > 0
         ? S.fromWeightTenths(S.toWeightTenths(S.AMMO_WEIGHT) * aQty)
         : S.AMMO_WEIGHT;
-      var weightDisplay = isCargo ? '∞' : (S.formatWeight(aTotalW) + ' pt.');
+      var weightDisplay = isCargo ? '0 pt.' : (S.formatWeight(aTotalW) + ' pt.');
       return (
         '<div class="entity-tt-head">' +
           (aQty > 0 ? '<span class="entity-tt-qty">×' + S.formatNumber(aQty) + '</span>' : '') +
