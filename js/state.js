@@ -160,7 +160,10 @@
         cargoLevel: 0
       },
       preferences: {
-        lootColumns: 4
+        lootColumns: 4,
+        backpackDragMode: 'all',
+        cargoDragMode: 'slider',
+        showItemWeights: false
       },
       booksUnlocked: [],
       booksOpened: [],
@@ -411,6 +414,41 @@
     return { ok: true, lootColumns: n, message: 'Vista resoconto preferita impostata a ' + n + ' liste.' };
   }
 
+  var VALID_DRAG_MODES = ['single', 'all', 'slider'];
+
+  function ensurePreferences() {
+    if (!S.state.preferences || typeof S.state.preferences !== 'object') {
+      S.state.preferences = {
+        lootColumns: 4,
+        backpackDragMode: 'all',
+        cargoDragMode: 'slider',
+        showItemWeights: false
+      };
+    }
+    return S.state.preferences;
+  }
+
+  function setInventoryDragMode(zone, mode) {
+    if ((zone !== 'backpack' && zone !== 'cargo') || VALID_DRAG_MODES.indexOf(mode) === -1) {
+      return { ok: false };
+    }
+    var prefs = ensurePreferences();
+    var key = zone === 'backpack' ? 'backpackDragMode' : 'cargoDragMode';
+    if (prefs[key] === mode) {
+      return { ok: true, changed: false };
+    }
+    prefs[key] = mode;
+    notifyUI();
+    return { ok: true, changed: true };
+  }
+
+  function toggleShowItemWeights() {
+    var prefs = ensurePreferences();
+    prefs.showItemWeights = !Boolean(prefs.showItemWeights);
+    notifyUI();
+    return { ok: true, showItemWeights: prefs.showItemWeights };
+  }
+
   function onStateChange(fn) {
     if (typeof fn === 'function') {
       listeners.push(fn);
@@ -448,6 +486,8 @@
   S.areAllMissionItemDropsDiscovered = areAllMissionItemDropsDiscovered;
   S.unlockMissionDrop = unlockMissionDrop;
   S.setLootColumnsPreference = setLootColumnsPreference;
+  S.setInventoryDragMode = setInventoryDragMode;
+  S.toggleShowItemWeights = toggleShowItemWeights;
   S.onStateChange = onStateChange;
   S.notifyUI = notifyUI;
 })();

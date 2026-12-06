@@ -209,6 +209,16 @@
     if (data.preferences && typeof data.preferences === 'object') {
       var rawCols = S.toInt(data.preferences.lootColumns, 4);
       base.preferences.lootColumns = (rawCols === 3 || rawCols === 4) ? rawCols : 4;
+      var validModes = ['single', 'all', 'slider'];
+      if (validModes.indexOf(data.preferences.backpackDragMode) !== -1) {
+        base.preferences.backpackDragMode = data.preferences.backpackDragMode;
+      }
+      if (validModes.indexOf(data.preferences.cargoDragMode) !== -1) {
+        base.preferences.cargoDragMode = data.preferences.cargoDragMode;
+      }
+      if (typeof data.preferences.showItemWeights === 'boolean') {
+        base.preferences.showItemWeights = data.preferences.showItemWeights;
+      }
     }
 
     if (data.backpack && typeof data.backpack === 'object') {

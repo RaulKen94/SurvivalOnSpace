@@ -78,7 +78,6 @@
           '<h1 class="section-title">' + U.icon('tabs', 'options') + ' Opzioni, Cloud &amp; Statistiche</h1>' +
           '<p class="section-subtitle">Salvataggio Cloud legato al tuo account e codice manuale ' + U.escapeHtml(S.SAVE_MAGIC || 'SOS') + ' sempre compatibile come backup offline.</p>' +
         '</div>' +
-        '<span class="badge badge-cyan">Formato ' + U.escapeHtml(S.SAVE_MAGIC || 'SOS') + ' Retrocompatibile</span>' +
       '</div>' +
       renderCloudAccountPanel() +
       '<div class="grid-2">' +
@@ -118,7 +117,7 @@
             : '') +
         '</div>' +
         '<div class="panel">' +
-          '<div class="panel-title"><span>' + U.icon('modules', 'recap') + ' Statistiche di Gioco &amp; Roadmap</span><span class="badge badge-ok">Alpha 1 (Step 3)</span></div>' +
+          '<div class="panel-title"><span>' + U.icon('modules', 'recap') + ' Statistiche di Gioco &amp; Roadmap</span></div>' +
           '<p class="section-subtitle" style="margin-bottom:10px;">Alieni uccisi: <strong class="mono">' + S.formatNumber(stats.aliensKilled) + '</strong> · Colpi sparati: <strong class="mono">' + S.formatNumber(stats.shotsFired) + '</strong> · Morti: <strong class="mono">' + S.formatNumber(stats.deaths) + '</strong></p>' +
           '<div class="btn-row">' +
             '<button type="button" class="btn" id="btn-open-stats">' + U.icon('modules', 'recap') + ' Consulta Statistiche Complete</button>' +

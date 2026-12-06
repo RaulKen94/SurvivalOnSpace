@@ -25,12 +25,16 @@
     var totalW = S.toInt(e.weight, 0) * S.toInt(e.qty, 1);
 
     var titleHtml = '';
+    var hoverAttrs = '';
     if (e.kind === 'equip') {
-      titleHtml = '<span class="equip-text-' + U.escapeHtml(e.slot) + '"><strong>' + U.escapeHtml(labelIcon + e.name) + '</strong></span> <span class="badge badge-cyan">' + U.escapeHtml(e.uid) + '</span>';
+      titleHtml = '<span class="equip-text-' + U.escapeHtml(e.slot) + '"><strong>' + U.escapeHtml(labelIcon + e.name) + '</strong></span> <span class="badge badge-step">' + U.escapeHtml(e.uid) + '</span>';
+      hoverAttrs = ' data-hover-entity="equip" data-hover-id="' + U.escapeHtml(e.id) + '" data-hover-dd="' + S.toInt(e.maxDd, 0) + '"';
     } else if (e.kind === 'book') {
       titleHtml = '<strong>' + U.escapeHtml(labelIcon + e.name) + '</strong>';
+      hoverAttrs = ' data-hover-entity="book" data-hover-id="' + U.escapeHtml(e.id) + '"';
     } else {
-      titleHtml = '<strong>' + U.escapeHtml(labelIcon + e.name) + '</strong> <span class="item-qty">×' + S.formatNumber(e.qty) + '</span> · <span class="weight-text">' + S.formatNumber(totalW) + ' pt.</span>';
+      titleHtml = '<strong>' + U.escapeHtml(labelIcon + e.name) + '</strong> <span class="item-qty">×' + S.formatNumber(e.qty) + '</span> · <span class="weight-text">' + U.icon('stats', 'weight') + ' ' + S.formatNumber(totalW) + ' pt.</span>';
+      hoverAttrs = ' data-hover-entity="item" data-hover-id="' + U.escapeHtml(e.id) + '" data-hover-qty="' + S.toInt(e.qty, 1) + '"';
     }
 
     var subHtml = '';
@@ -63,7 +67,7 @@
     }
 
     return (
-      '<div class="' + rowClasses + '" draggable="true" data-loot-entry="' + U.escapeHtml(e.entryId) + '"' + actionAttrs + '>' +
+      '<div class="' + rowClasses + '" draggable="true" data-loot-entry="' + U.escapeHtml(e.entryId) + '"' + hoverAttrs + actionAttrs + '>' +
         '<div class="loot-item-main">' +
           '<div class="loot-item-title">' + titleHtml + '</div>' +
           (subHtml ? '<div>' + subHtml + '</div>' : '') +
@@ -189,25 +193,25 @@
         eqSlot = S.EQUIP_SLOTS[d.slot];
         dIcon = eqSlot && eqSlot.icon ? eqSlot.icon + ' ' : '';
         dropsHtml += (
-          '<div class="drop-row">' +
-            '<div class="drop-row-left"><span class="equip-text-' + U.escapeHtml(d.slot) + '"><strong>' + U.escapeHtml(dIcon + d.name) + '</strong></span> <span class="badge badge-cyan">' + U.escapeHtml(d.uid) + ' · ' + S.formatNumber(d.maxDd) + ' Dd</span></div>' +
-            '<div class="drop-row-right"><span class="badge badge-ok">' + U.escapeHtml(d.destination) + '</span></div>' +
+          '<div class="drop-row" data-hover-entity="equip" data-hover-id="' + U.escapeHtml(d.id) + '" data-hover-dd="' + S.toInt(d.maxDd, 0) + '">' +
+            '<div class="drop-row-left"><span class="equip-text-' + U.escapeHtml(d.slot) + '"><strong>' + U.escapeHtml(dIcon + d.name) + '</strong></span> <span class="badge badge-step">' + U.escapeHtml(d.uid) + ' · ' + S.formatNumber(d.maxDd) + ' Dd</span></div>' +
+            '<div class="drop-row-right"><span class="badge badge-step">' + U.escapeHtml(d.destination) + '</span></div>' +
           '</div>'
         );
       } else if (d.kind === 'book') {
         dropsHtml += (
-          '<div class="drop-row">' +
+          '<div class="drop-row" data-hover-entity="book" data-hover-id="' + U.escapeHtml(d.id) + '">' +
             '<div class="drop-row-left"><strong>' + U.escapeHtml((U.icon('items', 'book') || '📖') + ' ' + d.name) + '</strong></div>' +
-            '<div class="drop-row-right"><span class="badge badge-cyan">' + U.escapeHtml(d.destination) + '</span></div>' +
+            '<div class="drop-row-right"><span class="badge badge-step">' + U.escapeHtml(d.destination) + '</span></div>' +
           '</div>'
         );
       } else {
         itemDef = S.ITEMS[d.id];
         dIcon = itemDef && itemDef.icon ? itemDef.icon + ' ' : '';
         dropsHtml += (
-          '<div class="drop-row">' +
+          '<div class="drop-row" data-hover-entity="item" data-hover-id="' + U.escapeHtml(d.id) + '" data-hover-qty="' + S.toInt(d.qty, 1) + '">' +
             '<div class="drop-row-left"><strong>' + U.escapeHtml(dIcon + d.name) + ' <span class="item-qty">×' + S.formatNumber(d.qty) + '</span></strong></div>' +
-            '<div class="drop-row-right"><span class="weight-text">' + S.formatNumber(d.weight * d.qty) + ' pt.</span><span class="badge badge-cyan">' + U.escapeHtml(d.destination) + '</span></div>' +
+            '<div class="drop-row-right"><span class="weight-text">' + U.icon('stats', 'weight') + ' ' + S.formatNumber(d.weight * d.qty) + ' pt.</span><span class="badge badge-cyan">' + U.escapeHtml(d.destination) + '</span></div>' +
           '</div>'
         );
       }

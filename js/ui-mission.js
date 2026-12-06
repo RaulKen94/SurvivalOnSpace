@@ -60,12 +60,12 @@
           '<div>' +
             '<div class="module-card-head">' +
               '<h3 class="module-card-title">' + (loc.icon ? loc.icon + ' ' : '') + U.escapeHtml(loc.name) + '</h3>' +
-              '<span class="badge badge-step">Step 5</span>' +
+              '<span class="badge badge-step">5 Dd</span>' +
             '</div>' +
             '<p class="module-card-desc" style="margin-top:6px;">' + U.escapeHtml(loc.description) + '</p>' +
           '</div>' +
           '<div class="btn-row">' +
-            '<button type="button" class="btn btn-ghost btn-sm" disabled>' + U.icon('equip', 'boots') + ' Visita (Dd Stivali)</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" disabled>' + U.icon('equip', 'boots') + ' Visita (5 Dd)</button>' +
           '</div>' +
         '</div>'
       );
@@ -105,6 +105,7 @@
     if (keys.length === 0) {
       return '<p class="section-subtitle">Nessun oggetto nello Zaino.</p>';
     }
+    var showWeights = Boolean(S.state.preferences && S.state.preferences.showItemWeights);
     var html = '<div class="inv-item-list">';
     var i, id, qty, def, lineW, canUse, itemIcon;
     for (i = 0; i < keys.length; i += 1) {
@@ -118,11 +119,16 @@
       canUse = id !== 'chip_identita';
       itemIcon = def.icon ? def.icon + ' ' : '';
       html += (
-        '<div class="inv-item-card">' +
+        '<div class="inv-item-card" data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '">' +
           '<div class="inv-item-row">' +
             '<div class="inv-item-info">' +
-              '<span class="inv-item-title-line"><strong>' + U.escapeHtml(itemIcon + def.name) + '</strong> <span class="item-qty">×' + S.formatNumber(qty) + '</span> · <span class="weight-text">' + S.formatNumber(lineW) + ' pt.</span></span>' +
-              '<span class="inv-item-sub">' + U.escapeHtml(def.description) + '</span>' +
+              '<span class="inv-item-title-line">' +
+                '<span class="inv-item-qty-left">×' + S.formatNumber(qty) + '</span>' +
+                '<strong class="inv-item-name">' + U.escapeHtml(itemIcon + def.name) + '</strong>' +
+                (showWeights
+                  ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.icon('stats', 'weight') + ' ' + S.formatNumber(lineW) + ' pt.</span>'
+                  : '') +
+              '</span>' +
             '</div>' +
             '<div class="inv-item-actions">' +
               (canUse
@@ -224,7 +230,7 @@
         '</div>' +
         '<div class="grid-2">' +
           '<div class="panel panel-highlight">' +
-            '<div class="panel-title"><span>' + U.icon('tabs', 'mission') + ' Azioni di Combattimento</span><span class="badge badge-cyan">Turni: ' + S.formatNumber(ms.turn) + '</span></div>' +
+            '<div class="panel-title"><span>' + U.icon('tabs', 'mission') + ' Azioni di Combattimento</span></div>' +
             actionHtml +
           '</div>' +
           '<div class="panel">' +
@@ -239,7 +245,7 @@
           ? '<p class="section-subtitle">Nota: le meccaniche speciali di Meteo / Alieni Mutati / Boss per le Difficoltà 2–4 saranno attivate nello Step 4.</p>'
           : '') +
         '<div class="panel">' +
-          '<div class="panel-title"><span>' + U.icon('stats', 'shield') + ' Equipaggiamento</span></div>' +
+          '<div class="panel-title"><span>' + U.icon('modules', 'equip') + ' Equipaggiamento</span></div>' +
           '<div class="grid-4">' +
             U.renderEquipSlotCard('helmet', false) +
             U.renderEquipSlotCard('suit', false) +
@@ -324,7 +330,7 @@
         '</div>' +
       '</div>' +
       '<div class="panel">' +
-        '<div class="panel-title"><span>' + U.icon('stats', 'shield') + ' Equipaggiamento per la missione</span></div>' +
+        '<div class="panel-title"><span>' + U.icon('modules', 'equip') + ' Equipaggiamento per la missione</span></div>' +
         '<div class="grid-4">' +
           U.renderEquipSlotCard('helmet', false) +
           U.renderEquipSlotCard('suit', false) +

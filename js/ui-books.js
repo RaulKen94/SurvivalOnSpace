@@ -8,7 +8,7 @@
   function renderLibrarySection() {
     var unlocked = (S.state && S.state.booksUnlocked) || [];
     if (unlocked.length === 0) {
-      return '<p class="section-subtitle">Nessun libro ancora in collezione. I libri trovati in missione appariranno qui.</p>';
+      return '<p class="section-subtitle">Nessun libro ancora in collezione. I libri trovati appariranno qui.</p>';
     }
 
     var html = '<div class="inv-item-list">';
@@ -20,7 +20,7 @@
         continue;
       }
       html += (
-        '<div class="inv-item-card">' +
+        '<div class="inv-item-card" data-hover-entity="book" data-hover-id="' + U.escapeHtml(book.id) + '">' +
           '<div class="inv-item-row">' +
             '<div class="inv-item-info">' +
               '<span class="inv-item-title-line"><strong>' + (U.icon('items', 'book') || '📖') + ' ' + U.escapeHtml(book.title) + '</strong></span>' +

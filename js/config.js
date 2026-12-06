@@ -62,7 +62,8 @@
       shield: '🛡️',
       credits: '💳',
       liquids: '⚗️',
-      ammo: '🔋',
+      ammo: '💥',
+      weight: '⬢',
       clues: '🔍',
       planet: '🌍'
     },

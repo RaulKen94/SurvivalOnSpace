@@ -278,6 +278,28 @@
     return { ok: false, message: 'Direzione trasferimento non valida.' };
   }
 
+  function setBackpackAmmoTarget(targetBpAmmo, silent) {
+    if (S.state.mission.active) {
+      return { ok: false, message: 'Non puoi spostare munizioni durante una missione.' };
+    }
+    var curBp = Math.max(0, S.toInt(S.state.backpack.ammo, 0));
+    var curCargo = Math.max(0, S.toInt(S.state.cargo.ammo, 0));
+    var total = curBp + curCargo;
+    var availWForAmmo = Math.max(0, S.state.backpack.maxWeight - getBackpackItemsWeight());
+    var maxByWeight = S.AMMO_WEIGHT > 0 ? Math.floor(availWForAmmo / S.AMMO_WEIGHT) : total;
+    var maxBpAllowed = Math.min(total, Math.max(curBp, maxByWeight));
+    var nextBp = S.clampInt(targetBpAmmo, 0, maxBpAllowed, curBp);
+    if (nextBp === curBp) {
+      return { ok: true, changed: false, bpAmmo: curBp, cargoAmmo: curCargo };
+    }
+    S.state.backpack.ammo = nextBp;
+    S.state.cargo.ammo = total - nextBp;
+    if (!silent) {
+      S.notifyUI();
+    }
+    return { ok: true, changed: true, bpAmmo: S.state.backpack.ammo, cargoAmmo: S.state.cargo.ammo };
+  }
+
   function rebuildMapWithItemPosition(itemsMap, itemId, targetItemId, position) {
     var origKeys = Object.keys(itemsMap || {});
     var filtered = [];
@@ -837,6 +859,7 @@
   S.useRegenChamber = useRegenChamber;
   S.claimSupplyCapsule = claimSupplyCapsule;
   S.transferAmmo = transferAmmo;
+  S.setBackpackAmmoTarget = setBackpackAmmoTarget;
   S.canTransferItemDrag = canTransferItemDrag;
   S.reorderInventoryItem = reorderInventoryItem;
   S.transferItem = transferItem;

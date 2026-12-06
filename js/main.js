@@ -21,6 +21,12 @@
       S.uiState.importFeedback = { text: '', ok: true };
       S.uiState.renameFeedback = { text: '', ok: true };
       S.uiState.transferPicker = null;
+      if (typeof U.closeDragQtyPopover === 'function') {
+        U.closeDragQtyPopover();
+      }
+      if (typeof U.hideEntityTooltip === 'function') {
+        U.hideEntityTooltip();
+      }
       U.renderActiveTab();
     }
   }
@@ -125,6 +131,7 @@
     if (content) {
       content.addEventListener('click', handleContentClick);
       content.addEventListener('input', U.handleInventoryAreaInput);
+      content.addEventListener('change', U.handleInventoryAreaChange);
       content.addEventListener('dragstart', U.handleInventoryDragStart);
       content.addEventListener('dragover', U.handleInventoryDragOver);
       content.addEventListener('dragleave', U.handleInventoryDragLeave);
@@ -134,6 +141,7 @@
     if (modalBody) {
       modalBody.addEventListener('click', handleModalBodyClick);
       modalBody.addEventListener('input', U.handleInventoryAreaInput);
+      modalBody.addEventListener('change', U.handleInventoryAreaChange);
       modalBody.addEventListener('dragstart', handleModalDragStartRouter);
       modalBody.addEventListener('dragover', handleModalDragOverRouter);
       modalBody.addEventListener('dragleave', handleModalDragLeaveRouter);
@@ -142,6 +150,10 @@
     }
     if (modalCloseBtn) {
       modalCloseBtn.addEventListener('click', U.closeModal);
+    }
+
+    if (typeof U.initEntityTooltips === 'function') {
+      U.initEntityTooltips();
     }
 
     if (!cooldownTimerId) {

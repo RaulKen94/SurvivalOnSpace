@@ -8,7 +8,7 @@
   function renderStorageEquipSection() {
     var list = S.state.equipment.storage || [];
     if (list.length === 0) {
-      return '<p class="section-subtitle" style="margin-top:10px;">Deposito equipaggiamenti vuoto. Trova nuovi pezzi Avanzati completando le missioni o rimuovi quelli indossati.</p>';
+      return '<p class="section-subtitle" style="margin-top:10px;">Deposito equipaggiamenti vuoto.</p>';
     }
     var html = '<div class="storage-equip-grid">';
     var i, inst, model, slotMeta, ddPct, isBroken, slotTitle;
@@ -23,7 +23,8 @@
       isBroken = inst.dd <= 0;
       slotTitle = (slotMeta.icon ? slotMeta.icon + ' ' : '') + slotMeta.label;
       html += (
-        '<div class="equip-card ' + slotMeta.cssClass + (isBroken ? ' equip-broken' : '') + '">' +
+        '<div class="equip-card ' + slotMeta.cssClass + (isBroken ? ' equip-broken' : '') + '"' +
+          ' data-hover-entity="equip" data-hover-id="' + U.escapeHtml(inst.modelId) + '" data-hover-dd="' + S.toInt(inst.dd, 0) + '">' +
           '<div class="equip-slot-label">' +
             '<span>' + U.escapeHtml(slotTitle) + '</span>' +
             '<span>' + U.escapeHtml(inst.uid) + '</span>' +
@@ -35,7 +36,7 @@
           '</div>' +
           '<div class="progress-track"><div class="progress-fill fill-dd" style="width:' + ddPct + '%"></div></div>' +
           '<div class="equip-card-foot">' +
-            (isBroken ? '<span class="badge badge-danger">ROTTO</span>' : '<span></span>') +
+            '<span></span>' +
             '<div class="btn-row" style="gap:6px;">' +
               '<button type="button" class="btn btn-primary btn-sm" data-equip-uid="' + U.escapeHtml(inst.uid) + '">Equipaggia</button>' +
               '<button type="button" class="btn btn-warn btn-sm" data-sell-uid="' + U.escapeHtml(inst.uid) + '">Vendi (' + U.icon('stats', 'credits') + ' +' + S.formatNumber(model.sellPrice) + ')</button>' +
@@ -53,15 +54,10 @@
     if (keys.length === 0) {
       return '<p class="section-subtitle" style="margin-top:10px;">' + U.escapeHtml(emptyText) + '</p>';
     }
-    var isBackpack = sourceKey === 'backpack';
-    var moveDir = isBackpack ? 'toCargo' : 'toBackpack';
-    var destText = isBackpack ? U.icon('modules', 'cargo') + ' Stiva' : U.icon('modules', 'backpack') + ' Zaino';
-    var destFree = isBackpack ? S.getCargoFreeWeight() : S.getBackpackFreeWeight();
-    var tp = S.uiState.transferPicker;
-
     var html = '<div class="inv-item-list">';
     var canDrag = !S.state.mission.active;
-    var i, id, qty, def, lineWeight, useBtnHtml, itemIcon, isOpen, maxFit, maxMovable, curQty, hasStep10, pickerHtml;
+    var showWeights = Boolean(S.state.preferences && S.state.preferences.showItemWeights);
+    var i, id, qty, def, lineWeight, useBtnHtml, itemIcon;
     for (i = 0; i < keys.length; i += 1) {
       id = keys[i];
       qty = S.toInt(itemsMap[id], 0);
@@ -77,57 +73,24 @@
         useBtnHtml = '<button type="button" class="btn btn-sm" data-use-item="' + sourceKey + '|' + U.escapeHtml(id) + '">Usa</button>';
       }
 
-      isOpen = Boolean(tp && tp.source === sourceKey && tp.itemId === id);
-      pickerHtml = '';
-      if (isOpen) {
-        maxFit = def.weight === 0 ? qty : Math.floor(destFree / def.weight);
-        maxMovable = Math.min(qty, maxFit);
-        if (maxMovable <= 0) {
-          curQty = 0;
-        } else {
-          curQty = S.clampInt(tp.qty, 1, maxMovable, 1);
-          tp.qty = curQty;
-        }
-        hasStep10 = qty > 10;
-
-        pickerHtml = (
-          '<div class="transfer-picker">' +
-            '<div class="transfer-picker-head">' +
-              '<span>Sposta in ' + destText + ':</span>' +
-              (maxMovable > 0
-                ? '<span class="weight-text" data-transfer-weight="1">' + S.formatNumber(curQty * def.weight) + ' pt.</span>'
-                : '<span class="badge badge-danger">Spazio insufficiente</span>') +
-            '</div>' +
-            '<div class="transfer-picker-grid' + (hasStep10 ? ' has-step10' : '') + '">' +
-              (hasStep10 ? '<button type="button" class="btn btn-ghost btn-sm" data-transfer-delta="-10"' + (maxMovable <= 0 ? ' disabled' : '') + '>-10</button>' : '') +
-              '<button type="button" class="btn btn-ghost btn-sm" data-transfer-delta="-1"' + (maxMovable <= 0 ? ' disabled' : '') + '>-1</button>' +
-              '<input type="number" class="transfer-qty-input" min="' + (maxMovable > 0 ? 1 : 0) + '" max="' + maxMovable + '" value="' + curQty + '" data-transfer-input="1" aria-label="Quantità da spostare"' + (maxMovable <= 0 ? ' disabled' : '') + '>' +
-              '<button type="button" class="btn btn-ghost btn-sm" data-transfer-delta="1"' + (maxMovable <= 0 ? ' disabled' : '') + '>+1</button>' +
-              (hasStep10 ? '<button type="button" class="btn btn-ghost btn-sm" data-transfer-delta="10"' + (maxMovable <= 0 ? ' disabled' : '') + '>+10</button>' : '') +
-              '<button type="button" class="btn btn-ghost btn-sm" data-transfer-delta="max"' + (maxMovable <= 0 ? ' disabled' : '') + '>Max</button>' +
-            '</div>' +
-            '<div class="transfer-picker-actions">' +
-              '<button type="button" class="btn btn-primary btn-sm" data-transfer-confirm="' + moveDir + '|' + U.escapeHtml(id) + '"' + (maxMovable <= 0 ? ' disabled' : '') + '>Sposta</button>' +
-              '<button type="button" class="btn btn-ghost btn-sm" data-transfer-cancel="1">Annulla</button>' +
-            '</div>' +
-          '</div>'
-        );
-      }
-
       html += (
         '<div class="inv-item-card' + (canDrag ? ' inv-item-draggable' : '') + '"' +
-          (canDrag ? ' draggable="true" data-inv-source="' + sourceKey + '" data-inv-item="' + U.escapeHtml(id) + '"' : '') + '>' +
+          (canDrag ? ' draggable="true" data-inv-source="' + sourceKey + '" data-inv-item="' + U.escapeHtml(id) + '"' : '') +
+          ' data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '">' +
           '<div class="inv-item-row">' +
-            (canDrag ? '<span class="inv-drag-handle" aria-hidden="true" title="Trascina per spostare 1 unità o riordinare">⋮⋮</span>' : '') +
-            '<div class="inv-item-info inv-item-clickable" data-toggle-transfer="' + sourceKey + '|' + U.escapeHtml(id) + '" title="' + (canDrag ? 'Clicca per scegliere quantità o trascina per spostare 1 unità o riordinare' : 'Clicca per spostare') + '">' +
-              '<span class="inv-item-title-line"><strong>' + U.escapeHtml(itemIcon + def.name) + '</strong> <span class="item-qty">×' + S.formatNumber(qty) + '</span> · <span class="weight-text">' + S.formatNumber(lineWeight) + ' pt.</span></span>' +
-              '<span class="inv-item-sub">' + U.escapeHtml(def.description) + '</span>' +
+            '<div class="inv-item-info">' +
+              '<span class="inv-item-title-line">' +
+                '<span class="inv-item-qty-left">×' + S.formatNumber(qty) + '</span>' +
+                '<strong class="inv-item-name">' + U.escapeHtml(itemIcon + def.name) + '</strong>' +
+                (showWeights
+                  ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.icon('stats', 'weight') + ' ' + S.formatNumber(lineWeight) + ' pt.</span>'
+                  : '') +
+              '</span>' +
             '</div>' +
             '<div class="inv-item-actions">' +
               useBtnHtml +
             '</div>' +
           '</div>' +
-          pickerHtml +
         '</div>'
       );
     }
@@ -135,39 +98,99 @@
     return html;
   }
 
+  function renderPanelHeaderControls(zoneKey, activeMode, showWeights) {
+    var modes = [
+      { id: 'single', label: '1️⃣' },
+      { id: 'all', label: '⏩' },
+      { id: 'slider', label: '🔢' }
+    ];
+    var btnsHtml = '';
+    var i, m, isActive;
+    for (i = 0; i < modes.length; i += 1) {
+      m = modes[i];
+      isActive = activeMode === m.id;
+      btnsHtml += (
+        '<button type="button" class="inv-mode-btn' + (isActive ? ' active' : '') + '" data-inv-drag-mode="' + zoneKey + '|' + m.id + '" aria-pressed="' + (isActive ? 'true' : 'false') + '">' +
+          m.label +
+        '</button>'
+      );
+    }
+    return (
+      '<div class="inv-panel-controls">' +
+        '<button type="button" class="inv-weight-toggle' + (showWeights ? ' active' : '') + '" data-toggle-item-weights="1" aria-pressed="' + (showWeights ? 'true' : 'false') + '" aria-label="Mostra o nascondi peso oggetti">' + U.icon('stats', 'weight') + '</button>' +
+        '<div class="inv-mode-switch" role="radiogroup" aria-label="Modalità trascinamento">' +
+          btnsHtml +
+        '</div>' +
+      '</div>'
+    );
+  }
+
   function renderBackpackCargoSection() {
+    var bpAmmo = Math.max(0, S.toInt(S.state.backpack.ammo, 0));
+    var cargoAmmo = Math.max(0, S.toInt(S.state.cargo.ammo, 0));
+    var totalAmmo = bpAmmo + cargoAmmo;
+
     var bpItemsW = S.getBackpackItemsWeight();
     var bpAmmoW = S.getBackpackAmmoWeight();
-    var bpTotalW = S.getBackpackTotalWeight();
     var bpMaxW = S.state.backpack.maxWeight;
-    var bpAmmoPct = U.percentInt(bpAmmoW, bpMaxW);
-    var bpItemsPct = Math.min(100 - bpAmmoPct, U.percentInt(bpItemsW, bpMaxW));
+    var bpFreeW = S.getBackpackFreeWeight();
+    var availWForAmmo = Math.max(0, bpMaxW - bpItemsW);
+    var maxBpByWeight = S.AMMO_WEIGHT > 0 ? Math.floor(availWForAmmo / S.AMMO_WEIGHT) : totalAmmo;
+    var maxBpAllowed = Math.min(totalAmmo, Math.max(bpAmmo, maxBpByWeight));
+
+    var fillPct = totalAmmo > 0 ? ((bpAmmo / totalAmmo) * 100).toFixed(2) : '0';
+    var allowedPct = totalAmmo > 0 ? ((maxBpAllowed / totalAmmo) * 100).toFixed(2) : '100';
+    var blockedPct = Math.max(0, 100 - parseFloat(allowedPct)).toFixed(2);
 
     var cargoItemsW = S.getCargoItemsWeight();
     var cargoMaxW = S.getCargoMaxWeight();
-    var cargoPct = U.percentInt(cargoItemsW, cargoMaxW);
+    var cargoFreeW = S.getCargoFreeWeight();
+
+    var prefs = S.state.preferences || {};
+    var bpMode = prefs.backpackDragMode || 'all';
+    var cargoMode = prefs.cargoDragMode || 'slider';
+    var showWeights = Boolean(prefs.showItemWeights);
+    var wIcon = U.icon('stats', 'weight');
+    var aIcon = U.icon('stats', 'ammo');
 
     return (
+      '<div class="ammo-bridge-bar" data-ammo-bridge="1">' +
+        '<div class="ammo-bridge-side ammo-bridge-left">' +
+          '<span>' + U.icon('modules', 'backpack') + '</span>' +
+          '<strong class="mono val-ammo" data-ammo-bp-val="1">' + S.formatNumber(bpAmmo) + '</strong>' +
+          '<span>' + aIcon + '</span>' +
+        '</div>' +
+        '<div class="ammo-bridge-track-wrap">' +
+          '<div class="ammo-bridge-track">' +
+            '<div class="ammo-bridge-fill" data-ammo-bridge-fill="1" style="width:' + fillPct + '%"></div>' +
+            '<div class="ammo-bridge-blocked" data-ammo-bridge-blocked="1" style="left:' + allowedPct + '%; width:' + blockedPct + '%"></div>' +
+          '</div>' +
+          '<input type="range" class="ammo-bridge-range" min="0" max="' + (totalAmmo > 0 ? totalAmmo : 1) + '" step="any" value="' + bpAmmo + '" data-ammo-bridge-slider="1" data-ammo-total="' + totalAmmo + '" data-ammo-max-bp="' + maxBpAllowed + '" aria-label="Distribuzione munizioni tra Zaino e Stiva"' + (totalAmmo <= 0 ? ' disabled' : '') + '>' +
+        '</div>' +
+        '<div class="ammo-bridge-side ammo-bridge-right">' +
+          '<strong class="mono val-ammo" data-ammo-cargo-val="1">' + S.formatNumber(cargoAmmo) + '</strong>' +
+          '<span>' + aIcon + '</span>' +
+          '<span>' + U.icon('modules', 'cargo') + '</span>' +
+        '</div>' +
+      '</div>' +
       '<div class="grid-2">' +
         '<div class="panel inv-drop-zone" data-inv-zone="backpack">' +
           '<div class="panel-title">' +
             '<span>' + U.icon('modules', 'backpack') + ' Zaino</span>' +
-            '<span class="weight-text">' + S.formatNumber(bpTotalW) + ' / ' + S.formatNumber(bpMaxW) + ' pt.</span>' +
+            renderPanelHeaderControls('backpack', bpMode, showWeights) +
           '</div>' +
-          '<div class="progress-track" style="height:9px; margin-bottom:8px;">' +
-            '<div class="progress-fill fill-ammo" style="width:' + bpAmmoPct + '%" title="Munizioni"></div>' +
-            '<div class="progress-fill fill-items" style="width:' + bpItemsPct + '%" title="Oggetti"></div>' +
-          '</div>' +
-          '<div class="mission-option-meta">' +
-            '<span>' + U.icon('stats', 'ammo') + ' Munizioni: <strong class="val-ammo">' + S.formatNumber(S.state.backpack.ammo) + '</strong> (<span class="weight-text">' + S.formatNumber(bpAmmoW) + ' pt.</span>)</span>' +
-            '<span>Oggetti: <span class="weight-text">' + S.formatNumber(bpItemsW) + ' pt.</span></span>' +
-          '</div>' +
-          '<div class="ammo-transfer-bar">' +
-            '<span class="ammo-transfer-label">Sposta ' + U.icon('stats', 'ammo') + ' Munizioni → ' + U.icon('modules', 'cargo') + ' Stiva:</span>' +
-            '<div class="btn-row" style="gap:6px;">' +
-              '<button type="button" class="btn btn-ghost btn-sm" data-transfer-ammo="toCargo|10">-10</button>' +
-              '<button type="button" class="btn btn-ghost btn-sm" data-transfer-ammo="toCargo|30">-30</button>' +
-              '<button type="button" class="btn btn-ghost btn-sm" data-transfer-ammo="toCargo|max">Tutte</button>' +
+          '<div class="inv-cap-grid">' +
+            '<div class="inv-cap-box">' +
+              '<span class="inv-cap-label">' + aIcon + ' Munizioni</span>' +
+              '<span class="inv-cap-val"><strong class="mono val-ammo" data-ammo-bp-val="1">' + S.formatNumber(bpAmmo) + '</strong> <span class="weight-text">' + wIcon + ' <span data-ammo-bp-weight="1">' + S.formatNumber(bpAmmoW) + '</span></span></span>' +
+            '</div>' +
+            '<div class="inv-cap-box">' +
+              '<span class="inv-cap-label">Oggetti</span>' +
+              '<span class="inv-cap-val"><span class="weight-text">' + wIcon + ' ' + S.formatNumber(bpItemsW) + ' pt.</span></span>' +
+            '</div>' +
+            '<div class="inv-cap-box">' +
+              '<span class="inv-cap-label">Liberi</span>' +
+              '<span class="inv-cap-val"><span class="weight-text">' + wIcon + ' <span data-bp-free-val="1">' + S.formatNumber(bpFreeW) + '</span> / ' + S.formatNumber(bpMaxW) + '</span></span>' +
             '</div>' +
           '</div>' +
           renderInventoryList('backpack', S.state.backpack.items, 'Nessun oggetto nello Zaino.') +
@@ -175,20 +198,20 @@
         '<div class="panel inv-drop-zone" data-inv-zone="cargo">' +
           '<div class="panel-title">' +
             '<span>' + U.icon('modules', 'cargo') + ' Stiva della Nave</span>' +
-            '<span class="weight-text">' + S.formatNumber(cargoItemsW) + ' / ' + S.formatNumber(cargoMaxW) + ' pt.</span>' +
+            renderPanelHeaderControls('cargo', cargoMode, showWeights) +
           '</div>' +
-          '<div class="progress-track" style="height:9px; margin-bottom:8px;">' +
-            '<div class="progress-fill fill-items" style="width:' + cargoPct + '%"></div>' +
-          '</div>' +
-          '<div class="mission-option-meta">' +
-            '<span>' + U.icon('stats', 'ammo') + ' Munizioni in Stiva: <strong class="val-ammo">' + S.formatNumber(S.state.cargo.ammo) + '</strong> (<span class="weight-text">Capienza ∞</span>)</span>' +
-          '</div>' +
-          '<div class="ammo-transfer-bar">' +
-            '<span class="ammo-transfer-label">Trasferisci ' + U.icon('stats', 'ammo') + ' Munizioni → ' + U.icon('modules', 'backpack') + ' Zaino:</span>' +
-            '<div class="btn-row" style="gap:6px;">' +
-              '<button type="button" class="btn btn-ghost btn-sm" data-transfer-ammo="toBackpack|10">+10</button>' +
-              '<button type="button" class="btn btn-ghost btn-sm" data-transfer-ammo="toBackpack|30">+30</button>' +
-              '<button type="button" class="btn btn-ghost btn-sm" data-transfer-ammo="toBackpack|max">Max</button>' +
+          '<div class="inv-cap-grid">' +
+            '<div class="inv-cap-box">' +
+              '<span class="inv-cap-label">' + aIcon + ' Munizioni</span>' +
+              '<span class="inv-cap-val"><strong class="mono val-ammo" data-ammo-cargo-val="1">' + S.formatNumber(cargoAmmo) + '</strong> <span class="inv-cap-inf">∞</span></span>' +
+            '</div>' +
+            '<div class="inv-cap-box">' +
+              '<span class="inv-cap-label">Oggetti</span>' +
+              '<span class="inv-cap-val"><span class="weight-text">' + wIcon + ' ' + S.formatNumber(cargoItemsW) + ' pt.</span></span>' +
+            '</div>' +
+            '<div class="inv-cap-box">' +
+              '<span class="inv-cap-label">Liberi</span>' +
+              '<span class="inv-cap-val"><span class="weight-text">' + wIcon + ' ' + S.formatNumber(cargoFreeW) + ' / ' + S.formatNumber(cargoMaxW) + '</span></span>' +
             '</div>' +
           '</div>' +
           renderInventoryList('cargo', S.state.cargo.items, 'Stiva oggetti vuota.') +
@@ -333,13 +356,17 @@
       return true;
     }
 
-    var ammoBtn = e.target.closest('[data-transfer-ammo]');
-    if (ammoBtn) {
-      var ammoParts = ammoBtn.getAttribute('data-transfer-ammo').split('|');
-      var ammoRes = S.transferAmmo(ammoParts[0], ammoParts[1]);
-      if (!ammoRes.ok && typeof U.triggerSoftDeny === 'function') {
-        U.triggerSoftDeny(ammoBtn);
-      }
+    var modeBtn = e.target.closest('[data-inv-drag-mode]');
+    if (modeBtn) {
+      closeDragQtyPopover();
+      var mParts = modeBtn.getAttribute('data-inv-drag-mode').split('|');
+      S.setInventoryDragMode(mParts[0], mParts[1]);
+      return true;
+    }
+
+    if (e.target.closest('[data-toggle-item-weights]')) {
+      closeDragQtyPopover();
+      S.toggleShowItemWeights();
       return true;
     }
 
@@ -350,82 +377,218 @@
       return true;
     }
 
-    var toggleEl = e.target.closest('[data-toggle-transfer]');
-    if (toggleEl) {
-      var tParts = toggleEl.getAttribute('data-toggle-transfer').split('|');
-      var src = tParts[0];
-      var itemId = tParts[1];
-      var tp = S.uiState.transferPicker;
-      if (tp && tp.source === src && tp.itemId === itemId) {
-        S.uiState.transferPicker = null;
-      } else {
-        S.uiState.transferPicker = { source: src, itemId: itemId, qty: 1 };
-      }
-      refreshInventoryViews();
-      return true;
-    }
-
-    var deltaBtn = e.target.closest('[data-transfer-delta]');
-    if (deltaBtn && S.uiState.transferPicker) {
-      var tpCur = S.uiState.transferPicker;
-      var lim = getTransferPickerLimits(tpCur.source, tpCur.itemId);
-      if (lim.maxMovable <= 0) {
-        return true;
-      }
-      var deltaAttr = deltaBtn.getAttribute('data-transfer-delta');
-      if (deltaAttr === 'max') {
-        tpCur.qty = lim.maxMovable;
-      } else {
-        var delta = S.toInt(deltaAttr, 0);
-        tpCur.qty = S.clampInt(tpCur.qty + delta, 1, lim.maxMovable, 1);
-      }
-      refreshInventoryViews();
-      return true;
-    }
-
-    var confirmBtn = e.target.closest('[data-transfer-confirm]');
-    if (confirmBtn && S.uiState.transferPicker) {
-      var cParts = confirmBtn.getAttribute('data-transfer-confirm').split('|');
-      var tpConf = S.uiState.transferPicker;
-      var limConf = getTransferPickerLimits(tpConf.source, tpConf.itemId);
-      var qtyToMove = limConf.maxMovable > 0 ? S.clampInt(tpConf.qty, 1, limConf.maxMovable, 1) : 1;
-      S.uiState.transferPicker = null;
-      var moveRes = S.transferItem(cParts[1], cParts[0], qtyToMove);
-      if (!moveRes.ok && typeof U.triggerSoftDeny === 'function') {
-        U.triggerSoftDeny(confirmBtn.closest('.inv-item-card') || confirmBtn);
-      }
-      return true;
-    }
-
-    if (e.target.closest('[data-transfer-cancel]')) {
-      S.uiState.transferPicker = null;
-      refreshInventoryViews();
-      return true;
-    }
-
     return false;
   }
 
+  function snapAmmoToMultipleOf3(rawVal, maxBp) {
+    var clamped = Math.max(0, Math.min(rawVal, maxBp));
+    if (clamped <= 0.5) {
+      return { clamped: clamped, targetBp: 0 };
+    }
+    if (clamped >= maxBp - 0.5) {
+      return { clamped: clamped, targetBp: maxBp };
+    }
+    var snapped = Math.round(clamped / 3) * 3;
+    return { clamped: clamped, targetBp: Math.min(maxBp, Math.max(0, snapped)) };
+  }
+
   function handleInventoryAreaInput(e) {
-    var inputEl = e.target.closest('[data-transfer-input]');
-    var tp = S.uiState.transferPicker;
-    if (!inputEl || !tp) {
+    var slider = e.target.closest('[data-ammo-bridge-slider]');
+    if (!slider) {
       return;
     }
-    var lim = getTransferPickerLimits(tp.source, tp.itemId);
-    if (lim.maxMovable <= 0) {
-      tp.qty = 0;
-      inputEl.value = '0';
+    var total = S.toInt(slider.getAttribute('data-ammo-total'), 0);
+    var maxBp = S.toInt(slider.getAttribute('data-ammo-max-bp'), 0);
+    if (total <= 0) {
       return;
     }
-    var typed = S.toInt(inputEl.value, 1);
-    var clamped = S.clampInt(typed, 1, lim.maxMovable, 1);
-    tp.qty = clamped;
-    var pickerEl = inputEl.closest('.transfer-picker');
-    var weightEl = pickerEl ? pickerEl.querySelector('[data-transfer-weight]') : null;
-    if (weightEl) {
-      weightEl.textContent = S.formatNumber(clamped * lim.weight) + ' pt.';
+    var rawVal = parseFloat(slider.value);
+    if (!isFinite(rawVal)) {
+      return;
     }
+    var resSnap = snapAmmoToMultipleOf3(rawVal, maxBp);
+    if (rawVal > maxBp) {
+      slider.value = String(resSnap.clamped);
+    }
+    S.setBackpackAmmoTarget(resSnap.targetBp, true);
+
+    var scope = slider.closest('#modal-body') || slider.closest('#tab-content') || document;
+    var bpValEls = scope.querySelectorAll('[data-ammo-bp-val]');
+    var i;
+    for (i = 0; i < bpValEls.length; i += 1) {
+      bpValEls[i].textContent = S.formatNumber(S.state.backpack.ammo);
+    }
+    var cargoValEls = scope.querySelectorAll('[data-ammo-cargo-val]');
+    for (i = 0; i < cargoValEls.length; i += 1) {
+      cargoValEls[i].textContent = S.formatNumber(S.state.cargo.ammo);
+    }
+    var bpW = S.getBackpackAmmoWeight();
+    var bpWeightEls = scope.querySelectorAll('[data-ammo-bp-weight]');
+    for (i = 0; i < bpWeightEls.length; i += 1) {
+      bpWeightEls[i].textContent = S.formatNumber(bpW);
+    }
+    var freeW = S.getBackpackFreeWeight();
+    var freeEls = scope.querySelectorAll('[data-bp-free-val]');
+    for (i = 0; i < freeEls.length; i += 1) {
+      freeEls[i].textContent = S.formatNumber(freeW);
+    }
+    var fillEl = scope.querySelector('[data-ammo-bridge-fill]');
+    if (fillEl) {
+      fillEl.style.width = ((resSnap.clamped / total) * 100).toFixed(2) + '%';
+    }
+  }
+
+  function handleInventoryAreaChange(e) {
+    var slider = e.target.closest('[data-ammo-bridge-slider]');
+    if (!slider) {
+      return;
+    }
+    var maxBp = S.toInt(slider.getAttribute('data-ammo-max-bp'), 0);
+    var rawVal = parseFloat(slider.value);
+    if (isFinite(rawVal)) {
+      var resSnap = snapAmmoToMultipleOf3(rawVal, maxBp);
+      S.setBackpackAmmoTarget(resSnap.targetBp, true);
+    }
+    S.notifyUI();
+  }
+
+  var popOutsideHandler = null;
+  var popKeyHandler = null;
+
+  function closeDragQtyPopover() {
+    if (S.uiState) {
+      S.uiState.dragQtyPopover = null;
+    }
+    var existing = typeof document !== 'undefined' ? document.getElementById('inv-qty-popover') : null;
+    if (existing && existing.parentNode) {
+      existing.parentNode.removeChild(existing);
+    }
+    if (popOutsideHandler && typeof document !== 'undefined') {
+      document.removeEventListener('mousedown', popOutsideHandler, true);
+      popOutsideHandler = null;
+    }
+    if (popKeyHandler && typeof document !== 'undefined') {
+      document.removeEventListener('keydown', popKeyHandler, true);
+      popKeyHandler = null;
+    }
+  }
+
+  function confirmDragQtyPopover() {
+    var cfg = S.uiState && S.uiState.dragQtyPopover;
+    if (!cfg) {
+      return;
+    }
+    var qty = S.clampInt(cfg.qty, 1, cfg.maxMovable, 1);
+    var itemId = cfg.itemId;
+    var direction = cfg.direction;
+    var targetItemId = cfg.targetItemId;
+    var position = cfg.position;
+    closeDragQtyPopover();
+    S.transferItem(itemId, direction, qty, {
+      targetItemId: targetItemId,
+      position: position
+    });
+  }
+
+  function openDragQtyPopover(cfg) {
+    closeDragQtyPopover();
+    if (typeof U.hideEntityTooltip === 'function') {
+      U.hideEntityTooltip();
+    }
+    var def = S.ITEMS[cfg.itemId];
+    if (!def || cfg.maxMovable <= 1) {
+      return;
+    }
+    var stateCfg = {
+      source: cfg.source,
+      itemId: cfg.itemId,
+      direction: cfg.direction,
+      targetItemId: cfg.targetItemId,
+      position: cfg.position,
+      maxMovable: cfg.maxMovable,
+      weight: S.toInt(cfg.weight, def.weight),
+      qty: S.clampInt(cfg.qty, 1, cfg.maxMovable, 1)
+    };
+    S.uiState.dragQtyPopover = stateCfg;
+
+    var pop = document.createElement('div');
+    pop.id = 'inv-qty-popover';
+    pop.className = 'inv-qty-popover';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', 'Quantità da spostare');
+    var itemIcon = def.icon ? def.icon + ' ' : '';
+    var wIcon = U.icon('stats', 'weight');
+    pop.innerHTML = (
+      '<div class="inv-pop-head">' +
+        '<strong class="inv-pop-title">' + U.escapeHtml(itemIcon + def.name) + '</strong>' +
+        '<span class="weight-text">' + wIcon + ' <span data-pop-weight="1">' + S.formatNumber(stateCfg.qty * stateCfg.weight) + '</span> pt.</span>' +
+      '</div>' +
+      '<div class="inv-pop-slider-row">' +
+        '<input type="range" class="inv-pop-range" min="1" max="' + stateCfg.maxMovable + '" step="any" value="' + stateCfg.qty + '" data-pop-range="1" aria-label="Seleziona quantità">' +
+        '<strong class="mono inv-pop-qty" data-pop-qty="1">×' + S.formatNumber(stateCfg.qty) + '</strong>' +
+      '</div>' +
+      '<div class="inv-pop-actions">' +
+        '<button type="button" class="btn btn-primary btn-sm" data-pop-confirm="1">Sposta</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-pop-cancel="1">Annulla</button>' +
+      '</div>'
+    );
+    document.body.appendChild(pop);
+
+    var popRect = pop.getBoundingClientRect();
+    var margin = 12;
+    var left = (cfg.x || Math.round(window.innerWidth / 2)) - Math.round(popRect.width / 2);
+    var top = (cfg.y || Math.round(window.innerHeight / 2)) - Math.round(popRect.height / 2);
+    left = Math.max(margin, Math.min(left, window.innerWidth - popRect.width - margin));
+    top = Math.max(margin, Math.min(top, window.innerHeight - popRect.height - margin));
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+
+    var rangeEl = pop.querySelector('[data-pop-range]');
+    var qtyEl = pop.querySelector('[data-pop-qty]');
+    var weightEl = pop.querySelector('[data-pop-weight]');
+    if (rangeEl) {
+      rangeEl.addEventListener('input', function () {
+        var val = parseFloat(rangeEl.value);
+        if (!isFinite(val)) {
+          return;
+        }
+        var curQty = S.clampInt(Math.round(val), 1, stateCfg.maxMovable, 1);
+        stateCfg.qty = curQty;
+        if (qtyEl) {
+          qtyEl.textContent = '×' + S.formatNumber(curQty);
+        }
+        if (weightEl) {
+          weightEl.textContent = S.formatNumber(curQty * stateCfg.weight);
+        }
+      });
+    }
+
+    var confBtn = pop.querySelector('[data-pop-confirm]');
+    if (confBtn) {
+      confBtn.addEventListener('click', confirmDragQtyPopover);
+    }
+    var cancelBtn = pop.querySelector('[data-pop-cancel]');
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', closeDragQtyPopover);
+    }
+
+    popOutsideHandler = function (ev) {
+      var p = document.getElementById('inv-qty-popover');
+      if (p && !p.contains(ev.target)) {
+        closeDragQtyPopover();
+      }
+    };
+    popKeyHandler = function (ev) {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        closeDragQtyPopover();
+      } else if (ev.key === 'Enter') {
+        ev.preventDefault();
+        confirmDragQtyPopover();
+      }
+    };
+    document.addEventListener('mousedown', popOutsideHandler, true);
+    document.addEventListener('keydown', popKeyHandler, true);
   }
 
   function clearInventoryDropIndicators() {
@@ -461,7 +624,7 @@
     if (!card) {
       return false;
     }
-    if (e.target.closest('button, input, textarea, select, a, .transfer-picker')) {
+    if (e.target.closest('button, input, textarea, select, a')) {
       e.preventDefault();
       return true;
     }
@@ -471,6 +634,10 @@
       return false;
     }
 
+    if (typeof U.hideEntityTooltip === 'function') {
+      U.hideEntityTooltip();
+    }
+    closeDragQtyPopover();
     S.uiState.draggingInventoryItem = { source: source, itemId: itemId };
     if (e.dataTransfer) {
       e.dataTransfer.effectAllowed = 'move';
@@ -582,13 +749,61 @@
     }
 
     var dir = drag.source === 'backpack' ? 'toCargo' : 'toBackpack';
-    var res = S.transferItem(drag.itemId, dir, 1, {
-      targetItemId: targetItemId,
-      position: position
-    });
-    if (!res.ok && typeof U.triggerSoftDeny === 'function') {
-      U.triggerSoftDeny(zoneEl);
+    var prefs = S.state.preferences || {};
+    var mode = drag.source === 'backpack' ? (prefs.backpackDragMode || 'all') : (prefs.cargoDragMode || 'slider');
+
+    if (mode === 'single') {
+      var resSingle = S.transferItem(drag.itemId, dir, 1, {
+        targetItemId: targetItemId,
+        position: position
+      });
+      if (!resSingle.ok && typeof U.triggerSoftDeny === 'function') {
+        U.triggerSoftDeny(zoneEl);
+      }
+      return true;
     }
+
+    if (mode === 'all') {
+      var resAll = S.transferItem(drag.itemId, dir, 'all', {
+        targetItemId: targetItemId,
+        position: position
+      });
+      if (!resAll.ok && typeof U.triggerSoftDeny === 'function') {
+        U.triggerSoftDeny(zoneEl);
+      }
+      return true;
+    }
+
+    var lim = getTransferPickerLimits(drag.source, drag.itemId);
+    if (lim.maxMovable <= 0) {
+      if (typeof U.triggerSoftDeny === 'function') {
+        U.triggerSoftDeny(zoneEl);
+      }
+      return true;
+    }
+    if (lim.maxMovable === 1) {
+      var resOne = S.transferItem(drag.itemId, dir, 1, {
+        targetItemId: targetItemId,
+        position: position
+      });
+      if (!resOne.ok && typeof U.triggerSoftDeny === 'function') {
+        U.triggerSoftDeny(zoneEl);
+      }
+      return true;
+    }
+
+    openDragQtyPopover({
+      source: drag.source,
+      itemId: drag.itemId,
+      direction: dir,
+      targetItemId: targetItemId,
+      position: position,
+      maxMovable: lim.maxMovable,
+      weight: lim.weight,
+      qty: 1,
+      x: e.clientX,
+      y: e.clientY
+    });
     return true;
   }
 
@@ -669,6 +884,8 @@
   U.getTransferPickerLimits = getTransferPickerLimits;
   U.handleInventoryAreaClick = handleInventoryAreaClick;
   U.handleInventoryAreaInput = handleInventoryAreaInput;
+  U.handleInventoryAreaChange = handleInventoryAreaChange;
+  U.closeDragQtyPopover = closeDragQtyPopover;
   U.handleInventoryDragStart = handleInventoryDragStart;
   U.handleInventoryDragOver = handleInventoryDragOver;
   U.handleInventoryDragLeave = handleInventoryDragLeave;

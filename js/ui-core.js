@@ -13,6 +13,7 @@
     lootCarouselStart: 0,
     draggingLootEntryId: null,
     draggingInventoryItem: null,
+    dragQtyPopover: null,
     bookModal: null,
     lastHudVitals: null,
     vitalFloatSeq: 0,
@@ -93,7 +94,12 @@
     S.uiState.transferPicker = null;
     S.uiState.draggingLootEntryId = null;
     S.uiState.draggingInventoryItem = null;
+    S.uiState.dragQtyPopover = null;
     S.uiState.bookModal = null;
+    hideEntityTooltip();
+    if (typeof U.closeDragQtyPopover === 'function') {
+      U.closeDragQtyPopover();
+    }
     if (cardEl) {
       cardEl.classList.remove('modal-wide', 'modal-xl', 'modal-full');
     }
@@ -199,7 +205,8 @@
     var isBroken = inst.dd <= 0;
 
     return (
-      '<div class="equip-card ' + slotMeta.cssClass + (isBroken ? ' equip-broken' : '') + '">' +
+      '<div class="equip-card ' + slotMeta.cssClass + (isBroken ? ' equip-broken' : '') + '"' +
+        ' data-hover-entity="equip" data-hover-id="' + escapeHtml(inst.modelId) + '" data-hover-dd="' + S.toInt(inst.dd, 0) + '">' +
         '<div class="equip-slot-label">' +
           '<span>' + escapeHtml(slotTitle) + '</span>' +
         '</div>' +
@@ -209,11 +216,8 @@
           '<span>Dd: ' + S.formatNumber(inst.dd) + ' / ' + (model ? S.formatNumber(model.maxDd) : 0) + '</span>' +
         '</div>' +
         '<div class="progress-track"><div class="progress-fill fill-dd" style="width:' + ddPct + '%"></div></div>' +
-        (isBroken || allowUnequip
-          ? '<div class="equip-card-foot">' +
-              (isBroken ? '<span class="badge badge-danger">ROTTO (0 Dd)</span>' : '<span></span>') +
-              (allowUnequip ? '<button type="button" class="btn btn-ghost btn-sm" data-unequip-slot="' + slotKey + '">Rimuovi</button>' : '') +
-            '</div>'
+        (allowUnequip
+          ? '<div class="equip-card-foot"><span></span><button type="button" class="btn btn-ghost btn-sm" data-unequip-slot="' + slotKey + '">Rimuovi</button></div>'
           : '') +
       '</div>'
     );
@@ -265,29 +269,31 @@
       effQty = effDrop ? effDrop.effectiveQty : Math.max(1, S.toInt(entry.qty, 1));
       isBoosted = Boolean(effDrop && effDrop.modified);
 
+      var hoverAttrs = '';
       if (entry.kind === 'equip') {
         var eqModel = S.EQUIP_MODELS[entry.id];
         var eqSlot = eqModel ? S.EQUIP_SLOTS[eqModel.slot] : null;
         eqIcon = eqSlot && eqSlot.icon ? eqSlot.icon + ' ' : '';
         name = eqModel ? eqModel.name : entry.id;
-        metaHtml =
-          '<span class="equip-text-' + (eqSlot ? eqSlot.id : 'suit') + '"><strong>' + escapeHtml(eqIcon + name) + '</strong></span>' +
-          '<span class="badge badge-cyan">' + (eqModel ? eqModel.maxDd : 0) + ' Dd</span>';
+        metaHtml = '<span class="equip-text-' + (eqSlot ? eqSlot.id : 'suit') + '"><strong>' + escapeHtml(eqIcon + name) + '</strong></span>';
         weightHtml = '<span class="badge badge-step">Equip</span>';
+        hoverAttrs = ' data-hover-entity="equip" data-hover-id="' + escapeHtml(entry.id) + '"';
       } else if (entry.kind === 'book') {
         var bookDef = typeof S.getBook === 'function' ? S.getBook(entry.id) : null;
         name = bookDef ? (bookDef.title + ' [Capitolo ' + bookDef.chapter + ']') : entry.id;
         metaHtml = '<span><strong>' + escapeHtml((icon('items', 'book') || '📖') + ' ' + name) + '</strong></span>';
         weightHtml = '<span class="badge badge-step">Libro</span>';
+        hoverAttrs = ' data-hover-entity="book" data-hover-id="' + escapeHtml(entry.id) + '"';
       } else {
         var itemDef = S.ITEMS[entry.id];
         itemIcon = itemDef && itemDef.icon ? itemDef.icon + ' ' : '';
         name = itemDef ? itemDef.name : entry.id;
         metaHtml = '<span><strong>' + escapeHtml(itemIcon + name) + '</strong>' + (effQty > 1 ? ' <span class="item-qty">×' + S.formatNumber(effQty) + '</span>' : '') + '</span>';
-        weightHtml = '<span class="weight-text">' + (itemDef ? S.formatNumber(itemDef.weight * effQty) : 0) + ' pt.</span>';
+        weightHtml = '<span class="weight-text">' + icon('stats', 'weight') + ' ' + (itemDef ? S.formatNumber(itemDef.weight * effQty) : 0) + ' pt.</span>';
+        hoverAttrs = ' data-hover-entity="item" data-hover-id="' + escapeHtml(entry.id) + '"' + (effQty > 1 ? ' data-hover-qty="' + effQty + '"' : '');
       }
       html += (
-        '<div class="drop-row">' +
+        '<div class="drop-row"' + hoverAttrs + '>' +
           '<div class="drop-row-left">' + metaHtml + '</div>' +
           '<div class="drop-row-right">' +
             weightHtml +
@@ -676,7 +682,186 @@
     }
   }
 
+  var tooltipAnchorEl = null;
+  var tooltipInitialized = false;
+
+  function renderEntityHoverHtml(kind, id, opts) {
+    if (kind === 'item') {
+      var def = S.ITEMS[id];
+      if (!def) {
+        return '';
+      }
+      var qty = opts && opts.qty > 0 ? S.toInt(opts.qty, 0) : 0;
+      var unitW = S.toInt(def.weight, 0);
+      var totalW = qty > 0 ? unitW * qty : unitW;
+      var itemIcon = def.icon ? def.icon + ' ' : '';
+      return (
+        '<div class="entity-tt-head">' +
+          (qty > 0 ? '<span class="entity-tt-qty">×' + S.formatNumber(qty) + '</span>' : '') +
+          '<strong class="entity-tt-name">' + escapeHtml(itemIcon + def.name) + '</strong>' +
+          '<span class="entity-tt-sep">·</span>' +
+          '<span class="weight-text">' + icon('stats', 'weight') + ' ' + S.formatNumber(totalW) + ' pt.</span>' +
+        '</div>' +
+        '<div class="entity-tt-desc">' + escapeHtml(def.description || '') + '</div>'
+      );
+    }
+
+    if (kind === 'equip') {
+      var model = S.EQUIP_MODELS[id];
+      if (!model) {
+        return '';
+      }
+      var slotMeta = S.EQUIP_SLOTS[model.slot] || null;
+      var eqIcon = slotMeta && slotMeta.icon ? slotMeta.icon + ' ' : '';
+      var hasDd = opts && opts.dd !== null && opts.dd !== undefined && opts.dd !== '';
+      var ddText = hasDd
+        ? (S.formatNumber(opts.dd) + ' / ' + S.formatNumber(model.maxDd))
+        : S.formatNumber(model.maxDd);
+      return (
+        '<div class="entity-tt-head">' +
+          '<span class="equip-text-' + escapeHtml(model.slot) + '"><strong class="entity-tt-name">' + escapeHtml(eqIcon + model.name) + '</strong></span>' +
+          '<span class="entity-tt-sep">·</span>' +
+          '<span class="entity-tt-meta">Pt: ' + S.formatNumber(model.score) + '</span>' +
+          '<span class="entity-tt-sep">·</span>' +
+          '<span class="entity-tt-meta">Dd: ' + ddText + '</span>' +
+          '<span class="entity-tt-sep">·</span>' +
+          '<span class="val-credits">' + icon('stats', 'credits') + ' ' + S.formatNumber(model.sellPrice) + '</span>' +
+        '</div>' +
+        '<div class="entity-tt-desc">' + escapeHtml(model.description || '') + '</div>'
+      );
+    }
+
+    if (kind === 'book') {
+      var book = typeof S.getBook === 'function' ? S.getBook(id) : null;
+      if (!book) {
+        return '';
+      }
+      var isOpened = typeof S.isBookOpened === 'function' && S.isBookOpened(id);
+      var title = book.title + (book.chapter ? ' [Capitolo ' + book.chapter + ']' : '');
+      var val = S.toInt(book.valueCredits, S.BOOK_DUPLICATE_CREDITS || 2000);
+      return (
+        '<div class="entity-tt-head">' +
+          '<strong class="entity-tt-name">' + escapeHtml((icon('items', 'book') || '📖') + ' ' + title) + '</strong>' +
+          '<span class="entity-tt-sep">·</span>' +
+          '<span class="val-credits">' + icon('stats', 'credits') + ' ' + S.formatNumber(val) + '</span>' +
+        '</div>' +
+        '<div class="entity-tt-desc">' + escapeHtml(isOpened ? (book.effectText || '') : 'Libro da collezione — leggilo nella Biblioteca di bordo.') + '</div>'
+      );
+    }
+
+    return '';
+  }
+
+  function ensureEntityTooltipEl() {
+    var el = document.getElementById('entity-tooltip');
+    if (!el && typeof document !== 'undefined' && document.body) {
+      el = document.createElement('div');
+      el.id = 'entity-tooltip';
+      el.className = 'entity-tooltip hidden';
+      el.setAttribute('role', 'tooltip');
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function hideEntityTooltip() {
+    tooltipAnchorEl = null;
+    var el = typeof document !== 'undefined' ? document.getElementById('entity-tooltip') : null;
+    if (el) {
+      el.classList.add('hidden');
+      el.innerHTML = '';
+    }
+  }
+
+  function positionEntityTooltip(el, anchorEl) {
+    var rect = anchorEl.getBoundingClientRect();
+    var tipRect = el.getBoundingClientRect();
+    var margin = 10;
+    var left = rect.left;
+    if (left + tipRect.width > window.innerWidth - margin) {
+      left = window.innerWidth - tipRect.width - margin;
+    }
+    if (left < margin) {
+      left = margin;
+    }
+    var top = rect.bottom + 6;
+    if (top + tipRect.height > window.innerHeight - margin) {
+      top = Math.max(margin, rect.top - tipRect.height - 6);
+    }
+    el.style.left = Math.round(left) + 'px';
+    el.style.top = Math.round(top) + 'px';
+  }
+
+  function showEntityTooltip(anchorEl) {
+    if (!anchorEl) {
+      hideEntityTooltip();
+      return;
+    }
+    if (S.uiState && (S.uiState.draggingInventoryItem || S.uiState.draggingLootEntryId || S.uiState.dragQtyPopover)) {
+      hideEntityTooltip();
+      return;
+    }
+    var kind = anchorEl.getAttribute('data-hover-entity');
+    var id = anchorEl.getAttribute('data-hover-id');
+    var qtyAttr = anchorEl.getAttribute('data-hover-qty');
+    var ddAttr = anchorEl.getAttribute('data-hover-dd');
+    var html = renderEntityHoverHtml(kind, id, {
+      qty: qtyAttr ? S.toInt(qtyAttr, 0) : 0,
+      dd: ddAttr !== null && ddAttr !== '' ? S.toInt(ddAttr, 0) : null
+    });
+    if (!html) {
+      hideEntityTooltip();
+      return;
+    }
+    var el = ensureEntityTooltipEl();
+    if (!el) {
+      return;
+    }
+    tooltipAnchorEl = anchorEl;
+    el.innerHTML = html;
+    el.classList.remove('hidden');
+    positionEntityTooltip(el, anchorEl);
+  }
+
+  function initEntityTooltips() {
+    if (tooltipInitialized || typeof document === 'undefined') {
+      return;
+    }
+    tooltipInitialized = true;
+    ensureEntityTooltipEl();
+
+    document.addEventListener('mouseover', function (e) {
+      var target = e.target && e.target.closest ? e.target.closest('[data-hover-entity]') : null;
+      if (!target) {
+        if (tooltipAnchorEl) {
+          hideEntityTooltip();
+        }
+        return;
+      }
+      if (target !== tooltipAnchorEl) {
+        showEntityTooltip(target);
+      }
+    });
+
+    document.addEventListener('mouseout', function (e) {
+      if (!tooltipAnchorEl) {
+        return;
+      }
+      if (!e.relatedTarget || !tooltipAnchorEl.contains(e.relatedTarget)) {
+        var nextAnchor = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('[data-hover-entity]') : null;
+        if (!nextAnchor) {
+          hideEntityTooltip();
+        }
+      }
+    });
+
+    document.addEventListener('scroll', hideEntityTooltip, true);
+    document.addEventListener('dragstart', hideEntityTooltip, true);
+    document.addEventListener('mousedown', hideEntityTooltip, true);
+  }
+
   function render() {
+    hideEntityTooltip();
     renderHud();
     renderTabs();
     renderActiveTab();
@@ -706,6 +891,9 @@
   U.renderFeatureBadges = renderFeatureBadges;
   U.renderEquipSlotCard = renderEquipSlotCard;
   U.renderDropPreviewList = renderDropPreviewList;
+  U.renderEntityHoverHtml = renderEntityHoverHtml;
+  U.hideEntityTooltip = hideEntityTooltip;
+  U.initEntityTooltips = initEntityTooltips;
   U.renderHud = renderHud;
   U.renderTabs = renderTabs;
   U.openRepairTargetModal = openRepairTargetModal;
