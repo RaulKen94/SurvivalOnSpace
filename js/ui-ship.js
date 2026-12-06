@@ -65,7 +65,7 @@
       if (!def || qty <= 0) {
         continue;
       }
-      lineWeight = def.weight * qty;
+      lineWeight = S.fromWeightTenths(S.toWeightTenths(def.weight) * qty);
       itemIcon = def.icon ? def.icon + ' ' : '';
       if (id === 'chip_identita') {
         useBtnHtml = '<button type="button" class="btn btn-ghost btn-sm" data-nav-tab="options">Usa in Opzioni</button>';
@@ -83,7 +83,7 @@
                 '<span class="inv-item-qty-left">×' + S.formatNumber(qty) + '</span>' +
                 '<strong class="inv-item-name">' + U.escapeHtml(itemIcon + def.name) + '</strong>' +
                 (showWeights
-                  ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.icon('stats', 'weight') + ' ' + S.formatNumber(lineWeight) + ' pt.</span>'
+                  ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(lineWeight) + ' pt.</span>'
                   : '') +
               '</span>' +
             '</div>' +
@@ -98,7 +98,38 @@
     return html;
   }
 
-  function renderPanelHeaderControls(zoneKey, activeMode, showWeights) {
+  function renderAmmoSubsection(sourceKey, showWeights, canDrag) {
+    var isCargo = sourceKey === 'cargo';
+    var qty = isCargo
+      ? Math.max(0, S.toInt(S.state.cargo.ammo, 0))
+      : Math.max(0, S.toInt(S.state.backpack.ammo, 0));
+    if (qty <= 0) {
+      return '<div class="inv-ammo-subsection"><p class="inv-ammo-empty">Nessuna munizione.</p></div>';
+    }
+    var ammoW = S.fromWeightTenths(qty * S.toWeightTenths(S.AMMO_WEIGHT));
+    return (
+      '<div class="inv-ammo-subsection">' +
+        '<div class="inv-item-card inv-ammo-card' + (canDrag ? ' inv-item-draggable' : '') + '"' +
+          (canDrag ? ' draggable="true" data-inv-source="' + sourceKey + '" data-inv-kind="ammo" data-inv-item="ammo"' : '') +
+          ' data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + qty + '"' + (isCargo ? ' data-hover-cargo="1"' : '') + '>' +
+          '<div class="inv-item-row">' +
+            '<div class="inv-item-info">' +
+              '<span class="inv-item-title-line">' +
+                '<span class="inv-item-qty-left">×' + S.formatNumber(qty) + '</span>' +
+                '<strong class="inv-item-name">' + U.icon('stats', 'ammo') + ' Munizioni</strong>' +
+                (showWeights
+                  ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.weightIconHtml() + ' ' + (isCargo ? '∞' : (S.formatWeight(ammoW) + ' pt.')) + '</span>'
+                  : '') +
+              '</span>' +
+            '</div>' +
+            '<div class="inv-item-actions"></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderPanelHeaderControls(zoneKey, activeMode, showAmmo, showWeights) {
     var modes = [
       { id: 'single', label: '1️⃣' },
       { id: 'all', label: '⏩' },
@@ -117,7 +148,8 @@
     }
     return (
       '<div class="inv-panel-controls">' +
-        '<button type="button" class="inv-weight-toggle' + (showWeights ? ' active' : '') + '" data-toggle-item-weights="1" aria-pressed="' + (showWeights ? 'true' : 'false') + '" aria-label="Mostra o nascondi peso oggetti">' + U.icon('stats', 'weight') + '</button>' +
+        '<button type="button" class="inv-icon-toggle inv-ammo-toggle' + (showAmmo ? ' active' : '') + '" data-toggle-ammo-section="1" aria-pressed="' + (showAmmo ? 'true' : 'false') + '" aria-label="Mostra o nascondi munizioni">' + U.icon('stats', 'ammo') + '</button>' +
+        '<button type="button" class="inv-icon-toggle inv-weight-toggle' + (showWeights ? ' active' : '') + '" data-toggle-item-weights="1" aria-pressed="' + (showWeights ? 'true' : 'false') + '" aria-label="Mostra o nascondi peso oggetti">' + U.weightIconHtml() + '</button>' +
         '<div class="inv-mode-switch" role="radiogroup" aria-label="Modalità trascinamento">' +
           btnsHtml +
         '</div>' +
@@ -128,92 +160,57 @@
   function renderBackpackCargoSection() {
     var bpAmmo = Math.max(0, S.toInt(S.state.backpack.ammo, 0));
     var cargoAmmo = Math.max(0, S.toInt(S.state.cargo.ammo, 0));
-    var totalAmmo = bpAmmo + cargoAmmo;
-
     var bpItemsW = S.getBackpackItemsWeight();
     var bpAmmoW = S.getBackpackAmmoWeight();
     var bpMaxW = S.state.backpack.maxWeight;
-    var bpFreeW = S.getBackpackFreeWeight();
-    var availWForAmmo = Math.max(0, bpMaxW - bpItemsW);
-    var maxBpByWeight = S.AMMO_WEIGHT > 0 ? Math.floor(availWForAmmo / S.AMMO_WEIGHT) : totalAmmo;
-    var maxBpAllowed = Math.min(totalAmmo, Math.max(bpAmmo, maxBpByWeight));
-
-    var fillPct = totalAmmo > 0 ? ((bpAmmo / totalAmmo) * 100).toFixed(2) : '0';
-    var allowedPct = totalAmmo > 0 ? ((maxBpAllowed / totalAmmo) * 100).toFixed(2) : '100';
-    var blockedPct = Math.max(0, 100 - parseFloat(allowedPct)).toFixed(2);
-
     var cargoItemsW = S.getCargoItemsWeight();
     var cargoMaxW = S.getCargoMaxWeight();
-    var cargoFreeW = S.getCargoFreeWeight();
 
     var prefs = S.state.preferences || {};
     var bpMode = prefs.backpackDragMode || 'all';
     var cargoMode = prefs.cargoDragMode || 'slider';
+    var showAmmo = Boolean(prefs.showAmmoSection);
     var showWeights = Boolean(prefs.showItemWeights);
-    var wIcon = U.icon('stats', 'weight');
+    var canDrag = !S.state.mission.active;
+    var wIcon = U.weightIconHtml();
     var aIcon = U.icon('stats', 'ammo');
 
     return (
-      '<div class="ammo-bridge-bar" data-ammo-bridge="1">' +
-        '<div class="ammo-bridge-side ammo-bridge-left">' +
-          '<span>' + U.icon('modules', 'backpack') + '</span>' +
-          '<strong class="mono val-ammo" data-ammo-bp-val="1">' + S.formatNumber(bpAmmo) + '</strong>' +
-          '<span>' + aIcon + '</span>' +
-        '</div>' +
-        '<div class="ammo-bridge-track-wrap">' +
-          '<div class="ammo-bridge-track">' +
-            '<div class="ammo-bridge-fill" data-ammo-bridge-fill="1" style="width:' + fillPct + '%"></div>' +
-            '<div class="ammo-bridge-blocked" data-ammo-bridge-blocked="1" style="left:' + allowedPct + '%; width:' + blockedPct + '%"></div>' +
-          '</div>' +
-          '<input type="range" class="ammo-bridge-range" min="0" max="' + (totalAmmo > 0 ? totalAmmo : 1) + '" step="any" value="' + bpAmmo + '" data-ammo-bridge-slider="1" data-ammo-total="' + totalAmmo + '" data-ammo-max-bp="' + maxBpAllowed + '" aria-label="Distribuzione munizioni tra Zaino e Stiva"' + (totalAmmo <= 0 ? ' disabled' : '') + '>' +
-        '</div>' +
-        '<div class="ammo-bridge-side ammo-bridge-right">' +
-          '<strong class="mono val-ammo" data-ammo-cargo-val="1">' + S.formatNumber(cargoAmmo) + '</strong>' +
-          '<span>' + aIcon + '</span>' +
-          '<span>' + U.icon('modules', 'cargo') + '</span>' +
-        '</div>' +
-      '</div>' +
       '<div class="grid-2">' +
         '<div class="panel inv-drop-zone" data-inv-zone="backpack">' +
           '<div class="panel-title">' +
             '<span>' + U.icon('modules', 'backpack') + ' Zaino</span>' +
-            renderPanelHeaderControls('backpack', bpMode, showWeights) +
+            renderPanelHeaderControls('backpack', bpMode, showAmmo, showWeights) +
           '</div>' +
           '<div class="inv-cap-grid">' +
             '<div class="inv-cap-box">' +
               '<span class="inv-cap-label">' + aIcon + ' Munizioni</span>' +
-              '<span class="inv-cap-val"><strong class="mono val-ammo" data-ammo-bp-val="1">' + S.formatNumber(bpAmmo) + '</strong> <span class="weight-text">' + wIcon + ' <span data-ammo-bp-weight="1">' + S.formatNumber(bpAmmoW) + '</span></span></span>' +
+              '<span class="inv-cap-val"><strong class="mono val-ammo">' + S.formatNumber(bpAmmo) + '</strong> <span class="weight-text">' + wIcon + ' ' + S.formatWeight(bpAmmoW) + ' pt.</span></span>' +
             '</div>' +
             '<div class="inv-cap-box">' +
               '<span class="inv-cap-label">Oggetti</span>' +
-              '<span class="inv-cap-val"><span class="weight-text">' + wIcon + ' ' + S.formatNumber(bpItemsW) + ' pt.</span></span>' +
-            '</div>' +
-            '<div class="inv-cap-box">' +
-              '<span class="inv-cap-label">Liberi</span>' +
-              '<span class="inv-cap-val"><span class="weight-text">' + wIcon + ' <span data-bp-free-val="1">' + S.formatNumber(bpFreeW) + '</span> / ' + S.formatNumber(bpMaxW) + '</span></span>' +
+              '<span class="inv-cap-val"><span class="weight-text">' + wIcon + ' ' + S.formatWeight(bpItemsW) + ' / ' + S.formatWeight(bpMaxW) + ' pt.</span></span>' +
             '</div>' +
           '</div>' +
+          (showAmmo ? renderAmmoSubsection('backpack', showWeights, canDrag) : '') +
           renderInventoryList('backpack', S.state.backpack.items, 'Nessun oggetto nello Zaino.') +
         '</div>' +
         '<div class="panel inv-drop-zone" data-inv-zone="cargo">' +
           '<div class="panel-title">' +
             '<span>' + U.icon('modules', 'cargo') + ' Stiva della Nave</span>' +
-            renderPanelHeaderControls('cargo', cargoMode, showWeights) +
+            renderPanelHeaderControls('cargo', cargoMode, showAmmo, showWeights) +
           '</div>' +
           '<div class="inv-cap-grid">' +
             '<div class="inv-cap-box">' +
               '<span class="inv-cap-label">' + aIcon + ' Munizioni</span>' +
-              '<span class="inv-cap-val"><strong class="mono val-ammo" data-ammo-cargo-val="1">' + S.formatNumber(cargoAmmo) + '</strong> <span class="inv-cap-inf">∞</span></span>' +
+              '<span class="inv-cap-val"><strong class="mono val-ammo">' + S.formatNumber(cargoAmmo) + '</strong> <span class="inv-cap-inf">∞</span></span>' +
             '</div>' +
             '<div class="inv-cap-box">' +
               '<span class="inv-cap-label">Oggetti</span>' +
-              '<span class="inv-cap-val"><span class="weight-text">' + wIcon + ' ' + S.formatNumber(cargoItemsW) + ' pt.</span></span>' +
-            '</div>' +
-            '<div class="inv-cap-box">' +
-              '<span class="inv-cap-label">Liberi</span>' +
-              '<span class="inv-cap-val"><span class="weight-text">' + wIcon + ' ' + S.formatNumber(cargoFreeW) + ' / ' + S.formatNumber(cargoMaxW) + '</span></span>' +
+              '<span class="inv-cap-val"><span class="weight-text">' + wIcon + ' ' + S.formatWeight(cargoItemsW) + ' / ' + S.formatWeight(cargoMaxW) + ' pt.</span></span>' +
             '</div>' +
           '</div>' +
+          (showAmmo ? renderAmmoSubsection('cargo', showWeights, canDrag) : '') +
           renderInventoryList('cargo', S.state.cargo.items, 'Stiva oggetti vuota.') +
         '</div>' +
       '</div>'
@@ -298,7 +295,7 @@
           '<div class="panel-title">' +
             '<span>' + U.icon('modules', 'upgrades') + ' Potenziamenti Nave</span>' +
           '</div>' +
-          '<p class="section-subtitle" style="margin-bottom:10px;">Espandi la capienza degli oggetti nella Stiva di <span class="weight-text">+100 pt.</span> per livello (attuale: <span class="weight-text">' + S.formatNumber(upgInfo.currentMaxWeight) + ' pt.</span>' + (upgInfo.isMaxed ? ' · MASSIMO' : ' → <span class="weight-text">' + S.formatNumber(upgInfo.nextMaxWeight) + ' pt.</span>') + ').</p>' +
+          '<p class="section-subtitle" style="margin-bottom:10px;">Espandi la capienza degli oggetti nella Stiva di <span class="weight-text">' + U.weightIconHtml() + ' +' + S.formatWeight(S.CARGO_UPGRADE_STEP) + ' pt.</span> per livello (attuale: <span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(upgInfo.currentMaxWeight) + ' pt.</span>' + (upgInfo.isMaxed ? ' · MASSIMO' : ' → <span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(upgInfo.nextMaxWeight) + ' pt.</span>') + ').</p>' +
           '<button type="button" class="btn btn-primary" id="btn-upgrade-cargo"' + (upgInfo.isMaxed || S.state.player.credits < upgInfo.nextCost ? ' disabled' : '') + '>' +
             (upgInfo.isMaxed
               ? 'Capienza Stiva al Massimo'
@@ -333,12 +330,37 @@
     if (!def || avail <= 0) {
       return { avail: 0, maxMovable: 0, weight: 0 };
     }
-    var destFree = source === 'backpack' ? S.getCargoFreeWeight() : S.getBackpackFreeWeight();
-    var maxFit = def.weight === 0 ? avail : Math.floor(destFree / def.weight);
+    var freeTenths = S.toWeightTenths(source === 'backpack' ? S.getCargoFreeWeight() : S.getBackpackFreeWeight());
+    var defTenths = S.toWeightTenths(def.weight);
+    var maxFit = defTenths === 0 ? avail : Math.floor(freeTenths / defTenths);
     return {
       avail: avail,
       maxMovable: Math.min(avail, maxFit),
-      weight: def.weight
+      weight: S.fromWeightTenths(defTenths)
+    };
+  }
+
+  function getAmmoTransferLimits(source) {
+    if (source === 'backpack') {
+      var bpAvail = Math.max(0, S.toInt(S.state.backpack.ammo, 0));
+      return {
+        avail: bpAvail,
+        maxMovable: bpAvail,
+        weight: 0
+      };
+    }
+    var cargoAvail = Math.max(0, S.toInt(S.state.cargo.ammo, 0));
+    if (cargoAvail <= 0) {
+      return { avail: 0, maxMovable: 0, weight: S.AMMO_WEIGHT };
+    }
+    var ammoTenths = S.toWeightTenths(S.AMMO_WEIGHT);
+    var maxFit = ammoTenths === 0
+      ? cargoAvail
+      : Math.floor(S.toWeightTenths(S.getBackpackFreeWeight()) / ammoTenths);
+    return {
+      avail: cargoAvail,
+      maxMovable: Math.min(cargoAvail, maxFit),
+      weight: S.AMMO_WEIGHT
     };
   }
 
@@ -364,6 +386,12 @@
       return true;
     }
 
+    if (e.target.closest('[data-toggle-ammo-section]')) {
+      closeDragQtyPopover();
+      S.toggleShowAmmoSection();
+      return true;
+    }
+
     if (e.target.closest('[data-toggle-item-weights]')) {
       closeDragQtyPopover();
       S.toggleShowItemWeights();
@@ -378,78 +406,6 @@
     }
 
     return false;
-  }
-
-  function snapAmmoToMultipleOf3(rawVal, maxBp) {
-    var clamped = Math.max(0, Math.min(rawVal, maxBp));
-    if (clamped <= 0.5) {
-      return { clamped: clamped, targetBp: 0 };
-    }
-    if (clamped >= maxBp - 0.5) {
-      return { clamped: clamped, targetBp: maxBp };
-    }
-    var snapped = Math.round(clamped / 3) * 3;
-    return { clamped: clamped, targetBp: Math.min(maxBp, Math.max(0, snapped)) };
-  }
-
-  function handleInventoryAreaInput(e) {
-    var slider = e.target.closest('[data-ammo-bridge-slider]');
-    if (!slider) {
-      return;
-    }
-    var total = S.toInt(slider.getAttribute('data-ammo-total'), 0);
-    var maxBp = S.toInt(slider.getAttribute('data-ammo-max-bp'), 0);
-    if (total <= 0) {
-      return;
-    }
-    var rawVal = parseFloat(slider.value);
-    if (!isFinite(rawVal)) {
-      return;
-    }
-    var resSnap = snapAmmoToMultipleOf3(rawVal, maxBp);
-    if (rawVal > maxBp) {
-      slider.value = String(resSnap.clamped);
-    }
-    S.setBackpackAmmoTarget(resSnap.targetBp, true);
-
-    var scope = slider.closest('#modal-body') || slider.closest('#tab-content') || document;
-    var bpValEls = scope.querySelectorAll('[data-ammo-bp-val]');
-    var i;
-    for (i = 0; i < bpValEls.length; i += 1) {
-      bpValEls[i].textContent = S.formatNumber(S.state.backpack.ammo);
-    }
-    var cargoValEls = scope.querySelectorAll('[data-ammo-cargo-val]');
-    for (i = 0; i < cargoValEls.length; i += 1) {
-      cargoValEls[i].textContent = S.formatNumber(S.state.cargo.ammo);
-    }
-    var bpW = S.getBackpackAmmoWeight();
-    var bpWeightEls = scope.querySelectorAll('[data-ammo-bp-weight]');
-    for (i = 0; i < bpWeightEls.length; i += 1) {
-      bpWeightEls[i].textContent = S.formatNumber(bpW);
-    }
-    var freeW = S.getBackpackFreeWeight();
-    var freeEls = scope.querySelectorAll('[data-bp-free-val]');
-    for (i = 0; i < freeEls.length; i += 1) {
-      freeEls[i].textContent = S.formatNumber(freeW);
-    }
-    var fillEl = scope.querySelector('[data-ammo-bridge-fill]');
-    if (fillEl) {
-      fillEl.style.width = ((resSnap.clamped / total) * 100).toFixed(2) + '%';
-    }
-  }
-
-  function handleInventoryAreaChange(e) {
-    var slider = e.target.closest('[data-ammo-bridge-slider]');
-    if (!slider) {
-      return;
-    }
-    var maxBp = S.toInt(slider.getAttribute('data-ammo-max-bp'), 0);
-    var rawVal = parseFloat(slider.value);
-    if (isFinite(rawVal)) {
-      var resSnap = snapAmmoToMultipleOf3(rawVal, maxBp);
-      S.setBackpackAmmoTarget(resSnap.targetBp, true);
-    }
-    S.notifyUI();
   }
 
   var popOutsideHandler = null;
@@ -479,11 +435,16 @@
       return;
     }
     var qty = S.clampInt(cfg.qty, 1, cfg.maxMovable, 1);
+    var kind = cfg.kind || 'item';
     var itemId = cfg.itemId;
     var direction = cfg.direction;
     var targetItemId = cfg.targetItemId;
     var position = cfg.position;
     closeDragQtyPopover();
+    if (kind === 'ammo') {
+      S.transferAmmo(direction, qty);
+      return;
+    }
     S.transferItem(itemId, direction, qty, {
       targetItemId: targetItemId,
       position: position
@@ -495,18 +456,25 @@
     if (typeof U.hideEntityTooltip === 'function') {
       U.hideEntityTooltip();
     }
-    var def = S.ITEMS[cfg.itemId];
-    if (!def || cfg.maxMovable <= 1) {
+    var isAmmo = cfg.kind === 'ammo';
+    var def = isAmmo ? null : S.ITEMS[cfg.itemId];
+    if ((!isAmmo && !def) || cfg.maxMovable <= 1) {
       return;
     }
+    var isToCargoAmmo = isAmmo && cfg.direction === 'toCargo';
+    var unitWeight = isToCargoAmmo
+      ? 0
+      : (isAmmo ? S.AMMO_WEIGHT : S.fromWeightTenths(S.toWeightTenths(cfg.weight !== undefined ? cfg.weight : def.weight)));
+
     var stateCfg = {
+      kind: isAmmo ? 'ammo' : 'item',
       source: cfg.source,
       itemId: cfg.itemId,
       direction: cfg.direction,
-      targetItemId: cfg.targetItemId,
-      position: cfg.position,
+      targetItemId: cfg.targetItemId || null,
+      position: cfg.position || 'after',
       maxMovable: cfg.maxMovable,
-      weight: S.toInt(cfg.weight, def.weight),
+      weight: unitWeight,
       qty: S.clampInt(cfg.qty, 1, cfg.maxMovable, 1)
     };
     S.uiState.dragQtyPopover = stateCfg;
@@ -516,12 +484,18 @@
     pop.className = 'inv-qty-popover';
     pop.setAttribute('role', 'dialog');
     pop.setAttribute('aria-label', 'Quantità da spostare');
-    var itemIcon = def.icon ? def.icon + ' ' : '';
-    var wIcon = U.icon('stats', 'weight');
+    var titleText = isAmmo
+      ? (U.icon('stats', 'ammo') + ' Munizioni')
+      : ((def.icon ? def.icon + ' ' : '') + def.name);
+    var wIcon = U.weightIconHtml();
+    var initialWText = isToCargoAmmo
+      ? '∞'
+      : (S.formatWeight(S.fromWeightTenths(stateCfg.qty * S.toWeightTenths(stateCfg.weight))) + ' pt.');
+
     pop.innerHTML = (
       '<div class="inv-pop-head">' +
-        '<strong class="inv-pop-title">' + U.escapeHtml(itemIcon + def.name) + '</strong>' +
-        '<span class="weight-text">' + wIcon + ' <span data-pop-weight="1">' + S.formatNumber(stateCfg.qty * stateCfg.weight) + '</span> pt.</span>' +
+        '<strong class="inv-pop-title">' + U.escapeHtml(titleText) + '</strong>' +
+        '<span class="weight-text">' + wIcon + ' <span data-pop-weight="1">' + initialWText + '</span></span>' +
       '</div>' +
       '<div class="inv-pop-slider-row">' +
         '<input type="range" class="inv-pop-range" min="1" max="' + stateCfg.maxMovable + '" step="any" value="' + stateCfg.qty + '" data-pop-range="1" aria-label="Seleziona quantità">' +
@@ -558,7 +532,9 @@
           qtyEl.textContent = '×' + S.formatNumber(curQty);
         }
         if (weightEl) {
-          weightEl.textContent = S.formatNumber(curQty * stateCfg.weight);
+          weightEl.textContent = isToCargoAmmo
+            ? '∞'
+            : (S.formatWeight(S.fromWeightTenths(curQty * S.toWeightTenths(stateCfg.weight))) + ' pt.');
         }
       });
     }
@@ -629,6 +605,7 @@
       return true;
     }
     var source = card.getAttribute('data-inv-source');
+    var kind = card.getAttribute('data-inv-kind') === 'ammo' ? 'ammo' : 'item';
     var itemId = card.getAttribute('data-inv-item');
     if (!source || !itemId) {
       return false;
@@ -638,7 +615,7 @@
       U.hideEntityTooltip();
     }
     closeDragQtyPopover();
-    S.uiState.draggingInventoryItem = { source: source, itemId: itemId };
+    S.uiState.draggingInventoryItem = { source: source, kind: kind, itemId: itemId };
     if (e.dataTransfer) {
       e.dataTransfer.effectAllowed = 'move';
       e.dataTransfer.setData('text/plain', source + '|' + itemId);
@@ -648,11 +625,17 @@
     var scope = card.closest('#modal-body') || card.closest('#tab-content') || document;
     var zones = scope.querySelectorAll('[data-inv-zone]');
     var dir = source === 'backpack' ? 'toCargo' : 'toBackpack';
-    var canCross = typeof S.canTransferItemDrag === 'function' ? S.canTransferItemDrag(itemId, dir) : false;
+    var canCross = kind === 'ammo'
+      ? (typeof S.canTransferAmmoDrag === 'function' && S.canTransferAmmoDrag(dir))
+      : (typeof S.canTransferItemDrag === 'function' && S.canTransferItemDrag(itemId, dir));
     var i, zName;
     for (i = 0; i < zones.length; i += 1) {
       zName = zones[i].getAttribute('data-inv-zone');
-      if (zName === source || canCross) {
+      if (zName === source) {
+        if (kind !== 'ammo') {
+          zones[i].classList.add('inv-zone-allowed');
+        }
+      } else if (canCross) {
         zones[i].classList.add('inv-zone-allowed');
       } else {
         zones[i].classList.add('inv-zone-full');
@@ -673,8 +656,11 @@
     }
     var targetZone = zoneEl.getAttribute('data-inv-zone');
     var isSameZone = targetZone === drag.source;
+    var isAmmo = drag.kind === 'ammo';
     var dir = drag.source === 'backpack' ? 'toCargo' : 'toBackpack';
-    var canDrop = isSameZone || (typeof S.canTransferItemDrag === 'function' && S.canTransferItemDrag(drag.itemId, dir));
+    var canDrop = isAmmo
+      ? (!isSameZone && typeof S.canTransferAmmoDrag === 'function' && S.canTransferAmmoDrag(dir))
+      : (isSameZone || (typeof S.canTransferItemDrag === 'function' && S.canTransferItemDrag(drag.itemId, dir)));
 
     clearInventoryDropIndicators();
     if (!canDrop) {
@@ -690,13 +676,15 @@
     }
     zoneEl.classList.add('inv-zone-over');
 
-    var overCard = e.target.closest('.inv-item-card[data-inv-item]');
-    if (overCard && zoneEl.contains(overCard)) {
-      var overId = overCard.getAttribute('data-inv-item');
-      if (!(isSameZone && overId === drag.itemId)) {
-        var rect = overCard.getBoundingClientRect();
-        var pos = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
-        overCard.classList.add(pos === 'before' ? 'inv-drop-before' : 'inv-drop-after');
+    if (!isAmmo) {
+      var overCard = e.target.closest('.inv-item-card[data-inv-item]:not([data-inv-kind="ammo"])');
+      if (overCard && zoneEl.contains(overCard)) {
+        var overId = overCard.getAttribute('data-inv-item');
+        if (!(isSameZone && overId === drag.itemId)) {
+          var rect = overCard.getBoundingClientRect();
+          var pos = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+          overCard.classList.add(pos === 'before' ? 'inv-drop-before' : 'inv-drop-after');
+        }
       }
     }
     return true;
@@ -724,7 +712,8 @@
     }
     var zoneEl = e.target.closest('[data-inv-zone]');
     var targetZone = zoneEl ? zoneEl.getAttribute('data-inv-zone') : null;
-    var overCard = zoneEl ? e.target.closest('.inv-item-card[data-inv-item]') : null;
+    var isAmmo = drag.kind === 'ammo';
+    var overCard = (!isAmmo && zoneEl) ? e.target.closest('.inv-item-card[data-inv-item]:not([data-inv-kind="ammo"])') : null;
     var targetItemId = null;
     var position = 'after';
     if (overCard && zoneEl && zoneEl.contains(overCard)) {
@@ -744,13 +733,58 @@
     S.uiState.transferPicker = null;
 
     if (targetZone === drag.source) {
-      S.reorderInventoryItem(drag.source, drag.itemId, targetItemId, position);
+      if (!isAmmo) {
+        S.reorderInventoryItem(drag.source, drag.itemId, targetItemId, position);
+      }
       return true;
     }
 
     var dir = drag.source === 'backpack' ? 'toCargo' : 'toBackpack';
     var prefs = S.state.preferences || {};
     var mode = drag.source === 'backpack' ? (prefs.backpackDragMode || 'all') : (prefs.cargoDragMode || 'slider');
+
+    if (isAmmo) {
+      if (mode === 'single') {
+        var resAmmoOne = S.transferAmmo(dir, 1);
+        if (!resAmmoOne.ok && typeof U.triggerSoftDeny === 'function') {
+          U.triggerSoftDeny(zoneEl);
+        }
+        return true;
+      }
+      if (mode === 'all') {
+        var resAmmoAll = S.transferAmmo(dir, 'max');
+        if (!resAmmoAll.ok && typeof U.triggerSoftDeny === 'function') {
+          U.triggerSoftDeny(zoneEl);
+        }
+        return true;
+      }
+      var ammoLim = getAmmoTransferLimits(drag.source);
+      if (ammoLim.maxMovable <= 0) {
+        if (typeof U.triggerSoftDeny === 'function') {
+          U.triggerSoftDeny(zoneEl);
+        }
+        return true;
+      }
+      if (ammoLim.maxMovable === 1) {
+        var resAmmoSingle = S.transferAmmo(dir, 1);
+        if (!resAmmoSingle.ok && typeof U.triggerSoftDeny === 'function') {
+          U.triggerSoftDeny(zoneEl);
+        }
+        return true;
+      }
+      openDragQtyPopover({
+        kind: 'ammo',
+        source: drag.source,
+        itemId: 'ammo',
+        direction: dir,
+        maxMovable: ammoLim.maxMovable,
+        weight: ammoLim.weight,
+        qty: 1,
+        x: e.clientX,
+        y: e.clientY
+      });
+      return true;
+    }
 
     if (mode === 'single') {
       var resSingle = S.transferItem(drag.itemId, dir, 1, {
@@ -793,6 +827,7 @@
     }
 
     openDragQtyPopover({
+      kind: 'item',
       source: drag.source,
       itemId: drag.itemId,
       direction: dir,
@@ -878,13 +913,12 @@
 
   U.renderStorageEquipSection = renderStorageEquipSection;
   U.renderInventoryList = renderInventoryList;
+  U.renderAmmoSubsection = renderAmmoSubsection;
   U.renderBackpackCargoSection = renderBackpackCargoSection;
   U.renderShipTab = renderShipTab;
   U.refreshInventoryViews = refreshInventoryViews;
   U.getTransferPickerLimits = getTransferPickerLimits;
   U.handleInventoryAreaClick = handleInventoryAreaClick;
-  U.handleInventoryAreaInput = handleInventoryAreaInput;
-  U.handleInventoryAreaChange = handleInventoryAreaChange;
   U.closeDragQtyPopover = closeDragQtyPopover;
   U.handleInventoryDragStart = handleInventoryDragStart;
   U.handleInventoryDragOver = handleInventoryDragOver;

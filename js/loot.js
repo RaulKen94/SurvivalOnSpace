@@ -104,26 +104,31 @@
 
     // Ordina gli oggetti droppati dal peso unitario minore al maggiore
     var sortedItems = (rolledItems || []).slice().sort(function (a, b) {
-      return a.weight - b.weight;
+      return S.toWeightTenths(a.weight) - S.toWeightTenths(b.weight);
     });
 
-    var remBp = Math.max(0, bpMax - startBpWeight);
-    var remCargo = Math.max(0, cargoMax - startCargoWeight);
-    var i, item, u, bpQty, cargoQty, groundQty, unitW;
+    var remBpTenths = Math.max(0, S.toWeightTenths(bpMax) - S.toWeightTenths(startBpWeight));
+    var remCargoTenths = Math.max(0, S.toWeightTenths(cargoMax) - S.toWeightTenths(startCargoWeight));
+    var i, item, u, bpQty, cargoQty, groundQty, unitW, unitTenths, isAmmoDrop, entryKind;
 
     for (i = 0; i < sortedItems.length; i += 1) {
       item = sortedItems[i];
-      unitW = Math.max(0, S.toInt(item.weight, 0));
+      isAmmoDrop = item.kind === 'ammo';
+      entryKind = isAmmoDrop ? 'ammo' : 'item';
+      unitW = S.fromWeightTenths(S.toWeightTenths(item.weight));
+      unitTenths = Math.max(0, S.toWeightTenths(unitW));
       bpQty = 0;
       cargoQty = 0;
       groundQty = 0;
 
       for (u = 0; u < item.qty; u += 1) {
-        if (unitW <= remBp) {
-          remBp -= unitW;
+        if (unitTenths <= remBpTenths) {
+          remBpTenths -= unitTenths;
           bpQty += 1;
-        } else if (unitW <= remCargo) {
-          remCargo -= unitW;
+        } else if (isAmmoDrop) {
+          cargoQty += 1;
+        } else if (unitTenths <= remCargoTenths) {
+          remCargoTenths -= unitTenths;
           cargoQty += 1;
         } else {
           groundQty += 1;
@@ -133,7 +138,7 @@
       if (bpQty > 0) {
         entries.push({
           entryId: 'L-' + (nextId++),
-          kind: 'item',
+          kind: entryKind,
           id: item.id,
           name: item.name,
           icon: item.icon,
@@ -147,7 +152,7 @@
       if (cargoQty > 0) {
         entries.push({
           entryId: 'L-' + (nextId++),
-          kind: 'item',
+          kind: entryKind,
           id: item.id,
           name: item.name,
           icon: item.icon,
@@ -161,7 +166,7 @@
       if (groundQty > 0) {
         entries.push({
           entryId: 'L-' + (nextId++),
-          kind: 'item',
+          kind: entryKind,
           id: item.id,
           name: item.name,
           icon: item.icon,
@@ -247,52 +252,52 @@
     if (!draft) {
       return null;
     }
-    var groundWeight = 0;
-    var l2BpWeight = 0;
-    var l2CargoWeight = 0;
-    var l3DirectItemsWeight = 0;
-    var l4DirectItemsWeight = 0;
-    var i, e, w;
+    var groundTenths = 0;
+    var l2BpTenths = 0;
+    var l2CargoTenths = 0;
+    var l3DirectTenths = 0;
+    var l4DirectTenths = 0;
+    var i, e, wTenths;
 
     for (i = 0; i < draft.entries.length; i += 1) {
       e = draft.entries[i];
-      w = Math.max(0, S.toInt(e.weight, 0)) * Math.max(0, S.toInt(e.qty, 0));
+      wTenths = Math.max(0, S.toWeightTenths(e.weight)) * Math.max(0, S.toInt(e.qty, 0));
       if (e.list === 1) {
-        groundWeight += w;
+        groundTenths += wTenths;
       } else if (e.list === 2) {
         if (e.dest === 'backpack') {
-          l2BpWeight += w;
-        } else if (e.dest === 'cargo') {
-          l2CargoWeight += w;
+          l2BpTenths += wTenths;
+        } else if (e.dest === 'cargo' && e.kind !== 'ammo') {
+          l2CargoTenths += wTenths;
         }
       } else if (e.list === 3) {
-        l3DirectItemsWeight += w;
-      } else if (e.list === 4) {
-        l4DirectItemsWeight += w;
+        l3DirectTenths += wTenths;
+      } else if (e.list === 4 && e.kind !== 'ammo') {
+        l4DirectTenths += wTenths;
       }
     }
 
-    var l2TotalWeight = l2BpWeight + l2CargoWeight;
-    var l3EndWeight = draft.ammoWeight + l3DirectItemsWeight + l2BpWeight;
-    var l3Delta = l3EndWeight - draft.startBpWeight;
-    var l4EndWeight = l4DirectItemsWeight + l2CargoWeight;
-    var l4Delta = l4EndWeight - draft.startCargoWeight;
+    var l2TotalTenths = l2BpTenths + l2CargoTenths;
+    var l3EndTenths = S.toWeightTenths(draft.ammoWeight) + l3DirectTenths + l2BpTenths;
+    var l3DeltaTenths = l3EndTenths - S.toWeightTenths(draft.startBpWeight);
+    var l4EndTenths = l4DirectTenths + l2CargoTenths;
+    var l4DeltaTenths = l4EndTenths - S.toWeightTenths(draft.startCargoWeight);
 
     return {
       startBpWeight: draft.startBpWeight,
-      l3Delta: l3Delta,
-      l3EndWeight: l3EndWeight,
+      l3Delta: S.fromWeightTenths(l3DeltaTenths),
+      l3EndWeight: S.fromWeightTenths(l3EndTenths),
       bpMax: draft.bpMax,
-      bpFree: Math.max(0, draft.bpMax - l3EndWeight),
+      bpFree: S.fromWeightTenths(Math.max(0, S.toWeightTenths(draft.bpMax) - l3EndTenths)),
       startCargoWeight: draft.startCargoWeight,
-      l4Delta: l4Delta,
-      l4EndWeight: l4EndWeight,
+      l4Delta: S.fromWeightTenths(l4DeltaTenths),
+      l4EndWeight: S.fromWeightTenths(l4EndTenths),
       cargoMax: draft.cargoMax,
-      cargoFree: Math.max(0, draft.cargoMax - l4EndWeight),
-      groundWeight: groundWeight,
-      l2TotalWeight: l2TotalWeight,
-      l2BpWeight: l2BpWeight,
-      l2CargoWeight: l2CargoWeight
+      cargoFree: S.fromWeightTenths(Math.max(0, S.toWeightTenths(draft.cargoMax) - l4EndTenths)),
+      groundWeight: S.fromWeightTenths(groundTenths),
+      l2TotalWeight: S.fromWeightTenths(l2TotalTenths),
+      l2BpWeight: S.fromWeightTenths(l2BpTenths),
+      l2CargoWeight: S.fromWeightTenths(l2CargoTenths)
     };
   }
 
@@ -329,12 +334,12 @@
   function mergeUnitIntoDraft(targetList, sourceEntry, newDest, qtyToAdd) {
     var draft = S.state.pendingLoot;
     var count = Math.max(1, S.toInt(qtyToAdd, 1));
-    if (sourceEntry.kind === 'item') {
+    if (sourceEntry.kind === 'item' || sourceEntry.kind === 'ammo') {
       var i, cand;
       for (i = 0; i < draft.entries.length; i += 1) {
         cand = draft.entries[i];
         if (
-          cand.kind === 'item' &&
+          cand.kind === sourceEntry.kind &&
           cand.id === sourceEntry.id &&
           cand.origin === sourceEntry.origin &&
           cand.list === targetList &&
@@ -380,7 +385,10 @@
 
     var stats = getPendingLootStats();
     var qtyStep = moveQty === 'all' ? e.qty : Math.min(e.qty, Math.max(1, S.toInt(moveQty, 1)));
-    var neededWeight = e.weight * qtyStep;
+    var neededTenths = Math.max(0, S.toWeightTenths(e.weight)) * qtyStep;
+    var bpFreeTenths = S.toWeightTenths(stats.bpFree);
+    var cargoFreeTenths = S.toWeightTenths(stats.cargoFree);
+    var isAmmo = e.kind === 'ammo';
     var newDest = null;
 
     if (target === 2) {
@@ -388,19 +396,19 @@
         newDest = 'equip';
       } else if (e.kind === 'book') {
         newDest = 'book';
-      } else if (stats.bpFree >= neededWeight) {
+      } else if (bpFreeTenths >= neededTenths) {
         newDest = 'backpack';
-      } else if (stats.cargoFree >= neededWeight) {
+      } else if (isAmmo || cargoFreeTenths >= neededTenths) {
         newDest = 'cargo';
       } else {
         return { ok: false, message: 'Spazio insufficiente in Zaino e Stiva.' };
       }
     } else if (target === 3) {
-      if (stats.bpFree < neededWeight) {
+      if (bpFreeTenths < neededTenths) {
         return { ok: false, message: 'Spazio insufficiente nello Zaino.' };
       }
     } else if (target === 4) {
-      if (stats.cargoFree < neededWeight) {
+      if (!isAmmo && cargoFreeTenths < neededTenths) {
         return { ok: false, message: 'Spazio insufficiente nella Stiva.' };
       }
     }
@@ -421,18 +429,19 @@
       return { ok: false, message: 'Oggetto non trovato.' };
     }
     var e = found.entry;
-    if (e.list !== 2 || e.kind !== 'item') {
+    if (e.list !== 2 || (e.kind !== 'item' && e.kind !== 'ammo')) {
       return { ok: false, message: 'Solo gli oggetti raccolti possono cambiare destinazione.' };
     }
     var stats = getPendingLootStats();
-    var totalW = e.weight * e.qty;
+    var totalTenths = Math.max(0, S.toWeightTenths(e.weight)) * e.qty;
+    var totalW = S.fromWeightTenths(totalTenths);
     var nextDest = e.dest === 'backpack' ? 'cargo' : 'backpack';
 
-    if (nextDest === 'cargo' && stats.cargoFree < totalW) {
-      return { ok: false, message: 'Spazio insufficiente nella Stiva (' + S.formatNumber(totalW) + ' pt. richiesti).' };
+    if (nextDest === 'cargo' && e.kind !== 'ammo' && S.toWeightTenths(stats.cargoFree) < totalTenths) {
+      return { ok: false, message: 'Spazio insufficiente nella Stiva (' + S.formatWeight(totalW) + ' pt. richiesti).' };
     }
-    if (nextDest === 'backpack' && stats.bpFree < totalW) {
-      return { ok: false, message: 'Spazio insufficiente nello Zaino (' + S.formatNumber(totalW) + ' pt. richiesti).' };
+    if (nextDest === 'backpack' && S.toWeightTenths(stats.bpFree) < totalTenths) {
+      return { ok: false, message: 'Spazio insufficiente nello Zaino (' + S.formatWeight(totalW) + ' pt. richiesti).' };
     }
 
     e.dest = nextDest;
@@ -447,13 +456,13 @@
       return { ok: false, message: 'Oggetto non trovato.' };
     }
     var e = found.entry;
-    if (e.list !== 2 || e.kind !== 'item' || e.qty <= 1) {
+    if (e.list !== 2 || (e.kind !== 'item' && e.kind !== 'ammo') || e.qty <= 1) {
       return { ok: false, message: 'Puoi scorporare solo pile con più di 1 unità in Oggetti raccolti.' };
     }
     e.qty -= 1;
     draft.entries.splice(found.index + 1, 0, {
       entryId: 'L-' + (draft.nextEntryId++),
-      kind: 'item',
+      kind: e.kind,
       id: e.id,
       name: e.name,
       icon: e.icon,
@@ -478,8 +487,11 @@
     }
     var targetList = e.origin === 'backpack' ? 3 : 4;
     var stats = getPendingLootStats();
-    var freeW = targetList === 3 ? stats.bpFree : stats.cargoFree;
-    var fitQty = e.weight === 0 ? e.qty : Math.min(e.qty, Math.floor(freeW / e.weight));
+    var freeTenths = S.toWeightTenths(targetList === 3 ? stats.bpFree : stats.cargoFree);
+    var unitTenths = Math.max(0, S.toWeightTenths(e.weight));
+    var fitQty = (unitTenths === 0 || (e.kind === 'ammo' && targetList === 4))
+      ? e.qty
+      : Math.min(e.qty, Math.floor(freeTenths / unitTenths));
     if (fitQty <= 0) {
       return {
         ok: false,
@@ -519,6 +531,12 @@
           } else if (typeof S.unlockBook === 'function') {
             S.unlockBook(e.id);
           }
+        }
+      } else if (e.kind === 'ammo' && e.qty > 0) {
+        if (e.list === 3 || (e.list === 2 && e.dest === 'backpack')) {
+          S.state.backpack.ammo += S.toInt(e.qty, 0);
+        } else if (e.list === 4 || (e.list === 2 && e.dest === 'cargo')) {
+          S.state.cargo.ammo += S.toInt(e.qty, 0);
         }
       } else if (e.kind === 'item' && e.qty > 0) {
         if (e.list === 3 || (e.list === 2 && e.dest === 'backpack')) {

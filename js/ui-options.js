@@ -76,7 +76,7 @@
       '<div class="section-header">' +
         '<div>' +
           '<h1 class="section-title">' + U.icon('tabs', 'options') + ' Opzioni, Cloud &amp; Statistiche</h1>' +
-          '<p class="section-subtitle">Salvataggio Cloud legato al tuo account e codice manuale ' + U.escapeHtml(S.SAVE_MAGIC || 'SOS') + ' sempre compatibile come backup offline.</p>' +
+          '<p class="section-subtitle">Salvataggio Cloud legato al tuo account e codice manuale compatibile come backup offline.</p>' +
         '</div>' +
       '</div>' +
       renderCloudAccountPanel() +
@@ -105,7 +105,7 @@
         '<div class="panel">' +
           '<div class="panel-title">' +
             '<span>' + U.icon('items', 'chip_identita') + ' Cambio Nickname</span>' +
-            '<span>Chip Cambio Identità <span class="item-qty">×' + S.formatNumber(tokenCount) + '</span> · <span class="weight-text">0 pt.</span></span>' +
+            '<span>Chip Cambio Identità <span class="item-qty">×' + S.formatNumber(tokenCount) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' 0 pt.</span></span>' +
           '</div>' +
           '<p class="section-subtitle" style="margin-bottom:10px;">' + renameSubtitle + '</p>' +
           '<div class="btn-row">' +

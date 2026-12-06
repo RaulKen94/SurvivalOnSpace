@@ -14,6 +14,8 @@
     draggingLootEntryId: null,
     draggingInventoryItem: null,
     dragQtyPopover: null,
+    missionShowAmmo: false,
+    missionShowWeights: false,
     bookModal: null,
     lastHudVitals: null,
     vitalFloatSeq: 0,
@@ -128,6 +130,10 @@
   function icon(group, key) {
     var icons = S.ICONS && S.ICONS[group];
     return icons && icons[key] ? icons[key] : '';
+  }
+
+  function weightIconHtml() {
+    return '<span class="weight-icon">' + icon('stats', 'weight') + '</span>';
   }
 
   function formatRecapValue(val, prefix) {
@@ -284,12 +290,18 @@
         metaHtml = '<span><strong>' + escapeHtml((icon('items', 'book') || '📖') + ' ' + name) + '</strong></span>';
         weightHtml = '<span class="badge badge-step">Libro</span>';
         hoverAttrs = ' data-hover-entity="book" data-hover-id="' + escapeHtml(entry.id) + '"';
+      } else if (entry.kind === 'ammo') {
+        var ammoTotalW = S.fromWeightTenths(S.toWeightTenths(S.AMMO_WEIGHT) * effQty);
+        metaHtml = '<span><strong>' + escapeHtml(icon('stats', 'ammo') + ' Munizioni') + '</strong>' + (effQty > 1 ? ' <span class="item-qty">×' + S.formatNumber(effQty) + '</span>' : '') + '</span>';
+        weightHtml = '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(ammoTotalW) + ' pt.</span>';
+        hoverAttrs = ' data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + effQty + '"';
       } else {
         var itemDef = S.ITEMS[entry.id];
         itemIcon = itemDef && itemDef.icon ? itemDef.icon + ' ' : '';
         name = itemDef ? itemDef.name : entry.id;
+        var dropItemW = itemDef ? S.fromWeightTenths(S.toWeightTenths(itemDef.weight) * effQty) : 0;
         metaHtml = '<span><strong>' + escapeHtml(itemIcon + name) + '</strong>' + (effQty > 1 ? ' <span class="item-qty">×' + S.formatNumber(effQty) + '</span>' : '') + '</span>';
-        weightHtml = '<span class="weight-text">' + icon('stats', 'weight') + ' ' + (itemDef ? S.formatNumber(itemDef.weight * effQty) : 0) + ' pt.</span>';
+        weightHtml = '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(dropItemW) + ' pt.</span>';
         hoverAttrs = ' data-hover-entity="item" data-hover-id="' + escapeHtml(entry.id) + '"' + (effQty > 1 ? ' data-hover-qty="' + effQty + '"' : '');
       }
       html += (
@@ -686,21 +698,40 @@
   var tooltipInitialized = false;
 
   function renderEntityHoverHtml(kind, id, opts) {
+    if (kind === 'ammo') {
+      var aQty = opts && opts.qty > 0 ? S.toInt(opts.qty, 0) : 0;
+      var isCargo = Boolean(opts && opts.cargo);
+      var aTotalW = aQty > 0
+        ? S.fromWeightTenths(S.toWeightTenths(S.AMMO_WEIGHT) * aQty)
+        : S.AMMO_WEIGHT;
+      var weightDisplay = isCargo ? '∞' : (S.formatWeight(aTotalW) + ' pt.');
+      return (
+        '<div class="entity-tt-head">' +
+          (aQty > 0 ? '<span class="entity-tt-qty">×' + S.formatNumber(aQty) + '</span>' : '') +
+          '<strong class="entity-tt-name">' + escapeHtml(icon('stats', 'ammo') + ' Munizioni') + '</strong>' +
+          '<span class="entity-tt-sep">·</span>' +
+          '<span class="weight-text">' + weightIconHtml() + ' ' + weightDisplay + '</span>' +
+        '</div>' +
+        '<div class="entity-tt-desc">Munizioni per il fucile spaziale (' + S.formatWeight(S.AMMO_WEIGHT) + ' pt. ciascuna; capienza infinita in Stiva).</div>'
+      );
+    }
+
     if (kind === 'item') {
       var def = S.ITEMS[id];
       if (!def) {
         return '';
       }
       var qty = opts && opts.qty > 0 ? S.toInt(opts.qty, 0) : 0;
-      var unitW = S.toInt(def.weight, 0);
-      var totalW = qty > 0 ? unitW * qty : unitW;
+      var totalW = qty > 0
+        ? S.fromWeightTenths(S.toWeightTenths(def.weight) * qty)
+        : S.fromWeightTenths(S.toWeightTenths(def.weight));
       var itemIcon = def.icon ? def.icon + ' ' : '';
       return (
         '<div class="entity-tt-head">' +
           (qty > 0 ? '<span class="entity-tt-qty">×' + S.formatNumber(qty) + '</span>' : '') +
           '<strong class="entity-tt-name">' + escapeHtml(itemIcon + def.name) + '</strong>' +
           '<span class="entity-tt-sep">·</span>' +
-          '<span class="weight-text">' + icon('stats', 'weight') + ' ' + S.formatNumber(totalW) + ' pt.</span>' +
+          '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(totalW) + ' pt.</span>' +
         '</div>' +
         '<div class="entity-tt-desc">' + escapeHtml(def.description || '') + '</div>'
       );
@@ -805,9 +836,11 @@
     var id = anchorEl.getAttribute('data-hover-id');
     var qtyAttr = anchorEl.getAttribute('data-hover-qty');
     var ddAttr = anchorEl.getAttribute('data-hover-dd');
+    var cargoAttr = anchorEl.getAttribute('data-hover-cargo');
     var html = renderEntityHoverHtml(kind, id, {
       qty: qtyAttr ? S.toInt(qtyAttr, 0) : 0,
-      dd: ddAttr !== null && ddAttr !== '' ? S.toInt(ddAttr, 0) : null
+      dd: ddAttr !== null && ddAttr !== '' ? S.toInt(ddAttr, 0) : null,
+      cargo: cargoAttr === '1'
     });
     if (!html) {
       hideEntityTooltip();
@@ -885,6 +918,7 @@
   U.openModal = openModal;
   U.closeModal = closeModal;
   U.icon = icon;
+  U.weightIconHtml = weightIconHtml;
   U.formatRecapValue = formatRecapValue;
   U.formatGlobalScoreActive = formatGlobalScoreActive;
   U.formatAliensRange = formatAliensRange;

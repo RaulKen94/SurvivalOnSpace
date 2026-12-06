@@ -216,6 +216,9 @@
       if (validModes.indexOf(data.preferences.cargoDragMode) !== -1) {
         base.preferences.cargoDragMode = data.preferences.cargoDragMode;
       }
+      if (typeof data.preferences.showAmmoSection === 'boolean') {
+        base.preferences.showAmmoSection = data.preferences.showAmmoSection;
+      }
       if (typeof data.preferences.showItemWeights === 'boolean') {
         base.preferences.showItemWeights = data.preferences.showItemWeights;
       }

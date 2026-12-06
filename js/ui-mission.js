@@ -105,7 +105,7 @@
     if (keys.length === 0) {
       return '<p class="section-subtitle">Nessun oggetto nello Zaino.</p>';
     }
-    var showWeights = Boolean(S.state.preferences && S.state.preferences.showItemWeights);
+    var showWeights = Boolean(S.uiState && S.uiState.missionShowWeights);
     var html = '<div class="inv-item-list">';
     var i, id, qty, def, lineW, canUse, itemIcon;
     for (i = 0; i < keys.length; i += 1) {
@@ -115,7 +115,7 @@
       if (!def || qty <= 0) {
         continue;
       }
-      lineW = def.weight * qty;
+      lineW = S.fromWeightTenths(S.toWeightTenths(def.weight) * qty);
       canUse = id !== 'chip_identita';
       itemIcon = def.icon ? def.icon + ' ' : '';
       html += (
@@ -126,7 +126,7 @@
                 '<span class="inv-item-qty-left">×' + S.formatNumber(qty) + '</span>' +
                 '<strong class="inv-item-name">' + U.escapeHtml(itemIcon + def.name) + '</strong>' +
                 (showWeights
-                  ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.icon('stats', 'weight') + ' ' + S.formatNumber(lineW) + ' pt.</span>'
+                  ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(lineW) + ' pt.</span>'
                   : '') +
               '</span>' +
             '</div>' +
@@ -236,8 +236,15 @@
           '<div class="panel">' +
             '<div class="panel-title">' +
               '<span>' + U.icon('modules', 'backpack') + ' Zaino</span>' +
-              '<span class="weight-text">' + S.formatNumber(bpUsed) + ' / ' + S.formatNumber(bpMax) + ' pt.</span>' +
+              '<div class="mission-bp-controls">' +
+                '<button type="button" class="inv-icon-toggle inv-ammo-toggle' + (S.uiState && S.uiState.missionShowAmmo ? ' active' : '') + '" data-toggle-mission-ammo="1" aria-pressed="' + (S.uiState && S.uiState.missionShowAmmo ? 'true' : 'false') + '" aria-label="Mostra o nascondi munizioni">' + U.icon('stats', 'ammo') + '</button>' +
+                '<button type="button" class="inv-icon-toggle inv-weight-toggle' + (S.uiState && S.uiState.missionShowWeights ? ' active' : '') + '" data-toggle-mission-weights="1" aria-pressed="' + (S.uiState && S.uiState.missionShowWeights ? 'true' : 'false') + '" aria-label="Mostra o nascondi peso oggetti">' + U.weightIconHtml() + '</button>' +
+                '<span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(bpUsed) + ' / ' + S.formatWeight(bpMax) + ' pt.</span>' +
+              '</div>' +
             '</div>' +
+            (S.uiState && S.uiState.missionShowAmmo && typeof U.renderAmmoSubsection === 'function'
+              ? U.renderAmmoSubsection('backpack', Boolean(S.uiState.missionShowWeights), false)
+              : '') +
             renderMissionBackpackItems() +
           '</div>' +
         '</div>' +
@@ -316,7 +323,7 @@
             '<div class="inv-item-row"><span>Alieni da abbattere</span><strong class="mono">' + U.formatAliensRange(m) + '</strong></div>' +
             '<div class="inv-item-row"><span>Danno base nemico</span><strong class="mono">' + S.formatNumber(m.enemyDamage) + ' / turno</strong></div>' +
             '<div class="inv-item-row"><span>' + U.icon('stats', 'credits') + ' Ricompensa base</span><strong class="mono val-credits">' + S.formatNumber(m.creditsReward) + ' Crediti</strong></div>' +
-            '<button type="button" class="inv-item-row inv-item-row-clickable" id="btn-open-prep-backpack"><span>' + U.icon('modules', 'backpack') + ' Zaino</span><span class="weight-text">' + S.formatNumber(bpTotal) + ' / ' + S.formatNumber(bpCap) + ' pt.</span></button>' +
+            '<button type="button" class="inv-item-row inv-item-row-clickable" id="btn-open-prep-backpack"><span>' + U.icon('modules', 'backpack') + ' Zaino</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(bpTotal) + ' / ' + S.formatWeight(bpCap) + ' pt.</span></button>' +
             '<div class="inv-item-row"><span>' + U.icon('stats', 'ammo') + ' Munizioni pronte</span><strong class="mono val-ammo">' + S.formatNumber(S.state.backpack.ammo) + '</strong></div>' +
           '</div>' +
           '<div class="briefing-cancel-row">' +
@@ -422,6 +429,18 @@
       if (!cancelMapRes.ok) {
         U.showToast(cancelMapRes.message, 'err');
       }
+      return true;
+    }
+
+    if (e.target.closest('[data-toggle-mission-ammo]')) {
+      S.uiState.missionShowAmmo = !Boolean(S.uiState.missionShowAmmo);
+      U.renderActiveTab();
+      return true;
+    }
+
+    if (e.target.closest('[data-toggle-mission-weights]')) {
+      S.uiState.missionShowWeights = !Boolean(S.uiState.missionShowWeights);
+      U.renderActiveTab();
       return true;
     }
 

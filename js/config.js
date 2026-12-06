@@ -24,7 +24,8 @@
   window.Survival.BACKPACK_DEFAULT_WEIGHT = 200;
   window.Survival.CARGO_DEFAULT_WEIGHT = 200;
   window.Survival.CARGO_UPGRADE_STEP = 100;
-  window.Survival.AMMO_WEIGHT = 1;
+  window.Survival.WEIGHT_SCALE = 10;
+  window.Survival.AMMO_WEIGHT = 0.2;
 
   window.Survival.CARGO_UPGRADE_COSTS = [150, 300, 550, 900, 1400, 2100, 3000, 4200, 5800, 8000];
 
@@ -63,7 +64,7 @@
       credits: '💳',
       liquids: '⚗️',
       ammo: '💥',
-      weight: '⬢',
+      weight: '🟢',
       clues: '🔍',
       planet: '🌍'
     },

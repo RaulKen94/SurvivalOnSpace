@@ -130,8 +130,6 @@
     }
     if (content) {
       content.addEventListener('click', handleContentClick);
-      content.addEventListener('input', U.handleInventoryAreaInput);
-      content.addEventListener('change', U.handleInventoryAreaChange);
       content.addEventListener('dragstart', U.handleInventoryDragStart);
       content.addEventListener('dragover', U.handleInventoryDragOver);
       content.addEventListener('dragleave', U.handleInventoryDragLeave);
@@ -140,8 +138,6 @@
     }
     if (modalBody) {
       modalBody.addEventListener('click', handleModalBodyClick);
-      modalBody.addEventListener('input', U.handleInventoryAreaInput);
-      modalBody.addEventListener('change', U.handleInventoryAreaChange);
       modalBody.addEventListener('dragstart', handleModalDragStartRouter);
       modalBody.addEventListener('dragover', handleModalDragOverRouter);
       modalBody.addEventListener('dragleave', handleModalDragLeaveRouter);

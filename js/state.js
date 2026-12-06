@@ -46,6 +46,31 @@
     return sign + absStr.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   }
 
+  function toWeightTenths(val) {
+    var n = Number(val);
+    if (!isFinite(n)) {
+      return 0;
+    }
+    return Math.round(n * 10);
+  }
+
+  function fromWeightTenths(tenths) {
+    var t = toInt(tenths, 0);
+    return t / 10;
+  }
+
+  function formatWeight(val) {
+    var tenths = toWeightTenths(val);
+    var sign = tenths < 0 ? '-' : '';
+    var absT = Math.abs(tenths);
+    var intPart = Math.floor(absT / 10);
+    var decPart = absT % 10;
+    if (decPart === 0) {
+      return sign + formatNumber(intPart);
+    }
+    return sign + formatNumber(intPart) + ',' + decPart;
+  }
+
   function formatDuration(totalSeconds) {
     var sec = Math.max(0, toInt(totalSeconds, 0));
     var mins = Math.floor(sec / 60);
@@ -163,6 +188,7 @@
         lootColumns: 4,
         backpackDragMode: 'all',
         cargoDragMode: 'slider',
+        showAmmoSection: false,
         showItemWeights: false
       },
       booksUnlocked: [],
@@ -422,6 +448,7 @@
         lootColumns: 4,
         backpackDragMode: 'all',
         cargoDragMode: 'slider',
+        showAmmoSection: false,
         showItemWeights: false
       };
     }
@@ -449,6 +476,13 @@
     return { ok: true, showItemWeights: prefs.showItemWeights };
   }
 
+  function toggleShowAmmoSection() {
+    var prefs = ensurePreferences();
+    prefs.showAmmoSection = !Boolean(prefs.showAmmoSection);
+    notifyUI();
+    return { ok: true, showAmmoSection: prefs.showAmmoSection };
+  }
+
   function onStateChange(fn) {
     if (typeof fn === 'function') {
       listeners.push(fn);
@@ -467,6 +501,9 @@
   S.clampInt = clampInt;
   S.randomInt = randomInt;
   S.formatNumber = formatNumber;
+  S.toWeightTenths = toWeightTenths;
+  S.fromWeightTenths = fromWeightTenths;
+  S.formatWeight = formatWeight;
   S.formatDuration = formatDuration;
   S.getLevelData = getLevelData;
   S.getPlanet = getPlanet;
@@ -488,6 +525,7 @@
   S.setLootColumnsPreference = setLootColumnsPreference;
   S.setInventoryDragMode = setInventoryDragMode;
   S.toggleShowItemWeights = toggleShowItemWeights;
+  S.toggleShowAmmoSection = toggleShowAmmoSection;
   S.onStateChange = onStateChange;
   S.notifyUI = notifyUI;
 })();

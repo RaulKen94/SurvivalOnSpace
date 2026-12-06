@@ -6,11 +6,11 @@
 
   function getItemWeight(itemId) {
     var def = S.ITEMS[itemId];
-    return def ? S.toInt(def.weight, 0) : 0;
+    return def ? S.fromWeightTenths(S.toWeightTenths(def.weight)) : 0;
   }
 
   function getItemsWeight(itemsMap) {
-    var total = 0;
+    var totalTenths = 0;
     var key, qty;
     if (!itemsMap || typeof itemsMap !== 'object') {
       return 0;
@@ -18,10 +18,10 @@
     for (key in itemsMap) {
       if (Object.prototype.hasOwnProperty.call(itemsMap, key) && S.ITEMS[key]) {
         qty = Math.max(0, S.toInt(itemsMap[key], 0));
-        total += getItemWeight(key) * qty;
+        totalTenths += S.toWeightTenths(getItemWeight(key)) * qty;
       }
     }
-    return total;
+    return S.fromWeightTenths(totalTenths);
   }
 
   function getBackpackItemsWeight() {
@@ -29,15 +29,15 @@
   }
 
   function getBackpackAmmoWeight() {
-    return Math.max(0, S.toInt(S.state.backpack.ammo, 0)) * S.AMMO_WEIGHT;
+    return S.fromWeightTenths(Math.max(0, S.toInt(S.state.backpack.ammo, 0)) * S.toWeightTenths(S.AMMO_WEIGHT));
   }
 
   function getBackpackTotalWeight() {
-    return getBackpackItemsWeight() + getBackpackAmmoWeight();
+    return S.fromWeightTenths(S.toWeightTenths(getBackpackItemsWeight()) + S.toWeightTenths(getBackpackAmmoWeight()));
   }
 
   function getBackpackFreeWeight() {
-    return Math.max(0, S.state.backpack.maxWeight - getBackpackTotalWeight());
+    return S.fromWeightTenths(Math.max(0, S.toWeightTenths(S.state.backpack.maxWeight) - S.toWeightTenths(getBackpackTotalWeight())));
   }
 
   function getCargoMaxWeight() {
@@ -50,7 +50,7 @@
   }
 
   function getCargoFreeWeight() {
-    return Math.max(0, getCargoMaxWeight() - getCargoItemsWeight());
+    return S.fromWeightTenths(Math.max(0, S.toWeightTenths(getCargoMaxWeight()) - S.toWeightTenths(getCargoItemsWeight())));
   }
 
   function getCargoUpgradeInfo() {
@@ -193,11 +193,12 @@
 
     // Ordine: prima l'oggetto consumabile (Zaino -> Stiva), poi le munizioni (Zaino -> Stiva)
     if (itemDef) {
-      if (getBackpackFreeWeight() >= itemDef.weight) {
+      var itemTenths = S.toWeightTenths(itemDef.weight);
+      if (S.toWeightTenths(getBackpackFreeWeight()) >= itemTenths) {
         S.addItemToMap(S.state.backpack.items, itemId, 1);
         itemAdded = true;
         itemDest = 'Zaino';
-      } else if (getCargoFreeWeight() >= itemDef.weight) {
+      } else if (S.toWeightTenths(getCargoFreeWeight()) >= itemTenths) {
         S.addItemToMap(S.state.cargo.items, itemId, 1);
         itemAdded = true;
         itemDest = 'Stiva';
@@ -206,8 +207,9 @@
       }
     }
 
-    var bpAmmoFit = S.AMMO_WEIGHT > 0
-      ? Math.min(ammo, Math.floor(getBackpackFreeWeight() / S.AMMO_WEIGHT))
+    var ammoTenths = S.toWeightTenths(S.AMMO_WEIGHT);
+    var bpAmmoFit = ammoTenths > 0
+      ? Math.min(ammo, Math.floor(S.toWeightTenths(getBackpackFreeWeight()) / ammoTenths))
       : ammo;
     if (bpAmmoFit > 0) {
       S.state.backpack.ammo += bpAmmoFit;
@@ -244,11 +246,14 @@
       if (cargoAvail <= 0) {
         return { ok: false, message: 'Nessuna munizione disponibile in Stiva.' };
       }
-      var maxByWeight = Math.floor(getBackpackFreeWeight() / S.AMMO_WEIGHT);
+      var ammoTenths = S.toWeightTenths(S.AMMO_WEIGHT);
+      var maxByWeight = ammoTenths > 0
+        ? Math.floor(S.toWeightTenths(getBackpackFreeWeight()) / ammoTenths)
+        : cargoAvail;
       if (maxByWeight <= 0) {
         return { ok: false, message: 'Zaino pieno: nessun peso disponibile.' };
       }
-      var wantedBp = amount === 'max' ? Math.min(cargoAvail, maxByWeight) : S.toInt(amount, 0);
+      var wantedBp = (amount === 'max' || amount === 'all') ? Math.min(cargoAvail, maxByWeight) : S.toInt(amount, 0);
       qty = Math.min(wantedBp, cargoAvail, maxByWeight);
       if (qty <= 0) {
         return { ok: false, message: 'Quantità non valida.' };
@@ -264,7 +269,7 @@
       if (bpAvail <= 0) {
         return { ok: false, message: 'Nessuna munizione nello Zaino.' };
       }
-      var wantedCargo = amount === 'max' ? bpAvail : S.toInt(amount, 0);
+      var wantedCargo = (amount === 'max' || amount === 'all') ? bpAvail : S.toInt(amount, 0);
       qty = Math.min(wantedCargo, bpAvail);
       if (qty <= 0) {
         return { ok: false, message: 'Quantità non valida.' };
@@ -278,26 +283,21 @@
     return { ok: false, message: 'Direzione trasferimento non valida.' };
   }
 
-  function setBackpackAmmoTarget(targetBpAmmo, silent) {
+  function canTransferAmmoDrag(direction) {
     if (S.state.mission.active) {
-      return { ok: false, message: 'Non puoi spostare munizioni durante una missione.' };
+      return false;
     }
-    var curBp = Math.max(0, S.toInt(S.state.backpack.ammo, 0));
-    var curCargo = Math.max(0, S.toInt(S.state.cargo.ammo, 0));
-    var total = curBp + curCargo;
-    var availWForAmmo = Math.max(0, S.state.backpack.maxWeight - getBackpackItemsWeight());
-    var maxByWeight = S.AMMO_WEIGHT > 0 ? Math.floor(availWForAmmo / S.AMMO_WEIGHT) : total;
-    var maxBpAllowed = Math.min(total, Math.max(curBp, maxByWeight));
-    var nextBp = S.clampInt(targetBpAmmo, 0, maxBpAllowed, curBp);
-    if (nextBp === curBp) {
-      return { ok: true, changed: false, bpAmmo: curBp, cargoAmmo: curCargo };
+    if (direction === 'toCargo') {
+      return S.toInt(S.state.backpack.ammo, 0) > 0;
     }
-    S.state.backpack.ammo = nextBp;
-    S.state.cargo.ammo = total - nextBp;
-    if (!silent) {
-      S.notifyUI();
+    if (direction === 'toBackpack') {
+      if (S.toInt(S.state.cargo.ammo, 0) <= 0) {
+        return false;
+      }
+      var ammoTenths = S.toWeightTenths(S.AMMO_WEIGHT);
+      return ammoTenths === 0 || S.toWeightTenths(getBackpackFreeWeight()) >= ammoTenths;
     }
-    return { ok: true, changed: true, bpAmmo: S.state.backpack.ammo, cargoAmmo: S.state.cargo.ammo };
+    return false;
   }
 
   function rebuildMapWithItemPosition(itemsMap, itemId, targetItemId, position) {
@@ -358,8 +358,9 @@
     if (S.toInt(srcMap && srcMap[itemId], 0) <= 0) {
       return false;
     }
-    var freeW = isToBackpack ? getBackpackFreeWeight() : getCargoFreeWeight();
-    return def.weight === 0 || freeW >= def.weight;
+    var freeTenths = S.toWeightTenths(isToBackpack ? getBackpackFreeWeight() : getCargoFreeWeight());
+    var defTenths = S.toWeightTenths(def.weight);
+    return defTenths === 0 || freeTenths >= defTenths;
   }
 
   function reorderInventoryItem(sourceKey, itemId, targetItemId, position) {
@@ -407,14 +408,15 @@
     }
 
     var wanted = qty === 'all' ? avail : Math.max(1, S.toInt(qty, 1));
-    var freeW = isToBackpack ? getBackpackFreeWeight() : getCargoFreeWeight();
-    var maxFit = def.weight === 0 ? avail : Math.floor(freeW / def.weight);
+    var freeTenths = S.toWeightTenths(isToBackpack ? getBackpackFreeWeight() : getCargoFreeWeight());
+    var defTenths = S.toWeightTenths(def.weight);
+    var maxFit = defTenths === 0 ? avail : Math.floor(freeTenths / defTenths);
     var actual = Math.min(avail, wanted, maxFit);
 
     if (actual <= 0) {
       return {
         ok: false,
-        message: (isToBackpack ? 'Zaino' : 'Stiva') + ' troppo piena per spostare ' + def.name + ' (' + def.weight + ' pt.).'
+        message: (isToBackpack ? 'Zaino' : 'Stiva') + ' troppo piena per spostare ' + def.name + ' (' + S.formatWeight(def.weight) + ' pt.).'
       };
     }
 
@@ -583,8 +585,8 @@
     } else if (eff.type === 'add_ammo') {
       var ammoAdd = Math.max(0, S.toInt(eff.value, 0));
       if (source === 'backpack') {
-        var projectedWeight = getBackpackTotalWeight() - def.weight + ammoAdd * S.AMMO_WEIGHT;
-        if (projectedWeight > S.state.backpack.maxWeight) {
+        var projectedTenths = S.toWeightTenths(getBackpackTotalWeight()) - S.toWeightTenths(def.weight) + ammoAdd * S.toWeightTenths(S.AMMO_WEIGHT);
+        if (projectedTenths > S.toWeightTenths(S.state.backpack.maxWeight)) {
           return { ok: false, message: 'Peso dello Zaino insufficiente per aprire il caricatore.' };
         }
         S.removeItemFromMap(srcMap, itemId, 1);
@@ -599,8 +601,8 @@
       var minAmmo = Math.max(0, S.toInt(eff.min, 15));
       var maxAmmo = Math.max(minAmmo, S.toInt(eff.max, 25));
       if (source === 'backpack') {
-        var worstWeight = getBackpackTotalWeight() - def.weight + maxAmmo * S.AMMO_WEIGHT;
-        if (worstWeight > S.state.backpack.maxWeight) {
+        var worstTenths = S.toWeightTenths(getBackpackTotalWeight()) - S.toWeightTenths(def.weight) + maxAmmo * S.toWeightTenths(S.AMMO_WEIGHT);
+        if (worstTenths > S.toWeightTenths(S.state.backpack.maxWeight)) {
           return { ok: false, message: 'Peso dello Zaino insufficiente per aprire il caricatore.' };
         }
         var rolledBp = S.randomInt(minAmmo, maxAmmo);
@@ -859,7 +861,7 @@
   S.useRegenChamber = useRegenChamber;
   S.claimSupplyCapsule = claimSupplyCapsule;
   S.transferAmmo = transferAmmo;
-  S.setBackpackAmmoTarget = setBackpackAmmoTarget;
+  S.canTransferAmmoDrag = canTransferAmmoDrag;
   S.canTransferItemDrag = canTransferItemDrag;
   S.reorderInventoryItem = reorderInventoryItem;
   S.transferItem = transferItem;

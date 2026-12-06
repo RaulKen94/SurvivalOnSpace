@@ -46,6 +46,10 @@
       planetId: planet.id,
       difficulty: diff
     };
+    if (S.uiState) {
+      S.uiState.missionShowAmmo = false;
+      S.uiState.missionShowWeights = false;
+    }
     S.state.ui.activeTab = 'mission';
     S.notifyUI();
     return { ok: true };
@@ -361,6 +365,15 @@
             qty: 1
           });
         }
+      } else if (entry.kind === 'ammo') {
+        rolledItems.push({
+          kind: 'ammo',
+          id: 'ammo',
+          name: 'Munizioni',
+          icon: (S.ICONS && S.ICONS.stats && S.ICONS.stats.ammo) || '💥',
+          weight: S.AMMO_WEIGHT,
+          qty: qty
+        });
       } else {
         var itemDef = S.ITEMS[entry.id];
         if (itemDef) {
@@ -369,7 +382,7 @@
             id: itemDef.id,
             name: itemDef.name,
             icon: itemDef.icon || '',
-            weight: S.toInt(itemDef.weight, 0),
+            weight: S.fromWeightTenths(S.toWeightTenths(itemDef.weight)),
             qty: qty
           });
         }

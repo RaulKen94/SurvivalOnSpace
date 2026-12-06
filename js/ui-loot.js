@@ -6,14 +6,15 @@
   var U = (S.ui = S.ui || {});
 
   function formatAlgebraicWeight(startW, deltaW, maxW) {
-    if (deltaW === 0) {
-      return '<span class="weight-text">' + S.formatNumber(startW) + ' / ' + S.formatNumber(maxW) + ' pt.</span>';
+    if (S.toWeightTenths(deltaW) === 0) {
+      return '<span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(startW) + ' / ' + S.formatWeight(maxW) + ' pt.</span>';
     }
-    var signStr = deltaW > 0 ? '+' + S.formatNumber(deltaW) : '-' + S.formatNumber(Math.abs(deltaW));
-    var endW = startW + deltaW;
+    var deltaTenths = S.toWeightTenths(deltaW);
+    var signStr = deltaTenths > 0 ? '+' + S.formatWeight(deltaW) : '-' + S.formatWeight(Math.abs(deltaW));
+    var endW = S.fromWeightTenths(S.toWeightTenths(startW) + deltaTenths);
     return (
       '<span class="weight-text">' +
-      S.formatNumber(startW) + ' ' + signStr + ' = ' + S.formatNumber(endW) + ' / ' + S.formatNumber(maxW) + ' pt.' +
+      U.weightIconHtml() + ' ' + S.formatWeight(startW) + ' ' + signStr + ' = ' + S.formatWeight(endW) + ' / ' + S.formatWeight(maxW) + ' pt.' +
       '</span>'
     );
   }
@@ -22,7 +23,7 @@
     var isDrop = e.origin === 'drop';
     var rowClasses = 'loot-item-row' + (isDrop ? ' loot-item-drop' : '');
     var labelIcon = e.icon ? e.icon + ' ' : '';
-    var totalW = S.toInt(e.weight, 0) * S.toInt(e.qty, 1);
+    var totalW = S.fromWeightTenths(S.toWeightTenths(e.weight) * S.toInt(e.qty, 1));
 
     var titleHtml = '';
     var hoverAttrs = '';
@@ -32,8 +33,13 @@
     } else if (e.kind === 'book') {
       titleHtml = '<strong>' + U.escapeHtml(labelIcon + e.name) + '</strong>';
       hoverAttrs = ' data-hover-entity="book" data-hover-id="' + U.escapeHtml(e.id) + '"';
+    } else if (e.kind === 'ammo') {
+      var ammoCargo = (e.list === 4 || (e.list === 2 && e.dest === 'cargo'));
+      var ammoWeightDisp = ammoCargo ? '∞' : (S.formatWeight(totalW) + ' pt.');
+      titleHtml = '<strong>' + U.escapeHtml((U.icon('stats', 'ammo') || labelIcon) + ' Munizioni') + '</strong> <span class="item-qty">×' + S.formatNumber(e.qty) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + ammoWeightDisp + '</span>';
+      hoverAttrs = ' data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + S.toInt(e.qty, 1) + '"' + (ammoCargo ? ' data-hover-cargo="1"' : '');
     } else {
-      titleHtml = '<strong>' + U.escapeHtml(labelIcon + e.name) + '</strong> <span class="item-qty">×' + S.formatNumber(e.qty) + '</span> · <span class="weight-text">' + U.icon('stats', 'weight') + ' ' + S.formatNumber(totalW) + ' pt.</span>';
+      titleHtml = '<strong>' + U.escapeHtml(labelIcon + e.name) + '</strong> <span class="item-qty">×' + S.formatNumber(e.qty) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(totalW) + ' pt.</span>';
       hoverAttrs = ' data-hover-entity="item" data-hover-id="' + U.escapeHtml(e.id) + '" data-hover-qty="' + S.toInt(e.qty, 1) + '"';
     }
 
@@ -95,12 +101,12 @@
     if (listNum === 1) {
       title = 'A Terra';
       colClass += 'loot-col-ground';
-      weightHtml = '<span class="weight-text">' + S.formatNumber(stats.groundWeight) + ' pt. / ∞</span>';
+      weightHtml = '<span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(stats.groundWeight) + ' pt. / ∞</span>';
     } else if (listNum === 2) {
       title = 'Oggetti raccolti';
       colClass += 'loot-col-collected';
-      weightHtml = '<span class="weight-text">' + S.formatNumber(stats.l2TotalWeight) + ' pt.</span>';
-      subWeightHtml = '<div class="loot-col-sub">' + U.icon('modules', 'backpack') + ' +' + S.formatNumber(stats.l2BpWeight) + ' · ' + U.icon('modules', 'cargo') + ' +' + S.formatNumber(stats.l2CargoWeight) + ' pt.</div>';
+      weightHtml = '<span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(stats.l2TotalWeight) + ' pt.</span>';
+      subWeightHtml = '<div class="loot-col-sub">' + U.icon('modules', 'backpack') + ' +' + S.formatWeight(stats.l2BpWeight) + ' · ' + U.icon('modules', 'cargo') + ' +' + S.formatWeight(stats.l2CargoWeight) + ' pt.</div>';
     } else if (listNum === 3) {
       title = U.icon('modules', 'backpack') + ' Zaino';
       colClass += 'loot-col-cyan';
@@ -205,13 +211,23 @@
             '<div class="drop-row-right"><span class="badge badge-step">' + U.escapeHtml(d.destination) + '</span></div>' +
           '</div>'
         );
+      } else if (d.kind === 'ammo') {
+        var dropAmmoTotalW = S.fromWeightTenths(S.toWeightTenths(d.weight) * S.toInt(d.qty, 1));
+        var dropAmmoCargo = d.destination === 'Stiva';
+        dropsHtml += (
+          '<div class="drop-row" data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + S.toInt(d.qty, 1) + '"' + (dropAmmoCargo ? ' data-hover-cargo="1"' : '') + '>' +
+            '<div class="drop-row-left"><strong>' + U.escapeHtml(U.icon('stats', 'ammo') + ' Munizioni') + ' <span class="item-qty">×' + S.formatNumber(d.qty) + '</span></strong></div>' +
+            '<div class="drop-row-right"><span class="weight-text">' + U.weightIconHtml() + ' ' + (dropAmmoCargo ? '∞' : (S.formatWeight(dropAmmoTotalW) + ' pt.')) + '</span><span class="badge badge-cyan">' + U.escapeHtml(d.destination) + '</span></div>' +
+          '</div>'
+        );
       } else {
         itemDef = S.ITEMS[d.id];
         dIcon = itemDef && itemDef.icon ? itemDef.icon + ' ' : '';
+        var dropRowTotalW = S.fromWeightTenths(S.toWeightTenths(d.weight) * S.toInt(d.qty, 1));
         dropsHtml += (
           '<div class="drop-row" data-hover-entity="item" data-hover-id="' + U.escapeHtml(d.id) + '" data-hover-qty="' + S.toInt(d.qty, 1) + '">' +
             '<div class="drop-row-left"><strong>' + U.escapeHtml(dIcon + d.name) + ' <span class="item-qty">×' + S.formatNumber(d.qty) + '</span></strong></div>' +
-            '<div class="drop-row-right"><span class="weight-text">' + U.icon('stats', 'weight') + ' ' + S.formatNumber(d.weight * d.qty) + ' pt.</span><span class="badge badge-cyan">' + U.escapeHtml(d.destination) + '</span></div>' +
+            '<div class="drop-row-right"><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(dropRowTotalW) + ' pt.</span><span class="badge badge-cyan">' + U.escapeHtml(d.destination) + '</span></div>' +
           '</div>'
         );
       }

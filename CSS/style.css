@@ -84,6 +84,15 @@ body {
   font-size: 0.94em;
 }
 
+.weight-icon {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 1.06em;
+  font-weight: 400;
+  line-height: 1;
+  vertical-align: -0.04em;
+}
+
 /* Quantità oggetti ben visibile senza badge */
 .item-qty {
   display: inline-block;
@@ -423,9 +432,14 @@ body {
   background-repeat: no-repeat;
 }
 
-.tab-viewport > .section-header .section-title,
+.tab-viewport > .section-header .section-title {
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.92);
+}
+
 .tab-viewport > .section-header .section-subtitle {
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.92);
 }
 
 .tab-viewport::-webkit-scrollbar {
@@ -1103,14 +1117,15 @@ body {
   min-width: 72px;
 }
 
-/* Intestazione Zaino / Stiva: toggle peso + selettore indentato 1️⃣ ⏩ 🔢 */
-.inv-panel-controls {
+/* Intestazione Zaino / Stiva: toggle munizioni, toggle peso + selettore indentato 1️⃣ ⏩ 🔢 */
+.inv-panel-controls,
+.mission-bp-controls {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
-.inv-weight-toggle {
+.inv-icon-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1120,22 +1135,35 @@ body {
   border-radius: 7px;
   border: 1px solid var(--border-light);
   background: rgba(4, 34, 46, 0.72);
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 0.85rem;
+  color: #ffffff;
+  font-size: 0.92rem;
   line-height: 1;
   cursor: pointer;
-  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  opacity: 0.45;
+  filter: grayscale(0.75);
+  transition: opacity 0.14s ease, filter 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
-.inv-weight-toggle:hover {
-  color: #ffffff;
+.inv-icon-toggle:hover {
+  opacity: 0.85;
+  filter: grayscale(0.2);
   border-color: var(--border-light-strong);
+}
+
+.inv-icon-toggle.active {
+  opacity: 1;
+  filter: none;
+}
+
+.inv-ammo-toggle.active {
+  background: rgba(180, 83, 9, 0.35);
+  border-color: #fde047;
+  box-shadow: 0 0 0 1px rgba(253, 224, 71, 0.4);
 }
 
 .inv-weight-toggle.active {
   background: var(--weight-bg);
   border-color: var(--weight-green);
-  color: var(--weight-green);
   box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35);
 }
 
@@ -1181,11 +1209,11 @@ body {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 
-/* 3 Mini-riquadri compatti capienza in Zaino e Stiva */
+/* 2 Riquadri compatti capienza in Zaino e Stiva */
 .inv-cap-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
   margin-bottom: 10px;
 }
 
@@ -1212,7 +1240,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 5px;
+  gap: 6px;
   font-size: 0.84rem;
   color: var(--text-light);
 }
@@ -1227,133 +1255,23 @@ body {
   color: var(--weight-green);
 }
 
-/* Barra ponte unica con slider continuo fluido per Munizioni */
-.ammo-bridge-bar {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 14px;
-  margin-bottom: 12px;
-  background: var(--bg-panel);
-  border: 1px solid var(--border-light);
-  border-radius: 10px;
-  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.18);
+/* Sottosezione Munizioni dentro Zaino e Stiva */
+.inv-ammo-subsection {
+  margin-top: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.28);
 }
 
-.ammo-bridge-side {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 0.92rem;
-  white-space: nowrap;
-}
-
-.ammo-bridge-side .val-ammo {
-  color: #fde047;
-  font-size: 0.98rem;
-}
-
-.ammo-bridge-track-wrap {
-  position: relative;
-  height: 24px;
-  display: flex;
-  align-items: center;
-}
-
-.ammo-bridge-track {
-  position: absolute;
-  left: 9px;
-  right: 9px;
-  top: 50%;
-  transform: translateY(-50%);
-  height: 9px;
-  border-radius: 999px;
-  background: rgba(4, 34, 46, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.ammo-bridge-fill {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  background: linear-gradient(90deg, #f59e0b, #fde047);
-  border-radius: 999px 0 0 999px;
-  pointer-events: none;
-}
-
-.ammo-bridge-blocked {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: repeating-linear-gradient(
-    -45deg,
-    rgba(220, 38, 38, 0.42),
-    rgba(220, 38, 38, 0.42) 4px,
-    rgba(127, 29, 29, 0.65) 4px,
-    rgba(127, 29, 29, 0.65) 8px
-  );
-  pointer-events: none;
-}
-
-.ammo-bridge-range {
-  position: relative;
-  width: 100%;
-  height: 24px;
+.inv-ammo-empty {
   margin: 0;
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  cursor: pointer;
-  z-index: 2;
+  font-size: 0.8rem;
+  color: var(--text-light-soft);
+  font-style: italic;
 }
 
-.ammo-bridge-range:focus {
-  outline: none;
-}
-
-.ammo-bridge-range:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-
-.ammo-bridge-range::-webkit-slider-runnable-track {
-  height: 24px;
-  background: transparent;
-}
-
-.ammo-bridge-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  margin-top: 3px;
-  border-radius: 50%;
-  background: #fde047;
-  border: 2px solid #042b38;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7), 0 2px 6px rgba(0, 0, 0, 0.45);
-  transition: transform 0.1s ease;
-}
-
-.ammo-bridge-range::-webkit-slider-thumb:hover {
-  transform: scale(1.12);
-}
-
-.ammo-bridge-range::-moz-range-track {
-  height: 24px;
-  background: transparent;
-}
-
-.ammo-bridge-range::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fde047;
-  border: 2px solid #042b38;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7), 0 2px 6px rgba(0, 0, 0, 0.45);
+.inv-ammo-card {
+  background: #fef9e7;
+  border-color: #d4b46a;
 }
 
 /* Drag & Drop Zaino <-> Stiva e riordino fuori missione */
@@ -2513,12 +2431,8 @@ body {
   .briefing-cancel-row {
     grid-template-columns: 1fr;
   }
-  .ammo-bridge-bar {
-    gap: 8px;
-    padding: 8px 10px;
-  }
   .inv-cap-grid {
-    gap: 4px;
+    gap: 6px;
   }
   .inv-cap-box {
     padding: 4px 6px;
