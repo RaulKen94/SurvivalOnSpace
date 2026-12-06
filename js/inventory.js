@@ -155,6 +155,9 @@
     S.state.cooldowns.regenReadyAt = Date.now() + S.COOLDOWN_TARGETS.regen * 1000;
     S.state.stats.regenUsed += 1;
     S.notifyUI();
+    if (typeof S.cloudAutoSave === 'function') {
+      S.cloudAutoSave('regen_chamber');
+    }
     return { ok: true, message: 'Rigenerazione completata: Vita e Scudo ripristinati al 100%.' };
   }
 
@@ -226,6 +229,9 @@
     S.state.cooldowns.supplyReadyAt = Date.now() + S.COOLDOWN_TARGETS.supply * 1000;
     S.state.stats.suppliesClaimed += 1;
     S.notifyUI();
+    if (typeof S.cloudAutoSave === 'function') {
+      S.cloudAutoSave('supply_capsule');
+    }
 
     return {
       ok: true,
