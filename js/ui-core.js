@@ -718,17 +718,12 @@
 
   function renderEntityHoverHtml(kind, id, opts) {
     if (kind === 'ammo') {
-      var aQty = opts && opts.qty > 0 ? S.toInt(opts.qty, 0) : 0;
-      var aTotalW = aQty > 0
-        ? S.fromWeightTenths(S.toWeightTenths(S.AMMO_WEIGHT) * aQty)
-        : S.AMMO_WEIGHT;
-      var weightDisplay = S.formatWeight(aTotalW) + ' pt.';
+      var unitAmmoW = S.fromWeightTenths(S.toWeightTenths(S.AMMO_WEIGHT));
       return (
         '<div class="entity-tt-head">' +
-          (aQty > 0 ? '<span class="entity-tt-qty">×' + S.formatNumber(aQty) + '</span>' : '') +
           '<strong class="entity-tt-name">' + escapeHtml(icon('stats', 'ammo') + ' Munizioni') + '</strong>' +
           '<span class="entity-tt-sep">·</span>' +
-          '<span class="weight-text">' + weightIconHtml() + ' ' + weightDisplay + '</span>' +
+          '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(unitAmmoW) + ' pt.</span>' +
         '</div>' +
         '<div class="entity-tt-desc">Munizioni per il fucile spaziale (' + S.formatWeight(S.AMMO_WEIGHT) + ' pt. ciascuna; capienza infinita in Stiva).</div>'
       );
@@ -739,19 +734,39 @@
       if (!def) {
         return '';
       }
-      var qty = opts && opts.qty > 0 ? S.toInt(opts.qty, 0) : 0;
-      var totalW = qty > 0
-        ? S.fromWeightTenths(S.toWeightTenths(def.weight) * qty)
-        : S.fromWeightTenths(S.toWeightTenths(def.weight));
+      var unitW = S.fromWeightTenths(S.toWeightTenths(def.weight));
       var itemIcon = def.icon ? def.icon + ' ' : '';
       return (
         '<div class="entity-tt-head">' +
-          (qty > 0 ? '<span class="entity-tt-qty">×' + S.formatNumber(qty) + '</span>' : '') +
           '<strong class="entity-tt-name">' + escapeHtml(itemIcon + def.name) + '</strong>' +
           '<span class="entity-tt-sep">·</span>' +
-          '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(totalW) + ' pt.</span>' +
+          '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(unitW) + ' pt.</span>' +
         '</div>' +
         '<div class="entity-tt-desc">' + escapeHtml(def.description || '') + '</div>'
+      );
+    }
+
+    if (kind === 'inv_weight') {
+      var isCargoZone = id === 'cargo';
+      var itemsW = isCargoZone ? S.getCargoItemsWeight() : S.getBackpackItemsWeight();
+      var ammoW = isCargoZone ? S.getCargoAmmoWeight() : S.getBackpackAmmoWeight();
+      var totalShownW = isCargoZone ? itemsW : S.getBackpackTotalWeight();
+      var maxW = isCargoZone ? S.getCargoMaxWeight() : S.state.backpack.maxWeight;
+      var titleLabel = isCargoZone
+        ? (icon('modules', 'cargo') + ' Peso Stiva')
+        : (icon('modules', 'backpack') + ' Peso Zaino');
+      var wIc = weightIconHtml();
+      var ammoNote = isCargoZone ? ' <span class="entity-tt-note">(escluse dal limite Stiva)</span>' : '';
+      return (
+        '<div class="entity-tt-head">' +
+          '<strong class="entity-tt-name">' + escapeHtml(titleLabel) + '</strong>' +
+          '<span class="entity-tt-sep">·</span>' +
+          '<span class="weight-text">' + wIc + ' ' + S.formatWeight(totalShownW) + ' / ' + S.formatWeight(maxW) + ' pt.</span>' +
+        '</div>' +
+        '<div class="entity-tt-desc entity-tt-breakdown">' +
+          '<div class="entity-tt-row"><span>' + escapeHtml(icon('stats', 'ammo') + ' Munizioni:') + '</span><span class="weight-text">' + wIc + ' ' + S.formatWeight(ammoW) + ' pt.</span>' + ammoNote + '</div>' +
+          '<div class="entity-tt-row"><span>' + escapeHtml(icon('modules', 'cargo') + ' Oggetti:') + '</span><span class="weight-text">' + wIc + ' ' + S.formatWeight(itemsW) + ' pt.</span></div>' +
+        '</div>'
       );
     }
 

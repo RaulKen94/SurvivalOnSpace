@@ -156,10 +156,11 @@
   function renderBackpackCargoSection() {
     var bpAmmo = Math.max(0, S.toInt(S.state.backpack.ammo, 0));
     var cargoAmmo = Math.max(0, S.toInt(S.state.cargo.ammo, 0));
-    var bpItemsW = S.getBackpackItemsWeight();
+    var bpTotalW = S.getBackpackTotalWeight();
     var bpAmmoW = S.getBackpackAmmoWeight();
     var bpMaxW = S.state.backpack.maxWeight;
     var cargoItemsW = S.getCargoItemsWeight();
+    var cargoAmmoW = S.getCargoAmmoWeight();
     var cargoMaxW = S.getCargoMaxWeight();
 
     var prefs = S.state.preferences || {};
@@ -183,9 +184,9 @@
               '<span class="inv-cap-label">' + aIcon + ' Munizioni</span>' +
               '<span class="inv-cap-val"><strong class="mono val-ammo">' + S.formatNumber(bpAmmo) + '</strong> <span class="weight-text">' + wIcon + ' ' + S.formatWeight(bpAmmoW) + ' pt.</span></span>' +
             '</div>' +
-            '<div class="inv-cap-box">' +
-              '<span class="inv-cap-label">Oggetti</span>' +
-              '<span class="inv-cap-val"><span class="weight-text">' + wIcon + ' ' + S.formatWeight(bpItemsW) + ' / ' + S.formatWeight(bpMaxW) + ' pt.</span></span>' +
+            '<div class="inv-cap-box inv-cap-box-hover" data-hover-entity="inv_weight" data-hover-id="backpack">' +
+              '<span class="inv-cap-label">Peso</span>' +
+              '<span class="inv-cap-val"><span class="weight-text">' + wIcon + ' ' + S.formatWeight(bpTotalW) + ' / ' + S.formatWeight(bpMaxW) + ' pt.</span></span>' +
             '</div>' +
           '</div>' +
           (showAmmo ? renderAmmoSubsection('backpack', showWeights, canDrag) : '') +
@@ -199,10 +200,10 @@
           '<div class="inv-cap-grid">' +
             '<div class="inv-cap-box">' +
               '<span class="inv-cap-label">' + aIcon + ' Munizioni</span>' +
-              '<span class="inv-cap-val"><strong class="mono val-ammo">' + S.formatNumber(cargoAmmo) + '</strong> <span class="inv-cap-inf">∞</span></span>' +
+              '<span class="inv-cap-val"><strong class="mono val-ammo">' + S.formatNumber(cargoAmmo) + '</strong> <span class="weight-text">' + wIcon + ' ' + S.formatWeight(cargoAmmoW) + ' pt.</span></span>' +
             '</div>' +
-            '<div class="inv-cap-box">' +
-              '<span class="inv-cap-label">Oggetti</span>' +
+            '<div class="inv-cap-box inv-cap-box-hover" data-hover-entity="inv_weight" data-hover-id="cargo">' +
+              '<span class="inv-cap-label">Peso</span>' +
               '<span class="inv-cap-val"><span class="weight-text">' + wIcon + ' ' + S.formatWeight(cargoItemsW) + ' / ' + S.formatWeight(cargoMaxW) + ' pt.</span></span>' +
             '</div>' +
           '</div>' +

@@ -1446,6 +1446,29 @@ body {
   line-height: 1.35;
 }
 
+.inv-cap-box-hover {
+  cursor: help;
+}
+
+.entity-tt-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.entity-tt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-dark);
+}
+
+.entity-tt-note {
+  font-size: 0.74rem;
+  color: var(--text-dark-muted);
+}
+
 /* Annulla Briefing Missione (due bottoni affiancati sotto parametri) */
 .briefing-cancel-row {
   display: grid;

@@ -49,6 +49,10 @@
     return getItemsWeight(S.state.cargo.items);
   }
 
+  function getCargoAmmoWeight() {
+    return S.fromWeightTenths(Math.max(0, S.toInt(S.state.cargo.ammo, 0)) * S.toWeightTenths(S.AMMO_WEIGHT));
+  }
+
   function getCargoFreeWeight() {
     return S.fromWeightTenths(Math.max(0, S.toWeightTenths(getCargoMaxWeight()) - S.toWeightTenths(getCargoItemsWeight())));
   }
@@ -852,6 +856,7 @@
   S.getBackpackFreeWeight = getBackpackFreeWeight;
   S.getCargoMaxWeight = getCargoMaxWeight;
   S.getCargoItemsWeight = getCargoItemsWeight;
+  S.getCargoAmmoWeight = getCargoAmmoWeight;
   S.getCargoFreeWeight = getCargoFreeWeight;
   S.getCargoUpgradeInfo = getCargoUpgradeInfo;
   S.getCooldownRemaining = getCooldownRemaining;
