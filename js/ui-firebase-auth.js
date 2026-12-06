@@ -6,6 +6,77 @@
   var U = (S.ui = S.ui || {});
 
   var authUiBound = false;
+  var renderedView = 'none';
+
+  function tryStoreBrowserCredential(username, password) {
+    var idStr = String(username === undefined || username === null ? '' : username).trim();
+    var passStr = String(password === undefined || password === null ? '' : password);
+    if (!idStr || !passStr) {
+      return;
+    }
+    try {
+      if (
+        window.isSecureContext &&
+        navigator.credentials &&
+        typeof navigator.credentials.store === 'function' &&
+        typeof window.PasswordCredential === 'function'
+      ) {
+        var cred = new window.PasswordCredential({
+          id: idStr,
+          password: passStr,
+          name: idStr
+        });
+        var storeRes = navigator.credentials.store(cred);
+        if (storeRes && typeof storeRes.catch === 'function') {
+          storeRes.catch(function () {});
+        }
+      }
+    } catch (e) {}
+  }
+
+  function syncAuthFormState(root, isReg, busy, sdkOk, errorMsg) {
+    var nickEl = root.querySelector('#auth-nickname');
+    var passEl = root.querySelector('#auth-password');
+    var confEl = root.querySelector('#auth-password-confirm');
+    var submitBtn = root.querySelector('#btn-auth-submit');
+    var guestBtn = root.querySelector('#btn-auth-guest');
+    var errorEl = root.querySelector('#auth-error-box');
+    var tabBtns = root.querySelectorAll('[data-auth-tab]');
+    var i;
+
+    if (nickEl) {
+      nickEl.readOnly = Boolean(busy);
+      nickEl.disabled = !sdkOk;
+    }
+    if (passEl) {
+      passEl.readOnly = Boolean(busy);
+      passEl.disabled = !sdkOk;
+    }
+    if (confEl) {
+      confEl.readOnly = Boolean(busy);
+      confEl.disabled = !sdkOk;
+    }
+    if (submitBtn) {
+      submitBtn.disabled = Boolean(busy || !sdkOk);
+      submitBtn.textContent = isReg
+        ? (busy ? 'Creazione account...' : '✨ Crea Account e Inizia')
+        : (busy ? 'Accesso in corso...' : '🚀 Accedi');
+    }
+    if (guestBtn) {
+      guestBtn.disabled = Boolean(busy);
+    }
+    for (i = 0; i < tabBtns.length; i += 1) {
+      tabBtns[i].disabled = Boolean(busy);
+    }
+    if (errorEl) {
+      errorEl.textContent = errorMsg;
+      if (errorMsg) {
+        errorEl.classList.remove('hidden');
+      } else {
+        errorEl.classList.add('hidden');
+      }
+    }
+  }
 
   function renderAuthOverlay() {
     var root = document.getElementById('auth-overlay');
@@ -16,24 +87,36 @@
     if (!cs.overlayVisible) {
       root.classList.add('hidden');
       root.innerHTML = '';
+      renderedView = 'none';
       return;
     }
 
     root.classList.remove('hidden');
 
     if (cs.status === 'checking') {
-      root.innerHTML = (
-        '<div class="auth-card auth-card-checking">' +
-          '<h1 class="auth-title">SURVIVAL ON SPACE</h1>' +
-          '<p class="auth-subtitle">Verifica sessione Cloud in corso...</p>' +
-        '</div>'
-      );
+      if (renderedView !== 'checking') {
+        root.innerHTML = (
+          '<div class="auth-card auth-card-checking">' +
+            '<h1 class="auth-title">SURVIVAL ON SPACE</h1>' +
+            '<p class="auth-subtitle">Verifica sessione Cloud in corso...</p>' +
+          '</div>'
+        );
+        renderedView = 'checking';
+      }
       return;
     }
 
     var isReg = cs.overlayMode === 'register';
+    var nextView = isReg ? 'register' : 'login';
     var busy = Boolean(cs.busy);
     var sdkOk = cs.sdkAvailable !== false;
+    var errorMsg = cs.overlayError ? String(cs.overlayError) : '';
+
+    if (renderedView === nextView && root.querySelector('#auth-form')) {
+      syncAuthFormState(root, isReg, busy, sdkOk, errorMsg);
+      return;
+    }
+
     var submitText = isReg
       ? (busy ? 'Creazione account...' : '✨ Crea Account e Inizia')
       : (busy ? 'Accesso in corso...' : '🚀 Accedi');
@@ -48,31 +131,29 @@
           '<button type="button" class="auth-tab-btn ' + (!isReg ? 'active' : '') + '" data-auth-tab="login"' + (busy ? ' disabled' : '') + '>Accedi</button>' +
           '<button type="button" class="auth-tab-btn ' + (isReg ? 'active' : '') + '" data-auth-tab="register"' + (busy ? ' disabled' : '') + '>Registrati</button>' +
         '</div>' +
-        '<form id="auth-form" class="auth-form" novalidate>' +
+        '<form id="auth-form" class="auth-form" method="post" action="' + (isReg ? '#register' : '#login') + '" autocomplete="on" novalidate>' +
           '<div class="auth-field">' +
             '<label class="auth-label" for="auth-nickname">Nickname</label>' +
-            '<input type="text" id="auth-nickname" class="input-field" maxlength="20" autocomplete="username" placeholder="' +
+            '<input type="text" id="auth-nickname" name="username" class="input-field" maxlength="20" autocomplete="username" placeholder="' +
               (isReg ? 'Scegli il tuo Nickname (3-20 caratteri)' : 'Inserisci il tuo Nickname') +
-            '"' + (busy || !sdkOk ? ' disabled' : '') + '>' +
+            '"' + (!sdkOk ? ' disabled' : '') + (busy ? ' readonly' : '') + '>' +
             (isReg
               ? '<p class="auth-hint">Coinciderà col nome del personaggio in gioco (modificabile poi col Chip Cambio Identità).</p>'
               : '') +
           '</div>' +
           '<div class="auth-field">' +
             '<label class="auth-label" for="auth-password">Password</label>' +
-            '<input type="password" id="auth-password" class="input-field" autocomplete="' + (isReg ? 'new-password' : 'current-password') + '" placeholder="' +
+            '<input type="password" id="auth-password" name="password" class="input-field" autocomplete="' + (isReg ? 'new-password' : 'current-password') + '" placeholder="' +
               (isReg ? 'Almeno 6 caratteri' : 'Inserisci la password') +
-            '"' + (busy || !sdkOk ? ' disabled' : '') + '>' +
+            '"' + (!sdkOk ? ' disabled' : '') + (busy ? ' readonly' : '') + '>' +
           '</div>' +
           (isReg
             ? '<div class="auth-field">' +
                 '<label class="auth-label" for="auth-password-confirm">Conferma Password</label>' +
-                '<input type="password" id="auth-password-confirm" class="input-field" autocomplete="new-password" placeholder="Ripeti la password"' + (busy || !sdkOk ? ' disabled' : '') + '>' +
+                '<input type="password" id="auth-password-confirm" name="confirm-password" class="input-field" autocomplete="new-password" placeholder="Ripeti la password"' + (!sdkOk ? ' disabled' : '') + (busy ? ' readonly' : '') + '>' +
               '</div>'
             : '') +
-          (cs.overlayError
-            ? '<div class="feedback-line feedback-err">' + U.escapeHtml(cs.overlayError) + '</div>'
-            : '') +
+          '<div id="auth-error-box" class="feedback-line feedback-err' + (errorMsg ? '' : ' hidden') + '">' + U.escapeHtml(errorMsg) + '</div>' +
           '<button type="submit" class="btn btn-primary auth-submit-btn" id="btn-auth-submit"' + (busy || !sdkOk ? ' disabled' : '') + '>' +
             submitText +
           '</button>' +
@@ -82,6 +163,8 @@
         '<p class="auth-guest-note">In modalità ospite puoi salvare solo copiando manualmente il codice dalle Opzioni.</p>' +
       '</div>'
     );
+    renderedView = nextView;
+    syncAuthFormState(root, isReg, busy, sdkOk, errorMsg);
   }
 
   function openGuestOverwriteConfirmModal() {
@@ -144,12 +227,20 @@
 
     promise.then(function (res) {
       if (res && res.ok) {
+        var savedNick = (S.cloudState && S.cloudState.nickname)
+          ? S.cloudState.nickname
+          : String(nickname || '').trim();
+        tryStoreBrowserCredential(savedNick, password);
         if (typeof U.showToast === 'function') {
           U.showToast(res.message, 'ok');
         }
       } else {
+        if (res && res.message && S.cloudState && S.cloudState.overlayError !== res.message) {
+          S.cloudState.overlayError = res.message;
+          renderAuthOverlay();
+        }
         var newNickEl = document.getElementById('auth-nickname');
-        if (newNickEl) {
+        if (newNickEl && !newNickEl.value) {
           newNickEl.value = nickname;
         }
       }
