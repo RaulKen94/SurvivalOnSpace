@@ -12,6 +12,7 @@
     lootViewCols: 4,
     lootCarouselStart: 0,
     draggingLootEntryId: null,
+    draggingInventoryItem: null,
     bookModal: null,
     lastHudVitals: null,
     vitalFloatSeq: 0,
@@ -91,6 +92,7 @@
     S.uiState.activeModalKind = null;
     S.uiState.transferPicker = null;
     S.uiState.draggingLootEntryId = null;
+    S.uiState.draggingInventoryItem = null;
     S.uiState.bookModal = null;
     if (cardEl) {
       cardEl.classList.remove('modal-wide', 'modal-xl', 'modal-full');

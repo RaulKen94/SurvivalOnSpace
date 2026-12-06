@@ -1079,6 +1079,73 @@ body {
   min-width: 88px;
 }
 
+/* Drag & Drop Zaino <-> Stiva e riordino fuori missione */
+.inv-drop-zone {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.inv-drop-zone.inv-zone-allowed {
+  border-color: #38bdf8;
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45), 0 3px 14px rgba(0, 0, 0, 0.18);
+}
+
+.inv-drop-zone.inv-zone-over {
+  border-color: #fde047;
+  box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.65), 0 3px 14px rgba(0, 0, 0, 0.22);
+}
+
+.inv-drop-zone.inv-zone-full {
+  border-color: #f87171;
+  box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.55), 0 3px 14px rgba(0, 0, 0, 0.18);
+}
+
+.inv-item-card.inv-item-draggable {
+  cursor: grab;
+  transition: opacity 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+.inv-item-card.inv-item-draggable:active {
+  cursor: grabbing;
+}
+
+.inv-item-card.inv-item-draggable .inv-item-row {
+  grid-template-columns: auto minmax(0, 1fr) minmax(88px, auto);
+}
+
+.inv-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dark-muted);
+  font-size: 0.9rem;
+  line-height: 1;
+  letter-spacing: -2px;
+  padding: 2px 4px 2px 0;
+  opacity: 0.6;
+  user-select: none;
+  cursor: grab;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.inv-item-card.inv-item-draggable:hover .inv-drag-handle {
+  opacity: 1;
+  color: var(--bg-hud-deep);
+}
+
+.inv-item-card.dragging {
+  opacity: 0.45;
+}
+
+.inv-item-card.inv-drop-before {
+  box-shadow: 0 -3px 0 0 #fde047;
+  border-top-color: #f59e0b;
+}
+
+.inv-item-card.inv-drop-after {
+  box-shadow: 0 3px 0 0 #fde047;
+  border-bottom-color: #f59e0b;
+}
+
 /* Selettore quantità inline per scambio Zaino <-> Stiva */
 .transfer-picker {
   padding: 9px 10px;

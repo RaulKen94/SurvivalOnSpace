@@ -73,6 +73,41 @@
     }
   }
 
+  function handleModalDragStartRouter(e) {
+    if (typeof U.handleInventoryDragStart === 'function' && U.handleInventoryDragStart(e)) {
+      return;
+    }
+    U.handleModalDragStart(e);
+  }
+
+  function handleModalDragOverRouter(e) {
+    if (typeof U.handleInventoryDragOver === 'function' && U.handleInventoryDragOver(e)) {
+      return;
+    }
+    U.handleModalDragOver(e);
+  }
+
+  function handleModalDragLeaveRouter(e) {
+    if (typeof U.handleInventoryDragLeave === 'function' && U.handleInventoryDragLeave(e)) {
+      return;
+    }
+    U.handleModalDragLeave(e);
+  }
+
+  function handleModalDropRouter(e) {
+    if (typeof U.handleInventoryDrop === 'function' && U.handleInventoryDrop(e)) {
+      return;
+    }
+    U.handleModalDrop(e);
+  }
+
+  function handleModalDragEndRouter(e) {
+    if (typeof U.handleInventoryDragEnd === 'function' && U.handleInventoryDragEnd(e)) {
+      return;
+    }
+    U.handleModalDragEnd(e);
+  }
+
   function initUI() {
     if (initialized) {
       return;
@@ -90,15 +125,20 @@
     if (content) {
       content.addEventListener('click', handleContentClick);
       content.addEventListener('input', U.handleInventoryAreaInput);
+      content.addEventListener('dragstart', U.handleInventoryDragStart);
+      content.addEventListener('dragover', U.handleInventoryDragOver);
+      content.addEventListener('dragleave', U.handleInventoryDragLeave);
+      content.addEventListener('drop', U.handleInventoryDrop);
+      content.addEventListener('dragend', U.handleInventoryDragEnd);
     }
     if (modalBody) {
       modalBody.addEventListener('click', handleModalBodyClick);
       modalBody.addEventListener('input', U.handleInventoryAreaInput);
-      modalBody.addEventListener('dragstart', U.handleModalDragStart);
-      modalBody.addEventListener('dragover', U.handleModalDragOver);
-      modalBody.addEventListener('dragleave', U.handleModalDragLeave);
-      modalBody.addEventListener('drop', U.handleModalDrop);
-      modalBody.addEventListener('dragend', U.handleModalDragEnd);
+      modalBody.addEventListener('dragstart', handleModalDragStartRouter);
+      modalBody.addEventListener('dragover', handleModalDragOverRouter);
+      modalBody.addEventListener('dragleave', handleModalDragLeaveRouter);
+      modalBody.addEventListener('drop', handleModalDropRouter);
+      modalBody.addEventListener('dragend', handleModalDragEndRouter);
     }
     if (modalCloseBtn) {
       modalCloseBtn.addEventListener('click', U.closeModal);

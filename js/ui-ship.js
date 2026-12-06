@@ -60,6 +60,7 @@
     var tp = S.uiState.transferPicker;
 
     var html = '<div class="inv-item-list">';
+    var canDrag = !S.state.mission.active;
     var i, id, qty, def, lineWeight, useBtnHtml, itemIcon, isOpen, maxFit, maxMovable, curQty, hasStep10, pickerHtml;
     for (i = 0; i < keys.length; i += 1) {
       id = keys[i];
@@ -114,9 +115,11 @@
       }
 
       html += (
-        '<div class="inv-item-card">' +
+        '<div class="inv-item-card' + (canDrag ? ' inv-item-draggable' : '') + '"' +
+          (canDrag ? ' draggable="true" data-inv-source="' + sourceKey + '" data-inv-item="' + U.escapeHtml(id) + '"' : '') + '>' +
           '<div class="inv-item-row">' +
-            '<div class="inv-item-info inv-item-clickable" data-toggle-transfer="' + sourceKey + '|' + U.escapeHtml(id) + '" title="Clicca per spostare">' +
+            (canDrag ? '<span class="inv-drag-handle" aria-hidden="true" title="Trascina per spostare 1 unità o riordinare">⋮⋮</span>' : '') +
+            '<div class="inv-item-info inv-item-clickable" data-toggle-transfer="' + sourceKey + '|' + U.escapeHtml(id) + '" title="' + (canDrag ? 'Clicca per scegliere quantità o trascina per spostare 1 unità o riordinare' : 'Clicca per spostare') + '">' +
               '<span class="inv-item-title-line"><strong>' + U.escapeHtml(itemIcon + def.name) + '</strong> <span class="item-qty">×' + S.formatNumber(qty) + '</span> · <span class="weight-text">' + S.formatNumber(lineWeight) + ' pt.</span></span>' +
               '<span class="inv-item-sub">' + U.escapeHtml(def.description) + '</span>' +
             '</div>' +
@@ -146,7 +149,7 @@
 
     return (
       '<div class="grid-2">' +
-        '<div class="panel">' +
+        '<div class="panel inv-drop-zone" data-inv-zone="backpack">' +
           '<div class="panel-title">' +
             '<span>' + U.icon('modules', 'backpack') + ' Zaino</span>' +
             '<span class="weight-text">' + S.formatNumber(bpTotalW) + ' / ' + S.formatNumber(bpMaxW) + ' pt.</span>' +
@@ -169,7 +172,7 @@
           '</div>' +
           renderInventoryList('backpack', S.state.backpack.items, 'Nessun oggetto nello Zaino.') +
         '</div>' +
-        '<div class="panel">' +
+        '<div class="panel inv-drop-zone" data-inv-zone="cargo">' +
           '<div class="panel-title">' +
             '<span>' + U.icon('modules', 'cargo') + ' Stiva della Nave</span>' +
             '<span class="weight-text">' + S.formatNumber(cargoItemsW) + ' / ' + S.formatNumber(cargoMaxW) + ' pt.</span>' +
@@ -425,6 +428,179 @@
     }
   }
 
+  function clearInventoryDropIndicators() {
+    var zones = document.querySelectorAll('[data-inv-zone]');
+    var i;
+    for (i = 0; i < zones.length; i += 1) {
+      zones[i].classList.remove('inv-zone-over');
+    }
+    var cards = document.querySelectorAll('.inv-item-card[data-inv-item]');
+    for (i = 0; i < cards.length; i += 1) {
+      cards[i].classList.remove('inv-drop-before', 'inv-drop-after');
+    }
+  }
+
+  function clearInventoryDragVisuals() {
+    clearInventoryDropIndicators();
+    var zones = document.querySelectorAll('[data-inv-zone]');
+    var i;
+    for (i = 0; i < zones.length; i += 1) {
+      zones[i].classList.remove('inv-zone-allowed', 'inv-zone-full');
+    }
+    var cards = document.querySelectorAll('.inv-item-card.dragging');
+    for (i = 0; i < cards.length; i += 1) {
+      cards[i].classList.remove('dragging');
+    }
+  }
+
+  function handleInventoryDragStart(e) {
+    if (S.state.mission.active) {
+      return false;
+    }
+    var card = e.target.closest('.inv-item-card[data-inv-item][data-inv-source]');
+    if (!card) {
+      return false;
+    }
+    if (e.target.closest('button, input, textarea, select, a, .transfer-picker')) {
+      e.preventDefault();
+      return true;
+    }
+    var source = card.getAttribute('data-inv-source');
+    var itemId = card.getAttribute('data-inv-item');
+    if (!source || !itemId) {
+      return false;
+    }
+
+    S.uiState.draggingInventoryItem = { source: source, itemId: itemId };
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', source + '|' + itemId);
+    }
+    card.classList.add('dragging');
+
+    var scope = card.closest('#modal-body') || card.closest('#tab-content') || document;
+    var zones = scope.querySelectorAll('[data-inv-zone]');
+    var dir = source === 'backpack' ? 'toCargo' : 'toBackpack';
+    var canCross = typeof S.canTransferItemDrag === 'function' ? S.canTransferItemDrag(itemId, dir) : false;
+    var i, zName;
+    for (i = 0; i < zones.length; i += 1) {
+      zName = zones[i].getAttribute('data-inv-zone');
+      if (zName === source || canCross) {
+        zones[i].classList.add('inv-zone-allowed');
+      } else {
+        zones[i].classList.add('inv-zone-full');
+      }
+    }
+    return true;
+  }
+
+  function handleInventoryDragOver(e) {
+    var drag = S.uiState.draggingInventoryItem;
+    if (!drag || S.state.mission.active) {
+      return false;
+    }
+    var zoneEl = e.target.closest('[data-inv-zone]');
+    if (!zoneEl) {
+      clearInventoryDropIndicators();
+      return false;
+    }
+    var targetZone = zoneEl.getAttribute('data-inv-zone');
+    var isSameZone = targetZone === drag.source;
+    var dir = drag.source === 'backpack' ? 'toCargo' : 'toBackpack';
+    var canDrop = isSameZone || (typeof S.canTransferItemDrag === 'function' && S.canTransferItemDrag(drag.itemId, dir));
+
+    clearInventoryDropIndicators();
+    if (!canDrop) {
+      if (e.dataTransfer) {
+        e.dataTransfer.dropEffect = 'none';
+      }
+      return true;
+    }
+
+    e.preventDefault();
+    if (e.dataTransfer) {
+      e.dataTransfer.dropEffect = 'move';
+    }
+    zoneEl.classList.add('inv-zone-over');
+
+    var overCard = e.target.closest('.inv-item-card[data-inv-item]');
+    if (overCard && zoneEl.contains(overCard)) {
+      var overId = overCard.getAttribute('data-inv-item');
+      if (!(isSameZone && overId === drag.itemId)) {
+        var rect = overCard.getBoundingClientRect();
+        var pos = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+        overCard.classList.add(pos === 'before' ? 'inv-drop-before' : 'inv-drop-after');
+      }
+    }
+    return true;
+  }
+
+  function handleInventoryDragLeave(e) {
+    if (!S.uiState.draggingInventoryItem) {
+      return false;
+    }
+    var cardEl = e.target.closest('.inv-item-card[data-inv-item]');
+    if (cardEl && (!e.relatedTarget || !cardEl.contains(e.relatedTarget))) {
+      cardEl.classList.remove('inv-drop-before', 'inv-drop-after');
+    }
+    var zoneEl = e.target.closest('[data-inv-zone]');
+    if (zoneEl && (!e.relatedTarget || !zoneEl.contains(e.relatedTarget))) {
+      zoneEl.classList.remove('inv-zone-over');
+    }
+    return true;
+  }
+
+  function handleInventoryDrop(e) {
+    var drag = S.uiState.draggingInventoryItem;
+    if (!drag || S.state.mission.active) {
+      return false;
+    }
+    var zoneEl = e.target.closest('[data-inv-zone]');
+    var targetZone = zoneEl ? zoneEl.getAttribute('data-inv-zone') : null;
+    var overCard = zoneEl ? e.target.closest('.inv-item-card[data-inv-item]') : null;
+    var targetItemId = null;
+    var position = 'after';
+    if (overCard && zoneEl && zoneEl.contains(overCard)) {
+      targetItemId = overCard.getAttribute('data-inv-item');
+      var rect = overCard.getBoundingClientRect();
+      position = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+    }
+
+    clearInventoryDragVisuals();
+    S.uiState.draggingInventoryItem = null;
+
+    if (!targetZone) {
+      return true;
+    }
+
+    e.preventDefault();
+    S.uiState.transferPicker = null;
+
+    if (targetZone === drag.source) {
+      S.reorderInventoryItem(drag.source, drag.itemId, targetItemId, position);
+      return true;
+    }
+
+    var dir = drag.source === 'backpack' ? 'toCargo' : 'toBackpack';
+    var res = S.transferItem(drag.itemId, dir, 1, {
+      targetItemId: targetItemId,
+      position: position
+    });
+    if (!res.ok && typeof U.triggerSoftDeny === 'function') {
+      U.triggerSoftDeny(zoneEl);
+    }
+    return true;
+  }
+
+  function handleInventoryDragEnd() {
+    if (!S.uiState.draggingInventoryItem) {
+      return false;
+    }
+    clearInventoryDragVisuals();
+    S.uiState.draggingInventoryItem = null;
+    return true;
+  }
+
   function handleShipClick(e) {
     if (e.target.closest('#btn-open-last-recap')) {
       if (S.state.lastMissionRecap) {
@@ -493,5 +669,10 @@
   U.getTransferPickerLimits = getTransferPickerLimits;
   U.handleInventoryAreaClick = handleInventoryAreaClick;
   U.handleInventoryAreaInput = handleInventoryAreaInput;
+  U.handleInventoryDragStart = handleInventoryDragStart;
+  U.handleInventoryDragOver = handleInventoryDragOver;
+  U.handleInventoryDragLeave = handleInventoryDragLeave;
+  U.handleInventoryDrop = handleInventoryDrop;
+  U.handleInventoryDragEnd = handleInventoryDragEnd;
   U.handleShipClick = handleShipClick;
 })();

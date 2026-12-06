@@ -278,7 +278,93 @@
     return { ok: false, message: 'Direzione trasferimento non valida.' };
   }
 
-  function transferItem(itemId, direction, qty) {
+  function rebuildMapWithItemPosition(itemsMap, itemId, targetItemId, position) {
+    var origKeys = Object.keys(itemsMap || {});
+    var filtered = [];
+    var i, k;
+    for (i = 0; i < origKeys.length; i += 1) {
+      k = origKeys[i];
+      if (k !== itemId) {
+        filtered.push(k);
+      }
+    }
+
+    var newKeys = filtered.slice();
+    if (targetItemId && targetItemId !== itemId && Object.prototype.hasOwnProperty.call(itemsMap, targetItemId)) {
+      var targetIdx = newKeys.indexOf(targetItemId);
+      if (targetIdx !== -1) {
+        var insertIdx = position === 'after' ? targetIdx + 1 : targetIdx;
+        newKeys.splice(insertIdx, 0, itemId);
+      } else {
+        newKeys.push(itemId);
+      }
+    } else {
+      newKeys.push(itemId);
+    }
+
+    var changed = newKeys.length !== origKeys.length;
+    if (!changed) {
+      for (i = 0; i < newKeys.length; i += 1) {
+        if (newKeys[i] !== origKeys[i]) {
+          changed = true;
+          break;
+        }
+      }
+    }
+
+    var reordered = {};
+    for (i = 0; i < newKeys.length; i += 1) {
+      k = newKeys[i];
+      reordered[k] = itemsMap[k];
+    }
+    return { map: reordered, changed: changed };
+  }
+
+  function canTransferItemDrag(itemId, direction) {
+    if (S.state.mission.active) {
+      return false;
+    }
+    var def = S.ITEMS[itemId];
+    if (!def) {
+      return false;
+    }
+    var isToBackpack = direction === 'toBackpack';
+    if (!isToBackpack && direction !== 'toCargo') {
+      return false;
+    }
+    var srcMap = isToBackpack ? S.state.cargo.items : S.state.backpack.items;
+    if (S.toInt(srcMap && srcMap[itemId], 0) <= 0) {
+      return false;
+    }
+    var freeW = isToBackpack ? getBackpackFreeWeight() : getCargoFreeWeight();
+    return def.weight === 0 || freeW >= def.weight;
+  }
+
+  function reorderInventoryItem(sourceKey, itemId, targetItemId, position) {
+    if (S.state.mission.active) {
+      return { ok: false, message: 'Non puoi riordinare gli oggetti durante una missione.' };
+    }
+    if (sourceKey !== 'backpack' && sourceKey !== 'cargo') {
+      return { ok: false, message: 'Sezione inventario non valida.' };
+    }
+    var container = sourceKey === 'backpack' ? S.state.backpack : S.state.cargo;
+    var map = container && container.items;
+    if (!map || S.toInt(map[itemId], 0) <= 0) {
+      return { ok: false, message: 'Oggetto non trovato nella sezione.' };
+    }
+    if (targetItemId && targetItemId === itemId) {
+      return { ok: true, changed: false };
+    }
+    var res = rebuildMapWithItemPosition(map, itemId, targetItemId || null, position === 'before' ? 'before' : 'after');
+    if (!res.changed) {
+      return { ok: true, changed: false };
+    }
+    container.items = res.map;
+    S.notifyUI();
+    return { ok: true, changed: true };
+  }
+
+  function transferItem(itemId, direction, qty, insertOptions) {
     if (S.state.mission.active) {
       return { ok: false, message: 'Non puoi spostare oggetti tra Zaino e Stiva durante una missione.' };
     }
@@ -312,6 +398,16 @@
 
     S.removeItemFromMap(srcMap, itemId, actual);
     S.addItemToMap(dstMap, itemId, actual);
+    if (insertOptions && insertOptions.targetItemId && insertOptions.targetItemId !== itemId) {
+      var dstContainer = isToBackpack ? S.state.backpack : S.state.cargo;
+      var reordered = rebuildMapWithItemPosition(
+        dstMap,
+        itemId,
+        insertOptions.targetItemId,
+        insertOptions.position === 'before' ? 'before' : 'after'
+      );
+      dstContainer.items = reordered.map;
+    }
     S.notifyUI();
     return {
       ok: true,
@@ -741,6 +837,8 @@
   S.useRegenChamber = useRegenChamber;
   S.claimSupplyCapsule = claimSupplyCapsule;
   S.transferAmmo = transferAmmo;
+  S.canTransferItemDrag = canTransferItemDrag;
+  S.reorderInventoryItem = reorderInventoryItem;
   S.transferItem = transferItem;
   S.getRepairTargetsForItem = getRepairTargetsForItem;
   S.useItem = useItem;
