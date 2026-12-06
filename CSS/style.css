@@ -2132,6 +2132,33 @@ body {
   }
 }
 
+/* Evidenziazione animata pannello Cambio Nickname (apertura da Chip Cambio Identità) */
+.panel-spotlight-pulse {
+  animation: panelSpotlightPulse 2400ms ease-in-out both;
+}
+
+@keyframes panelSpotlightPulse {
+  0% {
+    border-color: var(--border-light);
+    box-shadow: 0 0 0 0 rgba(250, 204, 21, 0);
+  }
+  18%, 48%, 78% {
+    border-color: #fde047;
+    box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.45), 0 0 22px rgba(250, 204, 21, 0.42);
+    transform: scale(1.012);
+  }
+  33%, 63% {
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.25), 0 0 12px rgba(250, 204, 21, 0.22);
+    transform: scale(1);
+  }
+  100% {
+    border-color: var(--border-light);
+    box-shadow: none;
+    transform: scale(1);
+  }
+}
+
 /* Biblioteca di bordo & Lettore Libri */
 .book-page-box {
   background: var(--cream);

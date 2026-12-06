@@ -67,11 +67,7 @@
       }
       lineWeight = S.fromWeightTenths(S.toWeightTenths(def.weight) * qty);
       itemIcon = def.icon ? def.icon + ' ' : '';
-      if (id === 'chip_identita') {
-        useBtnHtml = '<button type="button" class="btn btn-ghost btn-sm" data-nav-tab="options">Usa in Opzioni</button>';
-      } else {
-        useBtnHtml = '<button type="button" class="btn btn-sm" data-use-item="' + sourceKey + '|' + U.escapeHtml(id) + '">Usa</button>';
-      }
+      useBtnHtml = '<button type="button" class="btn btn-sm" data-use-item="' + sourceKey + '|' + U.escapeHtml(id) + '">Usa</button>';
 
       html += (
         '<div class="inv-item-card' + (canDrag ? ' inv-item-draggable' : '') + '"' +
@@ -118,7 +114,7 @@
                 '<span class="inv-item-qty-left">×' + S.formatNumber(qty) + '</span>' +
                 '<strong class="inv-item-name">' + U.icon('stats', 'ammo') + ' Munizioni</strong>' +
                 (showWeights
-                  ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.weightIconHtml() + ' ' + (isCargo ? '0 pt.' : (S.formatWeight(ammoW) + ' pt.')) + '</span>'
+                  ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(ammoW) + ' pt.</span>'
                   : '') +
               '</span>' +
             '</div>' +
@@ -462,9 +458,9 @@
       return;
     }
     var isToCargoAmmo = isAmmo && cfg.direction === 'toCargo';
-    var unitWeight = isToCargoAmmo
-      ? 0
-      : (isAmmo ? S.AMMO_WEIGHT : S.fromWeightTenths(S.toWeightTenths(cfg.weight !== undefined ? cfg.weight : def.weight)));
+    var unitWeight = isAmmo
+      ? S.AMMO_WEIGHT
+      : S.fromWeightTenths(S.toWeightTenths(cfg.weight !== undefined ? cfg.weight : def.weight));
 
     var stateCfg = {
       kind: isAmmo ? 'ammo' : 'item',
@@ -488,9 +484,7 @@
       ? (U.icon('stats', 'ammo') + ' Munizioni')
       : ((def.icon ? def.icon + ' ' : '') + def.name);
     var wIcon = U.weightIconHtml();
-    var initialWText = isToCargoAmmo
-      ? '0 pt.'
-      : (S.formatWeight(S.fromWeightTenths(stateCfg.qty * S.toWeightTenths(stateCfg.weight))) + ' pt.');
+    var initialWText = S.formatWeight(S.fromWeightTenths(stateCfg.qty * S.toWeightTenths(stateCfg.weight))) + ' pt.';
     var destFreeBeforeTenths = cfg.direction === 'toBackpack'
       ? S.toWeightTenths(S.getBackpackFreeWeight())
       : S.toWeightTenths(S.getCargoFreeWeight());
@@ -545,9 +539,7 @@
           qtyEl.textContent = '×' + S.formatNumber(curQty);
         }
         if (weightEl) {
-          weightEl.textContent = isToCargoAmmo
-            ? '0 pt.'
-            : (S.formatWeight(S.fromWeightTenths(curQty * S.toWeightTenths(stateCfg.weight))) + ' pt.');
+          weightEl.textContent = S.formatWeight(S.fromWeightTenths(curQty * S.toWeightTenths(stateCfg.weight))) + ' pt.';
         }
         if (spaceEl && !isToCargoAmmo) {
           spaceEl.textContent = formatRemainingSpace(curQty);

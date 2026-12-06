@@ -16,6 +16,7 @@
     dragQtyPopover: null,
     missionShowAmmo: false,
     missionShowWeights: false,
+    highlightRenamePanel: false,
     bookModal: null,
     lastHudVitals: null,
     vitalFloatSeq: 0,
@@ -621,6 +622,24 @@
   }
 
   function handleUseItemClick(source, itemId, triggerEl) {
+    if (itemId === 'chip_identita') {
+      if (S.state.mission.active) {
+        triggerSoftDeny(triggerEl);
+        showToast('Non puoi cambiare scheda mentre sei in missione.', 'err');
+        return;
+      }
+      if (S.uiState.activeModalKind) {
+        closeModal();
+      }
+      S.uiState.highlightRenamePanel = true;
+      var navRes = S.setActiveTab('options');
+      if (!navRes.ok) {
+        S.uiState.highlightRenamePanel = false;
+        triggerSoftDeny(triggerEl);
+        showToast(navRes.message, 'err');
+      }
+      return;
+    }
     var res = S.useItem(source, itemId);
     if (res.ok) {
       if (itemId !== 'caricatore') {
@@ -700,11 +719,10 @@
   function renderEntityHoverHtml(kind, id, opts) {
     if (kind === 'ammo') {
       var aQty = opts && opts.qty > 0 ? S.toInt(opts.qty, 0) : 0;
-      var isCargo = Boolean(opts && opts.cargo);
       var aTotalW = aQty > 0
         ? S.fromWeightTenths(S.toWeightTenths(S.AMMO_WEIGHT) * aQty)
         : S.AMMO_WEIGHT;
-      var weightDisplay = isCargo ? '0 pt.' : (S.formatWeight(aTotalW) + ' pt.');
+      var weightDisplay = S.formatWeight(aTotalW) + ' pt.';
       return (
         '<div class="entity-tt-head">' +
           (aQty > 0 ? '<span class="entity-tt-qty">×' + S.formatNumber(aQty) + '</span>' : '') +

@@ -102,7 +102,7 @@
         '</div>' +
       '</div>' +
       '<div class="grid-2">' +
-        '<div class="panel">' +
+        '<div class="panel" id="panel-rename-nickname">' +
           '<div class="panel-title">' +
             '<span>' + U.icon('items', 'chip_identita') + ' Cambio Nickname</span>' +
             '<span>Chip Cambio Identità <span class="item-qty">×' + S.formatNumber(tokenCount) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' 0 pt.</span></span>' +
@@ -135,6 +135,30 @@
         '</div>' +
       '</div>'
     );
+
+    if (S.uiState && S.uiState.highlightRenamePanel) {
+      S.uiState.highlightRenamePanel = false;
+      var renamePanel = document.getElementById('panel-rename-nickname');
+      var renameInput = document.getElementById('rename-input');
+      if (renamePanel) {
+        renamePanel.classList.add('panel-spotlight-pulse');
+        if (typeof renamePanel.scrollIntoView === 'function') {
+          renamePanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        window.setTimeout(function () {
+          if (renamePanel) {
+            renamePanel.classList.remove('panel-spotlight-pulse');
+          }
+        }, 2600);
+      }
+      if (renameInput && !renameInput.disabled) {
+        window.setTimeout(function () {
+          if (renameInput && document.body.contains(renameInput)) {
+            renameInput.focus();
+          }
+        }, 250);
+      }
+    }
   }
 
   function renderStatsModalHtml() {

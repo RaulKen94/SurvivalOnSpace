@@ -107,7 +107,7 @@
     }
     var showWeights = Boolean(S.uiState && S.uiState.missionShowWeights);
     var html = '<div class="inv-item-list">';
-    var i, id, qty, def, lineW, canUse, itemIcon;
+    var i, id, qty, def, lineW, itemIcon;
     for (i = 0; i < keys.length; i += 1) {
       id = keys[i];
       qty = S.toInt(items[id], 0);
@@ -116,7 +116,6 @@
         continue;
       }
       lineW = S.fromWeightTenths(S.toWeightTenths(def.weight) * qty);
-      canUse = id !== 'chip_identita';
       itemIcon = def.icon ? def.icon + ' ' : '';
       html += (
         '<div class="inv-item-card" data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '">' +
@@ -131,9 +130,7 @@
               '</span>' +
             '</div>' +
             '<div class="inv-item-actions">' +
-              (canUse
-                ? '<button type="button" class="btn btn-sm" data-use-item="backpack|' + U.escapeHtml(id) + '">Usa</button>'
-                : '<span class="badge badge-step">Solo Opzioni</span>') +
+              '<button type="button" class="btn btn-sm" data-use-item="backpack|' + U.escapeHtml(id) + '">Usa</button>' +
             '</div>' +
           '</div>' +
         '</div>'
