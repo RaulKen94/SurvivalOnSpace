@@ -2488,8 +2488,11 @@ body {
 }
 
 .status-slot.empty {
-  background: rgba(3, 27, 36, 0.52);
-  border: 1px dashed rgba(103, 232, 249, 0.28);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .status-slot.occupied {
@@ -2534,6 +2537,11 @@ body {
   margin-top: 5px;
   font-size: 0.78rem;
   color: var(--text-dark);
+}
+
+.status-pure-dmg {
+  color: #c28706;
+  font-weight: 800;
 }
 
 .status-glossary-row {

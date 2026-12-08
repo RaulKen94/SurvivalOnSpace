@@ -319,7 +319,7 @@
           '<span class="badge badge-step">' + S.formatNumber(discStatusesCount) + ' / ' + S.formatNumber(allStatuses.length) + '</span>' +
         '</div>' +
         '<div class="controls-row">' +
-          '<p class="section-subtitle" style="margin:0;">Consulta il glossario completo degli Status incontrati in missione.</p>' +
+          '<p class="section-subtitle" style="margin:0;">Consulta il glossario completo degli Status.</p>' +
           '<button type="button" class="btn btn-primary btn-sm" id="btn-open-status-glossary">' + U.icon('modules', 'status') + ' Glossario Status</button>' +
         '</div>' +
       '</div>' +

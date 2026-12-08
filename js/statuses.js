@@ -11,7 +11,7 @@
       type: 'trigger',
       duration: 2,
       iconPath: 'assets/status/al_rifugio.png',
-      description: 'Ad ogni turno ripristina da 1 a 3 punti Scudo, aumenta del 20% la probabilità di missare il prossimo colpo e ha il 20% di possibilità di individuare fino a 3 oggetti già sbloccati della missione (con drop ≥ 10%, notificati da ⛩️ a fine missione).'
+      description: 'Ad ogni turno ripristina da 1 a 3 punti Scudo, aumenta del 20% la probabilità di missare il prossimo colpo e conferisce il 20% di possibilità di individuare fino a 3 oggetti già sbloccati della missione (con drop ≥ 10%).'
     },
     aria_tossica: {
       id: 'aria_tossica',
@@ -24,7 +24,7 @@
       },
       getDescription: function (planetId) {
         var params = (this.planetParams && this.planetParams[planetId || 'earth']) || { hpPct: 2, minDmg: 2 };
-        return 'Ad ogni turno infligge danno puro pari al ' + params.hpPct + '% della Vita massima (minimo ' + params.minDmg + ' punti Vita, ignora lo Scudo). Valore legato al corpo celeste.';
+        return 'Ad ogni turno infligge danno puro pari al ' + params.hpPct + '% della Vita massima (minimo ' + params.minDmg + ' punti Vita). Valore legato al corpo celeste in cui si trova.';
       }
     },
     effervescenza: {
@@ -41,7 +41,7 @@
       type: 'trigger',
       duration: 1,
       iconPath: 'assets/status/equipaggiamento_disciolto.png',
-      description: 'Ad ogni turno Casco (-5 Dd), Tuta (-3–6 Dd) o Fucile (-5–10 Dd) hanno uguale probabilità (33,33%) di subire perdita di durabilità; in aggiunta il Fucile perde sempre -2 Dd.'
+      description: 'Ad ogni turno si subisce un deterioramento della durabilità degli equipaggiamenti. Per il Casco (-5) o la Tuta (da -3 a -6) o il Fucile (da -5 a -10) con uguale probabilità di subire tale perdita; il Fucile subisce sempre un contraccolpo (-2).'
     },
     fumarie_di_vapore: {
       id: 'fumarie_di_vapore',
@@ -63,7 +63,7 @@
       },
       getDescription: function (planetId) {
         var params = (this.planetParams && this.planetParams[planetId || 'earth']) || { minPenalty: 4, maxPenalty: 6 };
-        return 'Riduce il ripristino netto di Vita e Scudo di un valore casuale tra ' + params.minPenalty + ' e ' + params.maxPenalty + ' punti per ogni tentativo di cura o ricarica. Valore legato al corpo celeste.';
+        return 'Riduce il ripristino netto di Vita e Scudo di un valore casuale tra ' + params.minPenalty + ' e ' + params.maxPenalty + ' punti per ogni tentativo di cura o ricarica. Valore legato al corpo celeste in cui si trova.';
       }
     },
     interferenza_radio: {
@@ -77,7 +77,7 @@
       },
       getDescription: function (planetId) {
         var params = (this.planetParams && this.planetParams[planetId || 'earth']) || { shieldPctReduction: 40, minReduction: 3 };
-        return 'Riduce i ripristini dello Scudo del ' + params.shieldPctReduction + '% (minimo ' + params.minReduction + ' punti). Valore legato al corpo celeste.';
+        return 'Riduce i ripristini dello Scudo del ' + params.shieldPctReduction + '% (minimo ' + params.minReduction + ' punti). Valore legato al corpo celeste in cui ci si trova.';
       }
     },
     pallone_sonda_aerostatico: {
@@ -86,7 +86,7 @@
       type: 'expiry',
       duration: 20,
       iconPath: 'assets/status/pallone_sonda_aerostatico.png',
-      description: 'Alla scadenza apre il Riepilogo Meteo della zona di attivazione, archiviando i dati per la consultazione nel Centro Meteorologico.'
+      description: 'Alla scadenza apre il Riepilogo Meteo relativo alla zona di attivazione, archiviando i dati per consultazione futura nel Centro Meteorologico.'
     },
     riposato: {
       id: 'riposato',
@@ -95,7 +95,7 @@
       duration: 9999,
       iconPath: 'assets/status/riposato.png',
       healPct: 12,
-      description: 'Alla scadenza (o al Cleanse) ripristina il 12% della Vita massima.'
+      description: 'Alla scadenza ripristina il 12% della Vita massima.'
     }
   };
 
@@ -279,8 +279,7 @@
     }
     slots[idx] = null;
     var def = getStatusDef(entry.id);
-    var reason = (opts && opts.reason) || 'cleanse';
-    if (def && def.type === 'expiry' && reason !== 'death' && reason !== 'replace') {
+    if (def && def.type === 'expiry') {
       triggerExpiryStatusEffect(entry, def);
     }
     if (!(opts && opts.silent)) {
@@ -308,7 +307,7 @@
     return { ok: true, count: count };
   }
 
-  // Applica uno status rispettando la regola 1:1 (se già attivo, prima cleansa poi inserisce nello slot libero più a sinistra)
+  // Applica uno status rispettando la regola 1:1 (se già attivo, prima cleansa poi inserisce nello slot libero più a sinistra; se tutti i 10 slot sono pieni ne cleansa 1 a caso)
   function addStatus(statusId, opts) {
     var def = getStatusDef(statusId);
     if (!def) {
@@ -328,11 +327,12 @@
         break;
       }
     }
+    var displacedId = null;
     if (targetIdx === -1) {
-      if (!(opts && opts.silent) && existingIdx !== -1) {
-        S.notifyUI();
-      }
-      return { ok: false, full: true, message: 'Tutti i ' + slots.length + ' slot Status sono occupati.' };
+      var victimIdx = S.randomInt(0, slots.length - 1);
+      displacedId = slots[victimIdx] ? slots[victimIdx].id : null;
+      cleanseStatusSlot(victimIdx, { reason: 'overflow', silent: true });
+      targetIdx = victimIdx;
     }
 
     var metaCopy = {};
@@ -363,7 +363,8 @@
       ok: true,
       id: def.id,
       slotIndex: targetIdx,
-      replaced: existingIdx !== -1
+      replaced: existingIdx !== -1,
+      displacedId: displacedId
     };
   }
 
