@@ -82,6 +82,7 @@
         '<div class="panel-title"><span>' + U.icon('tabs', 'mission') + ' Missioni Disponibili</span></div>' +
         '<div class="mission-list">' + listHtml + '</div>' +
       '</div>' +
+      (typeof U.renderStatusBarPanel === 'function' ? U.renderStatusBarPanel() : '') +
       '<div class="panel">' +
         '<div class="panel-title">' +
           '<span>' + U.icon('modules', 'recap') + ' Global Score</span>' +
@@ -118,7 +119,7 @@
       lineW = S.fromWeightTenths(S.toWeightTenths(def.weight) * qty);
       itemIcon = def.icon ? def.icon + ' ' : '';
       html += (
-        '<div class="inv-item-card" data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '">' +
+        '<div class="inv-item-card inv-item-draggable" draggable="true" data-inv-source="backpack" data-inv-item="' + U.escapeHtml(id) + '" data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '">' +
           '<div class="inv-item-row">' +
             '<div class="inv-item-info">' +
               '<span class="inv-item-title-line">' +
@@ -220,17 +221,17 @@
             U.renderFeatureBadges(mCfg ? mCfg.features : []) +
           '</div>' +
           '<div class="combat-counters">' +
-            '<div class="combat-stat-box"><span class="combat-stat-label">Turni</span><span class="combat-stat-value">' + S.formatNumber(ms.turn) + '</span></div>' +
+            '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'turns') + ' Turni</span><span class="combat-stat-value">' + S.formatNumber(ms.turn) + '</span></div>' +
             '<div class="combat-stat-box"><span class="combat-stat-label">Alieni Rimanenti</span><span class="combat-stat-value aliens-val">' + S.formatNumber(ms.aliensLeft) + ' / ' + S.formatNumber(ms.aliensTotal) + '</span></div>' +
             '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'ammo') + ' Munizioni Zaino</span><span class="combat-stat-value">' + S.formatNumber(ammoLeft) + '</span></div>' +
           '</div>' +
         '</div>' +
         '<div class="grid-2">' +
           '<div class="panel panel-highlight">' +
-            '<div class="panel-title"><span>' + U.icon('tabs', 'mission') + ' Azioni di Combattimento</span></div>' +
+            '<div class="panel-title"><span>' + U.icon('modules', 'combat') + ' Azioni di Combattimento</span></div>' +
             actionHtml +
           '</div>' +
-          '<div class="panel">' +
+          '<div class="panel inv-drop-zone" data-inv-zone="backpack">' +
             '<div class="panel-title">' +
               '<span>' + U.icon('modules', 'backpack') + ' Zaino</span>' +
               '<div class="mission-bp-controls">' +
@@ -245,8 +246,9 @@
             renderMissionBackpackItems() +
           '</div>' +
         '</div>' +
+        (typeof U.renderStatusBarPanel === 'function' ? U.renderStatusBarPanel() : '') +
         (ms.selectedDifficulty >= 2
-          ? '<p class="section-subtitle">Nota: le meccaniche speciali di Meteo / Alieni Mutati / Boss per le Difficoltà 2–4 saranno attivate nello Step 4.</p>'
+          ? '<p class="section-subtitle">Nota: le meccaniche speciali di Meteo (Diff. 2) e Alieni Mutati / Boss (Diff. 3–4) saranno completate nei prossimi aggiornamenti.</p>'
           : '') +
         '<div class="panel">' +
           '<div class="panel-title"><span>' + U.icon('modules', 'equip') + ' Equipaggiamento</span></div>' +
@@ -307,7 +309,7 @@
           U.renderFeatureBadges(m.features) +
         '</div>' +
         '<div class="combat-counters">' +
-          '<div class="combat-stat-box"><span class="combat-stat-label">Turni</span><span class="combat-stat-value">0</span></div>' +
+          '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'turns') + ' Turni</span><span class="combat-stat-value">0</span></div>' +
           '<div class="combat-stat-box"><span class="combat-stat-label">Alieni Rimanenti</span><span class="combat-stat-value aliens-val">' + U.formatAliensRange(m) + '</span></div>' +
           '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'ammo') + ' Munizioni Zaino</span><span class="combat-stat-value">' + S.formatNumber(S.state.backpack.ammo) + '</span></div>' +
         '</div>' +
@@ -333,6 +335,7 @@
           U.renderDropPreviewList(m, planet.id) +
         '</div>' +
       '</div>' +
+      (typeof U.renderStatusBarPanel === 'function' ? U.renderStatusBarPanel() : '') +
       '<div class="panel">' +
         '<div class="panel-title"><span>' + U.icon('modules', 'equip') + ' Equipaggiamento per la missione</span></div>' +
         '<div class="grid-4">' +
@@ -364,7 +367,7 @@
       '<p class="section-subtitle notice-ok" style="margin-bottom:12px;">Tiro 1d20 riuscito con <strong>' + S.formatNumber(summary.roll) + ' / 20</strong>! Sei riuscito a sganciarti da <strong>' + U.escapeHtml(summary.missionName) + '</strong>.</p>' +
       '<div class="recap-summary-grid">' +
         '<div class="stat-row"><span class="stat-row-label">EXP persa (-30%)</span><span class="stat-row-val stat-val-warn">-' + S.formatNumber(summary.expLost) + '</span></div>' +
-        '<div class="stat-row"><span class="stat-row-label">Turno di fuga</span><span class="stat-row-val">' + S.formatNumber(summary.turn) + '</span></div>' +
+        '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'turns') + ' Turno di fuga</span><span class="stat-row-val">' + S.formatNumber(summary.turn) + '</span></div>' +
       '</div>' +
       '<p class="section-subtitle">Sei rientrato sulla tua Nave Spaziale su ' + U.escapeHtml(summary.planetName) + '.</p>'
     );
@@ -455,8 +458,13 @@
         U.showToast(shootRes.message, 'err');
       } else if (shootRes.outcome === 'death') {
         openDefeatModal(shootRes.summary);
-      } else if (shootRes.leveledUp) {
-        U.showToast('LEVEL UP! Raggiunto il Livello ' + shootRes.newLevel + '!', 'ok');
+      } else {
+        if (shootRes.leveledUp) {
+          U.showToast('LEVEL UP! Raggiunto il Livello ' + shootRes.newLevel + '!', 'ok');
+        }
+        if (typeof U.flushPendingWeatherRecap === 'function') {
+          U.flushPendingWeatherRecap();
+        }
       }
       return true;
     }

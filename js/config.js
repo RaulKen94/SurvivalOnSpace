@@ -27,7 +27,15 @@
   window.Survival.WEIGHT_SCALE = 10;
   window.Survival.AMMO_WEIGHT = 0.2;
 
-  window.Survival.CARGO_UPGRADE_COSTS = [150, 300, 550, 900, 1400, 2100, 3000, 4200, 5800, 8000];
+  window.Survival.CARGO_UPGRADE_COSTS = [200, 400, 800, 1600, 3200, 6400, 12800, 25600, 51200, 102400];
+
+  window.Survival.MAX_STATUS_SLOTS = 10;
+
+  window.Survival.STATUS_TYPES = {
+    expiry: { id: 'expiry', icon: '🈯', label: 'Scadenza' },
+    trigger: { id: 'trigger', icon: '🈷️', label: 'Trigger' },
+    passive: { id: 'passive', icon: '🈂️', label: 'Passivo' }
+  };
 
   window.Survival.SUPPLY_CAPSULE_CONFIG = {
     ammoMin: 25,
@@ -66,6 +74,7 @@
       ammo: '💥',
       weight: '🟢',
       clues: '🔍',
+      turns: '⌛',
       planet: '🌍'
     },
     equip: {
@@ -80,6 +89,7 @@
       fluido_energizzante: '⚡',
       caricatore: '📦',
       chip_identita: '🪪',
+      pallone_sonda_aerostatico: '🎈',
       repair_specific: '🔧',
       repair_universal: '🧰',
       book: '📖'
@@ -94,6 +104,8 @@
       upgrades: '🔬',
       library: '📚',
       recap: '📊',
+      status: '⛩️',
+      combat: '🔫',
       mechanic: '👨‍🔧',
       weatherCenter: '🛰️',
       save: '💾'
@@ -296,6 +308,15 @@
       weight: 0,
       description: 'Consente di modificare il nome del personaggio nelle Opzioni.',
       effect: { type: 'rename_token' }
+    },
+    pallone_sonda_aerostatico: {
+      id: 'pallone_sonda_aerostatico',
+      icon: '🎈',
+      name: 'Pallone Sonda Aerostatico',
+      category: 'tool',
+      weight: 10,
+      description: 'Applica lo status Pallone Sonda Aerostatico (20 turni). Alla scadenza fornisce il Riepilogo Meteo della zona.',
+      effect: { type: 'apply_status', statusId: 'pallone_sonda_aerostatico' }
     }
   };
 
@@ -419,7 +440,8 @@
           globalScoreReward: { liquids: 2, credits: 250 },
           features: ['weather'],
           dropTable: [
-            { kind: 'item', id: 'caricatore', chance: 40, qty: 1 }
+            { kind: 'item', id: 'caricatore', chance: 40, qty: 1 },
+            { kind: 'item', id: 'pallone_sonda_aerostatico', chance: 20, qty: 1 }
           ]
         },
         3: {

@@ -110,6 +110,16 @@
     return 'EQ-' + s;
   }
 
+  function createEmptyStatusSlots() {
+    var total = toInt(S.MAX_STATUS_SLOTS, 10);
+    var slots = [];
+    var i;
+    for (i = 0; i < total; i += 1) {
+      slots.push(null);
+    }
+    return slots;
+  }
+
   function createEmptyMissionState() {
     return {
       active: false,
@@ -125,6 +135,8 @@
       levelsGained: 0,
       statuses: [],
       weather: null,
+      turnMissBonusPermille: 0,
+      statusBonusDrops: [],
       lastShot: null
     };
   }
@@ -193,6 +205,9 @@
       },
       booksUnlocked: [],
       booksOpened: [],
+      statuses: createEmptyStatusSlots(),
+      discoveredStatuses: [],
+      analyzedWeathers: [],
       discoveredDrops: {},
       storyFlags: {},
       lastMissionRecap: null,
@@ -207,8 +222,10 @@
         regenUsed: 0,
         suppliesClaimed: 0,
         creditsEarned: 0,
+        creditsSpent: 0,
         liquidsEarned: 0,
         cluesEarned: 0,
+        statusesObtained: 0,
         missionsWon: {
           1: 0,
           2: 0,
@@ -509,6 +526,7 @@
   S.getPlanet = getPlanet;
   S.makeEquipInstance = makeEquipInstance;
   S.formatUid = formatUid;
+  S.createEmptyStatusSlots = createEmptyStatusSlots;
   S.createEmptyMissionState = createEmptyMissionState;
   S.createInitialState = createInitialState;
   S.addItemToMap = addItemToMap;

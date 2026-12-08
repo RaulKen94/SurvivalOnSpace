@@ -317,6 +317,65 @@
         }
       }
     }
+    if (Array.isArray(data.statuses)) {
+      var maxStatusSlots = S.toInt(S.MAX_STATUS_SLOTS, 10);
+      var seenStatusIds = {};
+      var stSlotIdx, stRawEntry, stDef, cleanTurns, cleanMeta, mk;
+      for (stSlotIdx = 0; stSlotIdx < maxStatusSlots; stSlotIdx += 1) {
+        stRawEntry = data.statuses[stSlotIdx];
+        if (
+          stRawEntry &&
+          typeof stRawEntry === 'object' &&
+          typeof stRawEntry.id === 'string' &&
+          !seenStatusIds[stRawEntry.id] &&
+          S.STATUSES &&
+          S.STATUSES[stRawEntry.id]
+        ) {
+          stDef = S.STATUSES[stRawEntry.id];
+          seenStatusIds[stRawEntry.id] = true;
+          cleanTurns = Math.max(1, S.toInt(stRawEntry.remainingTurns, stDef.duration));
+          cleanMeta = {};
+          if (stRawEntry.meta && typeof stRawEntry.meta === 'object' && !Array.isArray(stRawEntry.meta)) {
+            for (mk in stRawEntry.meta) {
+              if (Object.prototype.hasOwnProperty.call(stRawEntry.meta, mk)) {
+                cleanMeta[mk] = stRawEntry.meta[mk];
+              }
+            }
+          }
+          base.statuses[stSlotIdx] = {
+            id: stDef.id,
+            remainingTurns: cleanTurns,
+            meta: cleanMeta
+          };
+        } else {
+          base.statuses[stSlotIdx] = null;
+        }
+      }
+    }
+    if (Array.isArray(data.discoveredStatuses)) {
+      var seenDiscSt = {};
+      base.discoveredStatuses = [];
+      var dsIdx, dsId;
+      for (dsIdx = 0; dsIdx < data.discoveredStatuses.length; dsIdx += 1) {
+        dsId = data.discoveredStatuses[dsIdx];
+        if (typeof dsId === 'string' && dsId && !seenDiscSt[dsId] && (!S.STATUSES || S.STATUSES[dsId])) {
+          seenDiscSt[dsId] = true;
+          base.discoveredStatuses.push(dsId);
+        }
+      }
+    }
+    if (Array.isArray(data.analyzedWeathers)) {
+      var seenWeather = {};
+      base.analyzedWeathers = [];
+      var awIdx, awId;
+      for (awIdx = 0; awIdx < data.analyzedWeathers.length; awIdx += 1) {
+        awId = data.analyzedWeathers[awIdx];
+        if (typeof awId === 'string' && awId && !seenWeather[awId]) {
+          seenWeather[awId] = true;
+          base.analyzedWeathers.push(awId);
+        }
+      }
+    }
     if (data.discoveredDrops && typeof data.discoveredDrops === 'object' && !Array.isArray(data.discoveredDrops)) {
       var dropKey;
       for (dropKey in data.discoveredDrops) {
@@ -347,8 +406,10 @@
         'regenUsed',
         'suppliesClaimed',
         'creditsEarned',
+        'creditsSpent',
         'liquidsEarned',
-        'cluesEarned'
+        'cluesEarned',
+        'statusesObtained'
       ];
       var fIdx, field;
       for (fIdx = 0; fIdx < statFields.length; fIdx += 1) {
@@ -386,6 +447,9 @@
       preferences: stateObj.preferences,
       booksUnlocked: stateObj.booksUnlocked,
       booksOpened: stateObj.booksOpened,
+      statuses: stateObj.statuses,
+      discoveredStatuses: stateObj.discoveredStatuses,
+      analyzedWeathers: stateObj.analyzedWeathers,
       discoveredDrops: stateObj.discoveredDrops,
       storyFlags: stateObj.storyFlags,
       lastMissionRecap: stateObj.lastMissionRecap,

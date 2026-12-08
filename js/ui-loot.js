@@ -36,10 +36,10 @@
     } else if (e.kind === 'ammo') {
       var ammoCargo = (e.list === 4 || (e.list === 2 && e.dest === 'cargo'));
       var ammoWeightDisp = S.formatWeight(totalW) + ' pt.';
-      titleHtml = '<strong>' + U.escapeHtml((U.icon('stats', 'ammo') || labelIcon) + ' Munizioni') + '</strong> <span class="item-qty">×' + S.formatNumber(e.qty) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + ammoWeightDisp + '</span>';
+      titleHtml = '<strong>' + U.escapeHtml((U.icon('stats', 'ammo') || labelIcon) + ' Munizioni') + '</strong> <span class="item-qty">×' + S.formatNumber(e.qty) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + ammoWeightDisp + '</span>' + (e.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '');
       hoverAttrs = ' data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + S.toInt(e.qty, 1) + '"' + (ammoCargo ? ' data-hover-cargo="1"' : '');
     } else {
-      titleHtml = '<strong>' + U.escapeHtml(labelIcon + e.name) + '</strong> <span class="item-qty">×' + S.formatNumber(e.qty) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(totalW) + ' pt.</span>';
+      titleHtml = '<strong>' + U.escapeHtml(labelIcon + e.name) + '</strong> <span class="item-qty">×' + S.formatNumber(e.qty) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(totalW) + ' pt.</span>' + (e.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '');
       hoverAttrs = ' data-hover-entity="item" data-hover-id="' + U.escapeHtml(e.id) + '" data-hover-qty="' + S.toInt(e.qty, 1) + '"';
     }
 
@@ -216,7 +216,7 @@
         var dropAmmoCargo = d.destination === 'Stiva';
         dropsHtml += (
           '<div class="drop-row" data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + S.toInt(d.qty, 1) + '"' + (dropAmmoCargo ? ' data-hover-cargo="1"' : '') + '>' +
-            '<div class="drop-row-left"><strong>' + U.escapeHtml(U.icon('stats', 'ammo') + ' Munizioni') + ' <span class="item-qty">×' + S.formatNumber(d.qty) + '</span></strong></div>' +
+            '<div class="drop-row-left"><strong>' + U.escapeHtml(U.icon('stats', 'ammo') + ' Munizioni') + ' <span class="item-qty">×' + S.formatNumber(d.qty) + '</span></strong>' + (d.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '') + '</div>' +
             '<div class="drop-row-right"><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(dropAmmoTotalW) + ' pt.</span><span class="badge badge-cyan">' + U.escapeHtml(d.destination) + '</span></div>' +
           '</div>'
         );
@@ -226,7 +226,7 @@
         var dropRowTotalW = S.fromWeightTenths(S.toWeightTenths(d.weight) * S.toInt(d.qty, 1));
         dropsHtml += (
           '<div class="drop-row" data-hover-entity="item" data-hover-id="' + U.escapeHtml(d.id) + '" data-hover-qty="' + S.toInt(d.qty, 1) + '">' +
-            '<div class="drop-row-left"><strong>' + U.escapeHtml(dIcon + d.name) + ' <span class="item-qty">×' + S.formatNumber(d.qty) + '</span></strong></div>' +
+            '<div class="drop-row-left"><strong>' + U.escapeHtml(dIcon + d.name) + ' <span class="item-qty">×' + S.formatNumber(d.qty) + '</span></strong>' + (d.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '') + '</div>' +
             '<div class="drop-row-right"><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(dropRowTotalW) + ' pt.</span><span class="badge badge-cyan">' + U.escapeHtml(d.destination) + '</span></div>' +
           '</div>'
         );
@@ -253,7 +253,7 @@
     return (
       '<p class="section-subtitle" style="margin-bottom:6px;"><strong>' + U.icon('stats', 'planet') + ' ' + U.escapeHtml(recap.planetName) + ' — Difficoltà ' + recap.difficulty + ': ' + U.escapeHtml(recap.missionName) + '</strong></p>' +
       '<div class="recap-summary-grid">' +
-        '<div class="stat-row"><span class="stat-row-label">Turni impiegati</span><span class="stat-row-val">' + U.formatRecapValue(recap.turns) + '</span></div>' +
+        '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'turns') + ' Turni impiegati</span><span class="stat-row-val">' + U.formatRecapValue(recap.turns) + '</span></div>' +
         '<div class="stat-row"><span class="stat-row-label">Alieni uccisi</span><span class="stat-row-val">' + U.formatRecapValue(recap.aliensKilled) + '</span></div>' +
         '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'exp') + ' EXP ottenuta</span><span class="stat-row-val">' + U.formatRecapValue(recap.expGained, '+') + '</span></div>' +
         '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'credits') + ' Crediti missione</span><span class="stat-row-val val-credits">' + U.formatRecapValue(recap.creditsEarned, '+') + '</span></div>' +

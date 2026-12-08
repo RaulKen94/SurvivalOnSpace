@@ -2466,8 +2466,213 @@ body {
   border-color: #ffffff;
 }
 
+/* Barra Status (10 slot indipendenti equidistanziati) & Tooltip / Glossario Status */
+.status-slots-bar {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 8px;
+  align-items: center;
+}
+
+.status-slot {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  max-width: 52px;
+  justify-self: center;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.status-slot.empty {
+  background: rgba(3, 27, 36, 0.52);
+  border: 1px dashed rgba(103, 232, 249, 0.28);
+}
+
+.status-slot.occupied {
+  background: #062531;
+  border: 1.5px solid var(--border-light-strong);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  cursor: help;
+}
+
+.status-slot.occupied:hover {
+  transform: translateY(-1px);
+  border-color: #fde047;
+  box-shadow: 0 0 10px rgba(253, 224, 71, 0.35);
+}
+
+.status-icon-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.entity-tt-status-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.status-icon-tt {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 1px solid var(--bg-hud-deep);
+}
+
+.entity-tt-status-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 5px;
+  font-size: 0.78rem;
+  color: var(--text-dark);
+}
+
+.status-glossary-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: var(--cream);
+  border: 1px solid var(--cream-border);
+  cursor: help;
+}
+
+.status-glossary-row.status-glossary-locked {
+  background: rgba(15, 35, 45, 0.65);
+  border-color: rgba(103, 232, 249, 0.2);
+  cursor: default;
+}
+
+.status-glossary-locked .status-glossary-name,
+.status-glossary-locked .status-glossary-meta {
+  color: var(--text-light-soft);
+}
+
+.status-icon-glossary,
+.status-silhouette-box {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 7px;
+}
+
+.status-silhouette-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #071921;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  color: rgba(148, 163, 184, 0.7);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.status-glossary-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.status-glossary-name {
+  font-size: 0.88rem;
+  color: var(--text-dark);
+}
+
+.status-glossary-meta {
+  font-size: 0.77rem;
+  color: var(--text-dark-muted);
+  font-weight: 600;
+}
+
+/* Elenco lista della spesa A-Z con timeline alfabetica laterale */
+.alpha-list-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.alpha-list-scroll {
+  max-height: 58vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 4px;
+}
+
+.alpha-list-item {
+  border-radius: 8px;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.alpha-list-item.alpha-jump-flash {
+  animation: alphaJumpFlash 900ms ease both;
+}
+
+@keyframes alphaJumpFlash {
+  0%, 100% {
+    box-shadow: none;
+  }
+  30% {
+    box-shadow: 0 0 0 2.5px #fde047, 0 0 12px rgba(253, 224, 71, 0.45);
+  }
+}
+
+.alpha-timeline {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 2px;
+  border-radius: 8px;
+  background: rgba(3, 27, 36, 0.6);
+  border: 1px solid var(--border-light);
+  max-height: 58vh;
+  overflow-y: auto;
+}
+
+.alpha-letter-btn {
+  width: 24px;
+  height: 17px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: rgba(148, 163, 184, 0.35);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: default;
+}
+
+.alpha-letter-btn.has-items {
+  color: #67e8f9;
+  cursor: pointer;
+}
+
+.alpha-letter-btn.has-items:hover {
+  background: rgba(103, 232, 249, 0.22);
+  color: #fde047;
+}
+
 /* Responsive Mobile & Tablet */
 @media (max-width: 860px) {
+  .status-slots-bar {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
   .grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

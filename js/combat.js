@@ -40,6 +40,8 @@
       levelsGained: 0,
       statuses: [],
       weather: null,
+      turnMissBonusPermille: 0,
+      statusBonusDrops: [],
       lastShot: null
     };
     S.state.lastPlayedMission = {
@@ -71,11 +73,30 @@
     };
   }
 
+  // Danno Puro (stile Dota 2): ignora completamente lo Scudo e colpisce direttamente la Vita
+  function applyPureDamageToPlayer(rawDamage) {
+    var dmg = Math.max(0, S.toInt(rawDamage, 0));
+    var prevHp = S.state.player.hp;
+    S.state.player.hp = Math.max(0, S.state.player.hp - dmg);
+    var hpLost = prevHp - S.state.player.hp;
+    S.state.mission.damageTaken += dmg;
+
+    return {
+      damage: dmg,
+      shieldAbsorbed: 0,
+      hpLost: hpLost
+    };
+  }
+
   function triggerMissionDefeat(planet, missionCfg) {
     var expLost = Math.floor((S.state.player.exp * S.COMBAT_RULES.deathExpLossPct) / 100);
     var creditsLost = Math.floor((S.state.player.credits * S.COMBAT_RULES.deathCreditsLossPct) / 100);
     S.state.player.exp = Math.max(0, S.state.player.exp - expLost);
     S.state.player.credits = Math.max(0, S.state.player.credits - creditsLost);
+
+    if (typeof S.cleanseAllStatuses === 'function') {
+      S.cleanseAllStatuses({ reason: 'death', silent: true });
+    }
 
     var lvData = S.getLevelData(S.state.player.level);
     S.state.player.hp = Math.min(S.COMBAT_RULES.deathRespawnHp, lvData.maxHp);
@@ -103,13 +124,141 @@
     return { ok: true, outcome: 'death', summary: summary };
   }
 
-  // Fase 1: Risoluzione Status (struttura pronta per status futuri in Step 4/5)
-  function resolveStatusPhase() {
-    var list = S.state.mission.statuses;
-    if (!Array.isArray(list) || list.length === 0) {
+  function rollAlRifugioBonusDrops(planet, missionCfg) {
+    if (!planet || !missionCfg || !Array.isArray(missionCfg.dropTable)) {
+      return;
+    }
+    if (S.randomInt(1, 100) > 20) {
+      return;
+    }
+    var diff = S.toInt(missionCfg.difficulty, 1);
+    var table = missionCfg.dropTable;
+    var candidates = [];
+    var i, entry, effDrop, chance, qty;
+    for (i = 0; i < table.length; i += 1) {
+      entry = table[i];
+      if (!entry || (entry.kind !== 'item' && entry.kind !== 'ammo')) {
+        continue;
+      }
+      if (typeof S.isDropDiscovered === 'function' && !S.isDropDiscovered(planet.id, diff, entry)) {
+        continue;
+      }
+      effDrop = typeof S.getEffectiveDropEntry === 'function' ? S.getEffectiveDropEntry(entry) : null;
+      chance = effDrop ? effDrop.effectiveChance : S.toInt(entry.chance, 0);
+      qty = effDrop ? effDrop.effectiveQty : Math.max(1, S.toInt(entry.qty, 1));
+      if (chance >= 10) {
+        candidates.push({ entry: entry, chance: chance, qty: qty });
+      }
+    }
+    if (candidates.length === 0) {
+      return;
+    }
+    var picksCount = Math.min(3, candidates.length);
+    var pIdx, rIdx, picked, roll, itemDef;
+    if (!Array.isArray(S.state.mission.statusBonusDrops)) {
+      S.state.mission.statusBonusDrops = [];
+    }
+    for (pIdx = 0; pIdx < picksCount; pIdx += 1) {
+      rIdx = S.randomInt(0, candidates.length - 1);
+      picked = candidates.splice(rIdx, 1)[0];
+      roll = S.randomInt(1, 100);
+      if (roll > picked.chance) {
+        continue;
+      }
+      if (picked.entry.kind === 'ammo') {
+        S.state.mission.statusBonusDrops.push({
+          kind: 'ammo',
+          id: 'ammo',
+          name: 'Munizioni',
+          icon: (S.ICONS && S.ICONS.stats && S.ICONS.stats.ammo) || '💥',
+          weight: S.AMMO_WEIGHT,
+          qty: picked.qty,
+          fromStatus: true
+        });
+      } else {
+        itemDef = S.ITEMS[picked.entry.id];
+        if (itemDef) {
+          S.state.mission.statusBonusDrops.push({
+            kind: 'item',
+            id: itemDef.id,
+            name: itemDef.name,
+            icon: itemDef.icon || '',
+            weight: S.fromWeightTenths(S.toWeightTenths(itemDef.weight)),
+            qty: picked.qty,
+            fromStatus: true
+          });
+        }
+      }
+    }
+  }
+
+  // Fase 1: Risoluzione Status (slot 1..10 da sinistra a destra: Passivi, Trigger e decremento verso Cleanse/Scadenza)
+  function resolveStatusPhase(planet, missionCfg) {
+    S.state.mission.turnMissBonusPermille = 0;
+    if (typeof S.getStatusSlots !== 'function') {
       return { applied: 0 };
     }
-    return { applied: 0 };
+    var slots = S.getStatusSlots();
+    var planetId = (planet && planet.id) || (S.state.player && S.state.player.planetId) || 'earth';
+    var lv = S.getLevelData(S.state.player.level);
+    var applied = 0;
+    var i, slotEntry, def;
+
+    for (i = 0; i < slots.length; i += 1) {
+      slotEntry = slots[i];
+      if (!slotEntry) {
+        continue;
+      }
+      def = typeof S.getStatusDef === 'function' ? S.getStatusDef(slotEntry.id) : null;
+      if (!def) {
+        continue;
+      }
+      applied += 1;
+
+      if (def.type === 'passive') {
+        if (def.id === 'fumarie_di_vapore') {
+          S.state.mission.turnMissBonusPermille += S.toInt(def.missBonusPermille, 330);
+        }
+      } else if (def.type === 'trigger') {
+        if (def.id === 'al_rifugio') {
+          var rawShieldGain = S.randomInt(1, 3);
+          var effShieldGain = typeof S.computeModifiedShield === 'function'
+            ? S.computeModifiedShield(rawShieldGain)
+            : rawShieldGain;
+          if (effShieldGain > 0) {
+            S.state.player.shield = Math.min(lv.maxShield, S.state.player.shield + effShieldGain);
+          }
+          S.state.mission.turnMissBonusPermille += 200;
+          rollAlRifugioBonusDrops(planet, missionCfg);
+        } else if (def.id === 'aria_tossica') {
+          var toxicParams = (def.planetParams && def.planetParams[planetId]) || { hpPct: 2, minDmg: 2 };
+          var pureDmg = Math.max(toxicParams.minDmg, Math.floor((lv.maxHp * toxicParams.hpPct) / 100));
+          applyPureDamageToPlayer(pureDmg);
+        } else if (def.id === 'equipaggiamento_disciolto') {
+          var rollSlot = S.randomInt(1, 3);
+          var eqHelmet = S.state.equipment && S.state.equipment.equipped && S.state.equipment.equipped.helmet;
+          var eqSuit = S.state.equipment && S.state.equipment.equipped && S.state.equipment.equipped.suit;
+          var eqRifle = S.state.equipment && S.state.equipment.equipped && S.state.equipment.equipped.rifle;
+          var rifleLoss = 2;
+          if (rollSlot === 1 && eqHelmet) {
+            eqHelmet.dd = Math.max(0, S.toInt(eqHelmet.dd, 0) - 5);
+          } else if (rollSlot === 2 && eqSuit) {
+            eqSuit.dd = Math.max(0, S.toInt(eqSuit.dd, 0) - S.randomInt(3, 6));
+          } else if (rollSlot === 3) {
+            rifleLoss += S.randomInt(5, 10);
+          }
+          if (eqRifle) {
+            eqRifle.dd = Math.max(0, S.toInt(eqRifle.dd, 0) - rifleLoss);
+          }
+        }
+      }
+
+      slotEntry.remainingTurns = S.toInt(slotEntry.remainingTurns, 1) - 1;
+      if (slotEntry.remainingTurns <= 0 && typeof S.cleanseStatusSlot === 'function') {
+        S.cleanseStatusSlot(i, { reason: 'expired', silent: true });
+      }
+    }
+    return { applied: applied };
   }
 
   // Fase 2: Risoluzione Meteo (danni meteo, Dd Casco Spaziale e nuovi status in Step 4)
@@ -155,7 +304,9 @@
       return triggerMissionDefeat(planet, missionCfg);
     }
 
-    var missPermille = S.toInt(S.COMBAT_RULES.missChancePermille, 83);
+    var baseMissPermille = S.toInt(S.COMBAT_RULES.missChancePermille, 83);
+    var bonusMissPermille = S.toInt(S.state.mission.turnMissBonusPermille, 0);
+    var missPermille = Math.min(1000, Math.max(0, baseMissPermille + bonusMissPermille));
     var isMiss = S.randomInt(1, 1000) <= missPermille;
 
     if (isMiss) {
@@ -266,6 +417,10 @@
         turn: S.state.mission.turn,
         expLost: expLost
       };
+
+      if (typeof S.cleanseAllStatuses === 'function') {
+        S.cleanseAllStatuses({ reason: 'escape', silent: true });
+      }
 
       S.state.mission = S.createEmptyMissionState();
       S.state.ui.activeTab = 'ship';
@@ -389,6 +544,16 @@
       }
     }
 
+    var statusDrops = Array.isArray(S.state.mission.statusBonusDrops) ? S.state.mission.statusBonusDrops : [];
+    var sdIdx;
+    for (sdIdx = 0; sdIdx < statusDrops.length; sdIdx += 1) {
+      rolledItems.push(statusDrops[sdIdx]);
+    }
+
+    if (typeof S.cleanseAllStatuses === 'function') {
+      S.cleanseAllStatuses({ reason: 'complete', silent: true });
+    }
+
     // Aggiornamento Global Score (10/10 stessa difficoltà e pianeta; cambio difficoltà azzera)
     var gsKey = planet.id + '_' + diff;
     if (S.state.globalScore.activeKey !== gsKey) {
@@ -448,6 +613,7 @@
     return { ok: true, recap: recap };
   }
 
+  S.applyPureDamageToPlayer = applyPureDamageToPlayer;
   S.startSelectedMission = startSelectedMission;
   S.shootAlien = shootAlien;
   S.attemptEscape = attemptEscape;

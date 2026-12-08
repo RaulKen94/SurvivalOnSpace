@@ -227,6 +227,14 @@
       ? S.state.lastMissionRecap.planetName + ' (Diff. ' + S.state.lastMissionRecap.difficulty + ') · ' + S.formatNumber(S.state.lastMissionRecap.aliensKilled) + ' alieni'
       : 'Nessuna missione completata in questa sessione.';
     var isExpanded = Boolean(S.uiState.storageEquipExpanded);
+    var allStatuses = typeof S.getAllStatuses === 'function' ? S.getAllStatuses() : [];
+    var discStatusesCount = 0;
+    var sIdx;
+    for (sIdx = 0; sIdx < allStatuses.length; sIdx += 1) {
+      if (typeof S.isStatusDiscovered === 'function' && S.isStatusDiscovered(allStatuses[sIdx].id)) {
+        discStatusesCount += 1;
+      }
+    }
 
     container.innerHTML = (
       '<div class="section-header">' +
@@ -271,6 +279,8 @@
           '</button>' +
         '</div>' +
       '</div>' +
+      (typeof U.renderStatusBarPanel === 'function' ? U.renderStatusBarPanel() : '') +
+      renderBackpackCargoSection() +
       '<div class="panel">' +
         '<div class="panel-title">' +
           '<span>' + U.icon('modules', 'equip') + ' Equipaggiamento</span>' +
@@ -286,7 +296,6 @@
           ? '<div class="storage-equip-drawer">' + renderStorageEquipSection() + '</div>'
           : '') +
       '</div>' +
-      renderBackpackCargoSection() +
       '<div class="grid-2">' +
         '<div class="panel">' +
           '<div class="panel-title">' +
@@ -302,6 +311,16 @@
         '<div class="panel">' +
           '<div class="panel-title"><span>' + U.icon('modules', 'library') + ' Biblioteca di bordo</span></div>' +
           (typeof U.renderLibrarySection === 'function' ? U.renderLibrarySection() : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="panel">' +
+        '<div class="panel-title">' +
+          '<span>' + U.icon('modules', 'status') + ' Status</span>' +
+          '<span class="badge badge-step">' + S.formatNumber(discStatusesCount) + ' / ' + S.formatNumber(allStatuses.length) + '</span>' +
+        '</div>' +
+        '<div class="controls-row">' +
+          '<p class="section-subtitle" style="margin:0;">Consulta il glossario completo degli Status incontrati in missione.</p>' +
+          '<button type="button" class="btn btn-primary btn-sm" id="btn-open-status-glossary">' + U.icon('modules', 'status') + ' Glossario Status</button>' +
         '</div>' +
       '</div>' +
       '<div class="panel">' +
@@ -602,9 +621,6 @@
   }
 
   function handleInventoryDragStart(e) {
-    if (S.state.mission.active) {
-      return false;
-    }
     var card = e.target.closest('.inv-item-card[data-inv-item][data-inv-source]');
     if (!card) {
       return false;
@@ -617,6 +633,9 @@
     var kind = card.getAttribute('data-inv-kind') === 'ammo' ? 'ammo' : 'item';
     var itemId = card.getAttribute('data-inv-item');
     if (!source || !itemId) {
+      return false;
+    }
+    if (S.state.mission.active && (source !== 'backpack' || kind === 'ammo')) {
       return false;
     }
 
@@ -655,7 +674,7 @@
 
   function handleInventoryDragOver(e) {
     var drag = S.uiState.draggingInventoryItem;
-    if (!drag || S.state.mission.active) {
+    if (!drag) {
       return false;
     }
     var zoneEl = e.target.closest('[data-inv-zone]');
@@ -667,9 +686,11 @@
     var isSameZone = targetZone === drag.source;
     var isAmmo = drag.kind === 'ammo';
     var dir = drag.source === 'backpack' ? 'toCargo' : 'toBackpack';
-    var canDrop = isAmmo
-      ? (!isSameZone && typeof S.canTransferAmmoDrag === 'function' && S.canTransferAmmoDrag(dir))
-      : (isSameZone || (typeof S.canTransferItemDrag === 'function' && S.canTransferItemDrag(drag.itemId, dir)));
+    var canDrop = S.state.mission.active
+      ? (isSameZone && drag.source === 'backpack' && !isAmmo)
+      : (isAmmo
+          ? (!isSameZone && typeof S.canTransferAmmoDrag === 'function' && S.canTransferAmmoDrag(dir))
+          : (isSameZone || (typeof S.canTransferItemDrag === 'function' && S.canTransferItemDrag(drag.itemId, dir))));
 
     clearInventoryDropIndicators();
     if (!canDrop) {
@@ -716,7 +737,7 @@
 
   function handleInventoryDrop(e) {
     var drag = S.uiState.draggingInventoryItem;
-    if (!drag || S.state.mission.active) {
+    if (!drag) {
       return false;
     }
     var zoneEl = e.target.closest('[data-inv-zone]');
@@ -745,6 +766,10 @@
       if (!isAmmo) {
         S.reorderInventoryItem(drag.source, drag.itemId, targetItemId, position);
       }
+      return true;
+    }
+
+    if (S.state.mission.active) {
       return true;
     }
 
@@ -908,6 +933,13 @@
     var sellBtn = e.target.closest('[data-sell-uid]');
     if (sellBtn) {
       U.openSellConfirmModal(sellBtn.getAttribute('data-sell-uid'));
+      return true;
+    }
+
+    if (e.target.closest('#btn-open-status-glossary')) {
+      if (typeof U.openStatusGlossaryModal === 'function') {
+        U.openStatusGlossaryModal();
+      }
       return true;
     }
 

@@ -163,33 +163,62 @@
 
   function renderStatsModalHtml() {
     var st = S.state.stats;
-    var rows = [
-      { label: 'Alieni uccisi', val: S.formatNumber(st.aliensKilled) },
-      { label: 'Spari effettuati', val: S.formatNumber(st.shotsFired) },
-      { label: 'Missioni Difficoltà 1 vinte', val: S.formatNumber(st.missionsWon[1]) },
-      { label: 'Missioni Difficoltà 2 vinte', val: S.formatNumber(st.missionsWon[2]) },
-      { label: 'Missioni Difficoltà 3 vinte', val: S.formatNumber(st.missionsWon[3]) },
-      { label: 'Missioni Difficoltà 4 vinte', val: S.formatNumber(st.missionsWon[4]) },
-      { label: 'Morti subite', val: S.formatNumber(st.deaths) },
-      { label: 'Fughe riuscite', val: S.formatNumber(st.escapes) },
-      { label: U.icon('modules', 'regen') + ' Camera di Rigenerazione usata', val: S.formatNumber(st.regenUsed) },
-      { label: U.icon('modules', 'supply') + ' Capsule Rifornimenti aperte', val: S.formatNumber(st.suppliesClaimed) },
-      { label: U.icon('stats', 'credits') + ' Crediti totali guadagnati', val: S.formatNumber(st.creditsEarned) },
-      { label: U.icon('stats', 'liquids') + ' Liquidi Plusvalenti guadagnati', val: S.formatNumber(st.liquidsEarned) },
-      { label: U.icon('stats', 'clues') + ' Punti Indizio ottenuti', val: S.formatNumber(st.cluesEarned) }
+    var totalDiffWon = typeof S.getTotalDifficultyScore === 'function'
+      ? S.getTotalDifficultyScore()
+      : (
+          S.toInt(st.missionsWon[1], 0) +
+          2 * S.toInt(st.missionsWon[2], 0) +
+          3 * S.toInt(st.missionsWon[3], 0) +
+          4 * S.toInt(st.missionsWon[4], 0)
+        );
+    var analyzedWeathersCount = typeof S.getAnalyzedWeatherCount === 'function'
+      ? S.getAnalyzedWeatherCount()
+      : ((S.state.analyzedWeathers && S.state.analyzedWeathers.length) || 0);
+
+    var rawRows = [
+      { sortText: 'Alieni uccisi', label: 'Alieni uccisi', val: S.formatNumber(st.aliensKilled) },
+      { sortText: 'Camera di Rigenerazione usata', label: U.icon('modules', 'regen') + ' Camera di Rigenerazione usata', val: S.formatNumber(st.regenUsed) },
+      { sortText: 'Capsule Rifornimenti aperte', label: U.icon('modules', 'supply') + ' Capsule Rifornimenti aperte', val: S.formatNumber(st.suppliesClaimed) },
+      { sortText: 'Condizioni climatiche diverse analizzate', label: 'Condizioni climatiche diverse analizzate', val: S.formatNumber(analyzedWeathersCount) },
+      { sortText: 'Crediti spesi', label: U.icon('stats', 'credits') + ' Crediti spesi', val: S.formatNumber(st.creditsSpent || 0) },
+      { sortText: 'Crediti totali guadagnati', label: U.icon('stats', 'credits') + ' Crediti totali guadagnati', val: S.formatNumber(st.creditsEarned) },
+      { sortText: 'Difficoltà Totali delle Missioni vinte', label: 'Difficoltà Totali delle Missioni vinte', val: S.formatNumber(totalDiffWon) },
+      { sortText: 'Fughe riuscite', label: 'Fughe riuscite', val: S.formatNumber(st.escapes) },
+      { sortText: 'Liquidi Plusvalenti guadagnati', label: U.icon('stats', 'liquids') + ' Liquidi Plusvalenti guadagnati', val: S.formatNumber(st.liquidsEarned) },
+      { sortText: 'Missioni a Difficoltà 1 vinte', label: 'Missioni a Difficoltà 1 vinte', val: S.formatNumber(st.missionsWon[1]) },
+      { sortText: 'Missioni a Difficoltà 2 vinte', label: 'Missioni a Difficoltà 2 vinte', val: S.formatNumber(st.missionsWon[2]) },
+      { sortText: 'Missioni a Difficoltà 3 vinte', label: 'Missioni a Difficoltà 3 vinte', val: S.formatNumber(st.missionsWon[3]) },
+      { sortText: 'Missioni a Difficoltà 4 vinte', label: 'Missioni a Difficoltà 4 vinte', val: S.formatNumber(st.missionsWon[4]) },
+      { sortText: 'Morti subite', label: 'Morti subite', val: S.formatNumber(st.deaths) },
+      { sortText: 'Nr. di Status ottenuti', label: U.icon('modules', 'status') + ' Nr. di Status ottenuti', val: S.formatNumber(st.statusesObtained || 0) },
+      { sortText: 'Punti Indizio ottenuti', label: U.icon('stats', 'clues') + ' Punti Indizio ottenuti', val: S.formatNumber(st.cluesEarned) },
+      { sortText: 'Spari effettuati', label: 'Spari effettuati', val: S.formatNumber(st.shotsFired) }
     ];
-    var html = '<div class="stats-grid">';
-    var i;
-    for (i = 0; i < rows.length; i += 1) {
-      html += (
-        '<div class="stat-row">' +
-          '<span class="stat-row-label">' + U.escapeHtml(rows[i].label) + '</span>' +
-          '<span class="stat-row-val">' + U.escapeHtml(rows[i].val) + '</span>' +
-        '</div>'
-      );
+
+    var alphaRows = [];
+    var i, r;
+    for (i = 0; i < rawRows.length; i += 1) {
+      r = rawRows[i];
+      alphaRows.push({
+        sortText: r.sortText,
+        html: (
+          '<div class="stat-row">' +
+            '<span class="stat-row-label">' + U.escapeHtml(r.label) + '</span>' +
+            '<span class="stat-row-val">' + U.escapeHtml(r.val) + '</span>' +
+          '</div>'
+        )
+      });
     }
-    html += '</div>';
-    return html;
+
+    if (typeof U.renderAlphabetListHtml === 'function') {
+      return U.renderAlphabetListHtml('stats-alpha-list', alphaRows);
+    }
+    var fallbackHtml = '<div class="stats-grid">';
+    for (i = 0; i < alphaRows.length; i += 1) {
+      fallbackHtml += alphaRows[i].html;
+    }
+    fallbackHtml += '</div>';
+    return fallbackHtml;
   }
 
   function fallbackCopy(box) {

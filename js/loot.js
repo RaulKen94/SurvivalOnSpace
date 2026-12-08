@@ -41,6 +41,7 @@
         maxDd: e.maxDd,
         weight: e.weight,
         qty: e.qty,
+        fromStatus: Boolean(e.fromStatus),
         destination: destText
       });
     }
@@ -145,6 +146,7 @@
           weight: unitW,
           qty: bpQty,
           origin: 'drop',
+          fromStatus: Boolean(item.fromStatus),
           list: 2,
           dest: 'backpack'
         });
@@ -159,6 +161,7 @@
           weight: unitW,
           qty: cargoQty,
           origin: 'drop',
+          fromStatus: Boolean(item.fromStatus),
           list: 2,
           dest: 'cargo'
         });
@@ -173,6 +176,7 @@
           weight: unitW,
           qty: groundQty,
           origin: 'drop',
+          fromStatus: Boolean(item.fromStatus),
           list: 1,
           dest: null
         });
@@ -342,6 +346,7 @@
           cand.kind === sourceEntry.kind &&
           cand.id === sourceEntry.id &&
           cand.origin === sourceEntry.origin &&
+          Boolean(cand.fromStatus) === Boolean(sourceEntry.fromStatus) &&
           cand.list === targetList &&
           cand.dest === newDest
         ) {
@@ -366,6 +371,7 @@
       weight: sourceEntry.weight,
       qty: count,
       origin: sourceEntry.origin,
+      fromStatus: Boolean(sourceEntry.fromStatus),
       list: targetList,
       dest: newDest
     });
@@ -469,6 +475,7 @@
       weight: e.weight,
       qty: 1,
       origin: 'drop',
+      fromStatus: Boolean(e.fromStatus),
       list: 2,
       dest: e.dest
     });

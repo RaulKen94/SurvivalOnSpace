@@ -154,6 +154,9 @@
     S.state.player.shield = lv.maxShield;
     S.state.cooldowns.regenReadyAt = Date.now() + S.COOLDOWN_TARGETS.regen * 1000;
     S.state.stats.regenUsed += 1;
+    if (typeof S.addStatus === 'function') {
+      S.addStatus('riposato', { silent: true });
+    }
     S.notifyUI();
     if (typeof S.cloudAutoSave === 'function') {
       S.cloudAutoSave('regen_chamber');
@@ -374,8 +377,8 @@
   }
 
   function reorderInventoryItem(sourceKey, itemId, targetItemId, position) {
-    if (S.state.mission.active) {
-      return { ok: false, message: 'Non puoi riordinare gli oggetti durante una missione.' };
+    if (S.state.mission.active && sourceKey !== 'backpack') {
+      return { ok: false, message: 'Durante una missione puoi riordinare solo gli oggetti nello Zaino.' };
     }
     if (sourceKey !== 'backpack' && sourceKey !== 'cargo') {
       return { ok: false, message: 'Sezione inventario non valida.' };
@@ -545,19 +548,27 @@
     var eff = def.effect || {};
     var msg = '';
 
+    if (def.effervescent && typeof S.canConsumeEffervescent === 'function' && !S.canConsumeEffervescent()) {
+      return { ok: false, message: 'Non puoi assumere altre sostanze effervescenti finché Effervescenza è attivo.' };
+    }
+
     if (eff.type === 'heal_flat') {
       if (S.state.player.hp >= lv.maxHp) {
         return { ok: false, message: 'La Vita è già al massimo.' };
       }
+      var effFlatHeal = typeof S.computeModifiedHeal === 'function'
+        ? S.computeModifiedHeal(S.toInt(eff.value, 0))
+        : S.toInt(eff.value, 0);
       var prevHp = S.state.player.hp;
-      S.state.player.hp = Math.min(lv.maxHp, S.state.player.hp + S.toInt(eff.value, 0));
+      S.state.player.hp = Math.min(lv.maxHp, S.state.player.hp + effFlatHeal);
       S.removeItemFromMap(srcMap, itemId, 1);
       msg = def.name + ': +' + (S.state.player.hp - prevHp) + ' Vita.';
     } else if (eff.type === 'heal_pct') {
       if (S.state.player.hp >= lv.maxHp) {
         return { ok: false, message: 'La Vita è già al massimo.' };
       }
-      var pctHeal = Math.max(1, Math.round((lv.maxHp * S.toInt(eff.value, 0)) / 100));
+      var rawPctHeal = Math.max(1, Math.round((lv.maxHp * S.toInt(eff.value, 0)) / 100));
+      var pctHeal = typeof S.computeModifiedHeal === 'function' ? S.computeModifiedHeal(rawPctHeal) : rawPctHeal;
       var beforeHp = S.state.player.hp;
       S.state.player.hp = Math.min(lv.maxHp, S.state.player.hp + pctHeal);
       S.removeItemFromMap(srcMap, itemId, 1);
@@ -566,8 +577,11 @@
       if (S.state.player.shield >= lv.maxShield) {
         return { ok: false, message: 'Lo Scudo è già al massimo.' };
       }
+      var effFlatShield = typeof S.computeModifiedShield === 'function'
+        ? S.computeModifiedShield(S.toInt(eff.value, 0))
+        : S.toInt(eff.value, 0);
       var beforeShield = S.state.player.shield;
-      S.state.player.shield = Math.min(lv.maxShield, S.state.player.shield + S.toInt(eff.value, 0));
+      S.state.player.shield = Math.min(lv.maxShield, S.state.player.shield + effFlatShield);
       S.removeItemFromMap(srcMap, itemId, 1);
       msg = def.name + ': +' + (S.state.player.shield - beforeShield) + ' Scudo.';
     } else if (eff.type === 'heal_range') {
@@ -576,7 +590,8 @@
       }
       var minHeal = Math.max(1, S.toInt(eff.min, 1));
       var maxHeal = Math.max(minHeal, S.toInt(eff.max, minHeal));
-      var rollHeal = S.randomInt(minHeal, maxHeal);
+      var rawRollHeal = S.randomInt(minHeal, maxHeal);
+      var rollHeal = typeof S.computeModifiedHeal === 'function' ? S.computeModifiedHeal(rawRollHeal) : rawRollHeal;
       var prevRangeHp = S.state.player.hp;
       S.state.player.hp = Math.min(lv.maxHp, S.state.player.hp + rollHeal);
       S.removeItemFromMap(srcMap, itemId, 1);
@@ -587,7 +602,8 @@
       }
       var minShield = Math.max(1, S.toInt(eff.min, 1));
       var maxShield = Math.max(minShield, S.toInt(eff.max, minShield));
-      var rollShield = S.randomInt(minShield, maxShield);
+      var rawRollShield = S.randomInt(minShield, maxShield);
+      var rollShield = typeof S.computeModifiedShield === 'function' ? S.computeModifiedShield(rawRollShield) : rawRollShield;
       var prevRangeShield = S.state.player.shield;
       S.state.player.shield = Math.min(lv.maxShield, S.state.player.shield + rollShield);
       S.removeItemFromMap(srcMap, itemId, 1);
@@ -625,6 +641,32 @@
         S.state.cargo.ammo += rolledCargo;
         msg = 'Aggiunte +' + rolledCargo + ' Munizioni nella Stiva.';
       }
+    } else if (eff.type === 'apply_status') {
+      var targetStatusId = eff.statusId;
+      var statusMeta = {};
+      if (targetStatusId === 'pallone_sonda_aerostatico') {
+        var curPid = (S.state.mission && S.state.mission.active && S.state.mission.planetId) || S.state.player.planetId || 'earth';
+        var curPlanet = typeof S.getPlanet === 'function' ? S.getPlanet(curPid) : null;
+        var curWeather = S.state.mission && S.state.mission.active ? S.state.mission.weather : null;
+        statusMeta = {
+          planetId: curPid,
+          planetName: curPlanet ? curPlanet.name : 'Terra',
+          difficulty: S.state.mission && S.state.mission.active ? S.toInt(S.state.mission.selectedDifficulty, 0) : 0,
+          weatherId: curWeather && curWeather.id ? curWeather.id : null,
+          weatherName: curWeather && curWeather.name ? curWeather.name : 'Nessuna condizione meteorologica attiva',
+          weatherIcon: curWeather && curWeather.icon ? curWeather.icon : '🛰️',
+          weatherSummary: curWeather && curWeather.summary ? curWeather.summary : 'Rilevamento ambientale completato.'
+        };
+      }
+      var stApplyRes = typeof S.addStatus === 'function'
+        ? S.addStatus(targetStatusId, { meta: statusMeta, silent: true })
+        : { ok: false, message: 'Modulo Status non disponibile.' };
+      if (!stApplyRes.ok) {
+        return { ok: false, message: stApplyRes.message || 'Impossibile attivare lo status.' };
+      }
+      S.removeItemFromMap(srcMap, itemId, 1);
+      var stDef = typeof S.getStatusDef === 'function' ? S.getStatusDef(targetStatusId) : null;
+      msg = def.name + ': attivato status ' + (stDef ? stDef.name : targetStatusId) + ' (' + (stDef ? stDef.duration : 0) + ' turni).';
     } else if (eff.type === 'rename_token') {
       return { ok: false, message: 'Usa il Chip Cambio Identità nella scheda Opzioni.' };
     } else if (eff.type === 'repair' || eff.type === 'repair_full') {
@@ -768,6 +810,7 @@
       };
     }
     S.state.player.credits -= info.nextCost;
+    S.state.stats.creditsSpent = Math.max(0, S.toInt(S.state.stats.creditsSpent, 0)) + info.nextCost;
     S.state.upgrades.cargoLevel += 1;
     S.state.cargo.maxWeight = getCargoMaxWeight();
     S.notifyUI();
