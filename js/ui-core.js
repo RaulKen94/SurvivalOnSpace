@@ -807,7 +807,7 @@
         '<div class="entity-tt-head">' +
           '<strong class="entity-tt-name">' + escapeHtml((icon('items', 'book') || '📖') + ' ' + title) + '</strong>' +
           '<span class="entity-tt-sep">·</span>' +
-          '<span class="val-credits">' + icon('stats', 'credits') + ' ' + S.formatNumber(val) + '</span>' +
+          '<span class="entity-tt-credits">' + icon('stats', 'credits') + ' ' + S.formatNumber(val) + '</span>' +
         '</div>' +
         '<div class="entity-tt-desc">' + escapeHtml(isOpened ? (book.effectText || '') : 'Libro da collezione — leggilo nella Biblioteca di bordo.') + '</div>'
       );
