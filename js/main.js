@@ -32,6 +32,11 @@
   }
 
   function handleContentClick(e) {
+    var zoomEl = e.target.closest('[data-status-zoom]');
+    if (zoomEl && typeof U.openStatusZoomOverlay === 'function') {
+      U.openStatusZoomOverlay(zoomEl.getAttribute('data-status-zoom'));
+      return;
+    }
     if (U.handleMapMissionClick(e)) {
       return;
     }
@@ -48,6 +53,11 @@
   }
 
   function handleModalBodyClick(e) {
+    var zoomEl = e.target.closest('[data-status-zoom]');
+    if (zoomEl && typeof U.openStatusZoomOverlay === 'function') {
+      U.openStatusZoomOverlay(zoomEl.getAttribute('data-status-zoom'));
+      return;
+    }
     if (U.handleInventoryAreaClick(e)) {
       return;
     }

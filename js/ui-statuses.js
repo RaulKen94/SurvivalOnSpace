@@ -60,6 +60,7 @@
             ' data-hover-id="' + U.escapeHtml(def.id) + '"' +
             ' data-hover-turns="' + S.toInt(entry.remainingTurns, def.duration) + '"' +
             ' data-hover-slot="' + (i + 1) + '"' +
+            ' data-status-zoom="' + U.escapeHtml(def.id) + '"' +
             ' aria-label="' + U.escapeHtml(def.name) + ' (Slot #' + (i + 1) + ')">' +
             '<img class="status-icon-img" src="' + U.escapeHtml(def.iconPath) + '" alt="' + U.escapeHtml(def.name) + '">' +
           '</div>'
@@ -94,7 +95,8 @@
             ' data-hover-entity="status"' +
             ' data-hover-id="' + U.escapeHtml(st.id) + '"' +
             ' data-hover-turns="' + S.toInt(st.duration, 1) + '"' +
-            ' data-hover-glossary="1">' +
+            ' data-hover-glossary="1"' +
+            ' data-status-zoom="' + U.escapeHtml(st.id) + '">' +
             '<img class="status-icon-img status-icon-glossary" src="' + U.escapeHtml(st.iconPath) + '" alt="' + U.escapeHtml(st.name) + '">' +
             '<div class="status-glossary-info">' +
               '<strong class="status-glossary-name">' + U.escapeHtml(st.name) + '</strong>' +
@@ -151,10 +153,92 @@
     openWeatherRecapModal(recapData);
   }
 
+  var statusZoomKeyHandler = null;
+
+  function ensureStatusZoomOverlay() {
+    if (typeof document === 'undefined' || !document.body) {
+      return null;
+    }
+    var el = document.getElementById('status-zoom-overlay');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'status-zoom-overlay';
+      el.className = 'status-zoom-overlay hidden';
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-modal', 'true');
+      el.setAttribute('aria-labelledby', 'status-zoom-title');
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function closeStatusZoomOverlay() {
+    if (statusZoomKeyHandler && typeof document !== 'undefined') {
+      document.removeEventListener('keydown', statusZoomKeyHandler, true);
+    }
+    statusZoomKeyHandler = null;
+    var el = typeof document !== 'undefined' ? document.getElementById('status-zoom-overlay') : null;
+    if (el) {
+      el.classList.add('hidden');
+      el.innerHTML = '';
+    }
+  }
+
+  function openStatusZoomOverlay(statusId) {
+    var stDef = typeof S.getStatusDef === 'function' ? S.getStatusDef(statusId) : null;
+    if (!stDef) {
+      return;
+    }
+    if (typeof U.hideEntityTooltip === 'function') {
+      U.hideEntityTooltip();
+    }
+    var overlay = ensureStatusZoomOverlay();
+    if (!overlay) {
+      return;
+    }
+    closeStatusZoomOverlay();
+
+    var imgSrc = stDef.zoomIconPath || stDef.iconPath;
+    overlay.innerHTML = (
+      '<div class="status-zoom-card">' +
+        '<div class="status-zoom-head">' +
+          '<h3 id="status-zoom-title" class="status-zoom-caption">' + U.escapeHtml(stDef.name) + '</h3>' +
+          '<button type="button" class="btn btn-ghost btn-sm modal-close-x" id="status-zoom-close-btn" aria-label="Chiudi anteprima ingrandita">✕</button>' +
+        '</div>' +
+        '<img class="status-zoom-img" src="' + U.escapeHtml(imgSrc) + '" alt="' + U.escapeHtml(stDef.name) + '">' +
+      '</div>'
+    );
+    overlay.classList.remove('hidden');
+
+    var closeBtn = document.getElementById('status-zoom-close-btn');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', closeStatusZoomOverlay);
+    }
+
+    statusZoomKeyHandler = function (ev) {
+      if (ev.key === 'Escape' || ev.key === 'Esc') {
+        var cur = document.getElementById('status-zoom-overlay');
+        if (!cur || cur.classList.contains('hidden')) {
+          closeStatusZoomOverlay();
+          return;
+        }
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (typeof ev.stopImmediatePropagation === 'function') {
+          ev.stopImmediatePropagation();
+        }
+        closeStatusZoomOverlay();
+      }
+    };
+    document.addEventListener('keydown', statusZoomKeyHandler, true);
+  }
+
   U.renderStatusDescriptionHtml = renderStatusDescriptionHtml;
   U.renderStatusHoverHtml = renderStatusHoverHtml;
   U.renderStatusBarPanel = renderStatusBarPanel;
   U.openStatusGlossaryModal = openStatusGlossaryModal;
   U.openWeatherRecapModal = openWeatherRecapModal;
   U.flushPendingWeatherRecap = flushPendingWeatherRecap;
+  U.openStatusZoomOverlay = openStatusZoomOverlay;
+  U.closeStatusZoomOverlay = closeStatusZoomOverlay;
 })();

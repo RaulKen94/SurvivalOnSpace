@@ -11,6 +11,7 @@
       type: 'trigger',
       duration: 2,
       iconPath: 'assets/status/al_rifugio.png',
+      zoomIconPath: 'assets/status/hd/al_rifugio.jpg',
       description: 'Ad ogni turno ripristina da 1 a 3 punti Scudo, aumenta del 20% la probabilità di missare il prossimo colpo e conferisce il 20% di possibilità di individuare fino a 3 oggetti già sbloccati della missione (con drop ≥ 10%).'
     },
     aria_tossica: {
@@ -19,6 +20,7 @@
       type: 'trigger',
       duration: 2,
       iconPath: 'assets/status/aria_tossica.png',
+      zoomIconPath: 'assets/status/hd/aria_tossica.jpg',
       planetParams: {
         earth: { hpPct: 2, minDmg: 2 }
       },
@@ -33,6 +35,7 @@
       type: 'passive',
       duration: 6,
       iconPath: 'assets/status/effervescenza.png',
+      zoomIconPath: 'assets/status/hd/effervescenza.jpg',
       description: 'Finché questo status è attivo non puoi assumere altre sostanze effervescenti.'
     },
     equipaggiamento_disciolto: {
@@ -41,6 +44,7 @@
       type: 'trigger',
       duration: 1,
       iconPath: 'assets/status/equipaggiamento_disciolto.png',
+      zoomIconPath: 'assets/status/hd/equipaggiamento_disciolto.jpg',
       description: 'Ad ogni turno si subisce un deterioramento della durabilità degli equipaggiamenti. Per il Casco (-5) o la Tuta (da -3 a -6) o il Fucile (da -5 a -10) con uguale probabilità di subire tale perdita; il Fucile subisce sempre un contraccolpo (-2).'
     },
     fumarie_di_vapore: {
@@ -49,6 +53,7 @@
       type: 'passive',
       duration: 2,
       iconPath: 'assets/status/fumarie_di_vapore.png',
+      zoomIconPath: 'assets/status/hd/fumarie_di_vapore.jpg',
       missBonusPermille: 330,
       description: 'Aumenta la probabilità di missare un colpo del 33% finché è attivo.'
     },
@@ -58,6 +63,7 @@
       type: 'passive',
       duration: 1,
       iconPath: 'assets/status/instabilita_molecolare.png',
+      zoomIconPath: 'assets/status/hd/instabilita_molecolare.jpg',
       planetParams: {
         earth: { minPenalty: 4, maxPenalty: 6 }
       },
@@ -72,6 +78,7 @@
       type: 'passive',
       duration: 3,
       iconPath: 'assets/status/interferenza_radio.png',
+      zoomIconPath: 'assets/status/hd/interferenza_radio.jpg',
       planetParams: {
         earth: { shieldPctReduction: 40, minReduction: 3 }
       },
@@ -86,6 +93,7 @@
       type: 'expiry',
       duration: 20,
       iconPath: 'assets/status/pallone_sonda_aerostatico.png',
+      zoomIconPath: 'assets/status/hd/pallone_sonda_aerostatico.jpg',
       description: 'Alla scadenza apre il Riepilogo Meteo relativo alla zona di attivazione, archiviando i dati per consultazione futura nel Centro Meteorologico.'
     },
     riposato: {
@@ -94,6 +102,7 @@
       type: 'expiry',
       duration: 9999,
       iconPath: 'assets/status/riposato.png',
+      zoomIconPath: 'assets/status/hd/riposato.jpg',
       healPct: 12,
       description: 'Alla scadenza ripristina il 12% della Vita massima.'
     }

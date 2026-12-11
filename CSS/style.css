@@ -2499,7 +2499,7 @@ body {
   background: #062531;
   border: 1.5px solid var(--border-light-strong);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-  cursor: help;
+  cursor: zoom-in;
 }
 
 .status-slot.occupied:hover {
@@ -2552,7 +2552,7 @@ body {
   border-radius: 7px;
   background: var(--cream);
   border: 1px solid var(--cream-border);
-  cursor: help;
+  cursor: zoom-in;
 }
 
 .status-glossary-row.status-glossary-locked {
@@ -2601,6 +2601,57 @@ body {
   font-size: 0.77rem;
   color: var(--text-dark-muted);
   font-weight: 600;
+}
+
+/* Lightbox Zoom Status (512x512) */
+.status-zoom-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(2, 16, 23, 0.84);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.status-zoom-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--bg-panel-dark);
+  border: 1.5px solid var(--border-light-strong);
+  box-shadow: 0 18px 52px rgba(0, 0, 0, 0.65);
+  max-width: 94vw;
+}
+
+.status-zoom-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.status-zoom-caption {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-light);
+}
+
+.status-zoom-img {
+  display: block;
+  width: min(512px, 84vw, 74vh);
+  height: min(512px, 84vw, 74vh);
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-light-strong);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
 }
 
 /* Elenco lista della spesa A-Z con timeline alfabetica laterale */
