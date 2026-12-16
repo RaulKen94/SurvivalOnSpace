@@ -103,8 +103,8 @@
       duration: 9999,
       iconPath: 'assets/status/riposato.png',
       zoomIconPath: 'assets/status/hd/riposato.jpg',
-      healPct: 12,
-      description: 'Alla scadenza ripristina il 12% della Vita massima.'
+      healPct: 35,
+      description: 'Alla scadenza ripristina il 35% della Vita massima.'
     }
   };
 
@@ -242,7 +242,7 @@
     }
     if (def.id === 'riposato') {
       var lv = S.getLevelData(S.state.player.level);
-      var rawHeal = Math.max(1, Math.round((lv.maxHp * S.toInt(def.healPct, 12)) / 100));
+      var rawHeal = Math.max(1, Math.round((lv.maxHp * S.toInt(def.healPct, 35)) / 100));
       var effectiveHeal = computeModifiedHeal(rawHeal);
       if (effectiveHeal > 0) {
         S.state.player.hp = Math.min(lv.maxHp, S.state.player.hp + effectiveHeal);
