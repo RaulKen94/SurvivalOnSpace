@@ -133,6 +133,18 @@
             '<button type="button" class="btn btn-sm ' + (prefCols === 4 ? 'btn-primary' : 'btn-ghost') + '" data-set-loot-cols="4">4 Liste</button>' +
           '</div>' +
         '</div>' +
+        (function () {
+          var smartphoneOn = typeof U.isSmartphoneMode === 'function' && U.isSmartphoneMode();
+          return (
+            '<div class="controls-row controls-row-sep">' +
+              '<span class="section-subtitle" style="margin:0;">📱 Modalità Smartphone</span>' +
+              '<label class="readonly-flag" aria-label="Stato Modalità Smartphone">' +
+                '<input type="checkbox" class="readonly-flag-check" disabled' + (smartphoneOn ? ' checked' : '') + '>' +
+                '<span class="readonly-flag-text ' + (smartphoneOn ? 'readonly-flag-on' : 'readonly-flag-off') + '">' + (smartphoneOn ? 'Attiva' : 'Non attiva') + '</span>' +
+              '</label>' +
+            '</div>'
+          );
+        })() +
       '</div>'
     );
 

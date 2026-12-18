@@ -82,6 +82,9 @@
     if (!root || !titleEl || !bodyEl) {
       return;
     }
+    if (typeof U.clearSmartphoneSelection === 'function') {
+      U.clearSmartphoneSelection();
+    }
     S.uiState.activeModalKind = options && options.kind ? options.kind : null;
     applyModalSizeClasses(cardEl, options);
     titleEl.textContent = title;
@@ -101,6 +104,9 @@
     S.uiState.dragQtyPopover = null;
     S.uiState.bookModal = null;
     hideEntityTooltip();
+    if (typeof U.clearSmartphoneSelection === 'function') {
+      U.clearSmartphoneSelection();
+    }
     if (typeof U.closeDragQtyPopover === 'function') {
       U.closeDragQtyPopover();
     }
@@ -967,6 +973,9 @@
     ensureEntityTooltipEl();
 
     document.addEventListener('mouseover', function (e) {
+      if (typeof U.isSmartphoneMode === 'function' && U.isSmartphoneMode()) {
+        return;
+      }
       var target = e.target && e.target.closest ? e.target.closest('[data-hover-entity]') : null;
       if (!target) {
         if (tooltipAnchorEl) {
@@ -980,6 +989,9 @@
     });
 
     document.addEventListener('mouseout', function (e) {
+      if (typeof U.isSmartphoneMode === 'function' && U.isSmartphoneMode()) {
+        return;
+      }
       if (!tooltipAnchorEl) {
         return;
       }
@@ -993,11 +1005,19 @@
 
     document.addEventListener('scroll', hideEntityTooltip, true);
     document.addEventListener('dragstart', hideEntityTooltip, true);
-    document.addEventListener('mousedown', hideEntityTooltip, true);
+    document.addEventListener('mousedown', function () {
+      if (typeof U.isSmartphoneMode === 'function' && U.isSmartphoneMode()) {
+        return;
+      }
+      hideEntityTooltip();
+    }, true);
   }
 
   function render() {
     hideEntityTooltip();
+    if (typeof U.clearSmartphoneSelection === 'function') {
+      U.clearSmartphoneSelection();
+    }
     renderHud();
     renderTabs();
     renderActiveTab();
@@ -1030,6 +1050,7 @@
   U.renderDropPreviewList = renderDropPreviewList;
   U.renderEntityHoverHtml = renderEntityHoverHtml;
   U.renderAlphabetListHtml = renderAlphabetListHtml;
+  U.showEntityTooltip = showEntityTooltip;
   U.hideEntityTooltip = hideEntityTooltip;
   U.initEntityTooltips = initEntityTooltips;
   U.renderHud = renderHud;

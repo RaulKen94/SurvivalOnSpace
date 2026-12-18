@@ -27,6 +27,9 @@
       if (typeof U.hideEntityTooltip === 'function') {
         U.hideEntityTooltip();
       }
+      if (typeof U.clearSmartphoneSelection === 'function') {
+        U.clearSmartphoneSelection();
+      }
       U.renderActiveTab();
     }
   }
@@ -182,6 +185,9 @@
 
     if (typeof U.initEntityTooltips === 'function') {
       U.initEntityTooltips();
+    }
+    if (typeof U.initSmartphoneMode === 'function') {
+      U.initSmartphoneMode();
     }
 
     if (!cooldownTimerId) {

@@ -959,7 +959,9 @@
   U.renderShipTab = renderShipTab;
   U.refreshInventoryViews = refreshInventoryViews;
   U.getTransferPickerLimits = getTransferPickerLimits;
+  U.getAmmoTransferLimits = getAmmoTransferLimits;
   U.handleInventoryAreaClick = handleInventoryAreaClick;
+  U.openDragQtyPopover = openDragQtyPopover;
   U.closeDragQtyPopover = closeDragQtyPopover;
   U.handleInventoryDragStart = handleInventoryDragStart;
   U.handleInventoryDragOver = handleInventoryDragOver;
