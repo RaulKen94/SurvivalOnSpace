@@ -236,6 +236,7 @@
       { sortText: 'Missioni a Difficoltà 4 vinte', label: 'Missioni a Difficoltà 4 vinte', val: S.formatNumber(st.missionsWon[4]) },
       { sortText: 'Morti subite', label: 'Morti subite', val: S.formatNumber(st.deaths) },
       { sortText: 'Nr. di Status ottenuti', label: U.icon('modules', 'status') + ' Nr. di Status ottenuti', val: S.formatNumber(st.statusesObtained || 0) },
+      { sortText: 'Punti EXP totali accumulati con le Pezze', label: U.icon('stats', 'exp') + ' Punti EXP totali accumulati con le Pezze', val: S.formatNumber(st.patchExpTotal || 0) },
       { sortText: 'Punti Indizio ottenuti', label: U.icon('stats', 'clues') + ' Punti Indizio ottenuti', val: S.formatNumber(st.cluesEarned) },
       { sortText: 'Spari effettuati', label: 'Spari effettuati', val: S.formatNumber(st.shotsFired) }
     ];

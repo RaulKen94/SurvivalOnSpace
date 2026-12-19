@@ -27,7 +27,13 @@
 
     var titleHtml = '';
     var hoverAttrs = '';
-    if (e.kind === 'equip') {
+    if (e.kind === 'patch') {
+      var pzIcon = U.itemIconHtml(S.ITEMS.pezza || { iconPath: 'assets/items/pezza.png', name: 'Pezza' });
+      titleHtml = '<strong>' + (pzIcon ? pzIcon + ' ' : '') + 'Pezza ' + U.escapeHtml(e.uid || '') + ' · Liv. ' + S.toInt(e.level, 1) + '</strong> <span class="badge badge-step">' + U.ddIconHtml() + ' ' + S.toInt(e.dd, 3) + '/' + S.toInt(e.maxDd, 3) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(totalW) + ' pt.</span>';
+      hoverAttrs = e.origin === 'drop'
+        ? ' data-hover-entity="item" data-hover-id="pezza" data-hover-qty="1"'
+        : ' data-hover-entity="patch" data-hover-id="' + U.escapeHtml(e.uid || '') + '"';
+    } else if (e.kind === 'equip') {
       titleHtml = '<span class="equip-text-' + U.escapeHtml(e.slot) + '"><strong>' + U.escapeHtml(labelIcon + e.name) + '</strong></span> <span class="badge badge-step">' + U.escapeHtml(e.uid) + '</span>';
       hoverAttrs = ' data-hover-entity="equip" data-hover-id="' + U.escapeHtml(e.id) + '" data-hover-dd="' + S.toInt(e.maxDd, 0) + '"';
     } else if (e.kind === 'book') {
@@ -49,7 +55,13 @@
     var actionAttrs = '';
 
     if (e.list === 2) {
-      if (e.kind === 'equip') {
+      if (e.kind === 'patch') {
+      var pzIcon = U.itemIconHtml(S.ITEMS.pezza || { iconPath: 'assets/items/pezza.png', name: 'Pezza' });
+      titleHtml = '<strong>' + (pzIcon ? pzIcon + ' ' : '') + 'Pezza ' + U.escapeHtml(e.uid || '') + ' · Liv. ' + S.toInt(e.level, 1) + '</strong> <span class="badge badge-step">' + U.ddIconHtml() + ' ' + S.toInt(e.dd, 3) + '/' + S.toInt(e.maxDd, 3) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(totalW) + ' pt.</span>';
+      hoverAttrs = e.origin === 'drop'
+        ? ' data-hover-entity="item" data-hover-id="pezza" data-hover-qty="1"'
+        : ' data-hover-entity="patch" data-hover-id="' + U.escapeHtml(e.uid || '') + '"';
+    } else if (e.kind === 'equip') {
         subHtml = '<span class="loot-item-dest">→ ' + U.icon('modules', 'equip') + ' Equipaggiamento</span>';
       } else if (e.kind === 'book') {
         subHtml = e.alreadyOwned
@@ -196,7 +208,16 @@
     var i, d, eqSlot, itemDef, dIcon;
     for (i = 0; i < recap.drops.length; i += 1) {
       d = recap.drops[i];
-      if (d.kind === 'equip') {
+      if (d.kind === 'patch') {
+        var pzDefRo = S.ITEMS.pezza || { iconPath: 'assets/items/pezza.png', name: 'Pezza' };
+        var pzIconRo = U.itemIconHtml(pzDefRo);
+        dropsHtml += (
+          '<div class="drop-row" data-hover-entity="item" data-hover-id="pezza" data-hover-qty="1">' +
+            '<div class="drop-row-left"><strong>' + (pzIconRo ? pzIconRo + ' ' : '') + 'Pezza ' + U.escapeHtml(d.uid || '') + ' · Liv. ' + S.toInt(d.level, 1) + '</strong></div>' +
+            '<div class="drop-row-right"><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(d.weight || 0.1) + ' pt.</span><span class="badge badge-cyan">' + U.escapeHtml(d.destination) + '</span></div>' +
+          '</div>'
+        );
+      } else if (d.kind === 'equip') {
         eqSlot = S.EQUIP_SLOTS[d.slot];
         dIcon = eqSlot && eqSlot.icon ? eqSlot.icon + ' ' : '';
         dropsHtml += (
@@ -256,8 +277,8 @@
       '<div class="recap-summary-grid">' +
         '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'turns') + ' Turni impiegati</span><span class="stat-row-val">' + U.formatRecapValue(recap.turns) + '</span></div>' +
         '<div class="stat-row"><span class="stat-row-label">Alieni uccisi</span><span class="stat-row-val">' + U.formatRecapValue(recap.aliensKilled) + '</span></div>' +
-        '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'exp') + ' EXP ottenuta</span><span class="stat-row-val">' + U.formatRecapValue(recap.expGained, '+') + '</span></div>' +
-        '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'credits') + ' Crediti missione</span><span class="stat-row-val val-credits">' + U.formatRecapValue(recap.creditsEarned, '+') + '</span></div>' +
+        '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'exp') + ' EXP ottenuta</span><span class="stat-row-val">' + U.formatRecapValue(recap.expGained, '+') + (recap.patchBonusExp > 0 ? ' <span class="badge badge-step">(+' + S.formatNumber(recap.patchBonusExp) + ' Pezze)</span>' : '') + '</span></div>' +
+        '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'credits') + ' Crediti missione</span><span class="stat-row-val val-credits">' + U.formatRecapValue(recap.creditsEarned, '+') + (recap.patchBonusCredits > 0 ? ' <span class="badge badge-step">(+' + S.formatNumber(recap.patchBonusCredits) + ' Pezze)</span>' : '') + '</span></div>' +
         '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'clues') + ' Punti Indizio</span><span class="stat-row-val val-clues">' + U.formatRecapValue(recap.cluesEarned, '+') + '</span></div>' +
         '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'hp') + ' Danni subiti</span><span class="stat-row-val">' + U.formatRecapValue(recap.damageTaken) + '</span></div>' +
         '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'exp') + ' Livelli ottenuti</span><span class="stat-row-val">' + U.formatRecapValue(recap.levelsGained, '+') + '</span></div>' +

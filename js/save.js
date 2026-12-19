@@ -232,6 +232,9 @@
       if (validPostTabs.indexOf(data.preferences.postMissionTab) !== -1) {
         base.preferences.postMissionTab = data.preferences.postMissionTab;
       }
+      if (typeof data.preferences.hideEmptyPockets === 'boolean') {
+        base.preferences.hideEmptyPockets = data.preferences.hideEmptyPockets;
+      }
     }
 
     if (data.backpack && typeof data.backpack === 'object') {
@@ -407,6 +410,114 @@
       base.lastMissionRecap = data.lastMissionRecap;
     }
 
+    if (data.pockets && typeof data.pockets === 'object' && Array.isArray(data.pockets.items) && data.pockets.items.length > 0) {
+      var cleanPockets = [];
+      var seenPid = {};
+      var seenLetters = {};
+      var pkIdx, rawPk, pkId, pkLetter, pkShape, pkColor, pkRow, pkCol, pkUnlocked, pkSlots;
+      for (pkIdx = 0; pkIdx < data.pockets.items.length && cleanPockets.length < (S.MAX_POCKETS || 10); pkIdx += 1) {
+        rawPk = data.pockets.items[pkIdx];
+        if (!rawPk || typeof rawPk !== 'object') {
+          continue;
+        }
+        pkId = typeof rawPk.id === 'string' && rawPk.id && !seenPid[rawPk.id] ? rawPk.id : ('P-' + (pkIdx + 1));
+        seenPid[pkId] = true;
+        pkLetter = typeof rawPk.letter === 'string' ? rawPk.letter.trim().toUpperCase().charAt(0) : '';
+        if (!/^[A-Z]$/.test(pkLetter) || seenLetters[pkLetter]) {
+          pkLetter = 'Z';
+          var fallbackAlpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+          var faIdx;
+          for (faIdx = 0; faIdx < fallbackAlpha.length; faIdx += 1) {
+            if (!seenLetters[fallbackAlpha.charAt(faIdx)]) {
+              pkLetter = fallbackAlpha.charAt(faIdx);
+              break;
+            }
+          }
+        }
+        seenLetters[pkLetter] = true;
+        pkShape = S.POCKET_SHAPES && S.POCKET_SHAPES[rawPk.shape] ? rawPk.shape : 'square';
+        pkColor = typeof rawPk.color === 'string' && rawPk.color ? rawPk.color : '#111827';
+        pkRow = S.clampInt(rawPk.row, 0, (S.POCKET_GRID_ROWS || 5) - 1, 0);
+        pkCol = S.clampInt(rawPk.col, 0, (S.POCKET_GRID_COLS || 4) - 1, 0);
+        pkUnlocked = S.clampInt(rawPk.unlockedPatchSlots, 0, 2, 0);
+        pkSlots = [null, null];
+        if (Array.isArray(rawPk.patchSlots)) {
+          if (typeof rawPk.patchSlots[0] === 'string' && rawPk.patchSlots[0]) { pkSlots[0] = rawPk.patchSlots[0]; }
+          if (typeof rawPk.patchSlots[1] === 'string' && rawPk.patchSlots[1]) { pkSlots[1] = rawPk.patchSlots[1]; }
+        }
+        cleanPockets.push({
+          id: pkId,
+          letter: pkLetter,
+          isDefault: Boolean(rawPk.isDefault),
+          shape: pkShape,
+          color: pkColor,
+          row: pkRow,
+          col: pkCol,
+          unlockedPatchSlots: pkUnlocked,
+          patchSlots: pkSlots
+        });
+      }
+      if (cleanPockets.length > 0) {
+        var defId = typeof data.pockets.defaultPocketId === 'string' ? data.pockets.defaultPocketId : cleanPockets[0].id;
+        var foundDef = false;
+        for (pkIdx = 0; pkIdx < cleanPockets.length; pkIdx += 1) {
+          if (cleanPockets[pkIdx].id === defId) {
+            cleanPockets[pkIdx].isDefault = true;
+            foundDef = true;
+          } else {
+            cleanPockets[pkIdx].isDefault = false;
+          }
+        }
+        if (!foundDef) {
+          cleanPockets[0].isDefault = true;
+          defId = cleanPockets[0].id;
+        }
+        var cleanAssign = {};
+        if (data.pockets.assignments && typeof data.pockets.assignments === 'object') {
+          var aItemKey, aPkKey, aQty;
+          for (aItemKey in data.pockets.assignments) {
+            if (Object.prototype.hasOwnProperty.call(data.pockets.assignments, aItemKey) && S.ITEMS[aItemKey]) {
+              var rawAMap = data.pockets.assignments[aItemKey];
+              if (rawAMap && typeof rawAMap === 'object') {
+                cleanAssign[aItemKey] = {};
+                for (aPkKey in rawAMap) {
+                  if (Object.prototype.hasOwnProperty.call(rawAMap, aPkKey) && seenPid[aPkKey]) {
+                    aQty = Math.max(0, S.toInt(rawAMap[aPkKey], 0));
+                    if (aQty > 0) {
+                      cleanAssign[aItemKey][aPkKey] = aQty;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        base.pockets = {
+          nextId: Math.max(cleanPockets.length + 1, S.toInt(data.pockets.nextId, cleanPockets.length + 1)),
+          defaultPocketId: defId,
+          items: cleanPockets,
+          assignments: cleanAssign
+        };
+      }
+    }
+
+    if (data.patches && typeof data.patches === 'object' && Array.isArray(data.patches.items)) {
+      base.patches = {
+        nextUid: Math.max(1, S.toInt(data.patches.nextUid, 1)),
+        items: []
+      };
+      var pzIdx, rawPz, pzInst;
+      for (pzIdx = 0; pzIdx < data.patches.items.length; pzIdx += 1) {
+        rawPz = data.patches.items[pzIdx];
+        if (rawPz && typeof rawPz === 'object' && typeof S.makePatchInstance === 'function') {
+          pzInst = S.makePatchInstance(rawPz.uid || S.formatPatchUid(base.patches.nextUid++), rawPz);
+          if (pzInst) {
+            base.patches.items.push(pzInst);
+          }
+        }
+      }
+    }
+
     if (data.stats && typeof data.stats === 'object') {
       var statFields = [
         'aliensKilled',
@@ -419,7 +530,8 @@
         'creditsSpent',
         'liquidsEarned',
         'cluesEarned',
-        'statusesObtained'
+        'statusesObtained',
+        'patchExpTotal'
       ];
       var fIdx, field;
       for (fIdx = 0; fIdx < statFields.length; fIdx += 1) {
@@ -441,6 +553,14 @@
     base.passiveHealNextAt = 0;
     base.lastPlayedMission = null;
 
+    // Riconcilia assegnazioni tasche e slot pezze sul nuovo base state
+    var prevStateRef = S.state;
+    S.state = base;
+    if (typeof S.syncPocketAssignments === 'function') {
+      S.syncPocketAssignments();
+    }
+    S.state = prevStateRef;
+
     return base;
   }
 
@@ -455,6 +575,8 @@
       cooldowns: stateObj.cooldowns,
       upgrades: stateObj.upgrades,
       preferences: stateObj.preferences,
+      pockets: stateObj.pockets,
+      patches: stateObj.patches,
       booksUnlocked: stateObj.booksUnlocked,
       booksOpened: stateObj.booksOpened,
       statuses: stateObj.statuses,

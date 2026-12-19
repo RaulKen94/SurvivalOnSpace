@@ -46,6 +46,9 @@
     if (U.handleInventoryAreaClick(e)) {
       return;
     }
+    if (typeof U.handlePocketAreaClick === 'function' && U.handlePocketAreaClick(e)) {
+      return;
+    }
     if (U.handleShipClick(e)) {
       return;
     }
@@ -62,6 +65,12 @@
       return;
     }
     if (U.handleInventoryAreaClick(e)) {
+      return;
+    }
+    if (typeof U.handlePocketAreaClick === 'function' && U.handlePocketAreaClick(e)) {
+      return;
+    }
+    if (typeof U.handlePocketModalClick === 'function' && U.handlePocketModalClick(e)) {
       return;
     }
     if (typeof U.handleBookClick === 'function' && U.handleBookClick(e)) {
@@ -114,7 +123,19 @@
     }
   }
 
+  function handleContentPointerDown(e) {
+    if (typeof U.handlePocketGridPointerDown === 'function' && U.handlePocketGridPointerDown(e)) {
+      return;
+    }
+    if (typeof U.handleInventoryPointerDown === 'function') {
+      U.handleInventoryPointerDown(e);
+    }
+  }
+
   function handleModalPointerDownRouter(e) {
+    if (typeof U.handlePocketGridPointerDown === 'function' && U.handlePocketGridPointerDown(e)) {
+      return;
+    }
     if (typeof U.handleInventoryPointerDown === 'function' && U.handleInventoryPointerDown(e)) {
       return;
     }
@@ -174,7 +195,7 @@
     }
     if (content) {
       content.addEventListener('click', handleContentClick);
-      content.addEventListener('pointerdown', U.handleInventoryPointerDown);
+      content.addEventListener('pointerdown', handleContentPointerDown);
     }
     if (modalBody) {
       modalBody.addEventListener('click', handleModalBodyClick);

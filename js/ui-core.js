@@ -107,6 +107,9 @@
     if (typeof U.clearSmartphoneSelection === 'function') {
       U.clearSmartphoneSelection();
     }
+    if (S.uiState.activeModalKind === 'patch_spin' && typeof U.flushPendingSpinCommit === 'function') {
+      U.flushPendingSpinCommit();
+    }
     if (typeof U.closeDragQtyPopover === 'function') {
       U.closeDragQtyPopover();
     }
@@ -368,7 +371,14 @@
       isBoosted = Boolean(effDrop && effDrop.modified);
 
       var hoverAttrs = '';
-      if (entry.kind === 'equip') {
+      if (entry.kind === 'patch') {
+        var pzDef = S.ITEMS.pezza;
+        var pzIcon = itemIconHtml(pzDef);
+        var pzW = S.fromWeightTenths(S.toWeightTenths(S.PATCH_WEIGHT || 0.1) * effQty);
+        metaHtml = '<span><strong>' + (pzIcon ? pzIcon + ' ' : '') + 'Pezza</strong>' + (effQty > 1 ? ' <span class="item-qty">×' + S.formatNumber(effQty) + '</span>' : '') + '</span>';
+        weightHtml = '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(pzW) + ' pt.</span>';
+        hoverAttrs = ' data-hover-entity="item" data-hover-id="pezza"' + (effQty > 1 ? ' data-hover-qty="' + effQty + '"' : '');
+      } else if (entry.kind === 'equip') {
         var eqModel = S.EQUIP_MODELS[entry.id];
         var eqSlot = eqModel ? S.EQUIP_SLOTS[eqModel.slot] : null;
         eqIcon = eqSlot && eqSlot.icon ? eqSlot.icon + ' ' : '';
@@ -712,7 +722,7 @@
     openModal('Conferma Vendita Equipaggiamento', html);
   }
 
-  function handleUseItemClick(source, itemId, triggerEl) {
+  function handleUseItemClick(source, itemId, triggerEl, opts) {
     if (itemId === 'chip_identita') {
       if (S.state.mission.active) {
         triggerSoftDeny(triggerEl);
@@ -731,7 +741,7 @@
       }
       return;
     }
-    var res = S.useItem(source, itemId);
+    var res = S.useItem(source, itemId, null, opts);
     if (res.ok) {
       if (itemId !== 'caricatore') {
         showToast(res.message, 'ok');
@@ -739,6 +749,10 @@
       if (typeof U.flushPendingWeatherRecap === 'function') {
         U.flushPendingWeatherRecap();
       }
+    } else if (res.needsPatchRepairModal && typeof U.openPatchRepairModal === 'function') {
+      U.openPatchRepairModal(source);
+    } else if (res.needsApplicatoreModal && typeof U.openApplicatoreModal === 'function') {
+      U.openApplicatoreModal(source);
     } else if (res.needsTarget) {
       openRepairTargetModal(res);
     } else if (itemId === 'caricatore') {
@@ -830,14 +844,26 @@
       }
       var unitW = S.fromWeightTenths(S.toWeightTenths(def.weight));
       var itemIcon = itemIconHtml(def);
+      var pocketLine = (opts && opts.showPockets && typeof U.renderItemPocketsLineHtml === 'function')
+        ? U.renderItemPocketsLineHtml(id)
+        : '';
       return (
         '<div class="entity-tt-head">' +
           '<strong class="entity-tt-name">' + (itemIcon ? itemIcon + ' ' : '') + escapeHtml(def.name) + '</strong>' +
           '<span class="entity-tt-sep">·</span>' +
           '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(unitW) + ' pt.</span>' +
         '</div>' +
-        '<div class="entity-tt-desc">' + renderRichTextHtml(def.description || '') + '</div>'
+        '<div class="entity-tt-desc">' + renderRichTextHtml(def.description || '') + '</div>' +
+        pocketLine
       );
+    }
+
+    if (kind === 'patch') {
+      return typeof U.renderPatchHoverHtml === 'function' ? U.renderPatchHoverHtml(id) : '';
+    }
+
+    if (kind === 'pocket') {
+      return typeof U.renderPocketHoverHtml === 'function' ? U.renderPocketHoverHtml(id) : '';
     }
 
     if (kind === 'inv_weight') {
@@ -971,13 +997,15 @@
     var turnsAttr = anchorEl.getAttribute('data-hover-turns');
     var slotAttr = anchorEl.getAttribute('data-hover-slot');
     var glossaryAttr = anchorEl.getAttribute('data-hover-glossary');
+    var pocketsAttr = anchorEl.getAttribute('data-hover-pockets');
     var html = renderEntityHoverHtml(kind, id, {
       qty: qtyAttr ? S.toInt(qtyAttr, 0) : 0,
       dd: ddAttr !== null && ddAttr !== '' ? S.toInt(ddAttr, 0) : null,
       cargo: cargoAttr === '1',
       turns: turnsAttr ? S.toInt(turnsAttr, 0) : 0,
       slot: slotAttr ? S.toInt(slotAttr, 0) : 0,
-      glossary: glossaryAttr === '1'
+      glossary: glossaryAttr === '1',
+      showPockets: pocketsAttr === '1'
     });
     if (!html) {
       hideEntityTooltip();
@@ -1057,6 +1085,10 @@
     } else if (S.uiState.activeModalKind === 'mission_recap') {
       if (typeof U.refreshRecapModal === 'function') {
         U.refreshRecapModal();
+      }
+    } else if (S.uiState.activeModalKind === 'pocket_detail') {
+      if (typeof U.refreshPocketModal === 'function') {
+        U.refreshPocketModal();
       }
     }
   }

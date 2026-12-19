@@ -52,6 +52,7 @@
       var prefs = S.state.preferences || {};
       S.uiState.missionShowAmmo = Boolean(prefs.combatDefaultShowAmmo);
       S.uiState.missionShowWeights = Boolean(prefs.combatDefaultShowWeights);
+      S.uiState.missionShowPockets = false;
     }
     S.state.ui.activeTab = 'mission';
     S.notifyUI();
@@ -307,7 +308,10 @@
 
     var baseMissPermille = S.toInt(S.COMBAT_RULES.missChancePermille, 83);
     var bonusMissPermille = S.toInt(S.state.mission.turnMissBonusPermille, 0);
-    var missPermille = Math.min(1000, Math.max(0, baseMissPermille + bonusMissPermille));
+    var globalPatch = typeof S.getGlobalPatchBonuses === 'function'
+      ? S.getGlobalPatchBonuses()
+      : { hitChancePermille: 0 };
+    var missPermille = Math.min(1000, Math.max(0, baseMissPermille + bonusMissPermille - S.toInt(globalPatch.hitChancePermille, 0)));
     var isMiss = S.randomInt(1, 1000) <= missPermille;
 
     if (isMiss) {
@@ -334,6 +338,9 @@
     var expRes = S.addExp(S.COMBAT_RULES.expPerAlien);
     S.state.mission.expGained += expRes.expAdded;
     S.state.mission.levelsGained += expRes.levelsGained;
+    if (typeof S.awardPatchExpFromKill === 'function') {
+      S.awardPatchExpFromKill(S.COMBAT_RULES.expPerAlien);
+    }
 
     S.state.mission.lastShot = {
       turn: S.state.mission.turn,
@@ -469,8 +476,33 @@
     S.state.player.clues = Math.max(0, S.toInt(S.state.player.clues, 0) + cluesEarned);
     S.state.stats.cluesEarned = S.toInt(S.state.stats.cluesEarned, 0) + cluesEarned;
 
+    // Bonus passivi globali Pezze a fine missione (cumulativi, arrotondati per eccesso)
+    var endGlobalPatch = typeof S.getGlobalPatchBonuses === 'function'
+      ? S.getGlobalPatchBonuses()
+      : { missionExpBonusChancePct: 0, missionCreditsBonusChancePct: 0 };
+    var patchBonusExp = 0;
+    var patchBonusCredits = 0;
+    if (endGlobalPatch.missionExpBonusChancePct > 0 && S.state.mission.expGained > 0) {
+      if (S.randomInt(1, 100) <= Math.min(100, endGlobalPatch.missionExpBonusChancePct)) {
+        var extraExpRaw = Math.ceil(S.state.mission.expGained * 0.25);
+        var extraExpRes = S.addExp(extraExpRaw);
+        patchBonusExp = extraExpRes.expAdded;
+        S.state.mission.expGained += extraExpRes.expAdded;
+        S.state.mission.levelsGained += extraExpRes.levelsGained;
+      }
+    }
+    if (endGlobalPatch.missionCreditsBonusChancePct > 0 && creditsEarned > 0) {
+      if (S.randomInt(1, 100) <= Math.min(100, endGlobalPatch.missionCreditsBonusChancePct)) {
+        patchBonusCredits = Math.ceil(creditsEarned * 0.30);
+        S.state.player.credits += patchBonusCredits;
+        S.state.stats.creditsEarned += patchBonusCredits;
+        creditsEarned += patchBonusCredits;
+      }
+    }
+
     // Estrazione drop (prepara bozza interattiva in pendingLoot)
     var rolledItems = [];
+    var rolledPatches = [];
     var rolledEquips = [];
     var rolledBooks = [];
     var table = missionCfg.dropTable || [];
@@ -521,6 +553,23 @@
             qty: 1
           });
         }
+      } else if (entry.kind === 'patch') {
+        var patchState = typeof S.ensurePatchesState === 'function' ? S.ensurePatchesState() : { nextUid: 1 };
+        var pUid = typeof S.formatPatchUid === 'function' ? S.formatPatchUid(patchState.nextUid) : ('PZ-' + patchState.nextUid);
+        patchState.nextUid += 1;
+        rolledPatches.push({
+          kind: 'patch',
+          id: 'pezza',
+          uid: pUid,
+          name: 'Pezza',
+          weight: S.fromWeightTenths(S.toWeightTenths(S.PATCH_WEIGHT || 0.1)),
+          dd: S.PATCH_DEFAULT_DD || 3,
+          maxDd: S.PATCH_DEFAULT_DD || 3,
+          level: 1,
+          exp: 0,
+          buffs: [],
+          qty: 1
+        });
       } else if (entry.kind === 'ammo') {
         rolledItems.push({
           kind: 'ammo',
@@ -579,7 +628,7 @@
       S.state.globalScore.streak = 0;
     }
 
-    var draft = S.createPendingLootDraft(rolledItems, rolledEquips, rolledBooks);
+    var draft = S.createPendingLootDraft(rolledItems, rolledEquips, rolledBooks, rolledPatches);
     S.state.pendingLoot = draft;
 
     var recap = {
@@ -591,9 +640,11 @@
       aliensKilled: S.state.mission.aliensTotal,
       shotsFired: S.state.mission.shotsFired,
       expGained: S.state.mission.expGained,
+      patchBonusExp: patchBonusExp,
       levelsGained: S.state.mission.levelsGained,
       damageTaken: S.state.mission.damageTaken,
       creditsEarned: creditsEarned,
+      patchBonusCredits: patchBonusCredits,
       cluesEarned: cluesEarned,
       interactiveLoot: true,
       drops: S.buildDropsSummaryFromDraft(draft),

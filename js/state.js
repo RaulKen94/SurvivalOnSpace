@@ -204,8 +204,23 @@
         showItemWeights: false,
         combatDefaultShowAmmo: false,
         combatDefaultShowWeights: false,
-        postMissionTab: 'mission'
+        postMissionTab: 'mission',
+        hideEmptyPockets: false
       },
+      pockets: typeof S.createInitialPocketsState === 'function'
+        ? S.createInitialPocketsState()
+        : {
+            nextId: 3,
+            defaultPocketId: 'P-1',
+            items: [
+              { id: 'P-1', letter: 'Z', isDefault: true, shape: 'rect_h', color: '#0891b2', row: 4, col: 1, unlockedPatchSlots: 0, patchSlots: [null, null] },
+              { id: 'P-2', letter: 'A', isDefault: false, shape: 'rect_h', color: '#334155', row: 3, col: 1, unlockedPatchSlots: 0, patchSlots: [null, null] }
+            ],
+            assignments: {}
+          },
+      patches: typeof S.createInitialPatchesState === 'function'
+        ? S.createInitialPatchesState()
+        : { nextUid: 1, items: [] },
       booksUnlocked: [],
       booksOpened: [],
       statuses: createEmptyStatusSlots(),
@@ -229,6 +244,7 @@
         liquidsEarned: 0,
         cluesEarned: 0,
         statusesObtained: 0,
+        patchExpTotal: 0,
         missionsWon: {
           1: 0,
           2: 0,
@@ -407,7 +423,7 @@
     var i, entry;
     for (i = 0; i < mission.dropTable.length; i += 1) {
       entry = mission.dropTable[i];
-      if (entry && entry.kind === 'item' && toInt(entry.clueCost, 0) > 0) {
+      if (entry && (entry.kind === 'item' || entry.kind === 'patch') && toInt(entry.clueCost, 0) > 0) {
         if (!isDropDiscovered(planetId, difficulty, entry)) {
           return false;
         }
@@ -473,7 +489,8 @@
         showItemWeights: false,
         combatDefaultShowAmmo: false,
         combatDefaultShowWeights: false,
-        postMissionTab: 'mission'
+        postMissionTab: 'mission',
+        hideEmptyPockets: false
       };
     }
     return S.state.preferences;
@@ -534,6 +551,13 @@
     return { ok: true, changed: true, postMissionTab: tabId };
   }
 
+  function toggleHideEmptyPockets() {
+    var prefs = ensurePreferences();
+    prefs.hideEmptyPockets = !Boolean(prefs.hideEmptyPockets);
+    notifyUI();
+    return { ok: true, hideEmptyPockets: prefs.hideEmptyPockets };
+  }
+
   function onStateChange(fn) {
     if (typeof fn === 'function') {
       listeners.push(fn);
@@ -581,6 +605,7 @@
   S.toggleCombatDefaultShowAmmo = toggleCombatDefaultShowAmmo;
   S.toggleCombatDefaultShowWeights = toggleCombatDefaultShowWeights;
   S.setPostMissionTabPreference = setPostMissionTabPreference;
+  S.toggleHideEmptyPockets = toggleHideEmptyPockets;
   S.onStateChange = onStateChange;
   S.notifyUI = notifyUI;
 })();

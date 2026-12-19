@@ -25,7 +25,9 @@
   }
 
   function getBackpackItemsWeight() {
-    return getItemsWeight(S.state.backpack.items);
+    var baseTenths = S.toWeightTenths(getItemsWeight(S.state.backpack.items));
+    var patchTenths = typeof S.getPatchesWeightTenths === 'function' ? S.getPatchesWeightTenths('backpack') : 0;
+    return S.fromWeightTenths(baseTenths + patchTenths);
   }
 
   function getBackpackAmmoWeight() {
@@ -46,7 +48,9 @@
   }
 
   function getCargoItemsWeight() {
-    return getItemsWeight(S.state.cargo.items);
+    var baseTenths = S.toWeightTenths(getItemsWeight(S.state.cargo.items));
+    var patchTenths = typeof S.getPatchesWeightTenths === 'function' ? S.getPatchesWeightTenths('cargo') : 0;
+    return S.fromWeightTenths(baseTenths + patchTenths);
   }
 
   function getCargoAmmoWeight() {
@@ -435,6 +439,9 @@
 
     S.removeItemFromMap(srcMap, itemId, actual);
     S.addItemToMap(dstMap, itemId, actual);
+    if (typeof S.syncPocketAssignments === 'function') {
+      S.syncPocketAssignments();
+    }
     if (insertOptions && insertOptions.targetItemId && insertOptions.targetItemId !== itemId) {
       var dstContainer = isToBackpack ? S.state.backpack : S.state.cargo;
       var reordered = rebuildMapWithItemPosition(
@@ -543,7 +550,7 @@
     return indices;
   }
 
-  function useItem(source, itemId, targetEquipUid) {
+  function useItem(source, itemId, targetEquipUid, opts) {
     if (source !== 'backpack' && source !== 'cargo') {
       return { ok: false, message: 'Origine oggetto non valida.' };
     }
@@ -555,8 +562,53 @@
       return { ok: false, message: 'Oggetto non valido.' };
     }
     var srcMap = source === 'backpack' ? S.state.backpack.items : S.state.cargo.items;
-    if (S.toInt(srcMap[itemId], 0) <= 0) {
+    var activePocketId = (source === 'backpack' && opts && opts.pocketId) ? opts.pocketId : null;
+    if (activePocketId && typeof S.getPocketItemsMap === 'function') {
+      var pMap = S.getPocketItemsMap(activePocketId);
+      if (S.toInt(pMap[itemId], 0) <= 0) {
+        return { ok: false, message: 'Non possiedi ' + def.name + ' in questa tasca.' };
+      }
+    } else if (S.toInt(srcMap[itemId], 0) <= 0) {
       return { ok: false, message: 'Non possiedi ' + def.name + ' in questa sezione.' };
+    }
+
+    var pBonus = (activePocketId && typeof S.getPocketPatchBonuses === 'function')
+      ? S.getPocketPatchBonuses(activePocketId)
+      : { healBonusOnHeal: 0, shieldBonusOnShield: 0, ddBonusOnRepair: 0, ammoBonusOnMag: 0, healBonusOnShield: 0, shieldBonusOnHeal: 0 };
+
+    function consumeOneUsed() {
+      if (activePocketId && typeof S.consumeItemFromPocket === 'function') {
+        S.consumeItemFromPocket(itemId, activePocketId, 1);
+      } else {
+        S.removeItemFromMap(srcMap, itemId, 1);
+        if (typeof S.syncPocketAssignments === 'function') {
+          S.syncPocketAssignments();
+        }
+      }
+    }
+
+    function applyCrossShieldBonus(lvRef) {
+      if (pBonus.shieldBonusOnHeal <= 0 || S.state.player.shield >= lvRef.maxShield) {
+        return 0;
+      }
+      var raw = typeof S.computeModifiedShield === 'function'
+        ? S.computeModifiedShield(pBonus.shieldBonusOnHeal)
+        : pBonus.shieldBonusOnHeal;
+      var before = S.state.player.shield;
+      S.state.player.shield = Math.min(lvRef.maxShield, S.state.player.shield + raw);
+      return S.state.player.shield - before;
+    }
+
+    function applyCrossHealBonus(lvRef) {
+      if (pBonus.healBonusOnShield <= 0 || S.state.player.hp >= lvRef.maxHp) {
+        return 0;
+      }
+      var raw = typeof S.computeModifiedHeal === 'function'
+        ? S.computeModifiedHeal(pBonus.healBonusOnShield)
+        : pBonus.healBonusOnShield;
+      var before = S.state.player.hp;
+      S.state.player.hp = Math.min(lvRef.maxHp, S.state.player.hp + raw);
+      return S.state.player.hp - before;
     }
 
     var lv = S.getLevelData(S.state.player.level);
@@ -567,22 +619,31 @@
       return { ok: false, message: 'Non puoi assumere altre sostanze effervescenti finché Effervescenza è attivo.' };
     }
 
+    if (eff.type === 'repair_patch') {
+      return { ok: false, needsPatchRepairModal: true, source: source, itemId: itemId };
+    }
+    if (eff.type === 'applicatore_sorfilatura') {
+      return { ok: false, needsApplicatoreModal: true, source: source, itemId: itemId };
+    }
+
     if (eff.type === 'heal_flat') {
-      if (S.state.player.hp >= lv.maxHp) {
+      if (S.state.player.hp >= lv.maxHp && !(pBonus.shieldBonusOnHeal > 0 && S.state.player.shield < lv.maxShield)) {
         return { ok: false, message: 'La Vita è già al massimo.' };
       }
       var effFlatHeal = typeof S.computeModifiedHeal === 'function'
-        ? S.computeModifiedHeal(S.toInt(eff.value, 0))
-        : S.toInt(eff.value, 0);
+        ? S.computeModifiedHeal(S.toInt(eff.value, 0) + pBonus.healBonusOnHeal)
+        : (S.toInt(eff.value, 0) + pBonus.healBonusOnHeal);
       var prevHp = S.state.player.hp;
       S.state.player.hp = Math.min(lv.maxHp, S.state.player.hp + effFlatHeal);
-      S.removeItemFromMap(srcMap, itemId, 1);
-      msg = def.name + ': +' + (S.state.player.hp - prevHp) + ' Vita.';
+      var crossSh1 = applyCrossShieldBonus(lv);
+      consumeOneUsed();
+      msg = def.name + ': +' + (S.state.player.hp - prevHp) + ' Vita' + (crossSh1 > 0 ? ', +' + crossSh1 + ' Scudo' : '') + '.';
     } else if (eff.type === 'heal_pct') {
       var occForMed = eff.cleanseAllStatuses ? getOccupiedStatusSlotIndices() : [];
       var canHealMed = S.state.player.hp < lv.maxHp;
       var canCleanseMed = Boolean(eff.cleanseAllStatuses && occForMed.length > 0);
-      if (!canHealMed && !canCleanseMed) {
+      var canCrossMed = pBonus.shieldBonusOnHeal > 0 && S.state.player.shield < lv.maxShield;
+      if (!canHealMed && !canCleanseMed && !canCrossMed) {
         return {
           ok: false,
           message: eff.cleanseAllStatuses
@@ -592,33 +653,32 @@
       }
       var medHealed = 0;
       if (canHealMed) {
-        var rawPctHeal = Math.max(1, Math.round((lv.maxHp * S.toInt(eff.value, 0)) / 100));
+        var rawPctHeal = Math.max(1, Math.round((lv.maxHp * S.toInt(eff.value, 0)) / 100)) + pBonus.healBonusOnHeal;
         var pctHeal = typeof S.computeModifiedHeal === 'function' ? S.computeModifiedHeal(rawPctHeal) : rawPctHeal;
         var beforeHp = S.state.player.hp;
         S.state.player.hp = Math.min(lv.maxHp, S.state.player.hp + pctHeal);
         medHealed = S.state.player.hp - beforeHp;
       }
-      S.removeItemFromMap(srcMap, itemId, 1);
+      var crossShMed = applyCrossShieldBonus(lv);
+      consumeOneUsed();
       var medCleansedCount = 0;
       if (canCleanseMed && typeof S.cleanseAllStatuses === 'function') {
         medCleansedCount = occForMed.length;
         S.cleanseAllStatuses({ reason: 'item_cleanse', silent: true });
       }
       var medParts = [];
-      if (medHealed > 0) {
-        medParts.push('+' + medHealed + ' Vita');
-      }
-      if (medCleansedCount > 0) {
-        medParts.push('rimossi ' + medCleansedCount + ' Status');
-      }
+      if (medHealed > 0) { medParts.push('+' + medHealed + ' Vita'); }
+      if (crossShMed > 0) { medParts.push('+' + crossShMed + ' Scudo'); }
+      if (medCleansedCount > 0) { medParts.push('rimossi ' + medCleansedCount + ' Status'); }
       msg = def.name + ': ' + (medParts.length > 0 ? medParts.join(', ') + '.' : 'nessun effetto.');
     } else if (eff.type === 'cleanse_random_and_heal') {
       var occSlots = getOccupiedStatusSlotIndices();
       var canHealBomb = S.state.player.hp < lv.maxHp;
-      if (occSlots.length === 0 && !canHealBomb) {
+      var canCrossBomb = pBonus.shieldBonusOnHeal > 0 && S.state.player.shield < lv.maxShield;
+      if (occSlots.length === 0 && !canHealBomb && !canCrossBomb) {
         return { ok: false, message: 'Nessuno Status attivo da purificare e Vita già al massimo.' };
       }
-      S.removeItemFromMap(srcMap, itemId, 1);
+      consumeOneUsed();
       var cleansedName = '';
       if (occSlots.length > 0 && typeof S.cleanseStatusSlot === 'function') {
         var pickIdx = occSlots[S.randomInt(0, occSlots.length - 1)];
@@ -630,85 +690,86 @@
       }
       var bombHealed = 0;
       if (S.state.player.hp < lv.maxHp) {
-        var rawBombHeal = Math.max(1, S.toInt(eff.value, 1));
+        var rawBombHeal = Math.max(1, S.toInt(eff.value, 1)) + pBonus.healBonusOnHeal;
         var bombHealVal = typeof S.computeModifiedHeal === 'function' ? S.computeModifiedHeal(rawBombHeal) : rawBombHeal;
         var prevBombHp = S.state.player.hp;
         S.state.player.hp = Math.min(lv.maxHp, S.state.player.hp + bombHealVal);
         bombHealed = S.state.player.hp - prevBombHp;
       }
+      var crossShBomb = applyCrossShieldBonus(lv);
       var bombParts = [];
-      if (cleansedName) {
-        bombParts.push('purificato ' + cleansedName);
-      }
-      if (bombHealed > 0) {
-        bombParts.push('+' + bombHealed + ' Vita');
-      }
+      if (cleansedName) { bombParts.push('purificato ' + cleansedName); }
+      if (bombHealed > 0) { bombParts.push('+' + bombHealed + ' Vita'); }
+      if (crossShBomb > 0) { bombParts.push('+' + crossShBomb + ' Scudo'); }
       msg = def.name + ': ' + (bombParts.length > 0 ? bombParts.join(', ') + '.' : 'utilizzata.');
     } else if (eff.type === 'shield_flat') {
-      if (S.state.player.shield >= lv.maxShield) {
+      if (S.state.player.shield >= lv.maxShield && !(pBonus.healBonusOnShield > 0 && S.state.player.hp < lv.maxHp)) {
         return { ok: false, message: 'Lo Scudo è già al massimo.' };
       }
       var effFlatShield = typeof S.computeModifiedShield === 'function'
-        ? S.computeModifiedShield(S.toInt(eff.value, 0))
-        : S.toInt(eff.value, 0);
+        ? S.computeModifiedShield(S.toInt(eff.value, 0) + pBonus.shieldBonusOnShield)
+        : (S.toInt(eff.value, 0) + pBonus.shieldBonusOnShield);
       var beforeShield = S.state.player.shield;
       S.state.player.shield = Math.min(lv.maxShield, S.state.player.shield + effFlatShield);
-      S.removeItemFromMap(srcMap, itemId, 1);
-      msg = def.name + ': +' + (S.state.player.shield - beforeShield) + ' Scudo.';
+      var crossHp1 = applyCrossHealBonus(lv);
+      consumeOneUsed();
+      msg = def.name + ': +' + (S.state.player.shield - beforeShield) + ' Scudo' + (crossHp1 > 0 ? ', +' + crossHp1 + ' Vita' : '') + '.';
     } else if (eff.type === 'heal_range') {
-      if (S.state.player.hp >= lv.maxHp) {
+      if (S.state.player.hp >= lv.maxHp && !(pBonus.shieldBonusOnHeal > 0 && S.state.player.shield < lv.maxShield)) {
         return { ok: false, message: 'La Vita è già al massimo.' };
       }
       var minHeal = Math.max(1, S.toInt(eff.min, 1));
       var maxHeal = Math.max(minHeal, S.toInt(eff.max, minHeal));
-      var rawRollHeal = S.randomInt(minHeal, maxHeal);
+      var rawRollHeal = S.randomInt(minHeal, maxHeal) + pBonus.healBonusOnHeal;
       var rollHeal = typeof S.computeModifiedHeal === 'function' ? S.computeModifiedHeal(rawRollHeal) : rawRollHeal;
       var prevRangeHp = S.state.player.hp;
       S.state.player.hp = Math.min(lv.maxHp, S.state.player.hp + rollHeal);
-      S.removeItemFromMap(srcMap, itemId, 1);
-      msg = def.name + ': +' + (S.state.player.hp - prevRangeHp) + ' Vita.';
+      var crossShR = applyCrossShieldBonus(lv);
+      consumeOneUsed();
+      msg = def.name + ': +' + (S.state.player.hp - prevRangeHp) + ' Vita' + (crossShR > 0 ? ', +' + crossShR + ' Scudo' : '') + '.';
     } else if (eff.type === 'shield_range') {
-      if (S.state.player.shield >= lv.maxShield) {
+      if (S.state.player.shield >= lv.maxShield && !(pBonus.healBonusOnShield > 0 && S.state.player.hp < lv.maxHp)) {
         return { ok: false, message: 'Lo Scudo è già al massimo.' };
       }
       var minShield = Math.max(1, S.toInt(eff.min, 1));
       var maxShield = Math.max(minShield, S.toInt(eff.max, minShield));
-      var rawRollShield = S.randomInt(minShield, maxShield);
+      var rawRollShield = S.randomInt(minShield, maxShield) + pBonus.shieldBonusOnShield;
       var rollShield = typeof S.computeModifiedShield === 'function' ? S.computeModifiedShield(rawRollShield) : rawRollShield;
       var prevRangeShield = S.state.player.shield;
       S.state.player.shield = Math.min(lv.maxShield, S.state.player.shield + rollShield);
-      S.removeItemFromMap(srcMap, itemId, 1);
-      msg = def.name + ': +' + (S.state.player.shield - prevRangeShield) + ' Scudo.';
+      var crossHpR = applyCrossHealBonus(lv);
+      consumeOneUsed();
+      msg = def.name + ': +' + (S.state.player.shield - prevRangeShield) + ' Scudo' + (crossHpR > 0 ? ', +' + crossHpR + ' Vita' : '') + '.';
     } else if (eff.type === 'add_ammo') {
-      var ammoAdd = Math.max(0, S.toInt(eff.value, 0));
+      var ammoAdd = Math.max(0, S.toInt(eff.value, 0)) + pBonus.ammoBonusOnMag;
       if (source === 'backpack') {
         var projectedTenths = S.toWeightTenths(getBackpackTotalWeight()) - S.toWeightTenths(def.weight) + ammoAdd * S.toWeightTenths(S.AMMO_WEIGHT);
         if (projectedTenths > S.toWeightTenths(S.state.backpack.maxWeight)) {
           return { ok: false, message: 'Peso dello Zaino insufficiente per aprire il caricatore.' };
         }
-        S.removeItemFromMap(srcMap, itemId, 1);
+        consumeOneUsed();
         S.state.backpack.ammo += ammoAdd;
         msg = 'Caricato +' + ammoAdd + ' Munizioni nello Zaino.';
       } else {
-        S.removeItemFromMap(srcMap, itemId, 1);
+        consumeOneUsed();
         S.state.cargo.ammo += ammoAdd;
         msg = 'Aggiunte +' + ammoAdd + ' Munizioni nella Stiva.';
       }
     } else if (eff.type === 'add_ammo_range') {
-      var minAmmo = Math.max(0, S.toInt(eff.min, 15));
-      var maxAmmo = Math.max(minAmmo, S.toInt(eff.max, 25));
+      var minAmmo = Math.max(0, S.toInt(eff.min, 15)) + pBonus.ammoBonusOnMag;
+      var maxAmmo = Math.max(minAmmo, S.toInt(eff.max, 25) + pBonus.ammoBonusOnMag);
       if (source === 'backpack') {
         var worstTenths = S.toWeightTenths(getBackpackTotalWeight()) - S.toWeightTenths(def.weight) + maxAmmo * S.toWeightTenths(S.AMMO_WEIGHT);
         if (worstTenths > S.toWeightTenths(S.state.backpack.maxWeight)) {
           return { ok: false, message: 'Peso dello Zaino insufficiente per aprire il caricatore.' };
         }
         var rolledBp = S.randomInt(minAmmo, maxAmmo);
-        S.removeItemFromMap(srcMap, itemId, 1);
+        consumeOneUsed();
         S.state.backpack.ammo += rolledBp;
         msg = 'Caricato +' + rolledBp + ' Munizioni nello Zaino.';
       } else {
         var rolledCargo = S.randomInt(minAmmo, maxAmmo);
-        S.removeItemFromMap(srcMap, itemId, 1);
+        consumeOneUsed();
         S.state.cargo.ammo += rolledCargo;
         msg = 'Aggiunte +' + rolledCargo + ' Munizioni nella Stiva.';
       }
@@ -735,7 +796,7 @@
       if (!stApplyRes.ok) {
         return { ok: false, message: stApplyRes.message || 'Impossibile attivare lo status.' };
       }
-      S.removeItemFromMap(srcMap, itemId, 1);
+      consumeOneUsed();
       var stDef = typeof S.getStatusDef === 'function' ? S.getStatusDef(targetStatusId) : null;
       msg = def.name + ': attivato status ' + (stDef ? stDef.name : targetStatusId) + ' (' + (stDef ? stDef.duration : 0) + ' turni).';
     } else if (eff.type === 'rename_token') {
@@ -776,8 +837,9 @@
       }
       var eqModel = S.EQUIP_MODELS[found.inst.modelId];
       var beforeDd = found.inst.dd;
-      found.inst.dd = Math.min(eqModel.maxDd, found.inst.dd + chosen.repairAmount);
-      S.removeItemFromMap(srcMap, itemId, 1);
+      var repAmount = chosen.repairAmount + (eff.type === 'repair' ? pBonus.ddBonusOnRepair : 0);
+      found.inst.dd = Math.min(eqModel.maxDd, found.inst.dd + repAmount);
+      consumeOneUsed();
       msg = eqModel.name + ' (' + found.inst.uid + '): +' + (found.inst.dd - beforeDd) + ' Dd (' + found.inst.dd + '/' + eqModel.maxDd + ').';
     } else {
       return { ok: false, message: 'Questo oggetto non può essere usato direttamente.' };

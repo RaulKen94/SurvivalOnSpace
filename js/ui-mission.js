@@ -119,7 +119,7 @@
       lineW = S.fromWeightTenths(S.toWeightTenths(def.weight) * qty);
       itemIcon = U.itemIconHtml(def);
       html += (
-        '<div class="inv-item-card inv-item-draggable" data-inv-source="backpack" data-inv-item="' + U.escapeHtml(id) + '" data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '">' +
+        '<div class="inv-item-card inv-item-draggable" data-inv-source="backpack" data-inv-item="' + U.escapeHtml(id) + '" data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '" data-hover-pockets="1">' +
           '<div class="inv-item-row">' +
             '<div class="inv-item-info">' +
               '<span class="inv-item-title-line">' +
@@ -237,13 +237,16 @@
               '<div class="mission-bp-controls">' +
                 '<button type="button" class="inv-icon-toggle inv-ammo-toggle' + (S.uiState && S.uiState.missionShowAmmo ? ' active' : '') + '" data-toggle-mission-ammo="1" aria-pressed="' + (S.uiState && S.uiState.missionShowAmmo ? 'true' : 'false') + '" aria-label="Mostra o nascondi munizioni">' + U.ammoIconHtml() + '</button>' +
                 '<button type="button" class="inv-icon-toggle inv-weight-toggle' + (S.uiState && S.uiState.missionShowWeights ? ' active' : '') + '" data-toggle-mission-weights="1" aria-pressed="' + (S.uiState && S.uiState.missionShowWeights ? 'true' : 'false') + '" aria-label="Mostra o nascondi peso oggetti">' + U.weightIconHtml() + '</button>' +
+                '<button type="button" class="inv-icon-toggle inv-pockets-toggle' + (S.uiState && S.uiState.missionShowPockets ? ' active' : '') + '" data-toggle-mission-pockets="1" aria-pressed="' + (S.uiState && S.uiState.missionShowPockets ? 'true' : 'false') + '" aria-label="Mostra o nascondi tasche Zaino">🗂️</button>' +
                 '<span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(bpUsed) + ' / ' + S.formatWeight(bpMax) + ' pt.</span>' +
               '</div>' +
             '</div>' +
             (S.uiState && S.uiState.missionShowAmmo && typeof U.renderAmmoSubsection === 'function'
               ? U.renderAmmoSubsection('backpack', Boolean(S.uiState.missionShowWeights), false)
               : '') +
-            renderMissionBackpackItems() +
+            (S.uiState && S.uiState.missionShowPockets && typeof U.renderPocketGridPanel === 'function'
+              ? (U.renderPocketGridPanel({ editable: false }) + (typeof U.renderUnattachedPatchesList === 'function' ? U.renderUnattachedPatchesList('backpack', Boolean(S.uiState.missionShowWeights), false) : ''))
+              : (renderMissionBackpackItems() + (typeof U.renderUnattachedPatchesList === 'function' ? U.renderUnattachedPatchesList('backpack', Boolean(S.uiState.missionShowWeights), false) : ''))) +
           '</div>' +
         '</div>' +
         (typeof U.renderStatusBarPanel === 'function' ? U.renderStatusBarPanel() : '') +
@@ -440,6 +443,12 @@
 
     if (e.target.closest('[data-toggle-mission-weights]')) {
       S.uiState.missionShowWeights = !Boolean(S.uiState.missionShowWeights);
+      U.renderActiveTab();
+      return true;
+    }
+
+    if (e.target.closest('[data-toggle-mission-pockets]')) {
+      S.uiState.missionShowPockets = !Boolean(S.uiState.missionShowPockets);
       U.renderActiveTab();
       return true;
     }
