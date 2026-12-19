@@ -36,10 +36,11 @@
     } else if (e.kind === 'ammo') {
       var ammoCargo = (e.list === 4 || (e.list === 2 && e.dest === 'cargo'));
       var ammoWeightDisp = S.formatWeight(totalW) + ' pt.';
-      titleHtml = '<strong>' + U.escapeHtml((U.icon('stats', 'ammo') || labelIcon) + ' Munizioni') + '</strong> <span class="item-qty">×' + S.formatNumber(e.qty) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + ammoWeightDisp + '</span>' + (e.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '');
+      titleHtml = '<strong>' + U.ammoIconHtml() + ' Munizioni</strong> <span class="item-qty">×' + S.formatNumber(e.qty) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + ammoWeightDisp + '</span>' + (e.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '');
       hoverAttrs = ' data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + S.toInt(e.qty, 1) + '"' + (ammoCargo ? ' data-hover-cargo="1"' : '');
     } else {
-      titleHtml = '<strong>' + U.escapeHtml(labelIcon + e.name) + '</strong> <span class="item-qty">×' + S.formatNumber(e.qty) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(totalW) + ' pt.</span>' + (e.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '');
+      var lootItemIcon = U.itemIconHtml(S.ITEMS[e.id] || { icon: e.icon, name: e.name });
+      titleHtml = '<strong>' + (lootItemIcon ? lootItemIcon + ' ' : '') + U.escapeHtml(e.name) + '</strong> <span class="item-qty">×' + S.formatNumber(e.qty) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(totalW) + ' pt.</span>' + (e.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '');
       hoverAttrs = ' data-hover-entity="item" data-hover-id="' + U.escapeHtml(e.id) + '" data-hover-qty="' + S.toInt(e.qty, 1) + '"';
     }
 
@@ -73,7 +74,7 @@
     }
 
     return (
-      '<div class="' + rowClasses + '" draggable="true" data-loot-entry="' + U.escapeHtml(e.entryId) + '"' + hoverAttrs + actionAttrs + '>' +
+      '<div class="' + rowClasses + '" data-loot-entry="' + U.escapeHtml(e.entryId) + '"' + hoverAttrs + actionAttrs + '>' +
         '<div class="loot-item-main">' +
           '<div class="loot-item-title">' + titleHtml + '</div>' +
           (subHtml ? '<div>' + subHtml + '</div>' : '') +
@@ -200,7 +201,7 @@
         dIcon = eqSlot && eqSlot.icon ? eqSlot.icon + ' ' : '';
         dropsHtml += (
           '<div class="drop-row" data-hover-entity="equip" data-hover-id="' + U.escapeHtml(d.id) + '" data-hover-dd="' + S.toInt(d.maxDd, 0) + '">' +
-            '<div class="drop-row-left"><span class="equip-text-' + U.escapeHtml(d.slot) + '"><strong>' + U.escapeHtml(dIcon + d.name) + '</strong></span> <span class="badge badge-step">' + U.escapeHtml(d.uid) + ' · ' + S.formatNumber(d.maxDd) + ' Dd</span></div>' +
+            '<div class="drop-row-left"><span class="equip-text-' + U.escapeHtml(d.slot) + '"><strong>' + U.escapeHtml(dIcon + d.name) + '</strong></span> <span class="badge badge-step">' + U.escapeHtml(d.uid) + ' · ' + U.ddIconHtml() + ' ' + S.formatNumber(d.maxDd) + '</span></div>' +
             '<div class="drop-row-right"><span class="badge badge-step">' + U.escapeHtml(d.destination) + '</span></div>' +
           '</div>'
         );
@@ -216,17 +217,17 @@
         var dropAmmoCargo = d.destination === 'Stiva';
         dropsHtml += (
           '<div class="drop-row" data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + S.toInt(d.qty, 1) + '"' + (dropAmmoCargo ? ' data-hover-cargo="1"' : '') + '>' +
-            '<div class="drop-row-left"><strong>' + U.escapeHtml(U.icon('stats', 'ammo') + ' Munizioni') + ' <span class="item-qty">×' + S.formatNumber(d.qty) + '</span></strong>' + (d.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '') + '</div>' +
+            '<div class="drop-row-left"><strong>' + U.ammoIconHtml() + ' Munizioni <span class="item-qty">×' + S.formatNumber(d.qty) + '</span></strong>' + (d.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '') + '</div>' +
             '<div class="drop-row-right"><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(dropAmmoTotalW) + ' pt.</span><span class="badge badge-cyan">' + U.escapeHtml(d.destination) + '</span></div>' +
           '</div>'
         );
       } else {
         itemDef = S.ITEMS[d.id];
-        dIcon = itemDef && itemDef.icon ? itemDef.icon + ' ' : '';
+        dIcon = U.itemIconHtml(itemDef || { icon: d.icon, name: d.name });
         var dropRowTotalW = S.fromWeightTenths(S.toWeightTenths(d.weight) * S.toInt(d.qty, 1));
         dropsHtml += (
           '<div class="drop-row" data-hover-entity="item" data-hover-id="' + U.escapeHtml(d.id) + '" data-hover-qty="' + S.toInt(d.qty, 1) + '">' +
-            '<div class="drop-row-left"><strong>' + U.escapeHtml(dIcon + d.name) + ' <span class="item-qty">×' + S.formatNumber(d.qty) + '</span></strong>' + (d.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '') + '</div>' +
+            '<div class="drop-row-left"><strong>' + (dIcon ? dIcon + ' ' : '') + U.escapeHtml(d.name) + ' <span class="item-qty">×' + S.formatNumber(d.qty) + '</span></strong>' + (d.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '') + '</div>' +
             '<div class="drop-row-right"><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(dropRowTotalW) + ' pt.</span><span class="badge badge-cyan">' + U.escapeHtml(d.destination) + '</span></div>' +
           '</div>'
         );
@@ -447,9 +448,159 @@
     S.uiState.draggingLootEntryId = null;
   }
 
+  var activeLootPointerDrag = false;
+
+  function handleLootPointerDown(e) {
+    if (e.button !== 0 || e.pointerType === 'touch') {
+      return false;
+    }
+    if (typeof U.isSmartphoneMode === 'function' && U.isSmartphoneMode()) {
+      return false;
+    }
+    if (activeLootPointerDrag || !S.state.pendingLoot) {
+      return false;
+    }
+    var row = e.target.closest('[data-loot-entry]');
+    if (!row) {
+      return false;
+    }
+    if (e.target.closest('button, input, textarea, select, a, label')) {
+      return false;
+    }
+    var entryId = row.getAttribute('data-loot-entry');
+    if (!entryId) {
+      return false;
+    }
+
+    var startX = e.clientX;
+    var startY = e.clientY;
+    var pointerId = e.pointerId;
+    var started = false;
+    var ghost = null;
+    var titleEl = row.querySelector('.loot-item-title');
+    var ghostContent = titleEl ? titleEl.innerHTML : U.escapeHtml(entryId);
+
+    function cleanup() {
+      window.removeEventListener('pointermove', onMove, true);
+      window.removeEventListener('pointerup', onUp, true);
+      window.removeEventListener('pointercancel', onCancel, true);
+      window.removeEventListener('keydown', onKey, true);
+      if (ghost && ghost.parentNode) {
+        ghost.parentNode.removeChild(ghost);
+      }
+      ghost = null;
+      if (started) {
+        document.body.classList.remove('is-pointer-dragging');
+        clearDragHighlights();
+        row.classList.remove('dragging');
+        S.uiState.draggingLootEntryId = null;
+      }
+      activeLootPointerDrag = false;
+    }
+
+    function suppressNextClick(ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
+
+    function onMove(ev) {
+      if (ev.pointerId !== pointerId) {
+        return;
+      }
+      var dx = ev.clientX - startX;
+      var dy = ev.clientY - startY;
+      if (!started) {
+        if (dx * dx + dy * dy < 25) {
+          return;
+        }
+        started = true;
+        if (typeof U.hideEntityTooltip === 'function') {
+          U.hideEntityTooltip();
+        }
+        S.uiState.draggingLootEntryId = entryId;
+        document.body.classList.add('is-pointer-dragging');
+        row.classList.add('dragging');
+        var cols = document.querySelectorAll('#modal-body [data-loot-col]');
+        var i, colNum;
+        for (i = 0; i < cols.length; i += 1) {
+          colNum = S.toInt(cols[i].getAttribute('data-loot-col'), 0);
+          if (S.canMoveLootEntry(entryId, colNum)) {
+            cols[i].classList.add('drop-allowed');
+          }
+        }
+        ghost = document.createElement('div');
+        ghost.className = 'drag-ghost-pill';
+        ghost.innerHTML = ghostContent;
+        document.body.appendChild(ghost);
+      }
+
+      ev.preventDefault();
+      if (ghost) {
+        ghost.style.left = Math.round(ev.clientX + 14) + 'px';
+        ghost.style.top = Math.round(ev.clientY + 12) + 'px';
+      }
+
+      var allCols = document.querySelectorAll('#modal-body [data-loot-col]');
+      var j;
+      for (j = 0; j < allCols.length; j += 1) {
+        allCols[j].classList.remove('drop-over');
+      }
+      var hit = document.elementFromPoint(ev.clientX, ev.clientY);
+      var colEl = hit && hit.closest ? hit.closest('[data-loot-col]') : null;
+      if (colEl) {
+        var targetList = S.toInt(colEl.getAttribute('data-loot-col'), 0);
+        if (S.canMoveLootEntry(entryId, targetList)) {
+          colEl.classList.add('drop-over');
+        }
+      }
+    }
+
+    function onUp(ev) {
+      if (ev.pointerId !== pointerId) {
+        return;
+      }
+      if (!started) {
+        cleanup();
+        return;
+      }
+      var hit = document.elementFromPoint(ev.clientX, ev.clientY);
+      var colEl = hit && hit.closest ? hit.closest('[data-loot-col]') : null;
+      var targetList = colEl ? S.toInt(colEl.getAttribute('data-loot-col'), 0) : 0;
+      cleanup();
+      document.addEventListener('click', suppressNextClick, true);
+      window.setTimeout(function () {
+        document.removeEventListener('click', suppressNextClick, true);
+      }, 0);
+      if (colEl && S.canMoveLootEntry(entryId, targetList)) {
+        var res = S.moveLootEntry(entryId, targetList, 1);
+        if (!res.ok && typeof U.triggerSoftDeny === 'function') {
+          U.triggerSoftDeny(document.querySelector('#modal-body [data-loot-entry="' + entryId + '"]') || colEl);
+        }
+      }
+    }
+
+    function onCancel() {
+      cleanup();
+    }
+
+    function onKey(ev) {
+      if (ev.key === 'Escape') {
+        cleanup();
+      }
+    }
+
+    activeLootPointerDrag = true;
+    window.addEventListener('pointermove', onMove, true);
+    window.addEventListener('pointerup', onUp, true);
+    window.addEventListener('pointercancel', onCancel, true);
+    window.addEventListener('keydown', onKey, true);
+    return true;
+  }
+
   U.openRecapModal = openRecapModal;
   U.refreshRecapModal = refreshRecapModal;
   U.handleLootModalClick = handleLootModalClick;
+  U.handleLootPointerDown = handleLootPointerDown;
   U.handleModalDragStart = handleModalDragStart;
   U.handleModalDragOver = handleModalDragOver;
   U.handleModalDragLeave = handleModalDragLeave;

@@ -222,6 +222,16 @@
       if (typeof data.preferences.showItemWeights === 'boolean') {
         base.preferences.showItemWeights = data.preferences.showItemWeights;
       }
+      if (typeof data.preferences.combatDefaultShowAmmo === 'boolean') {
+        base.preferences.combatDefaultShowAmmo = data.preferences.combatDefaultShowAmmo;
+      }
+      if (typeof data.preferences.combatDefaultShowWeights === 'boolean') {
+        base.preferences.combatDefaultShowWeights = data.preferences.combatDefaultShowWeights;
+      }
+      var validPostTabs = ['map', 'mission', 'ship'];
+      if (validPostTabs.indexOf(data.preferences.postMissionTab) !== -1) {
+        base.preferences.postMissionTab = data.preferences.postMissionTab;
+      }
     }
 
     if (data.backpack && typeof data.backpack === 'object') {

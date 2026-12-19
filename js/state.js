@@ -201,7 +201,10 @@
         backpackDragMode: 'all',
         cargoDragMode: 'slider',
         showAmmoSection: false,
-        showItemWeights: false
+        showItemWeights: false,
+        combatDefaultShowAmmo: false,
+        combatDefaultShowWeights: false,
+        postMissionTab: 'mission'
       },
       booksUnlocked: [],
       booksOpened: [],
@@ -458,6 +461,7 @@
   }
 
   var VALID_DRAG_MODES = ['single', 'all', 'slider'];
+  var VALID_POST_MISSION_TABS = ['map', 'mission', 'ship'];
 
   function ensurePreferences() {
     if (!S.state.preferences || typeof S.state.preferences !== 'object') {
@@ -466,7 +470,10 @@
         backpackDragMode: 'all',
         cargoDragMode: 'slider',
         showAmmoSection: false,
-        showItemWeights: false
+        showItemWeights: false,
+        combatDefaultShowAmmo: false,
+        combatDefaultShowWeights: false,
+        postMissionTab: 'mission'
       };
     }
     return S.state.preferences;
@@ -498,6 +505,33 @@
     prefs.showAmmoSection = !Boolean(prefs.showAmmoSection);
     notifyUI();
     return { ok: true, showAmmoSection: prefs.showAmmoSection };
+  }
+
+  function toggleCombatDefaultShowAmmo() {
+    var prefs = ensurePreferences();
+    prefs.combatDefaultShowAmmo = !Boolean(prefs.combatDefaultShowAmmo);
+    notifyUI();
+    return { ok: true, combatDefaultShowAmmo: prefs.combatDefaultShowAmmo };
+  }
+
+  function toggleCombatDefaultShowWeights() {
+    var prefs = ensurePreferences();
+    prefs.combatDefaultShowWeights = !Boolean(prefs.combatDefaultShowWeights);
+    notifyUI();
+    return { ok: true, combatDefaultShowWeights: prefs.combatDefaultShowWeights };
+  }
+
+  function setPostMissionTabPreference(tabId) {
+    if (VALID_POST_MISSION_TABS.indexOf(tabId) === -1) {
+      return { ok: false };
+    }
+    var prefs = ensurePreferences();
+    if (prefs.postMissionTab === tabId) {
+      return { ok: true, changed: false, postMissionTab: tabId };
+    }
+    prefs.postMissionTab = tabId;
+    notifyUI();
+    return { ok: true, changed: true, postMissionTab: tabId };
   }
 
   function onStateChange(fn) {
@@ -544,6 +578,9 @@
   S.setInventoryDragMode = setInventoryDragMode;
   S.toggleShowItemWeights = toggleShowItemWeights;
   S.toggleShowAmmoSection = toggleShowAmmoSection;
+  S.toggleCombatDefaultShowAmmo = toggleCombatDefaultShowAmmo;
+  S.toggleCombatDefaultShowWeights = toggleCombatDefaultShowWeights;
+  S.setPostMissionTabPreference = setPostMissionTabPreference;
   S.onStateChange = onStateChange;
   S.notifyUI = notifyUI;
 })();

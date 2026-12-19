@@ -145,7 +145,40 @@
             '</div>'
           );
         })() +
-      '</div>'
+      '</div>' +
+      (function () {
+        var prefs = S.state.preferences || {};
+        var defAmmo = Boolean(prefs.combatDefaultShowAmmo);
+        var defWeights = Boolean(prefs.combatDefaultShowWeights);
+        var postTab = prefs.postMissionTab || 'mission';
+        return (
+          '<div class="panel">' +
+            '<div class="panel-title"><span>' + U.icon('equip', 'rifle') + ' Combattimento</span></div>' +
+            '<div class="controls-row">' +
+              '<span class="section-subtitle" style="margin:0;">Mostra Munizioni all\'avvio missione</span>' +
+              '<label class="option-toggle-flag">' +
+                '<input type="checkbox" class="option-toggle-check" data-toggle-combat-default-ammo="1"' + (defAmmo ? ' checked' : '') + '>' +
+                '<span class="option-toggle-text ' + (defAmmo ? 'readonly-flag-on' : 'readonly-flag-off') + '">' + (defAmmo ? 'Attiva' : 'Spenta') + '</span>' +
+              '</label>' +
+            '</div>' +
+            '<div class="controls-row controls-row-sep">' +
+              '<span class="section-subtitle" style="margin:0;">Mostra Pesi all\'avvio missione</span>' +
+              '<label class="option-toggle-flag">' +
+                '<input type="checkbox" class="option-toggle-check" data-toggle-combat-default-weights="1"' + (defWeights ? ' checked' : '') + '>' +
+                '<span class="option-toggle-text ' + (defWeights ? 'readonly-flag-on' : 'readonly-flag-off') + '">' + (defWeights ? 'Attiva' : 'Spenta') + '</span>' +
+              '</label>' +
+            '</div>' +
+            '<div class="controls-row controls-row-sep">' +
+              '<span class="section-subtitle" style="margin:0;">Sezione dopo il completamento missione</span>' +
+              '<div class="btn-row" style="gap:8px;">' +
+                '<button type="button" class="btn btn-sm ' + (postTab === 'map' ? 'btn-primary' : 'btn-ghost') + '" data-set-post-mission-tab="map">' + U.icon('tabs', 'map') + ' Mappa</button>' +
+                '<button type="button" class="btn btn-sm ' + (postTab === 'mission' ? 'btn-primary' : 'btn-ghost') + '" data-set-post-mission-tab="mission">' + U.icon('tabs', 'mission') + ' Missione</button>' +
+                '<button type="button" class="btn btn-sm ' + (postTab === 'ship' ? 'btn-primary' : 'btn-ghost') + '" data-set-post-mission-tab="ship">' + U.icon('tabs', 'ship') + ' Nave Spaziale</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      })()
     );
 
     if (S.uiState && S.uiState.highlightRenamePanel) {
@@ -401,6 +434,29 @@
     if (lootPrefBtn) {
       var colsPref = S.toInt(lootPrefBtn.getAttribute('data-set-loot-cols'), 4);
       S.setLootColumnsPreference(colsPref);
+      return true;
+    }
+
+    if (e.target.closest('[data-toggle-combat-default-ammo]')) {
+      if (typeof S.toggleCombatDefaultShowAmmo === 'function') {
+        S.toggleCombatDefaultShowAmmo();
+      }
+      return true;
+    }
+
+    if (e.target.closest('[data-toggle-combat-default-weights]')) {
+      if (typeof S.toggleCombatDefaultShowWeights === 'function') {
+        S.toggleCombatDefaultShowWeights();
+      }
+      return true;
+    }
+
+    var postTabBtn = e.target.closest('[data-set-post-mission-tab]');
+    if (postTabBtn) {
+      var nextPostTab = postTabBtn.getAttribute('data-set-post-mission-tab');
+      if (typeof S.setPostMissionTabPreference === 'function') {
+        S.setPostMissionTabPreference(nextPostTab);
+      }
       return true;
     }
 

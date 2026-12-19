@@ -49,8 +49,9 @@
       difficulty: diff
     };
     if (S.uiState) {
-      S.uiState.missionShowAmmo = false;
-      S.uiState.missionShowWeights = false;
+      var prefs = S.state.preferences || {};
+      S.uiState.missionShowAmmo = Boolean(prefs.combatDefaultShowAmmo);
+      S.uiState.missionShowWeights = Boolean(prefs.combatDefaultShowWeights);
     }
     S.state.ui.activeTab = 'mission';
     S.notifyUI();
@@ -606,9 +607,13 @@
       }
     };
 
+    var postTab = (S.state.preferences && S.state.preferences.postMissionTab) || 'mission';
+    if (postTab !== 'map' && postTab !== 'mission' && postTab !== 'ship') {
+      postTab = 'mission';
+    }
     S.state.lastMissionRecap = recap;
     S.state.mission = S.createEmptyMissionState();
-    S.state.ui.activeTab = 'mission';
+    S.state.ui.activeTab = postTab;
     S.notifyUI();
     return { ok: true, recap: recap };
   }

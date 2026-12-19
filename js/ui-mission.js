@@ -60,12 +60,12 @@
           '<div>' +
             '<div class="module-card-head">' +
               '<h3 class="module-card-title">' + (loc.icon ? loc.icon + ' ' : '') + U.escapeHtml(loc.name) + '</h3>' +
-              '<span class="badge badge-step">5 Dd</span>' +
+              '<span class="badge badge-step">5 ' + U.ddIconHtml() + '</span>' +
             '</div>' +
             '<p class="module-card-desc" style="margin-top:6px;">' + U.escapeHtml(loc.description) + '</p>' +
           '</div>' +
           '<div class="btn-row">' +
-            '<button type="button" class="btn btn-ghost btn-sm" disabled>' + U.icon('equip', 'boots') + ' Visita (5 Dd)</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" disabled>' + U.icon('equip', 'boots') + ' Visita (5 ' + U.ddIconHtml() + ')</button>' +
           '</div>' +
         '</div>'
       );
@@ -117,14 +117,14 @@
         continue;
       }
       lineW = S.fromWeightTenths(S.toWeightTenths(def.weight) * qty);
-      itemIcon = def.icon ? def.icon + ' ' : '';
+      itemIcon = U.itemIconHtml(def);
       html += (
-        '<div class="inv-item-card inv-item-draggable" draggable="true" data-inv-source="backpack" data-inv-item="' + U.escapeHtml(id) + '" data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '">' +
+        '<div class="inv-item-card inv-item-draggable" data-inv-source="backpack" data-inv-item="' + U.escapeHtml(id) + '" data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '">' +
           '<div class="inv-item-row">' +
             '<div class="inv-item-info">' +
               '<span class="inv-item-title-line">' +
                 '<span class="inv-item-qty-left">×' + S.formatNumber(qty) + '</span>' +
-                '<strong class="inv-item-name">' + U.escapeHtml(itemIcon + def.name) + '</strong>' +
+                '<strong class="inv-item-name">' + (itemIcon ? itemIcon + ' ' : '') + U.escapeHtml(def.name) + '</strong>' +
                 (showWeights
                   ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(lineW) + ' pt.</span>'
                   : '') +
@@ -207,7 +207,7 @@
       } else {
         actionHtml = (
           lastShotHtml +
-          '<p class="section-subtitle notice-danger" style="margin-bottom:10px;"><strong>' + U.icon('stats', 'ammo') + ' Munizioni esaurite!</strong> Usa un Caricatore nello Zaino oppure tenta la fuga d\'emergenza (tiro 1d20, serve almeno 18; in caso di successo perdi il 30% dell\'EXP attuale, altrimenti subisci il contrattacco).</p>' +
+          '<p class="section-subtitle notice-danger" style="margin-bottom:10px;"><strong>' + U.ammoIconHtml() + ' Munizioni esaurite!</strong> Usa un Caricatore nello Zaino oppure tenta la fuga d\'emergenza (tiro 1d20, serve almeno 18; in caso di successo perdi il 30% dell\'EXP attuale, altrimenti subisci il contrattacco).</p>' +
           '<button type="button" class="btn btn-danger btn-combat-big" id="btn-escape-mission">FUGGI (Tira 1d20 — serve ≥ 18)</button>'
         );
       }
@@ -223,7 +223,7 @@
           '<div class="combat-counters">' +
             '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'turns') + ' Turni</span><span class="combat-stat-value">' + S.formatNumber(ms.turn) + '</span></div>' +
             '<div class="combat-stat-box"><span class="combat-stat-label">Alieni Rimanenti</span><span class="combat-stat-value aliens-val">' + S.formatNumber(ms.aliensLeft) + ' / ' + S.formatNumber(ms.aliensTotal) + '</span></div>' +
-            '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'ammo') + ' Munizioni Zaino</span><span class="combat-stat-value">' + S.formatNumber(ammoLeft) + '</span></div>' +
+            '<div class="combat-stat-box"><span class="combat-stat-label">' + U.ammoIconHtml() + ' Munizioni Zaino</span><span class="combat-stat-value">' + S.formatNumber(ammoLeft) + '</span></div>' +
           '</div>' +
         '</div>' +
         '<div class="grid-2">' +
@@ -235,7 +235,7 @@
             '<div class="panel-title">' +
               '<span>' + U.icon('modules', 'backpack') + ' Zaino</span>' +
               '<div class="mission-bp-controls">' +
-                '<button type="button" class="inv-icon-toggle inv-ammo-toggle' + (S.uiState && S.uiState.missionShowAmmo ? ' active' : '') + '" data-toggle-mission-ammo="1" aria-pressed="' + (S.uiState && S.uiState.missionShowAmmo ? 'true' : 'false') + '" aria-label="Mostra o nascondi munizioni">' + U.icon('stats', 'ammo') + '</button>' +
+                '<button type="button" class="inv-icon-toggle inv-ammo-toggle' + (S.uiState && S.uiState.missionShowAmmo ? ' active' : '') + '" data-toggle-mission-ammo="1" aria-pressed="' + (S.uiState && S.uiState.missionShowAmmo ? 'true' : 'false') + '" aria-label="Mostra o nascondi munizioni">' + U.ammoIconHtml() + '</button>' +
                 '<button type="button" class="inv-icon-toggle inv-weight-toggle' + (S.uiState && S.uiState.missionShowWeights ? ' active' : '') + '" data-toggle-mission-weights="1" aria-pressed="' + (S.uiState && S.uiState.missionShowWeights ? 'true' : 'false') + '" aria-label="Mostra o nascondi peso oggetti">' + U.weightIconHtml() + '</button>' +
                 '<span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(bpUsed) + ' / ' + S.formatWeight(bpMax) + ' pt.</span>' +
               '</div>' +
@@ -311,7 +311,7 @@
         '<div class="combat-counters">' +
           '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'turns') + ' Turni</span><span class="combat-stat-value">0</span></div>' +
           '<div class="combat-stat-box"><span class="combat-stat-label">Alieni Rimanenti</span><span class="combat-stat-value aliens-val">' + U.formatAliensRange(m) + '</span></div>' +
-          '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'ammo') + ' Munizioni Zaino</span><span class="combat-stat-value">' + S.formatNumber(S.state.backpack.ammo) + '</span></div>' +
+          '<div class="combat-stat-box"><span class="combat-stat-label">' + U.ammoIconHtml() + ' Munizioni Zaino</span><span class="combat-stat-value">' + S.formatNumber(S.state.backpack.ammo) + '</span></div>' +
         '</div>' +
       '</div>' +
       '<div class="grid-2">' +
@@ -323,7 +323,7 @@
             '<div class="inv-item-row"><span>Danno base nemico</span><strong class="mono">' + S.formatNumber(m.enemyDamage) + ' / turno</strong></div>' +
             '<div class="inv-item-row"><span>' + U.icon('stats', 'credits') + ' Ricompensa base</span><strong class="mono val-credits">' + S.formatNumber(m.creditsReward) + ' Crediti</strong></div>' +
             '<button type="button" class="inv-item-row inv-item-row-clickable" id="btn-open-prep-backpack"><span>' + U.icon('modules', 'backpack') + ' Zaino</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(bpTotal) + ' / ' + S.formatWeight(bpCap) + ' pt.</span></button>' +
-            '<div class="inv-item-row"><span>' + U.icon('stats', 'ammo') + ' Munizioni pronte</span><strong class="mono val-ammo">' + S.formatNumber(S.state.backpack.ammo) + '</strong></div>' +
+            '<div class="inv-item-row"><span>' + U.ammoIconHtml() + ' Munizioni pronte</span><strong class="mono val-ammo">' + S.formatNumber(S.state.backpack.ammo) + '</strong></div>' +
           '</div>' +
           '<div class="briefing-cancel-row">' +
             '<button type="button" class="btn btn-ghost btn-sm" id="btn-cancel-mission-ship">Annulla → ' + U.icon('tabs', 'ship') + ' Nave Spaziale</button>' +

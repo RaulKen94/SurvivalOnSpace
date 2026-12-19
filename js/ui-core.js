@@ -200,6 +200,34 @@
     return '<span class="weight-icon">' + icon('stats', 'weight') + '</span>';
   }
 
+  function ddIconHtml(extraClass) {
+    var src = (S.UI_ICONS && S.UI_ICONS.durability) || 'assets/ui/durability.png';
+    return '<img class="inline-ui-icon inline-dd-icon' + (extraClass ? ' ' + extraClass : '') + '" src="' + escapeHtml(src) + '" alt="Durabilità">';
+  }
+
+  function ammoIconHtml(colorId, extraClass) {
+    var c = (colorId && S.AMMO_TYPES && S.AMMO_TYPES[colorId]) ? colorId : (S.DEFAULT_AMMO_COLOR || 'grey');
+    var src = (S.AMMO_TYPES && S.AMMO_TYPES[c] && S.AMMO_TYPES[c].iconPath) || ((S.UI_ICONS && S.UI_ICONS.ammoDefault) || 'assets/ammo/grey.png');
+    return '<img class="inline-ui-icon inline-ammo-icon' + (extraClass ? ' ' + extraClass : '') + '" src="' + escapeHtml(src) + '" alt="Munizioni">';
+  }
+
+  function itemIconHtml(defOrId, extraClass) {
+    var def = (defOrId && typeof defOrId === 'object') ? defOrId : (S.ITEMS && S.ITEMS[defOrId]);
+    if (!def) {
+      return '';
+    }
+    if (def.iconPath) {
+      return '<img class="inline-ui-icon inline-item-icon' + (extraClass ? ' ' + extraClass : '') + '" src="' + escapeHtml(def.iconPath) + '" alt="' + escapeHtml(def.name || '') + '">';
+    }
+    return def.icon ? escapeHtml(def.icon) : '';
+  }
+
+  function renderRichTextHtml(text) {
+    return escapeHtml(text || '')
+      .replace(/\{\{dd\}\}/g, ddIconHtml())
+      .replace(/\{\{ammo\}\}/g, ammoIconHtml());
+  }
+
   function formatRecapValue(val, prefix) {
     var n = S.toInt(val, 0);
     if (n === 0) {
@@ -266,7 +294,7 @@
             '<span>' + escapeHtml(slotTitle) + '</span>' +
           '</div>' +
           '<div class="equip-model-name">Slot vuoto</div>' +
-          '<div class="equip-stats-row"><span>V: 0</span><span>Dd: 0 / 0</span></div>' +
+          '<div class="equip-stats-row"><span>V: 0</span><span>' + ddIconHtml() + ' 0 / 0</span></div>' +
         '</div>'
       );
     }
@@ -283,7 +311,7 @@
         '<div class="equip-model-name">' + escapeHtml(model ? model.name : inst.modelId) + '</div>' +
         '<div class="equip-stats-row">' +
           '<span>V: ' + (model ? S.formatNumber(model.score) : 0) + ' · ' + escapeHtml(inst.uid) + '</span>' +
-          '<span>Dd: ' + S.formatNumber(inst.dd) + ' / ' + (model ? S.formatNumber(model.maxDd) : 0) + '</span>' +
+          '<span>' + ddIconHtml() + ' ' + S.formatNumber(inst.dd) + ' / ' + (model ? S.formatNumber(model.maxDd) : 0) + '</span>' +
         '</div>' +
         '<div class="progress-track"><div class="progress-fill fill-dd" style="width:' + ddPct + '%"></div></div>' +
         (allowUnequip
@@ -356,15 +384,15 @@
         hoverAttrs = ' data-hover-entity="book" data-hover-id="' + escapeHtml(entry.id) + '"';
       } else if (entry.kind === 'ammo') {
         var ammoTotalW = S.fromWeightTenths(S.toWeightTenths(S.AMMO_WEIGHT) * effQty);
-        metaHtml = '<span><strong>' + escapeHtml(icon('stats', 'ammo') + ' Munizioni') + '</strong>' + (effQty > 1 ? ' <span class="item-qty">×' + S.formatNumber(effQty) + '</span>' : '') + '</span>';
+        metaHtml = '<span><strong>' + ammoIconHtml() + ' Munizioni</strong>' + (effQty > 1 ? ' <span class="item-qty">×' + S.formatNumber(effQty) + '</span>' : '') + '</span>';
         weightHtml = '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(ammoTotalW) + ' pt.</span>';
         hoverAttrs = ' data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + effQty + '"';
       } else {
         var itemDef = S.ITEMS[entry.id];
-        itemIcon = itemDef && itemDef.icon ? itemDef.icon + ' ' : '';
+        itemIcon = itemIconHtml(itemDef);
         name = itemDef ? itemDef.name : entry.id;
         var dropItemW = itemDef ? S.fromWeightTenths(S.toWeightTenths(itemDef.weight) * effQty) : 0;
-        metaHtml = '<span><strong>' + escapeHtml(itemIcon + name) + '</strong>' + (effQty > 1 ? ' <span class="item-qty">×' + S.formatNumber(effQty) + '</span>' : '') + '</span>';
+        metaHtml = '<span><strong>' + (itemIcon ? itemIcon + ' ' : '') + escapeHtml(name) + '</strong>' + (effQty > 1 ? ' <span class="item-qty">×' + S.formatNumber(effQty) + '</span>' : '') + '</span>';
         weightHtml = '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(dropItemW) + ' pt.</span>';
         hoverAttrs = ' data-hover-entity="item" data-hover-id="' + escapeHtml(entry.id) + '"' + (effQty > 1 ? ' data-hover-qty="' + effQty + '"' : '');
       }
@@ -649,7 +677,7 @@
       html += (
         '<button type="button" class="target-pick-btn" data-repair-pick="' + escapeHtml(res.source) + '|' + escapeHtml(res.itemId) + '|' + escapeHtml(t.uid) + '">' +
           '<span><strong class="equip-text-' + escapeHtml(t.slot) + '">' + escapeHtml(t.name) + '</strong> (' + escapeHtml(t.uid) + ' · ' + (t.location === 'equipped' ? 'Indossato' : 'Deposito') + ')</span>' +
-          '<span class="mono">Dd ' + S.formatNumber(t.dd) + ' → ' + S.formatNumber(t.dd + t.repairAmount) + ' / ' + S.formatNumber(t.maxDd) + '</span>' +
+          '<span class="mono">' + ddIconHtml() + ' ' + S.formatNumber(t.dd) + ' → ' + S.formatNumber(t.dd + t.repairAmount) + ' / ' + S.formatNumber(t.maxDd) + '</span>' +
         '</button>'
       );
     }
@@ -676,7 +704,7 @@
       return;
     }
     var html = (
-      '<p class="section-subtitle" style="margin-bottom:12px;">Vuoi vendere definitivamente <strong class="equip-text-' + escapeHtml(model.slot) + '">' + escapeHtml(model.name) + '</strong> (' + escapeHtml(inst.uid) + ', Dd ' + S.formatNumber(inst.dd) + '/' + S.formatNumber(model.maxDd) + ')?</p>' +
+      '<p class="section-subtitle" style="margin-bottom:12px;">Vuoi vendere definitivamente <strong class="equip-text-' + escapeHtml(model.slot) + '">' + escapeHtml(model.name) + '</strong> (' + escapeHtml(inst.uid) + ', ' + ddIconHtml() + ' ' + S.formatNumber(inst.dd) + '/' + S.formatNumber(model.maxDd) + ')?</p>' +
       '<div class="btn-row">' +
         '<button type="button" class="btn btn-warn" data-confirm-sell-uid="' + escapeHtml(inst.uid) + '">Conferma Vendita (+' + S.formatNumber(model.sellPrice) + ' Crediti)</button>' +
       '</div>'
@@ -787,7 +815,7 @@
       var unitAmmoW = S.fromWeightTenths(S.toWeightTenths(S.AMMO_WEIGHT));
       return (
         '<div class="entity-tt-head">' +
-          '<strong class="entity-tt-name">' + escapeHtml(icon('stats', 'ammo') + ' Munizioni') + '</strong>' +
+          '<strong class="entity-tt-name">' + ammoIconHtml() + ' Munizioni</strong>' +
           '<span class="entity-tt-sep">·</span>' +
           '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(unitAmmoW) + ' pt.</span>' +
         '</div>' +
@@ -801,14 +829,14 @@
         return '';
       }
       var unitW = S.fromWeightTenths(S.toWeightTenths(def.weight));
-      var itemIcon = def.icon ? def.icon + ' ' : '';
+      var itemIcon = itemIconHtml(def);
       return (
         '<div class="entity-tt-head">' +
-          '<strong class="entity-tt-name">' + escapeHtml(itemIcon + def.name) + '</strong>' +
+          '<strong class="entity-tt-name">' + (itemIcon ? itemIcon + ' ' : '') + escapeHtml(def.name) + '</strong>' +
           '<span class="entity-tt-sep">·</span>' +
           '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(unitW) + ' pt.</span>' +
         '</div>' +
-        '<div class="entity-tt-desc">' + escapeHtml(def.description || '') + '</div>'
+        '<div class="entity-tt-desc">' + renderRichTextHtml(def.description || '') + '</div>'
       );
     }
 
@@ -830,7 +858,7 @@
           '<span class="weight-text">' + wIc + ' ' + S.formatWeight(totalShownW) + ' / ' + S.formatWeight(maxW) + ' pt.</span>' +
         '</div>' +
         '<div class="entity-tt-desc entity-tt-breakdown">' +
-          '<div class="entity-tt-row"><span>' + escapeHtml(icon('stats', 'ammo') + ' Munizioni:') + '</span><span class="weight-text">' + wIc + ' ' + S.formatWeight(ammoW) + ' pt.</span>' + ammoNote + '</div>' +
+          '<div class="entity-tt-row"><span>' + ammoIconHtml() + ' Munizioni:</span><span class="weight-text">' + wIc + ' ' + S.formatWeight(ammoW) + ' pt.</span>' + ammoNote + '</div>' +
           '<div class="entity-tt-row"><span>' + escapeHtml(icon('modules', 'cargo') + ' Oggetti:') + '</span><span class="weight-text">' + wIc + ' ' + S.formatWeight(itemsW) + ' pt.</span></div>' +
         '</div>'
       );
@@ -853,11 +881,11 @@
           '<span class="entity-tt-sep">·</span>' +
           '<span class="entity-tt-meta">V: ' + S.formatNumber(model.score) + '</span>' +
           '<span class="entity-tt-sep">·</span>' +
-          '<span class="entity-tt-meta">Dd: ' + ddText + '</span>' +
+          '<span class="entity-tt-meta">' + ddIconHtml() + ' ' + ddText + '</span>' +
           '<span class="entity-tt-sep">·</span>' +
           '<span class="entity-tt-credits">' + icon('stats', 'credits') + ' ' + S.formatNumber(model.sellPrice) + '</span>' +
         '</div>' +
-        '<div class="entity-tt-desc">' + escapeHtml(model.description || '') + '</div>'
+        '<div class="entity-tt-desc">' + renderRichTextHtml(model.description || '') + '</div>'
       );
     }
 
@@ -1042,6 +1070,10 @@
   U.closeModal = closeModal;
   U.icon = icon;
   U.weightIconHtml = weightIconHtml;
+  U.ddIconHtml = ddIconHtml;
+  U.ammoIconHtml = ammoIconHtml;
+  U.itemIconHtml = itemIconHtml;
+  U.renderRichTextHtml = renderRichTextHtml;
   U.formatRecapValue = formatRecapValue;
   U.formatGlobalScoreActive = formatGlobalScoreActive;
   U.formatAliensRange = formatAliensRange;

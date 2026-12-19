@@ -27,6 +27,32 @@
   window.Survival.WEIGHT_SCALE = 10;
   window.Survival.AMMO_WEIGHT = 0.2;
 
+  window.Survival.UI_ICONS = {
+    durability: 'assets/ui/durability.png',
+    ammoDefault: 'assets/ammo/grey.png'
+  };
+
+  window.Survival.DEFAULT_AMMO_COLOR = 'grey';
+  window.Survival.AMMO_COLORS = [
+    'white', 'yellow', 'blue', 'green', 'fuchsia', 'orange', 'grey',
+    'black', 'pink', 'teal', 'cyan', 'red', 'purple'
+  ];
+  window.Survival.AMMO_TYPES = {
+    white:   { id: 'white',   name: 'White',   iconPath: 'assets/ammo/white.png' },
+    yellow:  { id: 'yellow',  name: 'Yellow',  iconPath: 'assets/ammo/yellow.png' },
+    blue:    { id: 'blue',    name: 'Blue',    iconPath: 'assets/ammo/blue.png' },
+    green:   { id: 'green',   name: 'Green',   iconPath: 'assets/ammo/green.png' },
+    fuchsia: { id: 'fuchsia', name: 'Fuchsia', iconPath: 'assets/ammo/fuchsia.png' },
+    orange:  { id: 'orange',  name: 'Orange',  iconPath: 'assets/ammo/orange.png' },
+    grey:    { id: 'grey',    name: 'Grey',    iconPath: 'assets/ammo/grey.png' },
+    black:   { id: 'black',   name: 'Black',   iconPath: 'assets/ammo/black.png' },
+    pink:    { id: 'pink',    name: 'Pink',    iconPath: 'assets/ammo/pink.png' },
+    teal:    { id: 'teal',    name: 'Teal',    iconPath: 'assets/ammo/teal.png' },
+    cyan:    { id: 'cyan',    name: 'Cyan',    iconPath: 'assets/ammo/cyan.png' },
+    red:     { id: 'red',     name: 'Red',     iconPath: 'assets/ammo/red.png' },
+    purple:  { id: 'purple',  name: 'Purple',  iconPath: 'assets/ammo/purple.png' }
+  };
+
   window.Survival.CARGO_UPGRADE_COSTS = [200, 400, 800, 1600, 3200, 6400, 12800, 25600, 51200, 102400];
 
   window.Survival.MAX_STATUS_SLOTS = 10;
@@ -266,12 +292,23 @@
   var ITEMS = {
     snack_70g: {
       id: 'snack_70g',
-      icon: '🍪',
+      icon: '',
+      iconPath: 'assets/items/snack_70g.png',
       name: 'Snack 70g',
       category: 'consumable',
       weight: 3,
-      description: 'Ripristina da 4 a 6 punti Vita.',
+      description: 'Ripristina da 4 a 6 punti ❤️.',
       effect: { type: 'heal_range', min: 4, max: 6 }
+    },
+    snack_300g: {
+      id: 'snack_300g',
+      icon: '',
+      iconPath: 'assets/items/snack_300g.png',
+      name: 'Snack 300g',
+      category: 'consumable',
+      weight: 10.8,
+      description: 'Ripristina da 15 a 21 punti ❤️.',
+      effect: { type: 'heal_range', min: 15, max: 21 }
     },
     medikit: {
       id: 'medikit',
@@ -279,17 +316,26 @@
       name: 'Medikit',
       category: 'consumable',
       weight: 20,
-      description: 'Ripristina il 75% della Vita massima.',
-      effect: { type: 'heal_pct', value: 75 }
+      description: 'Ripristina il 75% della ❤️ massima e rimuove tutti gli ⛩️ attuali.',
+      effect: { type: 'heal_pct', value: 75, cleanseAllStatuses: true }
     },
     fluido_energizzante: {
       id: 'fluido_energizzante',
       icon: '⚡',
-      name: 'Fluido Energizzante',
+      name: 'Fluido Energizzante 50ml',
       category: 'consumable',
       weight: 4,
-      description: 'Ripristina da 7 a 12 punti Scudo.',
+      description: 'Ripristina da 7 a 12 punti 🛡️.',
       effect: { type: 'shield_range', min: 7, max: 12 }
+    },
+    bombola_decontaminante: {
+      id: 'bombola_decontaminante',
+      icon: '🧯',
+      name: 'Bombola ad aria decontaminante',
+      category: 'consumable',
+      weight: 1.4,
+      description: 'Purifica uno dei tuoi ⛩️ attuali in maniera casuale. Ripristina 1 punto ❤️.',
+      effect: { type: 'cleanse_random_and_heal', value: 1 }
     },
     caricatore: {
       id: 'caricatore',
@@ -322,11 +368,11 @@
 
   (function registerRepairItems() {
     var repairTargets = [
-      { key: 'helmet', label: 'Casco Spaziale' },
-      { key: 'suit', label: 'Tuta Spaziale' },
-      { key: 'boots', label: 'Stivali Spaziali' },
-      { key: 'rifle', label: 'Fucile Spaziale' },
-      { key: 'any', label: 'Universale' }
+      { key: 'helmet', label: 'Casco', toTarget: 'al Casco' },
+      { key: 'suit', label: 'Tuta', toTarget: 'alla Tuta' },
+      { key: 'boots', label: 'Stivali', toTarget: 'agli Stivali' },
+      { key: 'rifle', label: 'Fucile', toTarget: 'al Fucile' },
+      { key: 'any', label: 'Universale', toTarget: 'su qualsiasi equipaggiamento' }
     ];
 
     var repairClasses = [
@@ -345,14 +391,14 @@
 
         if (cls.full) {
           desc = target.key === 'any'
-            ? 'Ripristina al 100% la Dd di qualsiasi equipaggiamento.'
-            : 'Ripristina al 100% la Dd (' + target.label + ').';
+            ? 'Ripristina al 100% la {{dd}} di qualsiasi equipaggiamento.'
+            : 'Ripristina al 100% la {{dd}} ' + target.toTarget + '.';
         } else if (target.key === 'boots') {
-          desc = 'Ripristina +' + cls.bootsValue + ' Dd sugli Stivali Spaziali.';
+          desc = 'Ripristina +' + cls.bootsValue + ' {{dd}} agli Stivali.';
         } else if (target.key === 'any') {
-          desc = 'Ripristina +' + cls.value + ' Dd (+' + cls.bootsValue + ' sugli Stivali) su qualsiasi equipaggiamento.';
+          desc = 'Ripristina +' + cls.value + ' {{dd}} (+' + cls.bootsValue + ' agli Stivali) su qualsiasi equipaggiamento.';
         } else {
-          desc = 'Ripristina +' + cls.value + ' Dd (' + target.label + ').';
+          desc = 'Ripristina +' + cls.value + ' {{dd}} ' + target.toTarget + '.';
         }
 
         ITEMS[itemId] = {
@@ -441,7 +487,9 @@
           features: ['weather'],
           dropTable: [
             { kind: 'item', id: 'caricatore', chance: 40, qty: 1 },
-            { kind: 'item', id: 'pallone_sonda_aerostatico', chance: 20, qty: 1 }
+            { kind: 'item', id: 'pallone_sonda_aerostatico', chance: 20, qty: 1 },
+            { kind: 'item', id: 'snack_300g', chance: 40, qty: 1, clueCost: 30 },
+            { kind: 'item', id: 'bombola_decontaminante', chance: 50, qty: 1, clueCost: 30 }
           ]
         },
         3: {
@@ -457,7 +505,9 @@
           cluesMax: 50,
           globalScoreReward: { liquids: 4, credits: 600 },
           features: ['weather', 'mutants'],
-          dropTable: []
+          dropTable: [
+            { kind: 'item', id: 'snack_300g', chance: 50, qty: 1, clueCost: 30 }
+          ]
         },
         4: {
           difficulty: 4,

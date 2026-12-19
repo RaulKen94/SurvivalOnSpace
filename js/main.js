@@ -114,6 +114,15 @@
     }
   }
 
+  function handleModalPointerDownRouter(e) {
+    if (typeof U.handleInventoryPointerDown === 'function' && U.handleInventoryPointerDown(e)) {
+      return;
+    }
+    if (typeof U.handleLootPointerDown === 'function') {
+      U.handleLootPointerDown(e);
+    }
+  }
+
   function handleModalDragStartRouter(e) {
     if (typeof U.handleInventoryDragStart === 'function' && U.handleInventoryDragStart(e)) {
       return;
@@ -165,19 +174,11 @@
     }
     if (content) {
       content.addEventListener('click', handleContentClick);
-      content.addEventListener('dragstart', U.handleInventoryDragStart);
-      content.addEventListener('dragover', U.handleInventoryDragOver);
-      content.addEventListener('dragleave', U.handleInventoryDragLeave);
-      content.addEventListener('drop', U.handleInventoryDrop);
-      content.addEventListener('dragend', U.handleInventoryDragEnd);
+      content.addEventListener('pointerdown', U.handleInventoryPointerDown);
     }
     if (modalBody) {
       modalBody.addEventListener('click', handleModalBodyClick);
-      modalBody.addEventListener('dragstart', handleModalDragStartRouter);
-      modalBody.addEventListener('dragover', handleModalDragOverRouter);
-      modalBody.addEventListener('dragleave', handleModalDragLeaveRouter);
-      modalBody.addEventListener('drop', handleModalDropRouter);
-      modalBody.addEventListener('dragend', handleModalDragEndRouter);
+      modalBody.addEventListener('pointerdown', handleModalPointerDownRouter);
     }
     if (modalCloseBtn) {
       modalCloseBtn.addEventListener('click', U.closeModal);

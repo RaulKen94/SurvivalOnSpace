@@ -528,6 +528,21 @@
     return null;
   }
 
+  function getOccupiedStatusSlotIndices() {
+    var indices = [];
+    if (typeof S.getStatusSlots !== 'function') {
+      return indices;
+    }
+    var slots = S.getStatusSlots();
+    var i;
+    for (i = 0; i < slots.length; i += 1) {
+      if (slots[i]) {
+        indices.push(i);
+      }
+    }
+    return indices;
+  }
+
   function useItem(source, itemId, targetEquipUid) {
     if (source !== 'backpack' && source !== 'cargo') {
       return { ok: false, message: 'Origine oggetto non valida.' };
@@ -564,15 +579,71 @@
       S.removeItemFromMap(srcMap, itemId, 1);
       msg = def.name + ': +' + (S.state.player.hp - prevHp) + ' Vita.';
     } else if (eff.type === 'heal_pct') {
-      if (S.state.player.hp >= lv.maxHp) {
-        return { ok: false, message: 'La Vita è già al massimo.' };
+      var occForMed = eff.cleanseAllStatuses ? getOccupiedStatusSlotIndices() : [];
+      var canHealMed = S.state.player.hp < lv.maxHp;
+      var canCleanseMed = Boolean(eff.cleanseAllStatuses && occForMed.length > 0);
+      if (!canHealMed && !canCleanseMed) {
+        return {
+          ok: false,
+          message: eff.cleanseAllStatuses
+            ? 'La Vita è già al massimo e non hai Status attivi.'
+            : 'La Vita è già al massimo.'
+        };
       }
-      var rawPctHeal = Math.max(1, Math.round((lv.maxHp * S.toInt(eff.value, 0)) / 100));
-      var pctHeal = typeof S.computeModifiedHeal === 'function' ? S.computeModifiedHeal(rawPctHeal) : rawPctHeal;
-      var beforeHp = S.state.player.hp;
-      S.state.player.hp = Math.min(lv.maxHp, S.state.player.hp + pctHeal);
+      var medHealed = 0;
+      if (canHealMed) {
+        var rawPctHeal = Math.max(1, Math.round((lv.maxHp * S.toInt(eff.value, 0)) / 100));
+        var pctHeal = typeof S.computeModifiedHeal === 'function' ? S.computeModifiedHeal(rawPctHeal) : rawPctHeal;
+        var beforeHp = S.state.player.hp;
+        S.state.player.hp = Math.min(lv.maxHp, S.state.player.hp + pctHeal);
+        medHealed = S.state.player.hp - beforeHp;
+      }
       S.removeItemFromMap(srcMap, itemId, 1);
-      msg = def.name + ': +' + (S.state.player.hp - beforeHp) + ' Vita.';
+      var medCleansedCount = 0;
+      if (canCleanseMed && typeof S.cleanseAllStatuses === 'function') {
+        medCleansedCount = occForMed.length;
+        S.cleanseAllStatuses({ reason: 'item_cleanse', silent: true });
+      }
+      var medParts = [];
+      if (medHealed > 0) {
+        medParts.push('+' + medHealed + ' Vita');
+      }
+      if (medCleansedCount > 0) {
+        medParts.push('rimossi ' + medCleansedCount + ' Status');
+      }
+      msg = def.name + ': ' + (medParts.length > 0 ? medParts.join(', ') + '.' : 'nessun effetto.');
+    } else if (eff.type === 'cleanse_random_and_heal') {
+      var occSlots = getOccupiedStatusSlotIndices();
+      var canHealBomb = S.state.player.hp < lv.maxHp;
+      if (occSlots.length === 0 && !canHealBomb) {
+        return { ok: false, message: 'Nessuno Status attivo da purificare e Vita già al massimo.' };
+      }
+      S.removeItemFromMap(srcMap, itemId, 1);
+      var cleansedName = '';
+      if (occSlots.length > 0 && typeof S.cleanseStatusSlot === 'function') {
+        var pickIdx = occSlots[S.randomInt(0, occSlots.length - 1)];
+        var allSlots = S.getStatusSlots();
+        var pickedEntry = allSlots[pickIdx];
+        var pickedDef = (pickedEntry && typeof S.getStatusDef === 'function') ? S.getStatusDef(pickedEntry.id) : null;
+        cleansedName = pickedDef ? pickedDef.name : (pickedEntry ? pickedEntry.id : 'Status');
+        S.cleanseStatusSlot(pickIdx, { reason: 'item_cleanse', silent: true });
+      }
+      var bombHealed = 0;
+      if (S.state.player.hp < lv.maxHp) {
+        var rawBombHeal = Math.max(1, S.toInt(eff.value, 1));
+        var bombHealVal = typeof S.computeModifiedHeal === 'function' ? S.computeModifiedHeal(rawBombHeal) : rawBombHeal;
+        var prevBombHp = S.state.player.hp;
+        S.state.player.hp = Math.min(lv.maxHp, S.state.player.hp + bombHealVal);
+        bombHealed = S.state.player.hp - prevBombHp;
+      }
+      var bombParts = [];
+      if (cleansedName) {
+        bombParts.push('purificato ' + cleansedName);
+      }
+      if (bombHealed > 0) {
+        bombParts.push('+' + bombHealed + ' Vita');
+      }
+      msg = def.name + ': ' + (bombParts.length > 0 ? bombParts.join(', ') + '.' : 'utilizzata.');
     } else if (eff.type === 'shield_flat') {
       if (S.state.player.shield >= lv.maxShield) {
         return { ok: false, message: 'Lo Scudo è già al massimo.' };
