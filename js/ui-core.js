@@ -222,7 +222,12 @@
     if (def.iconPath) {
       return '<img class="inline-ui-icon inline-item-icon' + (extraClass ? ' ' + extraClass : '') + '" src="' + escapeHtml(def.iconPath) + '" alt="' + escapeHtml(def.name || '') + '">';
     }
-    return def.icon ? escapeHtml(def.icon) : '';
+    if (!def.icon) {
+      return '';
+    }
+    return extraClass
+      ? '<span class="inline-ui-emoji ' + escapeHtml(extraClass) + '">' + escapeHtml(def.icon) + '</span>'
+      : escapeHtml(def.icon);
   }
 
   function renderRichTextHtml(text) {
@@ -373,7 +378,7 @@
       var hoverAttrs = '';
       if (entry.kind === 'patch') {
         var pzDef = S.ITEMS.pezza;
-        var pzIcon = itemIconHtml(pzDef);
+        var pzIcon = itemIconHtml(pzDef, 'row-item-icon');
         var pzW = S.fromWeightTenths(S.toWeightTenths(S.PATCH_WEIGHT || 0.1) * effQty);
         metaHtml = '<span><strong>' + (pzIcon ? pzIcon + ' ' : '') + 'Pezza</strong>' + (effQty > 1 ? ' <span class="item-qty">×' + S.formatNumber(effQty) + '</span>' : '') + '</span>';
         weightHtml = '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(pzW) + ' pt.</span>';
@@ -394,12 +399,12 @@
         hoverAttrs = ' data-hover-entity="book" data-hover-id="' + escapeHtml(entry.id) + '"';
       } else if (entry.kind === 'ammo') {
         var ammoTotalW = S.fromWeightTenths(S.toWeightTenths(S.AMMO_WEIGHT) * effQty);
-        metaHtml = '<span><strong>' + ammoIconHtml() + ' Munizioni</strong>' + (effQty > 1 ? ' <span class="item-qty">×' + S.formatNumber(effQty) + '</span>' : '') + '</span>';
+        metaHtml = '<span><strong>' + ammoIconHtml(null, 'row-item-icon') + ' Munizioni</strong>' + (effQty > 1 ? ' <span class="item-qty">×' + S.formatNumber(effQty) + '</span>' : '') + '</span>';
         weightHtml = '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(ammoTotalW) + ' pt.</span>';
         hoverAttrs = ' data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + effQty + '"';
       } else {
         var itemDef = S.ITEMS[entry.id];
-        itemIcon = itemIconHtml(itemDef);
+        itemIcon = itemIconHtml(itemDef, 'row-item-icon');
         name = itemDef ? itemDef.name : entry.id;
         var dropItemW = itemDef ? S.fromWeightTenths(S.toWeightTenths(itemDef.weight) * effQty) : 0;
         metaHtml = '<span><strong>' + (itemIcon ? itemIcon + ' ' : '') + escapeHtml(name) + '</strong>' + (effQty > 1 ? ' <span class="item-qty">×' + S.formatNumber(effQty) + '</span>' : '') + '</span>';

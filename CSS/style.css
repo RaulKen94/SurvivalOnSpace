@@ -1080,7 +1080,7 @@ body {
 .inv-item-title-line {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 4px 6px;
 }
 
@@ -1160,16 +1160,34 @@ body {
 
 .inline-ui-icon {
   display: inline-block;
-  width: 1.2em;
-  height: 1.2em;
-  object-fit: cover;
-  vertical-align: -0.24em;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  vertical-align: -4px;
   border-radius: 3px;
   flex-shrink: 0;
 }
 
 .inline-dd-icon {
   border-radius: 2px;
+}
+
+.inline-ui-icon.row-item-icon {
+  width: 22px;
+  height: 22px;
+  vertical-align: middle;
+}
+
+.inline-ui-emoji.row-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-size: 17px;
+  line-height: 1;
+  vertical-align: middle;
+  flex-shrink: 0;
 }
 
 .inv-item-card.inv-item-draggable {

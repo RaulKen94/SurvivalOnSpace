@@ -117,7 +117,7 @@
         continue;
       }
       lineW = S.fromWeightTenths(S.toWeightTenths(def.weight) * qty);
-      itemIcon = U.itemIconHtml(def);
+      itemIcon = U.itemIconHtml(def, 'row-item-icon');
       html += (
         '<div class="inv-item-card inv-item-draggable" data-inv-source="backpack" data-inv-item="' + U.escapeHtml(id) + '" data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '" data-hover-pockets="1">' +
           '<div class="inv-item-row">' +

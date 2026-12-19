@@ -54,7 +54,7 @@
     if (!patches || patches.length === 0) {
       return '';
     }
-    var pzIcon = U.itemIconHtml(S.ITEMS.pezza || { iconPath: 'assets/items/pezza.png', name: 'Pezza' });
+    var pzIcon = U.itemIconHtml(S.ITEMS.pezza || { iconPath: 'assets/items/pezza.png', name: 'Pezza' }, 'row-item-icon');
     var pzW = S.fromWeightTenths(S.toWeightTenths(S.PATCH_WEIGHT || 0.1));
     var html = '<div class="inv-item-list inv-patches-list">';
     var i, p, canUp;
@@ -105,7 +105,7 @@
         continue;
       }
       lineWeight = S.fromWeightTenths(S.toWeightTenths(def.weight) * qty);
-      itemIcon = U.itemIconHtml(def);
+      itemIcon = U.itemIconHtml(def, 'row-item-icon');
       useBtnHtml = '<button type="button" class="btn btn-sm" data-use-item="' + sourceKey + '|' + U.escapeHtml(id) + '">Usa</button>';
 
       html += (
@@ -153,7 +153,7 @@
             '<div class="inv-item-info">' +
               '<span class="inv-item-title-line">' +
                 '<span class="inv-item-qty-left">×' + S.formatNumber(qty) + '</span>' +
-                '<strong class="inv-item-name">' + U.ammoIconHtml() + ' Munizioni</strong>' +
+                '<strong class="inv-item-name">' + U.ammoIconHtml(null, 'row-item-icon') + ' Munizioni</strong>' +
                 (showWeights
                   ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(ammoW) + ' pt.</span>'
                   : '') +

@@ -371,7 +371,7 @@
         var id = inKeys[i];
         var qty = inMap[id];
         var def = S.ITEMS[id];
-        var iIcon = U.itemIconHtml(def);
+        var iIcon = U.itemIconHtml(def, 'row-item-icon');
         leftHtml += (
           '<div class="inv-item-card" data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '">' +
             '<div class="inv-item-row">' +
@@ -408,7 +408,7 @@
           continue;
         }
         var oDef = S.ITEMS[bItemId];
-        var oIcon = U.itemIconHtml(oDef);
+        var oIcon = U.itemIconHtml(oDef, 'row-item-icon');
         rightRows += (
           '<div class="inv-item-card" data-hover-entity="item" data-hover-id="' + U.escapeHtml(bItemId) + '" data-hover-qty="' + bd.qty + '">' +
             '<div class="inv-item-row">' +

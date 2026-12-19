@@ -28,7 +28,7 @@
     var titleHtml = '';
     var hoverAttrs = '';
     if (e.kind === 'patch') {
-      var pzIcon = U.itemIconHtml(S.ITEMS.pezza || { iconPath: 'assets/items/pezza.png', name: 'Pezza' });
+      var pzIcon = U.itemIconHtml(S.ITEMS.pezza || { iconPath: 'assets/items/pezza.png', name: 'Pezza' }, 'row-item-icon');
       titleHtml = '<strong>' + (pzIcon ? pzIcon + ' ' : '') + 'Pezza ' + U.escapeHtml(e.uid || '') + ' · Liv. ' + S.toInt(e.level, 1) + '</strong> <span class="badge badge-step">' + U.ddIconHtml() + ' ' + S.toInt(e.dd, 3) + '/' + S.toInt(e.maxDd, 3) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(totalW) + ' pt.</span>';
       hoverAttrs = e.origin === 'drop'
         ? ' data-hover-entity="item" data-hover-id="pezza" data-hover-qty="1"'
@@ -42,10 +42,10 @@
     } else if (e.kind === 'ammo') {
       var ammoCargo = (e.list === 4 || (e.list === 2 && e.dest === 'cargo'));
       var ammoWeightDisp = S.formatWeight(totalW) + ' pt.';
-      titleHtml = '<strong>' + U.ammoIconHtml() + ' Munizioni</strong> <span class="item-qty">×' + S.formatNumber(e.qty) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + ammoWeightDisp + '</span>' + (e.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '');
+      titleHtml = '<strong>' + U.ammoIconHtml(null, 'row-item-icon') + ' Munizioni</strong> <span class="item-qty">×' + S.formatNumber(e.qty) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + ammoWeightDisp + '</span>' + (e.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '');
       hoverAttrs = ' data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + S.toInt(e.qty, 1) + '"' + (ammoCargo ? ' data-hover-cargo="1"' : '');
     } else {
-      var lootItemIcon = U.itemIconHtml(S.ITEMS[e.id] || { icon: e.icon, name: e.name });
+      var lootItemIcon = U.itemIconHtml(S.ITEMS[e.id] || { icon: e.icon, name: e.name }, 'row-item-icon');
       titleHtml = '<strong>' + (lootItemIcon ? lootItemIcon + ' ' : '') + U.escapeHtml(e.name) + '</strong> <span class="item-qty">×' + S.formatNumber(e.qty) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(totalW) + ' pt.</span>' + (e.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '');
       hoverAttrs = ' data-hover-entity="item" data-hover-id="' + U.escapeHtml(e.id) + '" data-hover-qty="' + S.toInt(e.qty, 1) + '"';
     }
@@ -56,7 +56,7 @@
 
     if (e.list === 2) {
       if (e.kind === 'patch') {
-      var pzIcon = U.itemIconHtml(S.ITEMS.pezza || { iconPath: 'assets/items/pezza.png', name: 'Pezza' });
+      var pzIcon = U.itemIconHtml(S.ITEMS.pezza || { iconPath: 'assets/items/pezza.png', name: 'Pezza' }, 'row-item-icon');
       titleHtml = '<strong>' + (pzIcon ? pzIcon + ' ' : '') + 'Pezza ' + U.escapeHtml(e.uid || '') + ' · Liv. ' + S.toInt(e.level, 1) + '</strong> <span class="badge badge-step">' + U.ddIconHtml() + ' ' + S.toInt(e.dd, 3) + '/' + S.toInt(e.maxDd, 3) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(totalW) + ' pt.</span>';
       hoverAttrs = e.origin === 'drop'
         ? ' data-hover-entity="item" data-hover-id="pezza" data-hover-qty="1"'
@@ -210,7 +210,7 @@
       d = recap.drops[i];
       if (d.kind === 'patch') {
         var pzDefRo = S.ITEMS.pezza || { iconPath: 'assets/items/pezza.png', name: 'Pezza' };
-        var pzIconRo = U.itemIconHtml(pzDefRo);
+        var pzIconRo = U.itemIconHtml(pzDefRo, 'row-item-icon');
         dropsHtml += (
           '<div class="drop-row" data-hover-entity="item" data-hover-id="pezza" data-hover-qty="1">' +
             '<div class="drop-row-left"><strong>' + (pzIconRo ? pzIconRo + ' ' : '') + 'Pezza ' + U.escapeHtml(d.uid || '') + ' · Liv. ' + S.toInt(d.level, 1) + '</strong></div>' +
@@ -238,13 +238,13 @@
         var dropAmmoCargo = d.destination === 'Stiva';
         dropsHtml += (
           '<div class="drop-row" data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + S.toInt(d.qty, 1) + '"' + (dropAmmoCargo ? ' data-hover-cargo="1"' : '') + '>' +
-            '<div class="drop-row-left"><strong>' + U.ammoIconHtml() + ' Munizioni <span class="item-qty">×' + S.formatNumber(d.qty) + '</span></strong>' + (d.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '') + '</div>' +
+            '<div class="drop-row-left"><strong>' + U.ammoIconHtml(null, 'row-item-icon') + ' Munizioni <span class="item-qty">×' + S.formatNumber(d.qty) + '</span></strong>' + (d.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '') + '</div>' +
             '<div class="drop-row-right"><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(dropAmmoTotalW) + ' pt.</span><span class="badge badge-cyan">' + U.escapeHtml(d.destination) + '</span></div>' +
           '</div>'
         );
       } else {
         itemDef = S.ITEMS[d.id];
-        dIcon = U.itemIconHtml(itemDef || { icon: d.icon, name: d.name });
+        dIcon = U.itemIconHtml(itemDef || { icon: d.icon, name: d.name }, 'row-item-icon');
         var dropRowTotalW = S.fromWeightTenths(S.toWeightTenths(d.weight) * S.toInt(d.qty, 1));
         dropsHtml += (
           '<div class="drop-row" data-hover-entity="item" data-hover-id="' + U.escapeHtml(d.id) + '" data-hover-qty="' + S.toInt(d.qty, 1) + '">' +
