@@ -209,7 +209,7 @@
                   ? ('Tasche al massimo (' + maxP + '/' + maxP + ')')
                   : ('+ Sblocca Tasca (' + pockets.length + '/' + maxP + ') · ' + S.formatNumber(cost.liquids) + ' ' + U.icon('stats', 'liquids') + ' · ' + S.formatNumber(cost.clues) + ' ' + U.icon('stats', 'clues'))) +
               '</button>'
-            : '<span class="section-subtitle" style="margin:0;font-size:0.76rem;">Sola lettura in missione</span>') +
+            : '<span class="section-subtitle" style="margin:0;font-size:0.76rem;">Non modificabile in missione</span>') +
         '</div>' +
         '<div class="pocket-ghost-grid" data-pocket-grid="1" style="grid-template-rows:repeat(' + rows + ', 52px); grid-template-columns:repeat(' + cols + ', minmax(0, 1fr));">' +
           cellsHtml +

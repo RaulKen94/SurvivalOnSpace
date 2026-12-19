@@ -13,7 +13,6 @@
 
   --cream: #faf3e0;
   --cream-hover: #fffaf0;
-  --cream-alt: #f1e6cc;
   --cream-border: #d4c4a1;
 
   --text-light: #ffffff;
@@ -682,16 +681,14 @@ body {
 
 /* Ghost buttons inside cream lists */
 .inv-item-row .btn-ghost,
-.module-card .btn-ghost,
-.ammo-transfer-bar .btn-ghost {
-  background: var(--cream-alt);
+.module-card .btn-ghost {
+  background: var(--cream);
   border-color: #bfa97e;
   color: var(--text-dark);
 }
 
 .inv-item-row .btn-ghost:hover:not(:disabled),
-.module-card .btn-ghost:hover:not(:disabled),
-.ammo-transfer-bar .btn-ghost:hover:not(:disabled) {
+.module-card .btn-ghost:hover:not(:disabled) {
   background: #e8d9b5;
   border-color: var(--bg-hud);
   color: var(--bg-hud-deep);
@@ -2020,7 +2017,7 @@ body.is-pointer-dragging * {
   min-width: 30px;
   min-height: 28px;
   padding: 2px 7px;
-  background: var(--cream-alt);
+  background: var(--cream);
   border-color: #c2410c;
   color: #9a3412;
 }
