@@ -1252,13 +1252,9 @@ body.is-pointer-dragging * {
   cursor: pointer;
 }
 
-.inv-ammo-toggle.active {
-  background: rgba(180, 83, 9, 0.35);
-  border-color: #fde047;
-  box-shadow: 0 0 0 1px rgba(253, 224, 71, 0.4);
-}
-
-.inv-weight-toggle.active {
+.inv-ammo-toggle.active,
+.inv-weight-toggle.active,
+.inv-pockets-toggle.active {
   background: var(--weight-bg);
   border-color: var(--weight-green);
   box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35);
