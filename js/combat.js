@@ -194,7 +194,7 @@
     }
   }
 
-  // Fase 1: Risoluzione Status (slot 1..10 da sinistra a destra: Passivi, Trigger e decremento verso Cleanse/Scadenza)
+  // Fase 1: Risoluzione Status (slot 1..10 da sinistra a destra: Passivi e Trigger; il decremento durata avviene in Fase 4)
   function resolveStatusPhase(planet, missionCfg) {
     S.state.mission.turnMissBonusPermille = 0;
     if (typeof S.getStatusSlots !== 'function') {
@@ -254,11 +254,6 @@
           }
         }
       }
-
-      slotEntry.remainingTurns = S.toInt(slotEntry.remainingTurns, 1) - 1;
-      if (slotEntry.remainingTurns <= 0 && typeof S.cleanseStatusSlot === 'function') {
-        S.cleanseStatusSlot(i, { reason: 'expired', silent: true });
-      }
     }
     return { applied: applied };
   }
@@ -295,9 +290,24 @@
     };
   }
 
-  // Fase 4: Risoluzione di incremento del turno
+  // Fase 4: Incremento del turno + decremento di 1 durata residua degli Status (Cleanse/Scadenza se <= 0)
   function resolveTurnIncrementPhase() {
     S.state.mission.turn += 1;
+    if (typeof S.getStatusSlots !== 'function') {
+      return;
+    }
+    var slots = S.getStatusSlots();
+    var i, slotEntry;
+    for (i = 0; i < slots.length; i += 1) {
+      slotEntry = slots[i];
+      if (!slotEntry) {
+        continue;
+      }
+      slotEntry.remainingTurns = S.toInt(slotEntry.remainingTurns, 1) - 1;
+      if (slotEntry.remainingTurns <= 0 && typeof S.cleanseStatusSlot === 'function') {
+        S.cleanseStatusSlot(i, { reason: 'expired', silent: true });
+      }
+    }
   }
 
   // Fase 5: Risoluzione del Colpo (Check JustTanked + precisione con 8,3% miss)
