@@ -77,8 +77,15 @@
 
     .brand {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 10px;
+    }
+
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      flex-shrink: 0;
     }
 
     .brand h1 {
@@ -725,6 +732,7 @@
     <div class="header-inner">
       <div class="header-top">
         <div class="brand">
+          <img class="brand-logo" src="../assets/ui/favicon.png" alt="Survival On Space" width="28" height="28">
           <h1>Survival On Space - Official Documentation</h1>
         </div>
         <div class="search-wrap">
