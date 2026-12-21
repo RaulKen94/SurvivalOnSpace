@@ -10,7 +10,9 @@
     editable: false,
     colorPaletteOpen: false,
     moveTargetId: '',
-    listenersBound: false
+    listenersBound: false,
+    pointerDownInside: false,
+    pendingLetterCommit: false
   };
 
   var spinState = {
@@ -568,15 +570,55 @@
     }
   }
 
+  function closeColorPalettePopupOnly() {
+    pocketModalState.colorPaletteOpen = false;
+    var pop = document.querySelector('#modal-body .pocket-color-popover');
+    if (pop && pop.parentNode) {
+      pop.parentNode.removeChild(pop);
+    }
+    var toggleBtn = document.querySelector('#modal-body [data-pocket-toggle-palette]');
+    if (toggleBtn) {
+      toggleBtn.setAttribute('aria-expanded', 'false');
+    }
+  }
+
   function ensurePocketModalInputListeners() {
     if (pocketModalState.listenersBound) {
       return;
     }
     var modalBody = document.getElementById('modal-body');
+    var modalRoot = document.getElementById('modal-root');
     if (!modalBody) {
       return;
     }
     pocketModalState.listenersBound = true;
+
+    modalBody.addEventListener('pointerdown', function () {
+      pocketModalState.pointerDownInside = true;
+    }, true);
+
+    window.addEventListener('pointerup', function () {
+      if (!pocketModalState.pointerDownInside) {
+        return;
+      }
+      pocketModalState.pointerDownInside = false;
+      if (pocketModalState.pendingLetterCommit) {
+        window.setTimeout(function () {
+          if (pocketModalState.pendingLetterCommit) {
+            pocketModalState.pendingLetterCommit = false;
+            commitPocketLetterInput(true);
+          }
+        }, 0);
+      }
+    }, true);
+
+    if (modalRoot) {
+      modalRoot.addEventListener('click', function (ev) {
+        if (pocketModalState.colorPaletteOpen && !ev.target.closest('.pocket-color-picker-wrap')) {
+          closeColorPalettePopupOnly();
+        }
+      });
+    }
 
     modalBody.addEventListener('input', function (ev) {
       if (ev.target && ev.target.id === 'pocket-letter-input') {
@@ -595,13 +637,18 @@
 
     modalBody.addEventListener('focusout', function (ev) {
       if (ev.target && ev.target.id === 'pocket-letter-input') {
-        commitPocketLetterInput(true);
+        if (pocketModalState.pointerDownInside) {
+          pocketModalState.pendingLetterCommit = true;
+        } else {
+          commitPocketLetterInput(true);
+        }
       }
     });
 
     modalBody.addEventListener('keydown', function (ev) {
       if (ev.target && ev.target.id === 'pocket-letter-input' && ev.key === 'Enter') {
         ev.preventDefault();
+        pocketModalState.pendingLetterCommit = false;
         commitPocketLetterInput(true);
         ev.target.blur();
       }
@@ -734,6 +781,9 @@
     if (!p || !S.canUpgradePatch(p)) {
       U.showToast('Esperienza insufficiente per potenziare questa pezza.', 'err');
       return;
+    }
+    if (S.uiState && S.uiState.activeModalKind === 'pocket_detail') {
+      flushPocketModalChanges();
     }
     spinState.active = false;
     spinState.pendingCommit = null;
@@ -1047,6 +1097,13 @@
   // --- Pointer Drag & Drop Tasche sulla griglia fantasma ---
 
   var activePocketDrag = false;
+  var activePocketDragCleanup = null;
+
+  function abortPocketGridPointerDrag() {
+    if (typeof activePocketDragCleanup === 'function') {
+      activePocketDragCleanup();
+    }
+  }
 
   function handlePocketGridPointerDown(e) {
     if (e.button !== 0 || e.pointerType === 'touch') {
@@ -1087,6 +1144,7 @@
       window.removeEventListener('pointerup', onUp, true);
       window.removeEventListener('pointercancel', onCancel, true);
       window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('blur', onCancel);
       if (ghost && ghost.parentNode) {
         ghost.parentNode.removeChild(ghost);
       }
@@ -1097,6 +1155,7 @@
         clearCellHighlights();
       }
       activePocketDrag = false;
+      activePocketDragCleanup = null;
     }
 
     function suppressNextClick(ev) {
@@ -1187,10 +1246,12 @@
     function onKey(ev) { if (ev.key === 'Escape') { cleanup(); } }
 
     activePocketDrag = true;
+    activePocketDragCleanup = cleanup;
     window.addEventListener('pointermove', onMove, true);
     window.addEventListener('pointerup', onUp, true);
     window.addEventListener('pointercancel', onCancel, true);
     window.addEventListener('keydown', onKey, true);
+    window.addEventListener('blur', onCancel);
     return true;
   }
 
@@ -1280,6 +1341,11 @@
   }
 
   function handlePocketModalClick(e) {
+    if (pocketModalState.pendingLetterCommit) {
+      pocketModalState.pendingLetterCommit = false;
+      commitPocketLetterInput(true);
+    }
+
     var orderBtn = e.target.closest('[data-pocket-order-move]');
     if (orderBtn) {
       var oParts = orderBtn.getAttribute('data-pocket-order-move').split('|');
@@ -1332,8 +1398,7 @@
     }
 
     if (pocketModalState.colorPaletteOpen && !e.target.closest('.pocket-color-picker-wrap')) {
-      pocketModalState.colorPaletteOpen = false;
-      refreshPocketModal();
+      closeColorPalettePopupOnly();
     }
 
     var shapeBtn = e.target.closest('[data-pocket-set-shape]');
@@ -1361,12 +1426,6 @@
       var dRes = S.detachPatchFromPocket(detachBtn.getAttribute('data-patch-detach'));
       U.showToast(dRes.message, dRes.ok ? 'ok' : 'err');
       if (dRes.ok) { refreshPocketModal(); }
-      return true;
-    }
-
-    var upBtn = e.target.closest('[data-patch-upgrade]');
-    if (upBtn) {
-      openPatchUpgradeModal(upBtn.getAttribute('data-patch-upgrade'));
       return true;
     }
 
@@ -1503,6 +1562,7 @@
   U.openPatchRepairModal = openPatchRepairModal;
   U.flushPendingSpinCommit = flushPendingSpinCommit;
   U.handlePocketGridPointerDown = handlePocketGridPointerDown;
+  U.abortPocketGridPointerDrag = abortPocketGridPointerDrag;
   U.handlePocketAreaClick = handlePocketAreaClick;
   U.handlePocketModalClick = handlePocketModalClick;
 })();

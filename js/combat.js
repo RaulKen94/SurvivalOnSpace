@@ -449,6 +449,10 @@
       return { ok: true, outcome: 'escaped', summary: summary };
     }
 
+    resolveStatusPhase(planet, missionCfg);
+    if (S.state.player.hp <= 0) {
+      return triggerMissionDefeat(planet, missionCfg);
+    }
     var combatRes = resolveCombatDamagePhase(planet, missionCfg);
     resolveTurnIncrementPhase();
     if (S.state.player.hp <= 0) {

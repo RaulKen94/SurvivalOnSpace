@@ -187,7 +187,20 @@
         return;
       }
       var mode = tabBtn.getAttribute('data-auth-tab');
-      S.cloudState.overlayMode = mode === 'register' ? 'register' : 'login';
+      var nextMode = mode === 'register' ? 'register' : 'login';
+      if (
+        nextMode === 'login' &&
+        S.cloudState.overlayFromGuest &&
+        !S.cloudState.guestOverwriteConfirmed &&
+        typeof S.hasUnsavedGuestProgress === 'function' &&
+        S.hasUnsavedGuestProgress()
+      ) {
+        S.cloudState.overlayVisible = false;
+        renderAuthOverlay();
+        openGuestOverwriteConfirmModal();
+        return;
+      }
+      S.cloudState.overlayMode = nextMode;
       S.cloudState.overlayError = '';
       renderAuthOverlay();
       return;
@@ -253,6 +266,7 @@
       return true;
     }
     if (e.target.closest('#btn-confirm-guest-login')) {
+      S.cloudState.guestOverwriteConfirmed = true;
       U.closeModal();
       S.openCloudAuthOverlay('login', true);
       return true;

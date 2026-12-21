@@ -21,6 +21,8 @@
   var db = null;
   var authUnsubscribe = null;
   var suppressAuthListener = false;
+  var saveChain = Promise.resolve();
+  var activeSaveCount = 0;
 
   S.cloudState = S.cloudState || {
     ready: false,
@@ -35,6 +37,7 @@
     overlayVisible: true,
     overlayMode: 'login',
     overlayFromGuest: false,
+    guestOverwriteConfirmed: false,
     overlayError: '',
     guestBaselineCode: ''
   };
@@ -135,6 +138,7 @@
     S.cloudState.lastSavedAt = extractTimestampMs(data.updatedAt);
     S.cloudState.overlayVisible = false;
     S.cloudState.overlayFromGuest = false;
+    S.cloudState.guestOverwriteConfirmed = false;
     S.cloudState.overlayError = '';
     S.cloudState.guestBaselineCode = '';
     S.cloudState.ready = true;
@@ -172,6 +176,7 @@
     S.cloudState.lastSavedAt = null;
     S.cloudState.overlayVisible = false;
     S.cloudState.overlayFromGuest = false;
+    S.cloudState.guestOverwriteConfirmed = false;
     S.cloudState.overlayError = '';
     S.cloudState.ready = true;
     S.cloudState.guestBaselineCode = typeof S.exportSaveCode === 'function' ? S.exportSaveCode() : '';
@@ -180,8 +185,12 @@
   }
 
   function openCloudAuthOverlay(mode, fromGuest) {
-    S.cloudState.overlayMode = mode === 'register' ? 'register' : 'login';
+    var nextMode = mode === 'register' ? 'register' : 'login';
+    S.cloudState.overlayMode = nextMode;
     S.cloudState.overlayFromGuest = Boolean(fromGuest);
+    if (nextMode === 'register') {
+      S.cloudState.guestOverwriteConfirmed = false;
+    }
     S.cloudState.overlayError = '';
     S.cloudState.overlayVisible = true;
     notifyCloudUI(false);
@@ -461,12 +470,16 @@
                 var data = saveSnap.data() || {};
                 var applied = applyLoadedSave(user, data);
                 if (!applied.ok) {
-                  return { ok: false, message: applied.message || CLOUD_CONN_ERROR_MSG };
+                  return auth.signOut().catch(function () {}).then(function () {
+                    return { ok: false, message: applied.message || CLOUD_CONN_ERROR_MSG };
+                  });
                 }
                 return { ok: true, message: 'Accesso effettuato: bentornato, ' + S.cloudState.nickname + '!' };
               },
               function () {
-                return { ok: false, message: CLOUD_CONN_ERROR_MSG };
+                return auth.signOut().catch(function () {}).then(function () {
+                  return { ok: false, message: CLOUD_CONN_ERROR_MSG };
+                });
               }
             );
           },
@@ -502,33 +515,45 @@
     if (!isCloudSignedIn()) {
       return Promise.resolve({ ok: false, message: 'Nessun account connesso.' });
     }
-    if (S.cloudState.nickname) {
-      S.state.player.name = S.cloudState.nickname;
-    }
-    var saveCode = S.exportSaveCode();
-    var user = S.cloudState.user;
-
+    activeSaveCount += 1;
     S.cloudState.saving = true;
     notifyCloudUI(true);
 
-    return db.collection('saves').doc(user.uid).update({
-      nickname: S.cloudState.nickname,
-      nicknameKey: S.cloudState.nicknameKey,
-      saveCode: saveCode,
-      updatedAt: window.firebase.firestore.FieldValue.serverTimestamp()
-    }).then(
-      function () {
-        S.cloudState.saving = false;
-        S.cloudState.lastSavedAt = Date.now();
-        notifyCloudUI(true);
-        return { ok: true, message: 'Salvataggio Cloud completato.', reason: reason || '' };
-      },
-      function () {
-        S.cloudState.saving = false;
-        notifyCloudUI(true);
-        return { ok: false, message: CLOUD_CONN_ERROR_MSG };
+    var jobPromise = saveChain.then(function () {
+      if (!isCloudSignedIn()) {
+        return { ok: false, skipped: true, message: 'Nessun account connesso.' };
       }
-    );
+      if (S.cloudState.nickname) {
+        S.state.player.name = S.cloudState.nickname;
+      }
+      var saveCode = S.exportSaveCode();
+      var user = S.cloudState.user;
+
+      return db.collection('saves').doc(user.uid).update({
+        nickname: S.cloudState.nickname,
+        nicknameKey: S.cloudState.nicknameKey,
+        saveCode: saveCode,
+        updatedAt: window.firebase.firestore.FieldValue.serverTimestamp()
+      }).then(
+        function () {
+          if (isCloudSignedIn()) {
+            S.cloudState.lastSavedAt = Date.now();
+          }
+          return { ok: true, message: 'Salvataggio Cloud completato.', reason: reason || '' };
+        },
+        function () {
+          return { ok: false, message: CLOUD_CONN_ERROR_MSG };
+        }
+      );
+    }).then(function (res) {
+      activeSaveCount = Math.max(0, activeSaveCount - 1);
+      S.cloudState.saving = activeSaveCount > 0;
+      notifyCloudUI(true);
+      return res;
+    });
+
+    saveChain = jobPromise.then(function () {}, function () {});
+    return jobPromise;
   }
 
   function cloudAutoSave(reason) {

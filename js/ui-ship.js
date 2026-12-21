@@ -158,12 +158,14 @@
       var defaultPocket = typeof S.getDefaultPocket === 'function' ? S.getDefaultPocket() : null;
 
       if (!hasOther) {
-        // Solo oggetti nella tasca Default: il toggle non cambia nulla graficamente
+        // Solo oggetti nella tasca Default: usa l'ordine della tasca Default (il toggle non cambia nulla)
         var defId = defaultPocket ? defaultPocket.id : '';
+        var defMap = (defId && typeof S.getPocketItemsMap === 'function') ? S.getPocketItemsMap(defId) : itemsMap;
+        var defKeys = Object.keys(defMap);
         html += '<div class="inv-item-list">';
-        for (i = 0; i < keys.length; i += 1) {
-          id = keys[i];
-          qty = S.toInt(itemsMap[id], 0);
+        for (i = 0; i < defKeys.length; i += 1) {
+          id = defKeys[i];
+          qty = S.toInt(defMap[id], 0);
           html += renderInvItemRowHtml('backpack', id, qty, showWeights, canDrag, { pocketId: defId });
         }
         html += '</div>';
@@ -959,6 +961,13 @@
   }
 
   var activeInvPointerDrag = null;
+  var activeInvDragCleanup = null;
+
+  function abortInventoryPointerDrag() {
+    if (typeof activeInvDragCleanup === 'function') {
+      activeInvDragCleanup();
+    }
+  }
 
   function handleInventoryPointerDown(e) {
     if (e.button !== 0 || e.pointerType === 'touch') {
@@ -1000,6 +1009,7 @@
       window.removeEventListener('pointerup', onUp, true);
       window.removeEventListener('pointercancel', onCancel, true);
       window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('blur', onCancel);
       if (ghost && ghost.parentNode) {
         ghost.parentNode.removeChild(ghost);
       }
@@ -1010,6 +1020,7 @@
         S.uiState.draggingInventoryItem = null;
       }
       activeInvPointerDrag = null;
+      activeInvDragCleanup = null;
     }
 
     function suppressNextClick(ev) {
@@ -1128,10 +1139,12 @@
     }
 
     activeInvPointerDrag = true;
+    activeInvDragCleanup = cleanup;
     window.addEventListener('pointermove', onMove, true);
     window.addEventListener('pointerup', onUp, true);
     window.addEventListener('pointercancel', onCancel, true);
     window.addEventListener('keydown', onKey, true);
+    window.addEventListener('blur', onCancel);
     return true;
   }
 
@@ -1483,6 +1496,7 @@
   U.openDragQtyPopover = openDragQtyPopover;
   U.closeDragQtyPopover = closeDragQtyPopover;
   U.handleInventoryPointerDown = handleInventoryPointerDown;
+  U.abortInventoryPointerDrag = abortInventoryPointerDrag;
   U.handleInventoryDragStart = handleInventoryDragStart;
   U.handleInventoryDragOver = handleInventoryDragOver;
   U.handleInventoryDragLeave = handleInventoryDragLeave;

@@ -112,6 +112,15 @@
 
     S.uiState.activeModalKind = null;
     S.uiState.transferPicker = null;
+    if (typeof U.abortInventoryPointerDrag === 'function') {
+      U.abortInventoryPointerDrag();
+    }
+    if (typeof U.abortLootPointerDrag === 'function') {
+      U.abortLootPointerDrag();
+    }
+    if (typeof U.abortPocketGridPointerDrag === 'function') {
+      U.abortPocketGridPointerDrag();
+    }
     S.uiState.draggingLootEntryId = null;
     S.uiState.draggingInventoryItem = null;
     S.uiState.dragQtyPopover = null;

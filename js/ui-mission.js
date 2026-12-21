@@ -166,10 +166,12 @@
 
       if (!hasOther) {
         var defId = defaultPocket ? defaultPocket.id : '';
+        var defMap = (defId && typeof S.getPocketItemsMap === 'function') ? S.getPocketItemsMap(defId) : items;
+        var defKeys = Object.keys(defMap);
         html += '<div class="inv-item-list">';
-        for (i = 0; i < keys.length; i += 1) {
-          id = keys[i];
-          qty = S.toInt(items[id], 0);
+        for (i = 0; i < defKeys.length; i += 1) {
+          id = defKeys[i];
+          qty = S.toInt(defMap[id], 0);
           html += renderMissionItemRowHtml(id, qty, showWeights, { pocketId: defId });
         }
         html += '</div>';

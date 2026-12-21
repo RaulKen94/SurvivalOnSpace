@@ -44,6 +44,14 @@
     }
   }
 
+  function isTooltipActiveFor(el) {
+    if (!el || tooltipTargetEl !== el) {
+      return false;
+    }
+    var tip = typeof document !== 'undefined' ? document.getElementById('entity-tooltip') : null;
+    return Boolean(tip && !tip.classList.contains('hidden'));
+  }
+
   function showTapTooltip(el) {
     if (!el || typeof U.showEntityTooltip !== 'function') {
       hideTapTooltip();
@@ -365,7 +373,7 @@
     var pocketTile = target.closest('[data-open-pocket]');
     if (pocketTile) {
       var hasHover = pocketTile.hasAttribute('data-hover-entity');
-      if (!hasHover || tooltipTargetEl === pocketTile) {
+      if (!hasHover || isTooltipActiveFor(pocketTile)) {
         var pkId = pocketTile.getAttribute('data-open-pocket');
         var pkEdit = pocketTile.getAttribute('data-pocket-editable') === '1';
         clearAllSelection();
@@ -383,7 +391,7 @@
 
     var zoomEl = target.closest('[data-status-zoom]');
     if (zoomEl) {
-      if (tooltipTargetEl === zoomEl) {
+      if (isTooltipActiveFor(zoomEl)) {
         var statusId = zoomEl.getAttribute('data-status-zoom');
         clearAllSelection();
         if (typeof U.openStatusZoomOverlay === 'function') {
@@ -528,7 +536,7 @@
 
     var hoverEl = target.closest('[data-hover-entity]');
     if (hoverEl) {
-      if (tooltipTargetEl === hoverEl) {
+      if (isTooltipActiveFor(hoverEl)) {
         clearAllSelection();
       } else {
         clearAllSelection();
@@ -561,6 +569,11 @@
     smartphoneActive = Boolean(mql && mql.matches);
     syncBodyClass();
     document.addEventListener('click', handleDocumentClickCapture, true);
+    document.addEventListener('scroll', function () {
+      if (smartphoneActive && tooltipTargetEl) {
+        hideTapTooltip();
+      }
+    }, true);
     if (mql) {
       if (typeof mql.addEventListener === 'function') {
         mql.addEventListener('change', onMediaChange);

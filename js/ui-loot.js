@@ -464,6 +464,13 @@
   }
 
   var activeLootPointerDrag = false;
+  var activeLootDragCleanup = null;
+
+  function abortLootPointerDrag() {
+    if (typeof activeLootDragCleanup === 'function') {
+      activeLootDragCleanup();
+    }
+  }
 
   function handleLootPointerDown(e) {
     if (e.button !== 0 || e.pointerType === 'touch') {
@@ -500,6 +507,7 @@
       window.removeEventListener('pointerup', onUp, true);
       window.removeEventListener('pointercancel', onCancel, true);
       window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('blur', onCancel);
       if (ghost && ghost.parentNode) {
         ghost.parentNode.removeChild(ghost);
       }
@@ -511,6 +519,7 @@
         S.uiState.draggingLootEntryId = null;
       }
       activeLootPointerDrag = false;
+      activeLootDragCleanup = null;
     }
 
     function suppressNextClick(ev) {
@@ -605,10 +614,12 @@
     }
 
     activeLootPointerDrag = true;
+    activeLootDragCleanup = cleanup;
     window.addEventListener('pointermove', onMove, true);
     window.addEventListener('pointerup', onUp, true);
     window.addEventListener('pointercancel', onCancel, true);
     window.addEventListener('keydown', onKey, true);
+    window.addEventListener('blur', onCancel);
     return true;
   }
 
@@ -616,6 +627,7 @@
   U.refreshRecapModal = refreshRecapModal;
   U.handleLootModalClick = handleLootModalClick;
   U.handleLootPointerDown = handleLootPointerDown;
+  U.abortLootPointerDrag = abortLootPointerDrag;
   U.handleModalDragStart = handleModalDragStart;
   U.handleModalDragOver = handleModalDragOver;
   U.handleModalDragLeave = handleModalDragLeave;
