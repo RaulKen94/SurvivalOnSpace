@@ -23,17 +23,20 @@
     patchUid: null,
     buffSlotIdx: 0,
     applicatoreSource: 'backpack',
+    applicatorePocketId: '',
     favoriteIndex: 0
   };
 
   var applicatoreState = {
     source: 'backpack',
+    pocketId: '',
     step: 'menu', // 'menu' | 'unlock_slot' | 'reroll_pick_patch' | 'reroll_pick_buff'
     patchUid: null
   };
 
   var repairModalState = {
     source: 'backpack',
+    pocketId: '',
     patchUid: null,
     qty: 1
   };
@@ -796,13 +799,14 @@
     });
   }
 
-  function openPatchRerollSpinModal(patchUid, buffSlotIdx, applicatoreSource) {
+  function openPatchRerollSpinModal(patchUid, buffSlotIdx, applicatoreSource, applicatorePocketId) {
     spinState.active = false;
     spinState.pendingCommit = null;
     spinState.mode = 'reroll';
     spinState.patchUid = patchUid;
     spinState.buffSlotIdx = buffSlotIdx;
     spinState.applicatoreSource = applicatoreSource || 'backpack';
+    spinState.applicatorePocketId = applicatorePocketId || '';
     spinState.favoriteIndex = 0;
     U.openModal('🎲 Reroll Pezza ' + patchUid, renderSpinModalBody(), {
       kind: 'patch_spin',
@@ -820,7 +824,7 @@
     }
     var prep;
     if (spinState.mode === 'reroll') {
-      prep = S.startPatchRerollSpin(spinState.patchUid, spinState.buffSlotIdx, spinState.favoriteIndex, spinState.applicatoreSource);
+      prep = S.startPatchRerollSpin(spinState.patchUid, spinState.buffSlotIdx, spinState.favoriteIndex, spinState.applicatoreSource, spinState.applicatorePocketId);
     } else {
       prep = S.preparePatchUpgradeSpin(spinState.patchUid, spinState.favoriteIndex);
     }
@@ -990,12 +994,13 @@
     return '';
   }
 
-  function openApplicatoreModal(source) {
+  function openApplicatoreModal(source, pocketId) {
     if (S.state.mission && S.state.mission.active) {
       U.showToast('Non puoi usare l\'Applicatore Sorfilatura durante una missione.', 'err');
       return;
     }
     applicatoreState.source = source || 'backpack';
+    applicatoreState.pocketId = pocketId || '';
     applicatoreState.step = 'menu';
     applicatoreState.patchUid = null;
     U.openModal('Applicatore Sorfilatura', renderApplicatoreModalBody(), {
@@ -1030,7 +1035,9 @@
   }
 
   function renderPatchRepairModalBody() {
-    var srcMap = repairModalState.source === 'cargo' ? S.state.cargo.items : S.state.backpack.items;
+    var srcMap = (repairModalState.source !== 'cargo' && repairModalState.pocketId && typeof S.getPocketItemsMap === 'function')
+      ? S.getPocketItemsMap(repairModalState.pocketId)
+      : (repairModalState.source === 'cargo' ? S.state.cargo.items : S.state.backpack.items);
     var owned = Math.max(0, S.toInt(srcMap && srcMap.riparatore_pezza, 0));
     var list = getEligiblePatchesForRepair(repairModalState.source);
     if (list.length === 0) {
@@ -1073,13 +1080,14 @@
     );
   }
 
-  function openPatchRepairModal(source) {
+  function openPatchRepairModal(source, pocketId) {
     var list = getEligiblePatchesForRepair(source || 'backpack');
     if (list.length === 0) {
       U.showToast('Nessuna pezza danneggiata da riparare.', 'err');
       return;
     }
     repairModalState.source = source || 'backpack';
+    repairModalState.pocketId = pocketId || '';
     repairModalState.patchUid = list[0].uid;
     repairModalState.qty = 1;
     U.openModal('🔧 Riparatore Pezza', renderPatchRepairModalBody(), {
@@ -1486,7 +1494,7 @@
     }
     var appUnlockBtn = e.target.closest('[data-app-unlock-pocket]');
     if (appUnlockBtn) {
-      var uSlotRes = S.unlockPocketPatchSlot(appUnlockBtn.getAttribute('data-app-unlock-pocket'), applicatoreState.source);
+      var uSlotRes = S.unlockPocketPatchSlot(appUnlockBtn.getAttribute('data-app-unlock-pocket'), applicatoreState.source, applicatoreState.pocketId);
       U.showToast(uSlotRes.message, uSlotRes.ok ? 'ok' : 'err');
       if (uSlotRes.ok) { U.closeModal(); }
       return true;
@@ -1517,7 +1525,8 @@
       openPatchRerollSpinModal(
         applicatoreState.patchUid,
         S.toInt(appBuffBtn.getAttribute('data-app-reroll-buff'), 0),
-        applicatoreState.source
+        applicatoreState.source,
+        applicatoreState.pocketId
       );
       return true;
     }
@@ -1537,7 +1546,7 @@
       return true;
     }
     if (e.target.closest('#btn-apply-patch-repair')) {
-      var rpRes = S.repairPatchWithItem(repairModalState.patchUid, repairModalState.source, repairModalState.qty);
+      var rpRes = S.repairPatchWithItem(repairModalState.patchUid, repairModalState.source, repairModalState.qty, repairModalState.pocketId);
       U.showToast(rpRes.message, rpRes.ok ? 'ok' : 'err');
       if (rpRes.ok) { U.closeModal(); }
       return true;

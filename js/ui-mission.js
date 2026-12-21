@@ -152,7 +152,8 @@
     var items = S.state.backpack.items || {};
     var keys = Object.keys(items);
     if (keys.length === 0) {
-      return '<p class="section-subtitle">Nessun oggetto nello Zaino.</p>';
+      var hasUnattachedPatches = typeof S.getUnattachedPatches === 'function' && S.getUnattachedPatches('backpack').length > 0;
+      return hasUnattachedPatches ? '' : '<p class="section-subtitle">Nessun oggetto nello Zaino.</p>';
     }
     var showWeights = Boolean(S.uiState && S.uiState.missionShowWeights);
     var html = '';
@@ -633,6 +634,9 @@
         openDefeatModal(escRes.summary);
       } else if (escRes.outcome === 'escape_failed') {
         U.showToast('Fuga fallita (1d20: ' + escRes.roll + ')! Subiti ' + escRes.damage + ' danni.', 'err');
+        if (typeof U.flushPendingWeatherRecap === 'function') {
+          U.flushPendingWeatherRecap();
+        }
       }
       return true;
     }

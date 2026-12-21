@@ -594,10 +594,13 @@
     // Riconcilia assegnazioni tasche e slot pezze sul nuovo base state
     var prevStateRef = S.state;
     S.state = base;
-    if (typeof S.syncPocketAssignments === 'function') {
-      S.syncPocketAssignments();
+    try {
+      if (typeof S.syncPocketAssignments === 'function') {
+        S.syncPocketAssignments();
+      }
+    } finally {
+      S.state = prevStateRef;
     }
-    S.state = prevStateRef;
 
     return base;
   }

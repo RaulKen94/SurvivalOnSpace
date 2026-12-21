@@ -774,9 +774,9 @@
         U.flushPendingWeatherRecap();
       }
     } else if (res.needsPatchRepairModal && typeof U.openPatchRepairModal === 'function') {
-      U.openPatchRepairModal(source);
+      U.openPatchRepairModal(source, res.pocketId);
     } else if (res.needsApplicatoreModal && typeof U.openApplicatoreModal === 'function') {
-      U.openApplicatoreModal(source);
+      U.openApplicatoreModal(source, res.pocketId);
     } else if (res.needsTarget) {
       openRepairTargetModal(res);
     } else if (itemId === 'caricatore') {

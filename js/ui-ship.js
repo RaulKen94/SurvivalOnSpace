@@ -774,7 +774,7 @@
     }
   }
 
-  function buildInvGhostHtml(source, kind, itemId) {
+  function buildInvGhostHtml(source, kind, itemId, pocketId) {
     if (kind === 'ammo') {
       var ammoQty = source === 'cargo'
         ? Math.max(0, S.toInt(S.state.cargo.ammo, 0))
@@ -786,7 +786,9 @@
       return (pzIcon ? pzIcon + ' ' : '') + '<strong>Pezza ' + U.escapeHtml(itemId) + '</strong>';
     }
     var def = S.ITEMS[itemId];
-    var srcMap = source === 'cargo' ? S.state.cargo.items : S.state.backpack.items;
+    var srcMap = (source === 'backpack' && pocketId && typeof S.getPocketItemsMap === 'function')
+      ? S.getPocketItemsMap(pocketId)
+      : (source === 'cargo' ? S.state.cargo.items : S.state.backpack.items);
     var qty = Math.max(0, S.toInt(srcMap && srcMap[itemId], 0));
     var iHtml = U.itemIconHtml(def);
     return (iHtml ? iHtml + ' ' : '') + '<strong>' + U.escapeHtml(def ? def.name : itemId) + '</strong> <span class="drag-ghost-qty">×' + S.formatNumber(qty) + '</span>';
@@ -1050,7 +1052,7 @@
 
         ghost = document.createElement('div');
         ghost.className = 'drag-ghost-pill';
-        ghost.innerHTML = buildInvGhostHtml(source, kind, itemId);
+        ghost.innerHTML = buildInvGhostHtml(source, kind, itemId, dragObj.pocketId);
         document.body.appendChild(ghost);
       }
 
@@ -1087,7 +1089,10 @@
         if (overCard && zoneEl.contains(overCard)) {
           var overId = overCard.getAttribute('data-inv-item');
           var overPocket = overCard.getAttribute('data-inv-pocket') || '';
-          var samePocketOk = !(isSameZone && source === 'backpack' && dragObj.pocketId) || (overPocket === dragObj.pocketId);
+          var defPocketMv = (!isSameZone && targetZone === 'backpack' && typeof S.getDefaultPocket === 'function') ? S.getDefaultPocket() : null;
+          var samePocketOk = isSameZone
+            ? (!(source === 'backpack' && dragObj.pocketId) || (overPocket === dragObj.pocketId))
+            : (targetZone !== 'backpack' || !overPocket || (defPocketMv && overPocket === defPocketMv.id));
           if (samePocketOk && !(isSameZone && overId === itemId)) {
             var rect = overCard.getBoundingClientRect();
             var pos = ev.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
@@ -1108,8 +1113,8 @@
       var hit = document.elementFromPoint(ev.clientX, ev.clientY);
       var zoneEl = hit && hit.closest ? hit.closest('[data-inv-zone]') : null;
       var targetZone = zoneEl ? zoneEl.getAttribute('data-inv-zone') : null;
-      var overCard = (kind !== 'ammo' && zoneEl && hit && hit.closest)
-        ? hit.closest('.inv-item-card[data-inv-item]:not([data-inv-kind="ammo"])')
+      var overCard = (kind !== 'ammo' && kind !== 'patch' && zoneEl && hit && hit.closest)
+        ? hit.closest('.inv-item-card[data-inv-item]:not([data-inv-kind="ammo"]):not([data-inv-kind="patch"])')
         : null;
       var targetItemId = null;
       var targetPocketId = '';
@@ -1216,12 +1221,15 @@
     }
     zoneEl.classList.add('inv-zone-over');
 
-    if (!isAmmo) {
-      var overCard = e.target.closest('.inv-item-card[data-inv-item]:not([data-inv-kind="ammo"])');
+    if (!isAmmo && drag.kind !== 'patch') {
+      var overCard = e.target.closest('.inv-item-card[data-inv-item]:not([data-inv-kind="ammo"]):not([data-inv-kind="patch"])');
       if (overCard && zoneEl.contains(overCard)) {
         var overId = overCard.getAttribute('data-inv-item');
         var overPocket = overCard.getAttribute('data-inv-pocket') || '';
-        var samePocketOk = !(isSameZone && drag.source === 'backpack' && drag.pocketId) || (overPocket === drag.pocketId);
+        var defPocketOver = (!isSameZone && targetZone === 'backpack' && typeof S.getDefaultPocket === 'function') ? S.getDefaultPocket() : null;
+        var samePocketOk = isSameZone
+          ? (!(drag.source === 'backpack' && drag.pocketId) || (overPocket === drag.pocketId))
+          : (targetZone !== 'backpack' || !overPocket || (defPocketOver && overPocket === defPocketOver.id));
         if (samePocketOk && !(isSameZone && overId === drag.itemId)) {
           var rect = overCard.getBoundingClientRect();
           var pos = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
@@ -1255,7 +1263,7 @@
     var zoneEl = e.target.closest('[data-inv-zone]');
     var targetZone = zoneEl ? zoneEl.getAttribute('data-inv-zone') : null;
     var isAmmo = drag.kind === 'ammo';
-    var overCard = (!isAmmo && zoneEl) ? e.target.closest('.inv-item-card[data-inv-item]:not([data-inv-kind="ammo"])') : null;
+    var overCard = (!isAmmo && drag.kind !== 'patch' && zoneEl) ? e.target.closest('.inv-item-card[data-inv-item]:not([data-inv-kind="ammo"]):not([data-inv-kind="patch"])') : null;
     var targetItemId = null;
     var targetPocketId = '';
     var position = 'after';

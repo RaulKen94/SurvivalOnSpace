@@ -590,8 +590,10 @@
       ? rawPrev
       : (fallbackSavedAtMs ? getLocalDateKey(fallbackSavedAtMs) : '');
 
-    if (!prevKey || prevKey === todayKey) {
-      S.state.lastDailyLoginDate = todayKey;
+    if (!prevKey || prevKey >= todayKey) {
+      if (!prevKey) {
+        S.state.lastDailyLoginDate = todayKey;
+      }
       return { triggered: false, restored: 0 };
     }
 

@@ -666,10 +666,10 @@
     }
 
     if (eff.type === 'repair_patch') {
-      return { ok: false, needsPatchRepairModal: true, source: source, itemId: itemId };
+      return { ok: false, needsPatchRepairModal: true, source: source, itemId: itemId, pocketId: activePocketId || '' };
     }
     if (eff.type === 'applicatore_sorfilatura') {
-      return { ok: false, needsApplicatoreModal: true, source: source, itemId: itemId };
+      return { ok: false, needsApplicatoreModal: true, source: source, itemId: itemId, pocketId: activePocketId || '' };
     }
 
     if (eff.type === 'heal_flat') {

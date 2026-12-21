@@ -895,7 +895,7 @@
     return { ok: false, message: 'Direzione non valida.' };
   }
 
-  function unlockPocketPatchSlot(pocketId, applicatoreSource) {
+  function unlockPocketPatchSlot(pocketId, applicatoreSource, itemPocketId) {
     if (S.state.mission && S.state.mission.active) {
       return { ok: false, message: 'Non puoi sbloccare slot Pezza durante una missione.' };
     }
@@ -906,13 +906,20 @@
     if (S.toInt(p.unlockedPatchSlots, 0) >= 2) {
       return { ok: false, message: 'La tasca "' + p.letter + '" ha già 2 slot Pezza sbloccati.' };
     }
-    var srcMap = applicatoreSource === 'cargo' ? S.state.cargo.items : S.state.backpack.items;
+    var usePocket = applicatoreSource !== 'cargo' && Boolean(itemPocketId);
+    var srcMap = usePocket
+      ? getPocketItemsMap(itemPocketId)
+      : (applicatoreSource === 'cargo' ? S.state.cargo.items : S.state.backpack.items);
     if (S.toInt(srcMap && srcMap.applicatore_sorfilatura, 0) <= 0) {
       return { ok: false, message: 'Applicatore Sorfilatura non disponibile.' };
     }
-    S.removeItemFromMap(srcMap, 'applicatore_sorfilatura', 1);
+    if (usePocket) {
+      consumeItemFromPocket('applicatore_sorfilatura', itemPocketId, 1);
+    } else {
+      S.removeItemFromMap(srcMap, 'applicatore_sorfilatura', 1);
+      syncPocketAssignments();
+    }
     p.unlockedPatchSlots = S.toInt(p.unlockedPatchSlots, 0) + 1;
-    syncPocketAssignments();
     S.notifyUI();
     return {
       ok: true,
@@ -1106,7 +1113,7 @@
     return { ok: true, message: 'Pezza ' + p.uid + ' salita al Livello ' + p.level + '!' };
   }
 
-  function startPatchRerollSpin(patchUid, buffSlotIdx, favoriteEffectIdx, applicatoreSource) {
+  function startPatchRerollSpin(patchUid, buffSlotIdx, favoriteEffectIdx, applicatoreSource, itemPocketId) {
     if (S.state.mission && S.state.mission.active) {
       return { ok: false, message: 'Non puoi eseguire il Reroll durante una missione.' };
     }
@@ -1124,7 +1131,10 @@
     if (bIdx < 0 || bIdx >= p.buffs.length) {
       return { ok: false, message: 'Seleziona un potenziamento valido da sostituire.' };
     }
-    var srcMap = applicatoreSource === 'cargo' ? S.state.cargo.items : S.state.backpack.items;
+    var usePocket = applicatoreSource !== 'cargo' && Boolean(itemPocketId);
+    var srcMap = usePocket
+      ? getPocketItemsMap(itemPocketId)
+      : (applicatoreSource === 'cargo' ? S.state.cargo.items : S.state.backpack.items);
     if (S.toInt(srcMap && srcMap.applicatore_sorfilatura, 0) <= 0) {
       return { ok: false, message: 'Applicatore Sorfilatura non disponibile.' };
     }
@@ -1133,9 +1143,13 @@
     var winnerIdx = rollWeightedPatchChoice(effects.length, fav);
 
     // Consuma Applicatore e 1 durabilità sulla pezza
-    S.removeItemFromMap(srcMap, 'applicatore_sorfilatura', 1);
+    if (usePocket) {
+      consumeItemFromPocket('applicatore_sorfilatura', itemPocketId, 1);
+    } else {
+      S.removeItemFromMap(srcMap, 'applicatore_sorfilatura', 1);
+      syncPocketAssignments();
+    }
     p.dd -= 1;
-    syncPocketAssignments();
 
     return {
       ok: true,
@@ -1162,7 +1176,7 @@
     return { ok: true, message: 'Reroll completato sulla pezza ' + p.uid + '!' };
   }
 
-  function repairPatchWithItem(patchUid, source, qty) {
+  function repairPatchWithItem(patchUid, source, qty, itemPocketId) {
     var p = getPatchByUid(patchUid);
     if (!p) {
       return { ok: false, message: 'Pezza non trovata.' };
@@ -1173,7 +1187,10 @@
     if (p.location === 'cargo' && S.state.mission && S.state.mission.active) {
       return { ok: false, message: 'Non puoi riparare una pezza in Stiva durante la missione.' };
     }
-    var srcMap = source === 'cargo' ? S.state.cargo.items : S.state.backpack.items;
+    var usePocket = source !== 'cargo' && Boolean(itemPocketId);
+    var srcMap = usePocket
+      ? getPocketItemsMap(itemPocketId)
+      : (source === 'cargo' ? S.state.cargo.items : S.state.backpack.items);
     var owned = Math.max(0, S.toInt(srcMap && srcMap.riparatore_pezza, 0));
     if (owned <= 0) {
       return { ok: false, message: 'Nessun Riparatore Pezza disponibile.' };
@@ -1184,9 +1201,13 @@
     }
     var want = Math.max(1, S.toInt(qty, 1));
     var actual = Math.min(want, owned, missing);
-    S.removeItemFromMap(srcMap, 'riparatore_pezza', actual);
+    if (usePocket) {
+      consumeItemFromPocket('riparatore_pezza', itemPocketId, actual);
+    } else {
+      S.removeItemFromMap(srcMap, 'riparatore_pezza', actual);
+      syncPocketAssignments();
+    }
     p.dd += actual;
-    syncPocketAssignments();
     S.notifyUI();
     return {
       ok: true,
