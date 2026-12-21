@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Survival On Space - Official Documentation</title>
+  <style>
+    :root {
+      --bg-top: #063849;
+      --bg-bottom: #0b5d76;
+      --bg-hud: #063d50;
+      --bg-hud-deep: #042d3b;
+      --bg-panel: #137f9e;
+      --bg-panel-dark: #095269;
+      --cream: #faf3e0;
+      --cream-hover: #fffaf0;
+      --cream-border: #d4c4a1;
+      --text-light: #ffffff;
+      --text-soft: #d9f1f8;
+      --text-dark: #132533;
+      --text-muted: #455d72;
+      --border-light: rgba(255, 255, 255, 0.25);
+      --border-strong: rgba(255, 255, 255, 0.55);
+      --weight-green: #10b981;
+      --gold: #fde047;
+      --pure-gold: #e5c158;
+      --link-blue: #0c5d87;
+      --equip-helmet: #c98a00;
+      --equip-suit: #008eb3;
+      --equip-boots: #8932e6;
+      --equip-rifle: #111827;
+      --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      --font-mono: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.48;
+      color: var(--text-light);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%) fixed;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Header sticky */
+    .docs-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(4, 45, 59, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1.5px solid var(--border-light);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 18px 0;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.2px;
+    }
+
+    /* Search */
+    .search-wrap {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 400px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 34px 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: rgba(6, 56, 73, 0.95);
+      color: var(--text-light);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .search-input::placeholder { color: rgba(217, 241, 248, 0.65); }
+    .search-input:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.25); }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      font-size: 0.95rem;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      max-height: 360px;
+      overflow-y: auto;
+      background: var(--cream);
+      color: var(--text-dark);
+      border: 1.5px solid var(--cream-border);
+      border-radius: 10px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      z-index: 60;
+    }
+
+    .search-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      border: none;
+      border-bottom: 1px solid rgba(212, 196, 161, 0.55);
+      background: transparent;
+      color: var(--text-dark);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: var(--cream-hover); }
+
+    .search-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .search-item-cat {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-hud);
+      color: var(--text-light);
+      white-space: nowrap;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      padding: 9px 14px;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      background: rgba(19, 127, 158, 0.25);
+      color: var(--text-soft);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover { background: rgba(19, 127, 158, 0.5); color: #fff; }
+    .tab-btn.active {
+      background: var(--bg-panel);
+      color: #fff;
+      border-color: var(--border-strong);
+    }
+
+    /* Main content */
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px 80px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .panel-title {
+      margin: 0 0 8px;
+      font-size: 1.12rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-sub {
+      margin: 0 0 12px;
+      font-size: 0.86rem;
+      color: var(--text-soft);
+    }
+
+    .sub-heading {
+      margin: 16px 0 8px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #e6f9ff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sub-heading:first-of-type { margin-top: 8px; }
+
+    /* Quick nav pills */
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .pill-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-hud);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn:hover { background: var(--bg-panel-dark); border-color: var(--gold); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 9px;
+      border: 1px solid var(--cream-border);
+      background: var(--cream);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      color: var(--text-dark);
+      font-size: 0.86rem;
+    }
+
+    th {
+      background: #efe4c8;
+      color: #063d50;
+      font-weight: 800;
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1.5px solid var(--cream-border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(212, 196, 161, 0.7);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--cream-hover); }
+
+    .num { text-align: right; font-family: var(--font-mono); white-space: nowrap; }
+    .mono { font-family: var(--font-mono); font-size: 0.8rem; }
+    .muted { color: var(--text-muted); font-style: italic; }
+    .weight-val { color: #059669; font-family: var(--font-mono); font-weight: 800; white-space: nowrap; }
+    .pure-dmg { color: #b48300; font-weight: 800; }
+
+    /* Icons */
+    .doc-icon-inline {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      vertical-align: -4px;
+      border-radius: 3px;
+    }
+
+    .doc-icon-row {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      vertical-align: middle;
+      border-radius: 4px;
+    }
+
+    .doc-emoji-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      font-size: 18px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+
+    .status-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1.5px solid var(--bg-hud);
+      cursor: zoom-in;
+      display: block;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      transition: transform 0.14s ease;
+    }
+
+    .status-thumb:hover { transform: scale(1.06); }
+
+    /* Badges & Links */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: var(--bg-hud);
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .badge-ok { background: #7ec850; color: #0f2912; }
+    .badge-warn { background: #92400e; color: #fef3c7; }
+    .badge-scope-pocket { background: #0369a1; color: #e0f2fe; }
+    .badge-scope-global { background: #6b21a8; color: #f3e8ff; }
+
+    .jump-link {
+      color: var(--link-blue);
+      font-weight: 800;
+      text-decoration: none;
+      border-bottom: 1.5px dotted var(--link-blue);
+      cursor: pointer;
+    }
+
+    .jump-link:hover {
+      color: #063d50;
+      border-bottom-style: solid;
+      background: rgba(12, 93, 135, 0.1);
+      border-radius: 3px;
+    }
+
+    .equip-helmet { color: var(--equip-helmet); font-weight: 800; }
+    .equip-suit { color: var(--equip-suit); font-weight: 800; }
+    .equip-boots { color: var(--equip-boots); font-weight: 800; }
+    .equip-rifle { color: var(--equip-rifle); font-weight: 800; }
+
+    /* Highlight flash on jump */
+    @keyframes jumpFlash {
+      0%   { background-color: #fef08a; box-shadow: inset 0 0 0 2px #ca8a04; }
+      65%  { background-color: #fef9c3; box-shadow: inset 0 0 0 2px #eab308; }
+      100% { background-color: transparent; box-shadow: none; }
+    }
+
+    .jump-highlight {
+      animation: jumpFlash 2.2s ease-out;
+    }
+
+    /* Turn phases */
+    .phase-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .phase-card {
+      background: var(--cream);
+      color: var(--text-dark);
+      border: 1px solid var(--cream-border);
+      border-left: 5px solid var(--bg-hud);
+      border-radius: 9px;
+      padding: 12px 14px;
+    }
+
+    .phase-card.phase-pre { border-left-color: #64748b; }
+    .phase-card.phase-1 { border-left-color: #9333ea; }
+    .phase-card.phase-2 { border-left-color: #0ea5e9; }
+    .phase-card.phase-3 { border-left-color: #dc2626; }
+    .phase-card.phase-4 { border-left-color: #16a34a; }
+    .phase-card.phase-5 { border-left-color: #d97706; }
+
+    .phase-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .phase-title {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #063d50;
+    }
+
+    .phase-card ul {
+      margin: 6px 0 0 18px;
+      padding: 0;
+    }
+
+    .phase-card li { margin-bottom: 4px; }
+
+    /* Ammo colors grid */
+    .ammo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .ammo-card {
+      background: var(--cream);
+      color: var(--text-dark);
+      border: 1px solid var(--cream-border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .ammo-card.default {
+      border: 2px solid var(--weight-green);
+      background: #ecfdf5;
+    }
+
+    .ammo-card img {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 4px;
+    }
+
+    /* Mission meta grid */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .meta-box {
+      background: var(--bg-hud-deep);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .meta-label {
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .meta-val {
+      font-size: 0.94rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .loc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .loc-card {
+      background: var(--cream);
+      color: var(--text-dark);
+      border: 1px solid var(--cream-border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+
+    .intro-box {
+      background: var(--bg-hud-deep);
+      border: 1px solid var(--border-light);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 0.87rem;
+      color: var(--text-soft);
+    }
+
+    .intro-box ul { margin: 6px 0 0 18px; padding: 0; }
+    .intro-box li { margin-bottom: 3px; }
+
+    /* Empty state */
+    .empty-note {
+      background: rgba(4, 45, 59, 0.45);
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      color: var(--text-soft);
+      font-style: italic;
+    }
+
+    /* Floating back button */
+    .back-fab {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 50;
+      padding: 10px 15px;
+      border-radius: 999px;
+      border: 1.5px solid var(--gold);
+      background: var(--bg-hud-deep);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .back-fab:hover { background: var(--bg-panel-dark); }
+
+    /* Lightbox HD Status */
+    .zoom-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 16, 23, 0.86);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .zoom-card {
+      background: var(--bg-panel-dark);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 14px;
+      max-width: 92vw;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+    }
+
+    .zoom-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .zoom-close {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-hud-deep);
+      color: #fff;
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .zoom-img {
+      display: block;
+      width: min(512px, 82vw, 72vh);
+      height: min(512px, 82vw, 72vh);
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+    }
+
+    /* Collapsible obtain-source button & row */
+    .src-cell {
+      width: 44px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .src-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--cream-border);
+      background: #efe4c8;
+      color: #063d50;
+      font-size: 0.85rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+    }
+
+    .src-toggle-btn:hover {
+      background: #e5d5ac;
+      border-color: var(--bg-hud);
+    }
+
+    .src-toggle-btn .src-caret {
+      display: inline-block;
+      transition: transform 0.16s ease;
+    }
+
+    .src-toggle-btn.open {
+      background: var(--bg-hud);
+      border-color: var(--bg-hud);
+      color: #ffffff;
+    }
+
+    .src-toggle-btn.open .src-caret {
+      transform: rotate(180deg);
+    }
+
+    .src-toggle-btn.has-none {
+      opacity: 0.55;
+    }
+
+    .src-detail-row td {
+      padding: 0 12px 10px;
+      background: #f5ecda;
+      border-bottom: 1.5px solid var(--cream-border);
+    }
+
+    .src-detail-row:hover td {
+      background: #f5ecda;
+    }
+
+    .src-detail-box {
+      padding: 9px 12px;
+      border-radius: 7px;
+      border-left: 3.5px solid var(--bg-hud);
+      background: #fffaf0;
+      font-size: 0.83rem;
+      color: var(--text-dark);
+    }
+
+    .src-detail-title {
+      font-weight: 800;
+      color: #063d50;
+      margin-bottom: 4px;
+    }
+
+    .src-detail-list {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .src-detail-list li {
+      margin-bottom: 3px;
+    }
+
+    .src-detail-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .src-expandable-row {
+      cursor: pointer;
+    }
+
+    /* Levels tab */
+    .levels-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .delta-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #059669;
+      margin-left: 4px;
+    }
+
+    @media (max-width: 680px) {
+      .header-inner { padding: 10px 12px 0; }
+      main { padding: 14px 12px 72px; }
+      .panel { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="docs-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <h1>Survival On Space - Official Documentation</h1>
+        </div>
+        <div class="search-wrap">
+          <input id="search-input" class="search-input" type="search" placeholder="Cerca oggetto, status, equip o missione..." autocomplete="off">
+          <button id="search-clear" class="search-clear hidden" type="button" aria-label="Pulisci ricerca">✕</button>
+          <div id="search-results" class="search-results hidden"></div>
+        </div>
+      </div>
+      <nav class="tabs" id="tab-nav">
+        <button type="button" class="tab-btn active" data-tab="levels">⭐ Livelli</button>
+        <button type="button" class="tab-btn" data-tab="turn">⌛ Sequenza Turno</button>
+        <button type="button" class="tab-btn" data-tab="ship">🚀 Nave Spaziale</button>
+        <button type="button" class="tab-btn" data-tab="statuses">⛩️ Status</button>
+        <button type="button" class="tab-btn" data-tab="items">🎒 Oggetti</button>
+        <button type="button" class="tab-btn" data-tab="equip">👤 Equipaggiamento</button>
+        <button type="button" class="tab-btn" data-tab="missions">🗺️ Missioni &amp; Drop</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-levels" class="tab-section"></section>
+    <section id="tab-turn" class="tab-section hidden"></section>
+    <section id="tab-ship" class="tab-section hidden"></section>
+    <section id="tab-statuses" class="tab-section hidden"></section>
+    <section id="tab-items" class="tab-section hidden"></section>
+    <section id="tab-equip" class="tab-section hidden"></section>
+    <section id="tab-missions" class="tab-section hidden"></section>
+  </main>
+
+  <button id="back-fab" class="back-fab hidden" type="button">← Torna indietro</button>
+
+  <div id="zoom-overlay" class="zoom-overlay hidden">
+    <div class="zoom-card">
+      <div class="zoom-head">
+        <strong id="zoom-title"></strong>
+        <button id="zoom-close" class="zoom-close" type="button" aria-label="Chiudi">✕</button>
+      </div>
+      <img id="zoom-img" class="zoom-img" src="" alt="">
+    </div>
+  </div>
+
+  <!-- Sorgenti live del gioco (nessuna duplicazione manuale) -->
+  <script src="../js/config.js"></script>
+  <script src="../js/books.js"></script>
+  <script src="../js/statuses.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var S = window.Survival || {};
+      var ASSET_PREFIX = '../';
+      var activeTab = 'levels';
+      var jumpHistory = [];
+      var searchIndex = [];
+
+      // Dotazione iniziale fedele a js/state.js
+      var STARTING_ITEMS = {
+        snack_70g: '×2 nello Zaino',
+        fluido_energizzante: '×1 nello Zaino',
+        chip_identita: '×1 in Stiva'
+      };
+
+      // Fonti informative per gli Status (allineate a Documentation/STATUS_LIST.md)
+      var STATUS_SOURCES = {
+        al_rifugio: 'Meteo',
+        aria_tossica: 'Meteo',
+        effervescenza: 'Futuri oggetti gassati',
+        equipaggiamento_disciolto: 'Meteo',
+        fumarie_di_vapore: 'Meteo',
+        instabilita_molecolare: 'Meteo',
+        interferenza_radio: 'Meteo',
+        pallone_sonda_aerostatico: 'Oggetto: Pallone Sonda Aerostatico',
+        riposato: 'Camera di Rigenerazione'
+      };
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function fmtNum(n) {
+        return Number(n || 0).toLocaleString('it-IT');
+      }
+
+      function fmtWeight(w) {
+        var n = Number(w || 0);
+        return (Math.round(n * 10) % 10 === 0 ? String(Math.round(n)) : n.toFixed(1).replace('.', ',')) + ' pt.';
+      }
+
+      function ddIconHtml() {
+        var src = ASSET_PREFIX + ((S.UI_ICONS && S.UI_ICONS.durability) || 'assets/ui/durability.png');
+        return '<img class="doc-icon-inline" src="' + esc(src) + '" alt="Dd" title="Durabilità">';
+      }
+
+      function ammoIconHtml(colorId) {
+        var defColor = S.DEFAULT_AMMO_COLOR || 'grey';
+        var c = (colorId && S.AMMO_TYPES && S.AMMO_TYPES[colorId]) ? colorId : defColor;
+        var path = (S.AMMO_TYPES && S.AMMO_TYPES[c] && S.AMMO_TYPES[c].iconPath) || 'assets/ammo/grey.png';
+        return '<img class="doc-icon-inline" src="' + esc(ASSET_PREFIX + path) + '" alt="Munizioni">';
+      }
+
+      function itemIconHtml(def) {
+        if (!def) return '';
+        if (def.iconPath) {
+          return '<img class="doc-icon-row" src="' + esc(ASSET_PREFIX + def.iconPath) + '" alt="' + esc(def.name || '') + '">';
+        }
+        return '<span class="doc-emoji-row">' + esc(def.icon || '') + '</span>';
+      }
+
+      function richText(text) {
+        return esc(text || '')
+          .replace(/\{\{dd\}\}/g, ddIconHtml())
+          .replace(/\{\{ammo\}\}/g, ammoIconHtml());
+      }
+
+      function richStatusDesc(statusId, text) {
+        var out = esc(text || '');
+        if (statusId === 'aria_tossica') {
+          out = out.replace(/\bpuro\b/g, '<span class="pure-dmg">puro</span>');
+        }
+        return out;
+      }
+
+      function getItemSources(itemId) {
+        var sources = [];
+        var planets = S.PLANETS || {};
+        Object.keys(planets).forEach(function (pid) {
+          var p = planets[pid];
+          Object.keys(p.missions || {}).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (dKey) {
+            var m = p.missions[dKey];
+            (m.dropTable || []).forEach(function (entry) {
+              var isMatch = (entry.kind === 'item' && entry.id === itemId) ||
+                (itemId === 'pezza' && entry.kind === 'patch');
+              if (!isMatch) return;
+              sources.push(
+                '🗺️ ' + makeJump('missions', 'mission-' + pid + '-' + m.difficulty, p.name + ' · Diff. ' + m.difficulty + ' — ' + m.name) +
+                ' — <strong>' + fmtNum(entry.chance) + '%</strong> ×' + fmtNum(entry.qty || 1)
+              );
+            });
+          });
+        });
+
+        var cap = S.SUPPLY_CAPSULE_CONFIG || {};
+        var pool = Array.isArray(cap.bonusPool) ? cap.bonusPool : [];
+        var totalWeight = 0;
+        pool.forEach(function (entry) { totalWeight += Number(entry.weight || 0); });
+        pool.forEach(function (entry) {
+          if (entry.id === itemId && totalWeight > 0) {
+            var pct = Math.round((Number(entry.weight || 0) / totalWeight) * 100);
+            sources.push('🪂 ' + makeJump('ship', 'ship-supply', 'Capsula Rifornimenti') + ' (Nave Spaziale · <strong>' + pct + '%</strong> del pool consumabili)');
+          }
+        });
+
+        if (STARTING_ITEMS[itemId]) {
+          sources.push('🚀 <strong>Dotazione iniziale</strong> (' + esc(STARTING_ITEMS[itemId]) + ')');
+        }
+        return sources;
+      }
+
+      function getEquipSources(model) {
+        var sources = [];
+        var planets = S.PLANETS || {};
+        Object.keys(planets).forEach(function (pid) {
+          var p = planets[pid];
+          Object.keys(p.missions || {}).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (dKey) {
+            var m = p.missions[dKey];
+            (m.dropTable || []).forEach(function (entry) {
+              if (entry.kind !== 'equip' || entry.id !== model.id) return;
+              var reqNote = entry.requiresAllItems ? ' <em>(richiede prima tutti gli altri oggetti scoperti)</em>' : '';
+              sources.push(
+                '🗺️ ' + makeJump('missions', 'mission-' + pid + '-' + m.difficulty, p.name + ' · Diff. ' + m.difficulty + ' — ' + m.name) +
+                ' — <strong>' + fmtNum(entry.chance) + '%</strong> ×' + fmtNum(entry.qty || 1) + reqNote
+              );
+            });
+          });
+        });
+
+        if (model.tier === 'simple') {
+          sources.push('🚀 <strong>Dotazione iniziale</strong> (equipaggiato allo start della partita)');
+        }
+        return sources;
+      }
+
+      function renderSourceDetailBox(sources) {
+        if (!sources || sources.length === 0) {
+          return '<div class="src-detail-box"><div class="src-detail-title">Dove si ottiene</div><span class="muted">Al momento non ancora ottenibile in gioco.</span></div>';
+        }
+        return (
+          '<div class="src-detail-box">' +
+            '<div class="src-detail-title">Dove si ottiene in gioco (' + sources.length + ')</div>' +
+            '<ul class="src-detail-list">' +
+              sources.map(function (s) { return '<li>' + s + '</li>'; }).join('') +
+            '</ul>' +
+          '</div>'
+        );
+      }
+
+      function renderLevelsTab() {
+        var el = document.getElementById('tab-levels');
+        var list = Array.isArray(S.LEVEL_THRESHOLDS) ? S.LEVEL_THRESHOLDS : [];
+        if (list.length === 0) {
+          el.innerHTML = '<div class="panel"><div class="empty-note">Tabella livelli non disponibile.</div></div>';
+          return;
+        }
+
+        var first = list[0];
+        var last = list[list.length - 1];
+        var expPerAlien = (S.COMBAT_RULES && S.COMBAT_RULES.expPerAlien) || 1;
+
+        var cumExp = 0;
+        var rowsHtml = '';
+        list.forEach(function (row, idx) {
+          var prev = idx > 0 ? list[idx - 1] : null;
+          var hpDelta = prev ? (row.maxHp - prev.maxHp) : 0;
+          var shDelta = prev ? (row.maxShield - prev.maxShield) : 0;
+          var nextExpStr = row.nextExp === null ? '<span class="badge badge-ok">MAX</span>' : fmtNum(row.nextExp);
+          rowsHtml +=
+            '<tr id="level-' + row.level + '">' +
+              '<td><strong>Liv. ' + row.level + '</strong></td>' +
+              '<td class="num">' + nextExpStr + '</td>' +
+              '<td class="num">' + fmtNum(cumExp) + '</td>' +
+              '<td class="num"><strong>' + fmtNum(row.maxHp) + '</strong>' + (hpDelta ? '<span class="delta-tag">(+' + hpDelta + ')</span>' : '') + '</td>' +
+              '<td class="num"><strong>' + fmtNum(row.maxShield) + '</strong>' + (shDelta ? '<span class="delta-tag">(+' + shDelta + ')</span>' : '') + '</td>' +
+            '</tr>';
+          if (row.nextExp !== null) {
+            cumExp += Number(row.nextExp || 0);
+          }
+        });
+
+        searchIndex.push({
+          name: 'Progressione Livelli (1–' + last.level + ')',
+          sub: 'Livelli · EXP, Vita e Scudo Max',
+          tab: 'levels',
+          id: 'levels-table',
+          iconHtml: '<span class="doc-emoji-row">⭐</span>'
+        });
+
+        el.innerHTML =
+          '<div class="panel">' +
+            '<h2 class="panel-title">⭐ Progressione Livelli</h2>' +
+            '<p class="panel-sub">Riepilogo della progressione di livello, esperienza richiesta, Vita massima e Scudo massimo.</p>' +
+            '<div class="levels-summary">' +
+              '<div class="meta-box"><div class="meta-label">Livello Max</div><div class="meta-val">Liv. ' + fmtNum(last.level) + '</div></div>' +
+              '<div class="meta-box"><div class="meta-label">❤️ Vita Max</div><div class="meta-val">' + fmtNum(first.maxHp) + ' → ' + fmtNum(last.maxHp) + '</div></div>' +
+              '<div class="meta-box"><div class="meta-label">🛡️ Scudo Max</div><div class="meta-val">' + fmtNum(first.maxShield) + ' → ' + fmtNum(last.maxShield) + '</div></div>' +
+              '<div class="meta-box"><div class="meta-label">⭐ EXP per alieno</div><div class="meta-val">+' + fmtNum(expPerAlien) + ' ⭐</div></div>' +
+            '</div>' +
+            '<div class="table-wrap" id="levels-table"><table>' +
+              '<thead><tr><th>Livello</th><th class="num">⭐ EXP al prossimo liv.</th><th class="num">⭐ EXP Cumulativa</th><th class="num">❤️ Vita Max</th><th class="num">🛡️ Scudo Max</th></tr></thead>' +
+              '<tbody>' + rowsHtml + '</tbody>' +
+            '</table></div>' +
+          '</div>';
+      }
+
+      function renderTurnTab() {
+        var el = document.getElementById('tab-turn');
+        el.innerHTML =
+          '<div class="panel">' +
+            '<h2 class="panel-title">⌛ Sequenza del Turno in Missione</h2>' +
+            '<p class="panel-sub">Ordine esatto delle fasi eseguite ad ogni turno durante una missione.</p>' +
+            '<div class="phase-grid">' +
+              '<div class="phase-card phase-pre">' +
+                '<div class="phase-head"><span class="phase-title">Pre-turno — Azione Spara</span><span class="mono">shootAlien()</span></div>' +
+                '<ul>' +
+                  '<li>Controlla che la missione sia attiva, non ancora pronta al completamento (<code>completedReady === false</code>) e con almeno <strong>1</strong> munizione nello Zaino.</li>' +
+                  '<li>Consuma <strong>1 munizione</strong> dallo Zaino e incrementa <code>shotsFired</code>.</li>' +
+                '</ul>' +
+              '</div>' +
+              '<div class="phase-card phase-1">' +
+                '<div class="phase-head"><span class="phase-title">Fase 1 — Risoluzione Status</span><span class="mono">resolveStatusPhase()</span></div>' +
+                '<ul>' +
+                  '<li>Scorre i <strong>10 slot Status</strong> da sinistra a destra (<code>#1 → #10</code>) <strong>senza</strong> decrementarne la durata.</li>' +
+                  '<li><strong>Passivi:</strong> ' + makeJump('statuses', 'status-fumarie_di_vapore', 'Fumarie di Vapore') + ' aggiunge <strong>+33%</strong> al malus di miss del turno.</li>' +
+                  '<li><strong>Trigger:</strong> ' + makeJump('statuses', 'status-al_rifugio', 'Al rifugio') + ' (1–3 Scudo, +20% miss, 20% roll fino a 3 drop bonus <code>da ⛩️</code> con chance ≥ 10%), ' +
+                    makeJump('statuses', 'status-aria_tossica', 'Aria Tossica') + ' (danno <span class="pure-dmg">puro</span>), ' +
+                    makeJump('statuses', 'status-equipaggiamento_disciolto', 'Equipaggiamento Disciolto') + ' (Casco/Tuta/Fucile 1/3 ciascuno + contraccolpo -2 Fucile).</li>' +
+                  '<li><strong>Scadenza:</strong> nessuna azione in Fase 1 (si attivano al Cleanse).</li>' +
+                '</ul>' +
+              '</div>' +
+              '<div class="phase-card phase-2">' +
+                '<div class="phase-head"><span class="phase-title">Fase 2 — Risoluzione Meteo</span><span class="mono">resolveWeatherPhase()</span></div>' +
+                '<ul><li>Attualmente segnaposto (danni ed effetti meteorologici, ' + ddIconHtml() + ' Casco Spaziale e nuovi Status).</li></ul>' +
+              '</div>' +
+              '<div class="phase-card phase-3">' +
+                '<div class="phase-head"><span class="phase-title">Fase 3 — Risoluzione Danni Combattimento</span><span class="mono">resolveCombatDamagePhase()</span></div>' +
+                '<ul>' +
+                  '<li>Prende il danno base nemico della missione (<code>enemyDamage</code>).</li>' +
+                  '<li>Se la <strong>Tuta</strong> equipaggiata ha ' + ddIconHtml() + ' &gt; 0: riduce il danno del valore <code>V</code> della Tuta e consuma <strong>-1</strong> ' + ddIconHtml() + ' alla Tuta.</li>' +
+                  '<li>Applica il danno finale prima allo <strong>🛡️ Scudo</strong>, poi l\'eventuale eccedenza alla <strong>❤️ Vita</strong>.</li>' +
+                '</ul>' +
+              '</div>' +
+              '<div class="phase-card phase-4">' +
+                '<div class="phase-head"><span class="phase-title">Fase 4 — Incremento Turno &amp; Decremento Durata Status</span><span class="mono">resolveTurnIncrementPhase()</span></div>' +
+                '<ul>' +
+                  '<li>Incrementa il contatore <strong>⌛ Turni</strong> (<code>turn += 1</code>).</li>' +
+                  '<li>Scorre i 10 slot Status (<code>#1 → #10</code>), decrementa di <strong>1</strong> la durata residua e su quelli scesi a <strong>0</strong> lancia <code>cleanseStatusSlot()</code> attivando gli effetti di tipo <strong>🈯 Scadenza</strong> (es. ' +
+                    makeJump('statuses', 'status-riposato', 'Riposato') + ', ' +
+                    makeJump('statuses', 'status-pallone_sonda_aerostatico', 'Pallone Sonda Aerostatico') + ').</li>' +
+                '</ul>' +
+              '</div>' +
+              '<div class="phase-card phase-5">' +
+                '<div class="phase-head"><span class="phase-title">Fase 5 — Risoluzione del Colpo</span><span class="mono">resolveShotPhase()</span></div>' +
+                '<ul>' +
+                  '<li><strong>Check JustTanked:</strong> se Vita ≤ 0, scatta subito la <strong>Sconfitta</strong> (il colpo non parte, cleanse totale).</li>' +
+                  '<li><strong>Calcolo Miss:</strong> <code>8,3%</code> base + malus Status − bonus precisione globale delle Pezze applicate.</li>' +
+                  '<li><strong>Mancato:</strong> nessun alieno eliminato, nessuna EXP.</li>' +
+                  '<li><strong>A segno:</strong> -1 alieno, +1 uccisione, +1 ⭐ EXP al giocatore e +1 EXP a ogni Pezza applicata non al cap. A 0 alieni si attiva <strong>Completa Missione</strong>.</li>' +
+                '</ul>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="panel">' +
+            '<h3 class="panel-title">Esiti e Azioni Extra-Turno</h3>' +
+            '<div class="table-wrap"><table>' +
+              '<thead><tr><th>Evento</th><th>Condizione</th><th>Effetto</th><th>Status</th></tr></thead>' +
+              '<tbody>' +
+                '<tr><td><strong>Uso oggetto dallo Zaino</strong></td><td>Durante la missione</td><td>Applica subito l\'effetto (<strong>non fa avanzare il turno</strong>).</td><td>Solo se l\'oggetto cleansa/applica Status</td></tr>' +
+                '<tr><td><strong>Fuga</strong></td><td>Solo con 0 munizioni e non pronta al completamento</td><td>Tira <code>1d20</code>: se <strong>≥ 18</strong>, fuga riuscita (-30% EXP attuale, ritorno alla Nave); altrimenti subisce contrattacco.</td><td>Cleanse totale se riuscita</td></tr>' +
+                '<tr><td><strong>Sconfitta</strong></td><td>Vita ≤ 0 al Check JustTanked</td><td>-75% EXP attuale, -50% Crediti attuali, respawn con 5 ❤️ / 0 🛡️, ritorno alla Nave.</td><td>Cleanse totale</td></tr>' +
+                '<tr><td><strong>Completamento Missione</strong></td><td><code>aliensLeft === 0</code></td><td>Crediti, 🔍 Punti Indizio, bonus Pezze, Global Score e bozza <code>pendingLoot</code> (inclusi drop <code>da ⛩️</code>).</td><td>Cleanse totale</td></tr>' +
+              '</tbody>' +
+            '</table></div>' +
+          '</div>';
+      }
+
+      function renderShipTab() {
+        var el = document.getElementById('tab-ship');
+        var cd = S.COOLDOWN_TARGETS || { regen: 120, supply: 240 };
+        var passive = S.PASSIVE_HEAL_CONFIG || { intervalSec: 30, hpPerTick: 1 };
+        var cap = S.SUPPLY_CAPSULE_CONFIG || { ammoMin: 25, ammoMax: 40, bonusPool: [] };
+        var pool = Array.isArray(cap.bonusPool) ? cap.bonusPool : [];
+        var totalWeight = 0;
+        pool.forEach(function (entry) { totalWeight += Number(entry.weight || 0); });
+
+        function fmtSec(sec) {
+          var s = Math.max(0, Number(sec || 0));
+          var m = Math.floor(s / 60);
+          var r = s % 60;
+          if (m > 0 && r === 0) return s + 's (' + m + ' min)';
+          if (m > 0) return s + 's (' + m + 'm ' + r + 's)';
+          return s + 's';
+        }
+
+        // Pool Capsula Rifornimenti
+        var poolRows = '';
+        pool.forEach(function (entry) {
+          var def = S.ITEMS && S.ITEMS[entry.id];
+          var pct = totalWeight > 0 ? Math.round((Number(entry.weight || 0) / totalWeight) * 100) : 0;
+          poolRows +=
+            '<tr>' +
+              '<td>' + itemIconHtml(def) + '</td>' +
+              '<td>' + makeJump('items', 'item-' + entry.id, def ? def.name : entry.id) + '</td>' +
+              '<td class="num weight-val">' + (def ? fmtWeight(def.weight) : '—') + '</td>' +
+              '<td>' + (def ? richText(def.description || '') : '—') + '</td>' +
+              '<td class="num"><strong>' + pct + '%</strong></td>' +
+            '</tr>';
+        });
+
+        // Upgrade Stiva
+        var baseCargo = Number(S.CARGO_DEFAULT_WEIGHT || 200);
+        var stepCargo = Number(S.CARGO_UPGRADE_STEP || 100);
+        var costs = Array.isArray(S.CARGO_UPGRADE_COSTS) ? S.CARGO_UPGRADE_COSTS : [];
+        var maxCargo = baseCargo + costs.length * stepCargo;
+        var cumCost = 0;
+        var upgradeRows = '';
+        costs.forEach(function (cost, idx) {
+          var lvl = idx + 1;
+          var newMax = baseCargo + lvl * stepCargo;
+          cumCost += Number(cost || 0);
+          upgradeRows +=
+            '<tr>' +
+              '<td><strong>Liv. ' + lvl + '</strong></td>' +
+              '<td class="num weight-val">' + fmtWeight(newMax) + '</td>' +
+              '<td class="num"><span class="delta-tag">+' + fmtNum(stepCargo) + ' pt.</span></td>' +
+              '<td class="num"><strong>' + fmtNum(cost) + ' 💳</strong></td>' +
+              '<td class="num">' + fmtNum(cumCost) + ' 💳</td>' +
+            '</tr>';
+        });
+
+        // Tasche Zaino
+        var unlockCost = S.POCKET_UNLOCK_COST || { liquids: 1000, clues: 10000 };
+        var maxPockets = Number(S.MAX_POCKETS || 10);
+        var rowsGrid = Number(S.POCKET_GRID_ROWS || 5);
+        var colsGrid = Number(S.POCKET_GRID_COLS || 4);
+
+        searchIndex.push(
+          {
+            name: 'Camera di Rigenerazione',
+            sub: 'Nave Spaziale · 100% Vita & Scudo · ' + fmtSec(cd.regen),
+            tab: 'ship',
+            id: 'ship-regen',
+            iconHtml: '<span class="doc-emoji-row">🧬</span>'
+          },
+          {
+            name: 'Capsula Rifornimenti',
+            sub: 'Nave Spaziale · Munizioni + pool consumabili · ' + fmtSec(cd.supply),
+            tab: 'ship',
+            id: 'ship-supply',
+            iconHtml: '<span class="doc-emoji-row">🪂</span>'
+          },
+          {
+            name: 'Potenziamenti Nave (Stiva & Tasche)',
+            sub: 'Nave Spaziale · ' + costs.length + ' livelli Stiva + sblocco Tasche',
+            tab: 'ship',
+            id: 'ship-upgrades',
+            iconHtml: '<span class="doc-emoji-row">🔬</span>'
+          }
+        );
+
+        el.innerHTML =
+          '<div class="panel">' +
+            '<h2 class="panel-title">🚀 Nave Spaziale — Moduli e Potenziamenti</h2>' +
+            '<p class="panel-sub">Cooldown, pool della Capsula Rifornimenti, costi di espansione Stiva e sblocco delle Tasche Zaino.</p>' +
+            '<div class="quick-nav">' +
+              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'ship-regen\')">🧬 Camera di Rigenerazione</button>' +
+              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'ship-supply\')">🪂 Capsula Rifornimenti</button>' +
+              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'ship-upgrades\')">🔬 Potenziamenti Nave</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="panel" id="ship-regen">' +
+            '<h3 class="panel-title">🧬 Camera di Rigenerazione</h3>' +
+            '<div class="meta-grid">' +
+              '<div class="meta-box"><div class="meta-label">Disponibilità</div><div class="meta-val">Solo fuori missione</div></div>' +
+              '<div class="meta-box"><div class="meta-label">Ricarica (Cooldown)</div><div class="meta-val">⌛ ' + esc(fmtSec(cd.regen)) + '</div></div>' +
+              '<div class="meta-box"><div class="meta-label">Effetto</div><div class="meta-val">100% ❤️ Vita e 🛡️ Scudo</div></div>' +
+              '<div class="meta-box"><div class="meta-label">Status applicato</div><div class="meta-val">' + makeJump('statuses', 'status-riposato', 'Riposato') + '</div></div>' +
+            '</div>' +
+            '<div class="intro-box" style="margin-bottom:0;">' +
+              '<ul>' +
+                '<li>Ripristina istantaneamente <strong>❤️ Vita</strong> e <strong>🛡️ Scudo</strong> al <strong>100%</strong> del massimo del livello attuale.</li>' +
+                '<li>Applica lo status ' + makeJump('statuses', 'status-riposato', 'Riposato') + ' (durata 9999 turni; alla scadenza/cleanse ripristina il <strong>35%</strong> della Vita massima).</li>' +
+                '<li>Non è utilizzabile se Vita e Scudo sono già entrambi al massimo.</li>' +
+                '<li><em>Nota bordo nave:</em> fuori missione è inoltre attivo il recupero passivo di <strong>+' + fmtNum(passive.hpPerTick) + ' ❤️</strong> ogni <strong>' + fmtNum(passive.intervalSec) + 's</strong>.</li>' +
+              '</ul>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="panel" id="ship-supply">' +
+            '<h3 class="panel-title">🪂 Capsula Rifornimenti</h3>' +
+            '<div class="meta-grid">' +
+              '<div class="meta-box"><div class="meta-label">Disponibilità</div><div class="meta-val">Solo fuori missione</div></div>' +
+              '<div class="meta-box"><div class="meta-label">Ricarica (Cooldown)</div><div class="meta-val">⌛ ' + esc(fmtSec(cd.supply)) + '</div></div>' +
+              '<div class="meta-box"><div class="meta-label">Munizioni garantite</div><div class="meta-val">' + ammoIconHtml() + ' ' + fmtNum(cap.ammoMin) + ' – ' + fmtNum(cap.ammoMax) + '</div></div>' +
+              '<div class="meta-box"><div class="meta-label">Oggetto bonus</div><div class="meta-val">1 consumabile dal pool</div></div>' +
+            '</div>' +
+            '<div class="intro-box">' +
+              '<strong>Ordine di consegna:</strong> il sistema inserisce prima l\'<strong>oggetto consumabile</strong> (Zaino → Stiva) e poi le <strong>munizioni</strong> (Zaino → Stiva). Eventuali unità che non trovano spazio in né Zaino né Stiva vengono scartate.' +
+            '</div>' +
+            '<div class="sub-heading">Pool oggetti consumabili ottenibili</div>' +
+            '<div class="table-wrap"><table>' +
+              '<thead><tr><th>Icona</th><th>Oggetto</th><th class="num">Peso</th><th>Descrizione / Effetto</th><th class="num">Probabilità</th></tr></thead>' +
+              '<tbody>' + poolRows + '</tbody>' +
+            '</table></div>' +
+          '</div>' +
+
+          '<div class="panel" id="ship-upgrades">' +
+            '<h3 class="panel-title">🔬 Potenziamenti Nave</h3>' +
+            '<div class="sub-heading">Espansione Stiva</div>' +
+            '<div class="meta-grid">' +
+              '<div class="meta-box"><div class="meta-label">Capienza base</div><div class="meta-val">' + fmtWeight(baseCargo) + '</div></div>' +
+              '<div class="meta-box"><div class="meta-label">Incremento</div><div class="meta-val">+' + fmtNum(stepCargo) + ' pt. / livello</div></div>' +
+              '<div class="meta-box"><div class="meta-label">Livelli max</div><div class="meta-val">' + fmtNum(costs.length) + ' (max ' + fmtWeight(maxCargo) + ')</div></div>' +
+              '<div class="meta-box"><div class="meta-label">Costo totale max</div><div class="meta-val">' + fmtNum(cumCost) + ' 💳</div></div>' +
+            '</div>' +
+            '<div class="table-wrap"><table>' +
+              '<thead><tr><th>Livello</th><th class="num">Capienza Stiva</th><th class="num">Incremento</th><th class="num">Costo Upgrade</th><th class="num">Costo Cumulativo</th></tr></thead>' +
+              '<tbody>' + upgradeRows + '</tbody>' +
+            '</table></div>' +
+            '<div class="sub-heading" style="margin-top:18px;">Tasche dello Zaino (Pocket-System)</div>' +
+            '<div class="intro-box" style="margin-bottom:0;">' +
+              '<ul>' +
+                '<li>Griglia fantasma <strong>' + rowsGrid + '×' + colsGrid + '</strong> con <strong>2 tasche iniziali</strong> (<code>Z ★</code> default + <code>A</code>), espandibile fino a <strong>' + maxPockets + ' tasche</strong> (max 8 sblocchi).</li>' +
+                '<li>Costo per ogni nuova tasca sbloccata: <strong>' + fmtNum(unlockCost.liquids) + ' ⚗️ Liquidi</strong> + <strong>' + fmtNum(unlockCost.clues) + ' 🔍 Punti Indizio</strong>.</li>' +
+                '<li>Le nuove tasche partono come <strong>Quadrato</strong> nero (<code>#111827</code>); modifica forma (quadrato, rettangolo H/V, cerchio), colore (30 colori) e lettera (A–Z univoca) sono <strong>gratuiti</strong> sulla Nave Spaziale.</li>' +
+              '</ul>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderStatusesTab() {
+        var el = document.getElementById('tab-statuses');
+        var all = (typeof S.getAllStatuses === 'function') ? S.getAllStatuses() : [];
+        var order = ['expiry', 'trigger', 'passive'];
+        var typeTitles = {
+          expiry: '🈯 Scadenza (expiry) — si attivano quando la durata scende a 0 o al Cleanse',
+          trigger: '🈷️ Trigger (trigger) — scattano ad ogni turno in Fase 1',
+          passive: '🈂️ Passivo (passive) — attivi finché lo Status è in uno dei 10 slot'
+        };
+
+        var html =
+          '<div class="panel">' +
+            '<h2 class="panel-title">⛩️ Anagrafica Status</h2>' +
+            '<div class="intro-box">' +
+              '<strong>Regole generali:</strong> max <strong>' + (S.MAX_STATUS_SLOTS || 10) + ' slot indipendenti</strong> (<code>#1 → #10</code>), rapporto <strong>1:1</strong> (nessun duplicato attivo), inserimento da sinistra a destra. ' +
+              'Se già attivo viene prima cleansato e poi reinserito; su overflow (10/10) viene cleansato 1 slot casuale. Cleanse = Scadenza (durata 0 in Fase 4, morte, fuga, completamento o oggetti dedicati).' +
+            '</div>' +
+            '<div class="quick-nav">' +
+              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'status-sec-expiry\')">🈯 Scadenza</button>' +
+              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'status-sec-trigger\')">🈷️ Trigger</button>' +
+              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'status-sec-passive\')">🈂️ Passivo</button>' +
+            '</div>' +
+          '</div>';
+
+        order.forEach(function (tId) {
+          var list = all.filter(function (st) { return st.type === tId; })
+            .sort(function (a, b) { return a.name.localeCompare(b.name, 'it'); });
+          html +=
+            '<div class="panel" id="status-sec-' + tId + '">' +
+              '<h3 class="panel-title">' + esc(typeTitles[tId]) + '</h3>' +
+              '<div class="table-wrap"><table>' +
+                '<thead><tr><th>Icona</th><th>Nome</th><th>ID</th><th class="num">Durata</th><th>Descrizione / Effetto</th><th>Fonte</th></tr></thead>' +
+                '<tbody>';
+          list.forEach(function (st) {
+            var desc = (typeof S.getStatusDescription === 'function') ? S.getStatusDescription(st.id, 'earth') : (st.description || '');
+            var src = STATUS_SOURCES[st.id] || '—';
+            var srcHtml = esc(src);
+            if (st.id === 'pallone_sonda_aerostatico') {
+              srcHtml = makeJump('items', 'item-pallone_sonda_aerostatico', 'Pallone Sonda Aerostatico');
+            } else if (st.id === 'riposato') {
+              srcHtml = makeJump('ship', 'ship-regen', '🧬 Camera di Rigenerazione');
+            }
+            var paramsNote = st.planetParams && st.planetParams.earth
+              ? '<div class="mono muted" style="margin-top:4px;">Terra: ' + esc(JSON.stringify(st.planetParams.earth)) + '</div>'
+              : '';
+            html +=
+              '<tr id="status-' + esc(st.id) + '">' +
+                '<td><img class="status-thumb" src="' + esc(ASSET_PREFIX + st.iconPath) + '" alt="' + esc(st.name) + '" title="Clicca per ingrandire HD" data-zoom-src="' + esc(ASSET_PREFIX + st.zoomIconPath) + '" data-zoom-title="' + esc(st.name) + '"></td>' +
+                '<td><strong>' + esc(st.name) + '</strong></td>' +
+                '<td class="mono">' + esc(st.id) + '</td>' +
+                '<td class="num">⌛ ' + fmtNum(st.duration) + '</td>' +
+                '<td>' + richStatusDesc(st.id, desc) + paramsNote + '</td>' +
+                '<td>' + srcHtml + '</td>' +
+              '</tr>';
+            searchIndex.push({
+              name: st.name,
+              sub: 'Status · ' + ((S.STATUS_TYPES && S.STATUS_TYPES[st.type] && S.STATUS_TYPES[st.type].label) || st.type),
+              tab: 'statuses',
+              id: 'status-' + st.id,
+              iconHtml: '<img class="doc-icon-row" src="' + esc(ASSET_PREFIX + st.iconPath) + '" alt="">'
+            });
+          });
+          html += '</tbody></table></div></div>';
+        });
+
+        el.innerHTML = html;
+      }
+
+      function renderItemRows(defs) {
+        if (!defs || defs.length === 0) {
+          return '<div class="empty-note">Nessun oggetto attualmente presente in questa categoria.</div>';
+        }
+        var html = '<div class="table-wrap"><table><thead><tr><th>Icona</th><th>Nome</th><th>ID</th><th class="num">Peso</th><th>Descrizione / Effetto</th><th class="src-cell" title="Dove si ottiene">Fonte</th></tr></thead><tbody>';
+        defs.forEach(function (def) {
+          var descHtml = richText(def.description || '');
+          if (def.id === 'pallone_sonda_aerostatico') {
+            descHtml += ' ' + makeJump('statuses', 'status-pallone_sonda_aerostatico', '→ Vedi Status');
+          }
+          var sources = getItemSources(def.id);
+          var srcRowId = 'src-item-' + def.id;
+          html +=
+            '<tr id="item-' + esc(def.id) + '" class="src-expandable-row" data-row-toggle-source="' + esc(srcRowId) + '">' +
+              '<td>' + itemIconHtml(def) + '</td>' +
+              '<td><strong>' + esc(def.name) + '</strong></td>' +
+              '<td class="mono">' + esc(def.id) + '</td>' +
+              '<td class="num weight-val">' + fmtWeight(def.weight) + '</td>' +
+              '<td>' + descHtml + '</td>' +
+              '<td class="src-cell"><button type="button" class="src-toggle-btn' + (sources.length === 0 ? ' has-none' : '') + '" data-toggle-source="' + esc(srcRowId) + '" aria-expanded="false" title="Mostra dove si ottiene"><span class="src-caret">▾</span></button></td>' +
+            '</tr>' +
+            '<tr id="' + esc(srcRowId) + '" class="src-detail-row hidden">' +
+              '<td colspan="6">' + renderSourceDetailBox(sources) + '</td>' +
+            '</tr>';
+        });
+        html += '</tbody></table></div>';
+        return html;
+      }
+
+      function renderItemsTab() {
+        var el = document.getElementById('tab-items');
+        var items = S.ITEMS || {};
+        var used = {};
+        function pick(id) {
+          if (!items[id] || used[id]) return null;
+          used[id] = true;
+          return items[id];
+        }
+        function pickList(ids) {
+          var out = [];
+          ids.forEach(function (id) {
+            var d = pick(id);
+            if (d) out.push(d);
+          });
+          return out;
+        }
+
+        // Categorie rigide (ogni oggetto compare 1 sola volta)
+        var healHp = pickList(['snack_70g', 'snack_300g', 'medikit']);
+        var healShield = pickList(['fluido_energizzante']);
+        var healBoth = [];
+        var damageItems = [];
+        var ammoItems = pickList(['caricatore']);
+        var containers = [];
+        var cleanseItems = pickList(['bombola_decontaminante']);
+        var patchItems = pickList(['pezza', 'riparatore_pezza', 'applicatore_sorfilatura']);
+
+        // Riparatori equipaggiamento (tutti tranne riparatore_pezza)
+        var repairOrder = ['helmet', 'suit', 'boots', 'rifle', 'any'];
+        var clsOrder = ['c', 'b', 'a', 's'];
+        var repairItems = [];
+        repairOrder.forEach(function (slot) {
+          clsOrder.forEach(function (c) {
+            var d = pick('rep_' + slot + '_' + c);
+            if (d) repairItems.push(d);
+          });
+        });
+
+        // Miscellanei + fallback automatico per futuri oggetti non ancora classificati
+        var miscItems = pickList(['chip_identita', 'pallone_sonda_aerostatico']);
+        Object.keys(items).forEach(function (id) {
+          if (!used[id]) {
+            miscItems.push(items[id]);
+            used[id] = true;
+          }
+        });
+
+        // Popola indice ricerca
+        var catMap = [
+          [healHp, 'Curativi · Vita'],
+          [healShield, 'Curativi · Scudo'],
+          [ammoItems, 'Munizioni'],
+          [repairItems, 'Riparatore'],
+          [cleanseItems, 'Cleanse'],
+          [miscItems, 'Miscellanei'],
+          [patchItems, 'Patch-System']
+        ];
+        catMap.forEach(function (pair) {
+          pair[0].forEach(function (def) {
+            searchIndex.push({
+              name: def.name,
+              sub: 'Oggetto · ' + pair[1] + ' · ' + fmtWeight(def.weight),
+              tab: 'items',
+              id: 'item-' + def.id,
+              iconHtml: itemIconHtml(def)
+            });
+          });
+        });
+
+        // Griglia 13 colori munizioni
+        var ammoGridHtml = '<div class="ammo-grid">';
+        (S.AMMO_COLORS || []).forEach(function (cId) {
+          var t = (S.AMMO_TYPES && S.AMMO_TYPES[cId]) || { name: cId, iconPath: 'assets/ammo/' + cId + '.png' };
+          var isDef = cId === (S.DEFAULT_AMMO_COLOR || 'grey');
+          ammoGridHtml +=
+            '<div class="ammo-card' + (isDef ? ' default' : '') + '">' +
+              '<img src="' + esc(ASSET_PREFIX + t.iconPath) + '" alt="' + esc(t.name) + '">' +
+              esc(t.name) + (isDef ? '<div style="font-size:0.68rem;color:#059669;">(Default)</div>' : '') +
+            '</div>';
+        });
+        ammoGridHtml += '</div>';
+
+        // Tabella 9 potenziamenti Pezze
+        var buffsHtml = '<div class="table-wrap"><table><thead><tr><th>#</th><th>Ambito</th><th>ID</th><th class="num">Base (Liv. 1–4)</th><th class="num">Migliorato (Liv. 5)</th><th>Effetto</th></tr></thead><tbody>';
+        (S.PATCH_EFFECTS || []).forEach(function (eff, idx) {
+          var isPct = eff.template.indexOf('{v}%') !== -1;
+          var baseLabel = (eff.base >= 0 ? '+' : '') + eff.base + (isPct ? '%' : '');
+          var upLabel = (eff.upgraded >= 0 ? '+' : '') + eff.upgraded + (isPct ? '%' : '');
+          var scopeBadge = eff.scope === 'global'
+            ? '<span class="badge badge-scope-global">Globale</span>'
+            : '<span class="badge badge-scope-pocket">Tasca</span>';
+          buffsHtml +=
+            '<tr>' +
+              '<td class="num">' + (idx + 1) + '</td>' +
+              '<td>' + scopeBadge + '</td>' +
+              '<td class="mono">' + esc(eff.id) + '</td>' +
+              '<td class="num"><strong>' + esc(baseLabel) + '</strong></td>' +
+              '<td class="num"><strong>' + esc(upLabel) + '</strong></td>' +
+              '<td>' + richText(eff.template.replace('{v}', 'X')) + '</td>' +
+            '</tr>';
+        });
+        buffsHtml += '</tbody></table></div>';
+
+        var expLv = S.PATCH_LEVEL_EXP || {};
+        el.innerHTML =
+          '<div class="panel">' +
+            '<h2 class="panel-title">🎒 Anagrafica Oggetti</h2>' +
+            '<p class="panel-sub">Ogni oggetto compare <strong>una sola volta</strong> nella sua sezione di riferimento.</p>' +
+            '<div class="quick-nav">' +
+              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-heal\')">💗 Curativi</button>' +
+              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-dmg\')">⚔️ Danno</button>' +
+              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-ammo\')">💥 Munizioni</button>' +
+              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-containers\')">🎁 Contenitori</button>' +
+              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-repairs\')">🔧 Riparatori</button>' +
+              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-cleanse\')">🧯 Cleanse</button>' +
+              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-misc\')">🪪 Miscellanei</button>' +
+              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-patch\')">🧩 Patch-System</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="panel" id="sec-heal">' +
+            '<h3 class="panel-title">1. Curativi</h3>' +
+            '<div class="sub-heading">1.1 Vita</div>' + renderItemRows(healHp) +
+            '<div class="sub-heading">1.2 Scudo</div>' + renderItemRows(healShield) +
+            '<div class="sub-heading">1.3 Vita + Scudo (Entrambi)</div>' + renderItemRows(healBoth) +
+          '</div>' +
+
+          '<div class="panel" id="sec-dmg">' +
+            '<h3 class="panel-title">2. Oggetti che infliggono danno</h3>' + renderItemRows(damageItems) +
+          '</div>' +
+
+          '<div class="panel" id="sec-ammo">' +
+            '<h3 class="panel-title">3. Munizioni e Caricatori</h3>' +
+            renderItemRows(ammoItems) +
+            '<div class="intro-box" style="margin-top:12px;margin-bottom:0;">' +
+              '<strong>Munizioni (<code>ammo</code>)</strong> — peso <span class="weight-val">' + fmtWeight(S.AMMO_WEIGHT || 0.2) + '</span> / unità. ' +
+              'Predisposti <strong>' + (S.AMMO_COLORS || []).length + ' colori</strong> (default attuale: <strong>Grey</strong>):' +
+              ammoGridHtml +
+            '</div>' +
+          '</div>' +
+
+          '<div class="panel" id="sec-containers">' +
+            '<h3 class="panel-title">4. Contenitori</h3>' +
+            '<div class="empty-note">Nessun oggetto contenitore attualmente presente in inventario. (La ' + makeJump('ship', 'ship-supply', 'Capsula Rifornimenti') + ' è un modulo della Nave Spaziale, non un oggetto.)</div>' +
+          '</div>' +
+
+          '<div class="panel" id="sec-repairs">' +
+            '<h3 class="panel-title">5. Riparatori (Equipaggiamento)</h3>' +
+            '<p class="panel-sub">Il <em>Riparatore Pezza</em> è elencato nella sezione <strong>8. Patch-System</strong>.</p>' +
+            renderItemRows(repairItems) +
+          '</div>' +
+
+          '<div class="panel" id="sec-cleanse">' +
+            '<h3 class="panel-title">6. Oggetti che purificano (Cleanse)</h3>' +
+            renderItemRows(cleanseItems) +
+          '</div>' +
+
+          '<div class="panel" id="sec-misc">' +
+            '<h3 class="panel-title">7. Miscellanei</h3>' +
+            renderItemRows(miscItems) +
+          '</div>' +
+
+          '<div class="panel" id="sec-patch">' +
+            '<h3 class="panel-title">8. Patch-System</h3>' +
+            '<div class="intro-box">' +
+              '<ul>' +
+                '<li>Ogni <strong>Pezza</strong> (<code>PZ-000X</code>) è un\'istanza distinta con <strong>' + ddIconHtml() + ' ' + (S.PATCH_DEFAULT_DD || 3) + '</strong> di default, <strong>Liv. 1–5</strong>, EXP e lista di potenziamenti (ripetibili, su righe separate).</li>' +
+                '<li>Peso: <span class="weight-val">' + fmtWeight(S.PATCH_WEIGHT || 0.1) + '</span> libera / <strong>0 pt.</strong> quando applicata a una tasca dello Zaino. Attaccare o staccare consuma <strong>1 ' + ddIconHtml() + '</strong>.</li>' +
+                '<li><strong>Soglie EXP:</strong> Liv. 1→2: <code>' + fmtNum(expLv[1]) + '</code> · 2→3: <code>' + fmtNum(expLv[2]) + '</code> · 3→4: <code>' + fmtNum(expLv[3]) + '</code> · 4→5: <code>' + fmtNum(expLv[4]) + '</code> · Liv. 5: <code>∞</code> (+1 EXP per alieno ucciso).</li>' +
+                '<li>Al raggiungimento del cap puoi usare <strong>Potenzia</strong> scegliendo 1 effetto preferito (<strong>+5%</strong> nello spin stile roulette): Liv. 2–4 nuovo buff, Liv. 5 miglioramento di un buff esistente.</li>' +
+              '</ul>' +
+            '</div>' +
+            '<div class="sub-heading">Oggetti del Patch-System</div>' +
+            renderItemRows(patchItems) +
+            '<div class="sub-heading" style="margin-top:18px;">Potenziamenti possibili delle Pezze (' + ((S.PATCH_EFFECTS || []).length) + ' effetti)</div>' +
+            buffsHtml +
+          '</div>';
+      }
+
+      function renderEquipTab() {
+        var el = document.getElementById('tab-equip');
+        var slots = S.EQUIP_SLOTS || {};
+        var models = S.EQUIP_MODELS || {};
+        var slotOrder = ['helmet', 'suit', 'boots', 'rifle'];
+
+        var html =
+          '<div class="panel">' +
+            '<h2 class="panel-title">👤 Anagrafica Equipaggiamento</h2>' +
+            '<p class="panel-sub">Divisa per <strong>Slot</strong>. Global Score target attuale: <strong>' + fmtNum(S.GLOBAL_SCORE_TARGET || 10) + '</strong> (<code>V</code> = valore equipaggiamento).</p>' +
+            '<div class="quick-nav">' +
+              slotOrder.map(function (sk) {
+                var sl = slots[sk];
+                return sl ? '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'equip-sec-' + sk + '\')">' + esc(sl.icon + ' ' + sl.label) + '</button>' : '';
+              }).join('') +
+            '</div>' +
+          '</div>';
+
+        slotOrder.forEach(function (sk) {
+          var sl = slots[sk];
+          if (!sl) return;
+          var list = Object.keys(models).map(function (id) { return models[id]; }).filter(function (m) { return m.slot === sk; });
+          html +=
+            '<div class="panel" id="equip-sec-' + sk + '">' +
+              '<h3 class="panel-title">' + esc(sl.icon + ' ' + sl.label) + ' <span class="badge">' + esc(sl.role) + '</span></h3>' +
+              '<div class="table-wrap"><table>' +
+                '<thead><tr><th>Nome</th><th>ID</th><th>Tier</th><th class="num">V</th><th class="num">' + ddIconHtml() + ' Max</th><th class="num">Vendita</th><th>Descrizione</th><th class="src-cell" title="Dove si ottiene">Fonte</th></tr></thead>' +
+                '<tbody>';
+          list.forEach(function (m) {
+            var sources = getEquipSources(m);
+            var srcRowId = 'src-equip-' + m.id;
+            html +=
+              '<tr id="equip-' + esc(m.id) + '" class="src-expandable-row" data-row-toggle-source="' + esc(srcRowId) + '">' +
+                '<td><span class="equip-' + esc(sk) + '">' + esc(m.name) + '</span></td>' +
+                '<td class="mono">' + esc(m.id) + '</td>' +
+                '<td>' + esc(m.tier) + '</td>' +
+                '<td class="num"><strong>' + fmtNum(m.score) + '</strong></td>' +
+                '<td class="num">' + fmtNum(m.maxDd) + '</td>' +
+                '<td class="num">' + fmtNum(m.sellPrice) + ' 💳</td>' +
+                '<td>' + esc(m.description) + '</td>' +
+                '<td class="src-cell"><button type="button" class="src-toggle-btn' + (sources.length === 0 ? ' has-none' : '') + '" data-toggle-source="' + esc(srcRowId) + '" aria-expanded="false" title="Mostra dove si ottiene"><span class="src-caret">▾</span></button></td>' +
+              '</tr>' +
+              '<tr id="' + esc(srcRowId) + '" class="src-detail-row hidden">' +
+                '<td colspan="8">' + renderSourceDetailBox(sources) + '</td>' +
+              '</tr>';
+            searchIndex.push({
+              name: m.name,
+              sub: 'Equip · ' + sl.label + ' · V:' + m.score,
+              tab: 'equip',
+              id: 'equip-' + m.id,
+              iconHtml: '<span class="doc-emoji-row">' + esc(sl.icon) + '</span>'
+            });
+          });
+          html += '</tbody></table></div></div>';
+        });
+
+        el.innerHTML = html;
+      }
+
+      function renderMissionsTab() {
+        var el = document.getElementById('tab-missions');
+        var planets = S.PLANETS || {};
+        var html =
+          '<div class="panel">' +
+            '<h2 class="panel-title">🗺️ Missioni &amp; Drop Table</h2>' +
+            '<p class="panel-sub">Clicca su qualsiasi oggetto, pezza o equipaggiamento per saltare subito alla sua scheda evidenziata. Ordine drop fisso: <strong>oggetti normali → Pezza → Riparatore Pezza → Applicatore Sorfilatura → Equipaggiamento → Libro</strong>.</p>' +
+          '</div>';
+
+        Object.keys(planets).forEach(function (pid) {
+          var p = planets[pid];
+          html +=
+            '<div class="panel">' +
+              '<h2 class="panel-title">🌍 ' + esc(p.name) + ' <span class="badge">' + esc(p.subtitle) + '</span></h2>' +
+              '<p class="panel-sub">' + esc(p.description) + '</p>' +
+              '<div class="sub-heading">Location del pianeta (costo visita: 5 ' + ddIconHtml() + ' Stivali)</div>' +
+              '<div class="loc-grid">' +
+                (p.locations || []).map(function (loc) {
+                  return '<div class="loc-card"><strong>' + esc(loc.icon + ' ' + loc.name) + '</strong> <span class="badge">' + esc(loc.tag) + '</span><div style="font-size:0.82rem;margin-top:4px;color:var(--text-muted);">' + esc(loc.description) + '</div></div>';
+                }).join('') +
+              '</div>' +
+            '</div>';
+
+          Object.keys(p.missions || {}).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (dKey) {
+            var m = p.missions[dKey];
+            var aliensStr = m.aliensMin === m.aliensMax ? fmtNum(m.aliensMin) : (fmtNum(m.aliensMin) + ' – ' + fmtNum(m.aliensMax));
+            var gs = m.globalScoreReward || { liquids: 0, credits: 0 };
+            var feats = (m.features && m.features.length) ? m.features.join(', ') : 'Nessuna';
+            var missionId = 'mission-' + pid + '-' + m.difficulty;
+
+            searchIndex.push({
+              name: p.name + ' · Diff. ' + m.difficulty + ' — ' + m.name,
+              sub: 'Missione · ' + aliensStr + ' alieni · ' + m.creditsReward + ' 💳',
+              tab: 'missions',
+              id: missionId,
+              iconHtml: '<span class="doc-emoji-row">🎯</span>'
+            });
+
+            html +=
+              '<div class="panel" id="' + esc(missionId) + '">' +
+                '<h3 class="panel-title">Difficoltà ' + m.difficulty + ' — ' + esc(m.name) + '</h3>' +
+                '<p class="panel-sub">' + esc(m.description) + '</p>' +
+                '<div class="meta-grid">' +
+                  '<div class="meta-box"><div class="meta-label">Sblocco</div><div class="meta-val">' + esc(m.unlock ? m.unlock.label : '—') + '</div></div>' +
+                  '<div class="meta-box"><div class="meta-label">Alieni</div><div class="meta-val">' + aliensStr + '</div></div>' +
+                  '<div class="meta-box"><div class="meta-label">Danno base</div><div class="meta-val">' + fmtNum(m.enemyDamage) + ' / turno</div></div>' +
+                  '<div class="meta-box"><div class="meta-label">EXP base</div><div class="meta-val">' + fmtNum((S.COMBAT_RULES && S.COMBAT_RULES.expPerAlien) || 1) + ' ⭐ / alieno</div></div>' +
+                  '<div class="meta-box"><div class="meta-label">Crediti</div><div class="meta-val">' + fmtNum(m.creditsReward) + ' 💳</div></div>' +
+                  '<div class="meta-box"><div class="meta-label">Punti Indizio</div><div class="meta-val">🔍 ' + fmtNum(m.cluesMin) + ' – ' + fmtNum(m.cluesMax) + '</div></div>' +
+                  '<div class="meta-box"><div class="meta-label">Global Score</div><div class="meta-val">' + fmtNum(gs.liquids) + ' ⚗️ + ' + fmtNum(gs.credits) + ' 💳</div></div>' +
+                  '<div class="meta-box"><div class="meta-label">Feature</div><div class="meta-val">' + esc(feats) + '</div></div>' +
+                '</div>' +
+                '<div class="table-wrap"><table>' +
+                  '<thead><tr><th class="num">#</th><th>Oggetto</th><th>Tipo</th><th class="num">Probabilità</th><th class="num">Q.tà</th><th class="num">Costo 🔍</th><th>Note</th></tr></thead>' +
+                  '<tbody>';
+
+            (m.dropTable || []).forEach(function (entry, idx) {
+              var nameHtml = '';
+              var tipoLabel = 'Oggetto';
+              var noteHtml = '—';
+              var clueHtml = entry.clueCost ? '<span class="badge badge-warn">' + fmtNum(entry.clueCost) + ' 🔍</span>' : '<span class="badge badge-ok">N/A</span>';
+
+              if (entry.kind === 'patch') {
+                var pz = (S.ITEMS && S.ITEMS.pezza) || { id: 'pezza', name: 'Pezza' };
+                nameHtml = itemIconHtml(pz) + ' ' + makeJump('items', 'item-pezza', 'Pezza');
+                tipoLabel = 'Pezza';
+              } else if (entry.kind === 'equip') {
+                var eq = S.EQUIP_MODELS && S.EQUIP_MODELS[entry.id];
+                var sl = eq && S.EQUIP_SLOTS && S.EQUIP_SLOTS[eq.slot];
+                var eqIcon = sl ? '<span class="doc-emoji-row">' + esc(sl.icon) + '</span> ' : '';
+                nameHtml = eqIcon + makeJump('equip', 'equip-' + entry.id, eq ? eq.name : entry.id);
+                tipoLabel = 'Equip';
+                if (entry.requiresAllItems) {
+                  noteHtml = 'Richiede prima tutti gli altri oggetti scoperti';
+                }
+              } else if (entry.kind === 'book') {
+                var bk = (typeof S.getBook === 'function') ? S.getBook(entry.id) : null;
+                nameHtml = '<span class="doc-emoji-row">📖</span> <strong>' + esc(bk ? (bk.title + ' [Capitolo ' + bk.chapter + ']') : entry.id) + '</strong>';
+                tipoLabel = 'Libro';
+                if (bk) {
+                  noteHtml = esc(bk.effectText) + ' · duplicato: +' + fmtNum(S.BOOK_DUPLICATE_CREDITS || 2000) + ' 💳';
+                }
+              } else if (entry.kind === 'ammo') {
+                nameHtml = ammoIconHtml() + ' <strong>Munizioni</strong>';
+                tipoLabel = 'Munizioni';
+              } else {
+                var def = S.ITEMS && S.ITEMS[entry.id];
+                nameHtml = itemIconHtml(def) + ' ' + makeJump('items', 'item-' + entry.id, def ? def.name : entry.id);
+                tipoLabel = 'Oggetto';
+              }
+
+              html +=
+                '<tr>' +
+                  '<td class="num">' + (idx + 1) + '</td>' +
+                  '<td>' + nameHtml + '</td>' +
+                  '<td>' + esc(tipoLabel) + '</td>' +
+                  '<td class="num"><strong>' + fmtNum(entry.chance) + '%</strong></td>' +
+                  '<td class="num">×' + fmtNum(entry.qty || 1) + '</td>' +
+                  '<td class="num">' + clueHtml + '</td>' +
+                  '<td>' + noteHtml + '</td>' +
+                '</tr>';
+            });
+
+            html += '</tbody></table></div></div>';
+          });
+        });
+
+        el.innerHTML = html;
+      }
+
+      function makeJump(tabId, targetId, label) {
+        return '<a href="#' + esc(tabId) + '/' + esc(targetId) + '" class="jump-link" data-jump-tab="' + esc(tabId) + '" data-jump-target="' + esc(targetId) + '">' + esc(label) + '</a>';
+      }
+
+      function switchTab(tabId, updateHash) {
+        if (!document.getElementById('tab-' + tabId)) tabId = 'levels';
+        activeTab = tabId;
+        var btns = document.querySelectorAll('.tab-btn');
+        var i;
+        for (i = 0; i < btns.length; i += 1) {
+          btns[i].classList.toggle('active', btns[i].getAttribute('data-tab') === tabId);
+        }
+        var secs = document.querySelectorAll('.tab-section');
+        for (i = 0; i < secs.length; i += 1) {
+          secs[i].classList.toggle('hidden', secs[i].id !== 'tab-' + tabId);
+        }
+        if (updateHash !== false) {
+          history.replaceState(null, '', '#' + tabId);
+        }
+      }
+
+      function highlightAndScroll(targetId) {
+        var target = document.getElementById(targetId);
+        if (!target) return;
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.remove('jump-highlight');
+        void target.offsetWidth;
+        target.classList.add('jump-highlight');
+      }
+
+      function jumpTo(tabId, targetId, pushHist) {
+        if (pushHist !== false) {
+          jumpHistory.push({ tab: activeTab, scrollY: window.scrollY });
+          document.getElementById('back-fab').classList.remove('hidden');
+        }
+        switchTab(tabId, false);
+        history.pushState({ tab: tabId, targetId: targetId }, '', '#' + tabId + (targetId ? '/' + targetId : ''));
+        if (targetId) {
+          setTimeout(function () { highlightAndScroll(targetId); }, 30);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      function goBack() {
+        var prev = jumpHistory.pop();
+        if (jumpHistory.length === 0) {
+          document.getElementById('back-fab').classList.add('hidden');
+        }
+        if (prev) {
+          switchTab(prev.tab, true);
+          setTimeout(function () { window.scrollTo({ top: prev.scrollY, behavior: 'smooth' }); }, 20);
+        } else {
+          history.back();
+        }
+      }
+
+      function applyHashRoute() {
+        var raw = (window.location.hash || '').replace(/^#/, '');
+        if (!raw) {
+          switchTab('levels', false);
+          return;
+        }
+        var parts = raw.split('/');
+        switchTab(parts[0] || 'levels', false);
+        if (parts[1]) {
+          setTimeout(function () { highlightAndScroll(parts[1]); }, 40);
+        }
+      }
+
+      function scrollToId(id) {
+        var target = document.getElementById(id);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      function openZoom(src, title) {
+        document.getElementById('zoom-img').src = src;
+        document.getElementById('zoom-title').textContent = title || '';
+        document.getElementById('zoom-overlay').classList.remove('hidden');
+      }
+
+      function closeZoom() {
+        document.getElementById('zoom-overlay').classList.add('hidden');
+      }
+
+      function setupSearch() {
+        var input = document.getElementById('search-input');
+        var clearBtn = document.getElementById('search-clear');
+        var box = document.getElementById('search-results');
+
+        function renderResults() {
+          var q = (input.value || '').trim().toLowerCase();
+          clearBtn.classList.toggle('hidden', !q);
+          if (!q) {
+            box.classList.add('hidden');
+            box.innerHTML = '';
+            return;
+          }
+          var hits = searchIndex.filter(function (it) {
+            return it.name.toLowerCase().indexOf(q) !== -1 || it.sub.toLowerCase().indexOf(q) !== -1;
+          }).slice(0, 18);
+
+          if (hits.length === 0) {
+            box.innerHTML = '<div class="search-item" style="cursor:default;"><span class="muted">Nessun risultato trovato.</span></div>';
+          } else {
+            box.innerHTML = hits.map(function (it) {
+              return '<button type="button" class="search-item" data-search-tab="' + esc(it.tab) + '" data-search-id="' + esc(it.id) + '">' +
+                '<span class="search-item-left">' + it.iconHtml + '<span><strong>' + esc(it.name) + '</strong><br><span class="muted" style="font-size:0.74rem;">' + esc(it.sub) + '</span></span></span>' +
+                '<span class="search-item-cat">Vai →</span>' +
+              '</button>';
+            }).join('');
+          }
+          box.classList.remove('hidden');
+        }
+
+        input.addEventListener('input', renderResults);
+        input.addEventListener('focus', renderResults);
+        clearBtn.addEventListener('click', function () {
+          input.value = '';
+          renderResults();
+          input.focus();
+        });
+        box.addEventListener('click', function (ev) {
+          var btn = ev.target.closest('[data-search-tab]');
+          if (!btn) return;
+          box.classList.add('hidden');
+          jumpTo(btn.getAttribute('data-search-tab'), btn.getAttribute('data-search-id'));
+        });
+        document.addEventListener('click', function (ev) {
+          if (!ev.target.closest('.search-wrap')) {
+            box.classList.add('hidden');
+          }
+        });
+      }
+
+      function init() {
+        renderLevelsTab();
+        renderTurnTab();
+        renderShipTab();
+        renderStatusesTab();
+        renderItemsTab();
+        renderEquipTab();
+        renderMissionsTab();
+        setupSearch();
+
+        document.getElementById('tab-nav').addEventListener('click', function (ev) {
+          var btn = ev.target.closest('[data-tab]');
+          if (!btn) return;
+          switchTab(btn.getAttribute('data-tab'), true);
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        });
+
+        document.body.addEventListener('click', function (ev) {
+          var link = ev.target.closest('[data-jump-tab]');
+          if (link) {
+            ev.preventDefault();
+            jumpTo(link.getAttribute('data-jump-tab'), link.getAttribute('data-jump-target'));
+            return;
+          }
+          var thumb = ev.target.closest('[data-zoom-src]');
+          if (thumb) {
+            openZoom(thumb.getAttribute('data-zoom-src'), thumb.getAttribute('data-zoom-title'));
+            return;
+          }
+          var srcBtn = ev.target.closest('[data-toggle-source]');
+          var srcRow = !srcBtn ? ev.target.closest('[data-row-toggle-source]') : null;
+          if (srcBtn || srcRow) {
+            if (!srcBtn && window.getSelection && String(window.getSelection()).trim().length > 0) {
+              return;
+            }
+            var targetId = srcBtn
+              ? srcBtn.getAttribute('data-toggle-source')
+              : srcRow.getAttribute('data-row-toggle-source');
+            var detailRow = document.getElementById(targetId);
+            if (detailRow) {
+              var willOpen = detailRow.classList.contains('hidden');
+              detailRow.classList.toggle('hidden', !willOpen);
+              var btn = srcBtn || document.querySelector('[data-toggle-source="' + targetId + '"]');
+              if (btn) {
+                btn.classList.toggle('open', willOpen);
+                btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+              }
+            }
+          }
+        });
+
+        document.getElementById('back-fab').addEventListener('click', goBack);
+        document.getElementById('zoom-close').addEventListener('click', closeZoom);
+        document.getElementById('zoom-overlay').addEventListener('click', function (ev) {
+          if (ev.target.id === 'zoom-overlay') closeZoom();
+        });
+        document.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape') closeZoom();
+        });
+        window.addEventListener('hashchange', applyHashRoute);
+
+        applyHashRoute();
+      }
+
+      window.DocsApp = { jumpTo: jumpTo, scrollToId: scrollToId };
+      init();
+    })();
+  </script>
+</body>
+</html>

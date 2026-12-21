@@ -240,7 +240,8 @@
         '<div class="pocket-grid-toolbar">' +
           '<button type="button" class="inv-icon-toggle' + (hideEmpty ? ' active' : '') + '" data-toggle-hide-empty-pockets="1" aria-pressed="' + (hideEmpty ? 'true' : 'false') + '" title="' + (hideEmpty ? 'Mostra tasche vuote' : 'Nascondi tasche vuote') + '">👁️‍🗨️</button>' +
           (editable
-            ? '<button type="button" class="btn btn-primary btn-sm" id="btn-unlock-pocket"' + (canUnlock ? '' : ' disabled') + '>' +
+            ? '<button type="button" class="btn btn-ghost btn-sm" id="btn-open-pocket-order" title="Scegli l\'ordine delle tasche nello Zaino">↕️ Ordine</button>' +
+              '<button type="button" class="btn btn-primary btn-sm" id="btn-unlock-pocket"' + (canUnlock ? '' : ' disabled') + '>' +
                 (pockets.length >= maxP
                   ? ('Tasche al massimo (' + maxP + '/' + maxP + ')')
                   : ('+ Sblocca Tasca (' + pockets.length + '/' + maxP + ') · ' + S.formatNumber(cost.liquids) + ' ' + U.icon('stats', 'liquids') + ' · ' + S.formatNumber(cost.clues) + ' ' + U.icon('stats', 'clues'))) +
@@ -1195,7 +1196,59 @@
 
   // --- Click Handlers ---
 
+  function renderPocketOrderModalBody() {
+    var ordered = (typeof S.getOrderedPocketsForDisplay === 'function' ? S.getOrderedPocketsForDisplay() : [])
+      .filter(function (p) { return !p.isDefault; });
+    var html = '<p class="section-subtitle" style="margin-bottom:10px;">La tasca Default (★) compare sempre per prima in alto senza titolo. Usa <strong>▲</strong> e <strong>▼</strong> per impostare l\'ordine delle altre tasche nello Zaino.</p>';
+    if (ordered.length === 0) {
+      return html + '<p class="section-subtitle">Nessuna tasca secondaria disponibile.</p>';
+    }
+    html += '<div class="pocket-order-list">';
+    var i, p, isFirst, isLast;
+    for (i = 0; i < ordered.length; i += 1) {
+      p = ordered[i];
+      isFirst = i === 0;
+      isLast = i === ordered.length - 1;
+      html += (
+        '<div class="pocket-order-row">' +
+          '<div class="pocket-order-left">' +
+            '<span class="pocket-order-pos mono">' + (i + 1) + '°</span>' +
+            renderPocketBadgeHtml(p, 0) +
+            '<strong>Tasca ' + U.escapeHtml(p.letter) + '</strong>' +
+          '</div>' +
+          '<div class="pocket-order-actions">' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-pocket-order-move="' + U.escapeHtml(p.id) + '|-1"' + (isFirst ? ' disabled' : '') + ' aria-label="Sposta su">▲</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-pocket-order-move="' + U.escapeHtml(p.id) + '|1"' + (isLast ? ' disabled' : '') + ' aria-label="Sposta giù">▼</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function openPocketOrderModal() {
+    U.openModal('↕️ Ordine Tasche nello Zaino', renderPocketOrderModalBody(), {
+      kind: 'pocket_order'
+    });
+  }
+
+  function refreshPocketOrderModal() {
+    if (S.uiState.activeModalKind !== 'pocket_order') {
+      return;
+    }
+    var bodyEl = document.getElementById('modal-body');
+    if (bodyEl) {
+      bodyEl.innerHTML = renderPocketOrderModalBody();
+    }
+  }
+
   function handlePocketAreaClick(e) {
+    if (e.target.closest('#btn-open-pocket-order')) {
+      openPocketOrderModal();
+      return true;
+    }
+
     if (e.target.closest('[data-toggle-hide-empty-pockets]')) {
       if (typeof S.toggleHideEmptyPockets === 'function') {
         S.toggleHideEmptyPockets();
@@ -1227,6 +1280,18 @@
   }
 
   function handlePocketModalClick(e) {
+    var orderBtn = e.target.closest('[data-pocket-order-move]');
+    if (orderBtn) {
+      var oParts = orderBtn.getAttribute('data-pocket-order-move').split('|');
+      var oRes = S.movePocketDisplayOrder(oParts[0], S.toInt(oParts[1], 0));
+      if (!oRes.ok && oRes.message) {
+        U.showToast(oRes.message, 'err');
+      } else {
+        refreshPocketOrderModal();
+      }
+      return true;
+    }
+
     // Navigazione carosello tasche (ordine griglia dall'alto->basso, sx->dx)
     var navBtn = e.target.closest('[data-pocket-nav]');
     if (navBtn) {
@@ -1430,6 +1495,8 @@
   U.renderPocketGridPanel = renderPocketGridPanel;
   U.openPocketModal = openPocketModal;
   U.refreshPocketModal = refreshPocketModal;
+  U.openPocketOrderModal = openPocketOrderModal;
+  U.refreshPocketOrderModal = refreshPocketOrderModal;
   U.flushPocketModalChanges = flushPocketModalChanges;
   U.openPatchUpgradeModal = openPatchUpgradeModal;
   U.openApplicatoreModal = openApplicatoreModal;

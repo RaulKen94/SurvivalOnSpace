@@ -176,6 +176,13 @@
                 '<button type="button" class="btn btn-sm ' + (postTab === 'ship' ? 'btn-primary' : 'btn-ghost') + '" data-set-post-mission-tab="ship">' + U.icon('tabs', 'ship') + ' Nave Spaziale</button>' +
               '</div>' +
             '</div>' +
+          '</div>' +
+          '<div class="panel">' +
+            '<div class="panel-title"><span>' + U.icon('items', 'book') + ' Documentazione</span></div>' +
+            '<p class="section-subtitle" style="margin-bottom:10px;">Consulta la guida ufficiale sempre aggiornata con Livelli, Sequenza Turno, Nave Spaziale, Status, Oggetti, Equipaggiamenti e Missioni.</p>' +
+            '<div class="btn-row">' +
+              '<a class="btn btn-primary btn-sm" href="docs/" target="_blank" rel="noopener noreferrer">' + U.icon('items', 'book') + ' Apri Documentazione Ufficiale</a>' +
+            '</div>' +
           '</div>'
         );
       })()

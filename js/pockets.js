@@ -32,6 +32,7 @@
           patchSlots: [null, null]
         }
       ],
+      displayOrder: ['P-2'],
       assignments: {}
     };
   }
@@ -126,6 +127,40 @@
     return colors[0] || { id: 'black', name: 'Nero', hex: '#111827', textColor: '#f8fafc' };
   }
 
+  function syncDisplayOrder(ps) {
+    if (!ps || !Array.isArray(ps.items)) {
+      return [];
+    }
+    var validNonDef = {};
+    var i, p;
+    for (i = 0; i < ps.items.length; i += 1) {
+      p = ps.items[i];
+      if (p && !p.isDefault) {
+        validNonDef[p.id] = true;
+      }
+    }
+    var clean = [];
+    var seen = {};
+    if (Array.isArray(ps.displayOrder)) {
+      for (i = 0; i < ps.displayOrder.length; i += 1) {
+        var id = ps.displayOrder[i];
+        if (typeof id === 'string' && validNonDef[id] && !seen[id]) {
+          seen[id] = true;
+          clean.push(id);
+        }
+      }
+    }
+    for (i = 0; i < ps.items.length; i += 1) {
+      p = ps.items[i];
+      if (p && !p.isDefault && !seen[p.id]) {
+        seen[p.id] = true;
+        clean.push(p.id);
+      }
+    }
+    ps.displayOrder = clean;
+    return clean;
+  }
+
   function ensurePocketsState() {
     if (!S.state) {
       return createInitialPocketsState();
@@ -140,6 +175,7 @@
       S.state.pockets.items[0].isDefault = true;
       S.state.pockets.defaultPocketId = S.state.pockets.items[0].id;
     }
+    syncDisplayOrder(S.state.pockets);
     return S.state.pockets;
   }
 
@@ -274,6 +310,7 @@
       patchSlots: [null, null]
     };
     ps.items.push(newPocket);
+    syncDisplayOrder(ps);
     S.notifyUI();
     return { ok: true, pocket: newPocket, message: 'Nuova tasca "' + newLetter + '" sbloccata!' };
   }
@@ -1078,17 +1115,46 @@
   }
 
   function getOrderedPocketsForDisplay() {
-    var list = getPockets().slice();
-    list.sort(function (a, b) {
-      if (a.isDefault && !b.isDefault) { return -1; }
-      if (!a.isDefault && b.isDefault) { return 1; }
-      var dr = S.toInt(a.row, 0) - S.toInt(b.row, 0);
-      if (dr !== 0) { return dr; }
-      var dc = S.toInt(a.col, 0) - S.toInt(b.col, 0);
-      if (dc !== 0) { return dc; }
-      return String(a.letter || '').localeCompare(String(b.letter || ''));
-    });
-    return list;
+    var ps = ensurePocketsState();
+    var order = syncDisplayOrder(ps);
+    var defPocket = getDefaultPocket();
+    var result = [];
+    if (defPocket) {
+      result.push(defPocket);
+    }
+    var i, p;
+    for (i = 0; i < order.length; i += 1) {
+      p = getPocketByIdRaw(ps.items, order[i]);
+      if (p && !p.isDefault) {
+        result.push(p);
+      }
+    }
+    return result;
+  }
+
+  function movePocketDisplayOrder(pocketId, delta) {
+    if (S.state.mission && S.state.mission.active) {
+      return { ok: false, message: 'Non puoi modificare l\'ordine delle tasche durante una missione.' };
+    }
+    var ps = ensurePocketsState();
+    var order = syncDisplayOrder(ps);
+    var idx = order.indexOf(pocketId);
+    if (idx === -1) {
+      return { ok: false, message: 'Tasca non trovata nell\'elenco ordinabile.' };
+    }
+    var step = delta < 0 ? -1 : 1;
+    var nextIdx = idx + step;
+    if (nextIdx < 0 || nextIdx >= order.length) {
+      return { ok: true, changed: false };
+    }
+    var tmp = order[idx];
+    order[idx] = order[nextIdx];
+    order[nextIdx] = tmp;
+    S.notifyUI();
+    if (typeof S.cloudAutoSave === 'function') {
+      S.cloudAutoSave('pocket_order');
+    }
+    return { ok: true, changed: true };
   }
 
   function hasNonDefaultPocketItems() {
@@ -1117,6 +1183,7 @@
   S.getPocketById = getPocketById;
   S.getDefaultPocket = getDefaultPocket;
   S.getOrderedPocketsForDisplay = getOrderedPocketsForDisplay;
+  S.movePocketDisplayOrder = movePocketDisplayOrder;
   S.hasNonDefaultPocketItems = hasNonDefaultPocketItems;
   S.canPlacePocketAt = canPlacePocketAt;
   S.findFirstFreePlacement = findFirstFreePlacement;

@@ -1922,6 +1922,42 @@ body.is-pointer-dragging * {
   margin-bottom: 3px;
 }
 
+.pocket-order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pocket-order-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--cream);
+  border: 1px solid var(--cream-border);
+  color: var(--text-dark);
+}
+
+.pocket-order-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pocket-order-pos {
+  font-weight: 800;
+  min-width: 24px;
+  color: #063d50;
+}
+
+.pocket-order-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .modal-close-x {
   min-width: 34px;
   min-height: 34px;

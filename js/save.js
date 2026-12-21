@@ -495,10 +495,29 @@
             }
           }
         }
+        var cleanOrder = [];
+        var seenOrd = {};
+        if (Array.isArray(data.pockets.displayOrder)) {
+          var ordIdx, ordId;
+          for (ordIdx = 0; ordIdx < data.pockets.displayOrder.length; ordIdx += 1) {
+            ordId = data.pockets.displayOrder[ordIdx];
+            if (typeof ordId === 'string' && seenPid[ordId] && ordId !== defId && !seenOrd[ordId]) {
+              seenOrd[ordId] = true;
+              cleanOrder.push(ordId);
+            }
+          }
+        }
+        for (pkIdx = 0; pkIdx < cleanPockets.length; pkIdx += 1) {
+          if (cleanPockets[pkIdx].id !== defId && !seenOrd[cleanPockets[pkIdx].id]) {
+            seenOrd[cleanPockets[pkIdx].id] = true;
+            cleanOrder.push(cleanPockets[pkIdx].id);
+          }
+        }
         base.pockets = {
           nextId: Math.max(cleanPockets.length + 1, S.toInt(data.pockets.nextId, cleanPockets.length + 1)),
           defaultPocketId: defId,
           items: cleanPockets,
+          displayOrder: cleanOrder,
           assignments: cleanAssign
         };
       }
