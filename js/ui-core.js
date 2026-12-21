@@ -95,7 +95,15 @@
   function closeModal() {
     var root = document.getElementById('modal-root');
     var cardEl = root ? root.querySelector('.modal-card') : null;
-    var wasRecapWithPending = S.uiState.activeModalKind === 'mission_recap' && Boolean(S.state.pendingLoot);
+    var prevModalKind = S.uiState.activeModalKind;
+    var wasRecapWithPending = prevModalKind === 'mission_recap' && Boolean(S.state.pendingLoot);
+
+    if (prevModalKind === 'pocket_detail' && typeof U.flushPocketModalChanges === 'function') {
+      U.flushPocketModalChanges();
+    }
+    if (prevModalKind === 'patch_spin' && typeof U.flushPendingSpinCommit === 'function') {
+      U.flushPendingSpinCommit();
+    }
 
     S.uiState.activeModalKind = null;
     S.uiState.transferPicker = null;
@@ -106,9 +114,6 @@
     hideEntityTooltip();
     if (typeof U.clearSmartphoneSelection === 'function') {
       U.clearSmartphoneSelection();
-    }
-    if (S.uiState.activeModalKind === 'patch_spin' && typeof U.flushPendingSpinCommit === 'function') {
-      U.flushPendingSpinCommit();
     }
     if (typeof U.closeDragQtyPopover === 'function') {
       U.closeDragQtyPopover();

@@ -8,8 +8,9 @@
   var pocketModalState = {
     pocketId: null,
     editable: false,
-    colorPage: 0,
-    moveTargetId: ''
+    colorPaletteOpen: false,
+    moveTargetId: '',
+    listenersBound: false
   };
 
   var spinState = {
@@ -219,32 +220,67 @@
     );
   }
 
-  function renderPocketColorCarousel(pocket) {
-    var colors = S.POCKET_COLORS || [];
-    var pageSize = 10;
-    var totalPages = Math.max(1, Math.ceil(colors.length / pageSize));
-    var page = S.clampInt(pocketModalState.colorPage, 0, totalPages - 1, 0);
-    pocketModalState.colorPage = page;
-    var start = page * pageSize;
-    var end = Math.min(colors.length, start + pageSize);
-    var swatches = '';
-    var i, c, isSel;
-    for (i = start; i < end; i += 1) {
-      c = colors[i];
-      isSel = String(pocket.color || '').toLowerCase() === c.hex.toLowerCase();
-      swatches += (
-        '<button type="button" class="pocket-color-swatch' + (isSel ? ' selected' : '') + '"' +
-          ' data-pocket-set-color="' + U.escapeHtml(c.hex) + '"' +
-          ' title="' + U.escapeHtml(c.name) + '"' +
-          ' style="background:' + U.escapeHtml(c.hex) + ';"></button>'
-      );
+  function getPocketsOrderedByGrid() {
+    var list = (S.getPockets() || []).slice();
+    list.sort(function (a, b) {
+      var dr = S.toInt(a.row, 0) - S.toInt(b.row, 0);
+      if (dr !== 0) { return dr; }
+      var dc = S.toInt(a.col, 0) - S.toInt(b.col, 0);
+      if (dc !== 0) { return dc; }
+      return String(a.letter || '').localeCompare(String(b.letter || ''));
+    });
+    return list;
+  }
+
+  function renderPocketNavCarousel(pocket) {
+    var ordered = getPocketsOrderedByGrid();
+    if (ordered.length < 2) {
+      return '';
+    }
+    var idx = 0;
+    var i;
+    for (i = 0; i < ordered.length; i += 1) {
+      if (ordered[i].id === pocket.id) {
+        idx = i;
+        break;
+      }
     }
     return (
-      '<div class="pocket-color-carousel">' +
-        '<button type="button" class="btn btn-ghost btn-sm" data-pocket-color-page="-1">◀</button>' +
-        '<div class="pocket-color-strip">' + swatches + '</div>' +
-        '<span class="mono pocket-color-page-lbl">' + (page + 1) + '/' + totalPages + '</span>' +
-        '<button type="button" class="btn btn-ghost btn-sm" data-pocket-color-page="1">▶</button>' +
+      '<div class="pocket-nav-carousel">' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-pocket-nav="-1" aria-label="Tasca precedente">◀</button>' +
+        '<span class="pocket-nav-label">Tasca ' + U.escapeHtml(pocket.letter) + (pocket.isDefault ? ' ★' : '') + ' <span class="mono">(' + (idx + 1) + '/' + ordered.length + ')</span></span>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-pocket-nav="1" aria-label="Tasca successiva">▶</button>' +
+      '</div>'
+    );
+  }
+
+  function renderPocketColorPicker(pocket) {
+    var colors = S.POCKET_COLORS || [];
+    var currentHex = String(pocket.color || '#111827');
+    var popoverHtml = '';
+    if (pocketModalState.colorPaletteOpen) {
+      var swatches = '';
+      var i, c, isSel;
+      for (i = 0; i < colors.length; i += 1) {
+        c = colors[i];
+        isSel = currentHex.toLowerCase() === c.hex.toLowerCase();
+        swatches += (
+          '<button type="button" class="pocket-color-swatch' + (isSel ? ' selected' : '') + '"' +
+            ' data-pocket-set-color="' + U.escapeHtml(c.hex) + '"' +
+            ' title="' + U.escapeHtml(c.name) + '"' +
+            ' style="background:' + U.escapeHtml(c.hex) + ';"></button>'
+        );
+      }
+      popoverHtml = '<div class="pocket-color-popover" role="listbox" aria-label="Palette colori tasca">' + swatches + '</div>';
+    }
+    return (
+      '<div class="pocket-color-picker-wrap">' +
+        '<button type="button" class="btn btn-sm pocket-color-trigger' + (pocketModalState.colorPaletteOpen ? ' btn-primary' : ' btn-ghost') + '"' +
+          ' data-pocket-toggle-palette="1" aria-expanded="' + (pocketModalState.colorPaletteOpen ? 'true' : 'false') + '" aria-label="Scegli colore tasca" title="Scegli colore">' +
+          '<span>🎨</span>' +
+          '<span class="pocket-color-dot" style="background:' + U.escapeHtml(currentHex) + ';"></span>' +
+        '</button>' +
+        popoverHtml +
       '</div>'
     );
   }
@@ -255,7 +291,7 @@
       return '<p class="section-subtitle">Tasca non trovata.</p>';
     }
     var editable = Boolean(pocketModalState.editable) && !(S.state.mission && S.state.mission.active);
-    var allPockets = S.getPockets();
+    var allPockets = getPocketsOrderedByGrid();
     var otherPocketsOpts = '';
     var i;
     for (i = 0; i < allPockets.length; i += 1) {
@@ -264,7 +300,9 @@
       }
     }
 
-    // Barra personalizzazione (solo nave fuori missione)
+    var navHtml = renderPocketNavCarousel(pocket);
+
+    // Barra personalizzazione compatta su 1 sola riga (solo nave fuori missione)
     var customizeHtml = '';
     if (editable) {
       var shapeKeys = ['square', 'rect_h', 'rect_v', 'circle'];
@@ -277,15 +315,13 @@
         '<div class="panel pocket-custom-panel">' +
           '<div class="pocket-custom-row">' +
             '<div class="pocket-letter-edit">' +
-              '<span class="section-subtitle" style="margin:0;">Lettera:</span>' +
-              '<input type="text" id="pocket-letter-input" class="input-field pocket-letter-input" maxlength="1" value="' + U.escapeHtml(pocket.letter) + '" aria-label="Lettera tasca">' +
-              '<button type="button" class="btn btn-primary btn-sm" id="btn-save-pocket-letter">Salva</button>' +
+              '<span class="section-subtitle" style="margin:0;">ID Tasca</span>' +
+              '<input type="text" id="pocket-letter-input" class="input-field pocket-letter-input" maxlength="1" value="' + U.escapeHtml(pocket.letter) + '" aria-label="ID Tasca">' +
             '</div>' +
-            '<div class="btn-row" style="gap:6px;">' + shapeBtns + '</div>' +
-          '</div>' +
-          '<div class="pocket-custom-row" style="margin-top:8px;">' +
-            '<span class="section-subtitle" style="margin:0;">Colore:</span>' +
-            renderPocketColorCarousel(pocket) +
+            '<div class="pocket-custom-right">' +
+              '<div class="btn-row" style="gap:6px;">' + shapeBtns + '</div>' +
+              renderPocketColorPicker(pocket) +
+            '</div>' +
           '</div>' +
         '</div>'
       );
@@ -382,7 +418,6 @@
                 '</span>' +
               '</div>' +
               '<div class="inv-item-actions" style="display:flex;gap:5px;flex-wrap:wrap;">' +
-                '<button type="button" class="btn btn-sm" data-use-pocket-item="' + U.escapeHtml(pocket.id) + '|' + U.escapeHtml(id) + '">Usa</button>' +
                 (editable && otherPocketsOpts
                   ? '<button type="button" class="btn btn-ghost btn-sm" data-pocket-move-out="' + U.escapeHtml(id) + '|' + U.escapeHtml(pocket.id) + '|1" title="Sposta 1 verso la tasca scelta">→1</button>' +
                     '<button type="button" class="btn btn-ghost btn-sm" data-pocket-move-out="' + U.escapeHtml(id) + '|' + U.escapeHtml(pocket.id) + '|all" title="Sposta tutti verso la tasca scelta">→∞</button>'
@@ -435,18 +470,22 @@
       : '<p class="section-subtitle">Nessun altro oggetto nelle altre tasche.</p>';
 
     return (
+      navHtml +
       customizeHtml +
       '<div class="panel" style="margin-bottom:10px;">' +
-        '<div class="panel-title"><span>' + getPatchIconHtml() + ' Slot Pezze (' + unlocked + ' / 2 sbloccati)</span></div>' +
+        '<div class="panel-title"><span>' + getPatchIconHtml() + ' Slot Pezze</span></div>' +
         patchSlotsHtml +
       '</div>' +
       '<div class="grid-2">' +
         '<div class="panel">' +
           '<div class="panel-title">' +
-            '<span>' + renderPocketBadgeHtml(pocket, 0) + ' In questa tasca</span>' +
-            (editable && otherPocketsOpts
-              ? '<select id="pocket-move-target" class="input-field pocket-move-select" aria-label="Tasca destinazione">' + otherPocketsOpts + '</select>'
-              : '') +
+            '<span>In questa tasca</span>' +
+            '<span class="pocket-in-title-right">' +
+              renderPocketBadgeHtml(pocket, 0) +
+              (editable && otherPocketsOpts
+                ? '<select id="pocket-move-target" class="input-field pocket-move-select" aria-label="Tasca destinazione">' + otherPocketsOpts + '</select>'
+                : '') +
+            '</span>' +
           '</div>' +
           leftHtml +
         '</div>' +
@@ -458,23 +497,102 @@
     );
   }
 
+  function commitPocketLetterInput(silentNoChange) {
+    if (!pocketModalState.editable || (S.state.mission && S.state.mission.active)) {
+      return true;
+    }
+    var pocket = S.getPocketById(pocketModalState.pocketId);
+    var inp = document.getElementById('pocket-letter-input');
+    if (!pocket || !inp) {
+      return true;
+    }
+    var raw = String(inp.value || '').trim().toUpperCase();
+    if (!raw) {
+      inp.value = pocket.letter;
+      return true;
+    }
+    if (raw === String(pocket.letter || '').toUpperCase()) {
+      return Boolean(silentNoChange);
+    }
+    var res = S.setPocketLetter(pocket.id, raw);
+    if (!res.ok) {
+      U.showToast(res.message, 'err');
+      inp.value = pocket.letter;
+      return false;
+    }
+    return true;
+  }
+
+  function flushPocketModalChanges() {
+    commitPocketLetterInput(true);
+    pocketModalState.colorPaletteOpen = false;
+    var wasEditable = Boolean(pocketModalState.editable) && !(S.state.mission && S.state.mission.active);
+    if (wasEditable && typeof S.cloudAutoSave === 'function') {
+      S.cloudAutoSave('pocket_modal_close');
+    }
+  }
+
+  function ensurePocketModalInputListeners() {
+    if (pocketModalState.listenersBound) {
+      return;
+    }
+    var modalBody = document.getElementById('modal-body');
+    if (!modalBody) {
+      return;
+    }
+    pocketModalState.listenersBound = true;
+
+    modalBody.addEventListener('input', function (ev) {
+      if (ev.target && ev.target.id === 'pocket-letter-input') {
+        var clean = String(ev.target.value || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 1);
+        if (ev.target.value !== clean) {
+          ev.target.value = clean;
+        }
+      }
+    });
+
+    modalBody.addEventListener('change', function (ev) {
+      if (ev.target && ev.target.id === 'pocket-move-target') {
+        pocketModalState.moveTargetId = ev.target.value || '';
+      }
+    });
+
+    modalBody.addEventListener('focusout', function (ev) {
+      if (ev.target && ev.target.id === 'pocket-letter-input') {
+        commitPocketLetterInput(true);
+      }
+    });
+
+    modalBody.addEventListener('keydown', function (ev) {
+      if (ev.target && ev.target.id === 'pocket-letter-input' && ev.key === 'Enter') {
+        ev.preventDefault();
+        commitPocketLetterInput(true);
+        ev.target.blur();
+      }
+    });
+  }
+
+  function pickFirstOtherPocketId(pocketId) {
+    var all = getPocketsOrderedByGrid();
+    var i;
+    for (i = 0; i < all.length; i += 1) {
+      if (all[i].id !== pocketId) {
+        return all[i].id;
+      }
+    }
+    return '';
+  }
+
   function openPocketModal(pocketId, options) {
     var pocket = S.getPocketById(pocketId);
     if (!pocket) {
       return;
     }
+    ensurePocketModalInputListeners();
     pocketModalState.pocketId = pocket.id;
     pocketModalState.editable = Boolean(options && options.editable) && !(S.state.mission && S.state.mission.active);
-    var all = S.getPockets();
-    var firstOther = null;
-    var i;
-    for (i = 0; i < all.length; i += 1) {
-      if (all[i].id !== pocket.id) {
-        firstOther = all[i].id;
-        break;
-      }
-    }
-    pocketModalState.moveTargetId = firstOther || '';
+    pocketModalState.colorPaletteOpen = false;
+    pocketModalState.moveTargetId = pickFirstOtherPocketId(pocket.id);
     U.openModal('🗂️ Tasca ' + pocket.letter + (pocket.isDefault ? ' ★ (Default)' : ''), renderPocketModalBody(), {
       kind: 'pocket_detail',
       size: 'xl'
@@ -1074,16 +1192,48 @@
   }
 
   function handlePocketModalClick(e) {
-    // Pocket detail modal
-    if (e.target.closest('#btn-save-pocket-letter')) {
-      var inp = document.getElementById('pocket-letter-input');
-      var res = S.setPocketLetter(pocketModalState.pocketId, inp ? inp.value : '');
-      if (!res.ok) {
-        U.showToast(res.message, 'err');
-      } else {
+    // Navigazione carosello tasche (ordine griglia dall'alto->basso, sx->dx)
+    var navBtn = e.target.closest('[data-pocket-nav]');
+    if (navBtn) {
+      commitPocketLetterInput(true);
+      var ordered = getPocketsOrderedByGrid();
+      if (ordered.length >= 2) {
+        var curIdx = 0;
+        var ni;
+        for (ni = 0; ni < ordered.length; ni += 1) {
+          if (ordered[ni].id === pocketModalState.pocketId) {
+            curIdx = ni;
+            break;
+          }
+        }
+        var delta = S.toInt(navBtn.getAttribute('data-pocket-nav'), 0);
+        var nextIdx = (((curIdx + delta) % ordered.length) + ordered.length) % ordered.length;
+        pocketModalState.pocketId = ordered[nextIdx].id;
+        pocketModalState.colorPaletteOpen = false;
+        pocketModalState.moveTargetId = pickFirstOtherPocketId(pocketModalState.pocketId);
         refreshPocketModal();
       }
       return true;
+    }
+
+    // Palette colori popover
+    if (e.target.closest('[data-pocket-toggle-palette]')) {
+      pocketModalState.colorPaletteOpen = !pocketModalState.colorPaletteOpen;
+      refreshPocketModal();
+      return true;
+    }
+
+    var colorBtn = e.target.closest('[data-pocket-set-color]');
+    if (colorBtn) {
+      S.setPocketColor(pocketModalState.pocketId, colorBtn.getAttribute('data-pocket-set-color'));
+      pocketModalState.colorPaletteOpen = false;
+      refreshPocketModal();
+      return true;
+    }
+
+    if (pocketModalState.colorPaletteOpen && !e.target.closest('.pocket-color-picker-wrap')) {
+      pocketModalState.colorPaletteOpen = false;
+      refreshPocketModal();
     }
 
     var shapeBtn = e.target.closest('[data-pocket-set-shape]');
@@ -1094,22 +1244,6 @@
       } else {
         refreshPocketModal();
       }
-      return true;
-    }
-
-    var colorBtn = e.target.closest('[data-pocket-set-color]');
-    if (colorBtn) {
-      S.setPocketColor(pocketModalState.pocketId, colorBtn.getAttribute('data-pocket-set-color'));
-      refreshPocketModal();
-      return true;
-    }
-
-    var pageBtn = e.target.closest('[data-pocket-color-page]');
-    if (pageBtn) {
-      var totalPages = Math.max(1, Math.ceil((S.POCKET_COLORS || []).length / 10));
-      var delta = S.toInt(pageBtn.getAttribute('data-pocket-color-page'), 0);
-      pocketModalState.colorPage = (((pocketModalState.colorPage + delta) % totalPages) + totalPages) % totalPages;
-      refreshPocketModal();
       return true;
     }
 
@@ -1133,13 +1267,6 @@
     var upBtn = e.target.closest('[data-patch-upgrade]');
     if (upBtn) {
       openPatchUpgradeModal(upBtn.getAttribute('data-patch-upgrade'));
-      return true;
-    }
-
-    var usePocketBtn = e.target.closest('[data-use-pocket-item]');
-    if (usePocketBtn) {
-      var uParts = usePocketBtn.getAttribute('data-use-pocket-item').split('|');
-      U.handleUseItemClick('backpack', uParts[1], usePocketBtn, { pocketId: uParts[0] });
       return true;
     }
 
@@ -1267,6 +1394,7 @@
   U.renderPocketGridPanel = renderPocketGridPanel;
   U.openPocketModal = openPocketModal;
   U.refreshPocketModal = refreshPocketModal;
+  U.flushPocketModalChanges = flushPocketModalChanges;
   U.openPatchUpgradeModal = openPatchUpgradeModal;
   U.openApplicatoreModal = openApplicatoreModal;
   U.openPatchRepairModal = openPatchRepairModal;

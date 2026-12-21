@@ -3073,6 +3073,22 @@ body.is-pointer-dragging * {
   color: var(--text-dark);
 }
 
+.pocket-nav-carousel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.pocket-nav-label {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text-light);
+  min-width: 140px;
+  text-align: center;
+}
+
 .pocket-custom-panel {
   margin-bottom: 10px;
   padding: 10px 12px;
@@ -3084,6 +3100,19 @@ body.is-pointer-dragging * {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+}
+
+.pocket-custom-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pocket-in-title-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .pocket-letter-edit {
@@ -3109,16 +3138,39 @@ body.is-pointer-dragging * {
   font-size: 0.78rem;
 }
 
-.pocket-color-carousel {
-  display: flex;
+.pocket-color-picker-wrap {
+  position: relative;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
 }
 
-.pocket-color-strip {
-  display: flex;
-  flex-wrap: wrap;
+.pocket-color-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+}
+
+.pocket-color-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+}
+
+.pocket-color-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--bg-hud-deep);
+  border: 1.5px solid var(--border-light-strong);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  display: grid;
+  grid-template-columns: repeat(6, 24px);
   gap: 5px;
 }
 
@@ -3134,13 +3186,6 @@ body.is-pointer-dragging * {
 .pocket-color-swatch.selected {
   border-color: #fde047;
   box-shadow: 0 0 0 2px #0f172a, 0 0 0 3px #fde047;
-}
-
-.pocket-color-page-lbl {
-  font-size: 0.78rem;
-  color: var(--text-light-soft);
-  min-width: 28px;
-  text-align: center;
 }
 
 /* Patch-System (Slot Pezze, Card, Spin stile Hearthstone) */
