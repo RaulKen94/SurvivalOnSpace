@@ -304,7 +304,7 @@
         break;
       }
       S.state.player.level += 1;
-      S.state.player.exp = 0;
+      S.state.player.exp -= curLv.nextExp;
       var newLv = getLevelData(S.state.player.level);
       S.state.player.hp = newLv.maxHp;
       S.state.player.shield = newLv.maxShield;

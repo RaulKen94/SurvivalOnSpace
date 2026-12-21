@@ -55,13 +55,7 @@
     var actionAttrs = '';
 
     if (e.list === 2) {
-      if (e.kind === 'patch') {
-      var pzIcon = U.itemIconHtml(S.ITEMS.pezza || { iconPath: 'assets/items/pezza.png', name: 'Pezza' }, 'row-item-icon');
-      titleHtml = '<strong>' + (pzIcon ? pzIcon + ' ' : '') + 'Pezza ' + U.escapeHtml(e.uid || '') + ' · Liv. ' + S.toInt(e.level, 1) + '</strong> <span class="badge badge-step">' + U.ddIconHtml() + ' ' + S.toInt(e.dd, 3) + '/' + S.toInt(e.maxDd, 3) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(totalW) + ' pt.</span>';
-      hoverAttrs = e.origin === 'drop'
-        ? ' data-hover-entity="item" data-hover-id="pezza" data-hover-qty="1"'
-        : ' data-hover-entity="patch" data-hover-id="' + U.escapeHtml(e.uid || '') + '"';
-    } else if (e.kind === 'equip') {
+      if (e.kind === 'equip') {
         subHtml = '<span class="loot-item-dest">→ ' + U.icon('modules', 'equip') + ' Equipaggiamento</span>';
       } else if (e.kind === 'book') {
         subHtml = e.alreadyOwned

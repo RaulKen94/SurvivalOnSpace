@@ -547,6 +547,9 @@
     if (!isCloudSignedIn()) {
       return Promise.resolve(S.renamePlayer(newNickname));
     }
+    if (S.cloudState.busy || S.cloudState.saving) {
+      return Promise.resolve({ ok: false, message: 'Operazione Cloud già in corso. Attendi un istante.' });
+    }
     if (S.state.mission && S.state.mission.active) {
       return Promise.resolve({ ok: false, message: 'Non puoi cambiare nome durante una missione.' });
     }
@@ -570,9 +573,12 @@
     }
 
     var user = S.cloudState.user;
-    var backupCode = S.exportSaveCode();
+    S.cloudState.busy = true;
+    S.cloudState.saving = true;
+    notifyCloudUI(true);
 
     function applyCloudRenameWrite() {
+      var backupCode = S.exportSaveCode();
       var renRes = S.renamePlayer(displayNick);
       if (!renRes.ok) {
         return Promise.resolve(renRes);
@@ -609,7 +615,6 @@
           S.cloudState.nicknameKey = newKey;
           S.cloudState.lastSavedAt = Date.now();
           S.notifyUI();
-          notifyCloudUI(true);
           return {
             ok: true,
             message: 'Nickname aggiornato permanentemente in ' + displayNick + ' (valido anche per il prossimo accesso).'
@@ -634,18 +639,34 @@
       );
     }
 
-    if (newKey === oldKey) {
-      return applyCloudRenameWrite();
-    }
+    var flowPromise = newKey === oldKey
+      ? applyCloudRenameWrite()
+      : db.collection('usernames').doc(newKey).get().then(
+          function (snap) {
+            if (snap.exists) {
+              return { ok: false, message: 'Questo Nickname è già in uso. Scegline un altro.' };
+            }
+            return applyCloudRenameWrite();
+          },
+          function () {
+            return {
+              ok: false,
+              message: 'Errore di connessione Cloud: riprova tra poco (il Chip non è stato consumato).'
+            };
+          }
+        );
 
-    return db.collection('usernames').doc(newKey).get().then(
-      function (snap) {
-        if (snap.exists) {
-          return { ok: false, message: 'Questo Nickname è già in uso. Scegline un altro.' };
-        }
-        return applyCloudRenameWrite();
+    return flowPromise.then(
+      function (res) {
+        S.cloudState.busy = false;
+        S.cloudState.saving = false;
+        notifyCloudUI(true);
+        return res;
       },
       function () {
+        S.cloudState.busy = false;
+        S.cloudState.saving = false;
+        notifyCloudUI(true);
         return {
           ok: false,
           message: 'Errore di connessione Cloud: riprova tra poco (il Chip non è stato consumato).'

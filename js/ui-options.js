@@ -38,7 +38,7 @@
           '<p class="section-subtitle" style="margin-bottom:10px;">' + U.escapeHtml(statusLine) + '</p>' +
           '<div class="btn-row">' +
             '<button type="button" class="btn btn-primary" id="btn-cloud-save"' + (cs.saving || cs.busy ? ' disabled' : '') + '>☁️ Salva su Cloud</button>' +
-            '<button type="button" class="btn btn-danger-outline" id="btn-cloud-logout"' + (cs.busy ? ' disabled' : '') + '>🚪 Esci (Logout)</button>' +
+            '<button type="button" class="btn btn-danger-outline" id="btn-cloud-logout"' + (cs.busy || cs.saving ? ' disabled' : '') + '>🚪 Esci (Logout)</button>' +
           '</div>' +
         '</div>'
       );
@@ -63,6 +63,7 @@
     var saveCode = S.exportSaveCode();
     var tokenCount = S.getRenameTokenCount();
     var canRename = S.hasRenameToken();
+    var renameBusy = Boolean(S.cloudState && (S.cloudState.busy || S.cloudState.saving));
     var signedIn = typeof S.isCloudSignedIn === 'function' && S.isCloudSignedIn();
     var stats = S.state.stats;
     var prefCols = (S.state.preferences && S.state.preferences.lootColumns) || 4;
@@ -110,7 +111,7 @@
           '<p class="section-subtitle" style="margin-bottom:10px;">' + renameSubtitle + '</p>' +
           '<div class="btn-row">' +
             '<input type="text" id="rename-input" class="input-field" maxlength="20" placeholder="Nuovo Nickname (3-20 caratteri)" style="flex:1; min-width:180px;"' + (!canRename ? ' disabled' : '') + '>' +
-            '<button type="button" class="btn btn-primary" id="btn-rename-player"' + (!canRename ? ' disabled' : '') + '>Cambia Nickname</button>' +
+            '<button type="button" class="btn btn-primary" id="btn-rename-player"' + (!canRename || renameBusy ? ' disabled' : '') + '>Cambia Nickname</button>' +
           '</div>' +
           (renFb.text
             ? '<div class="feedback-line ' + (renFb.ok ? 'feedback-ok' : 'feedback-err') + '">' + U.escapeHtml(renFb.text) + '</div>'

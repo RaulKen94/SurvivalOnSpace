@@ -368,6 +368,8 @@
       oShape = getPocketShapeMeta(other.shape);
       var oldR = p.row;
       var oldC = p.col;
+      var otherOldR = other.row;
+      var otherOldC = other.col;
       var oFitsOld = (oldR + oShape.h <= rows && oldC + oShape.w <= cols);
       if (oFitsOld && !rectsOverlap(r, c, pShape.w, pShape.h, oldR, oldC, oShape.w, oShape.h)) {
         p.row = r;
@@ -381,8 +383,8 @@
         }
         p.row = oldR;
         p.col = oldC;
-        other.row = r;
-        other.col = c;
+        other.row = otherOldR;
+        other.col = otherOldC;
       }
     }
     return { ok: false, message: 'Spazio occupato da un\'altra tasca.' };
