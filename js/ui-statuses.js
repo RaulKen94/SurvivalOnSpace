@@ -9,7 +9,9 @@
     var rawDesc = typeof S.getStatusDescription === 'function'
       ? S.getStatusDescription(stDef.id, planetId)
       : (stDef.description || '');
-    var escaped = U.escapeHtml(rawDesc);
+    var escaped = typeof U.renderRichTextHtml === 'function'
+      ? U.renderRichTextHtml(rawDesc)
+      : U.escapeHtml(rawDesc);
     if (stDef.id === 'aria_tossica') {
       escaped = escaped.replace('danno puro', 'danno <span class="status-pure-dmg">puro</span>');
     }

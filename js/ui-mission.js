@@ -52,20 +52,32 @@
     var gsPct = U.percentInt(gs.streak, gsTarget);
 
     var locsHtml = '';
-    var i, loc;
+    var i, loc, locIconHtml, locCostDd, locBadgeHtml, locBtnHtml;
     for (i = 0; i < planet.locations.length; i += 1) {
       loc = planet.locations[i];
+      locIconHtml = loc.iconPath
+        ? '<img class="inline-ui-icon row-item-icon loc-title-icon" src="' + U.escapeHtml(loc.iconPath) + '" alt="' + U.escapeHtml(loc.name) + '"> '
+        : (loc.icon ? loc.icon + ' ' : '');
+      locCostDd = loc.enterCostDd !== undefined ? S.toInt(loc.enterCostDd, 5) : 5;
+      locBadgeHtml = locCostDd === 0
+        ? '<span class="badge badge-ok">Gratis</span>'
+        : '<span class="badge badge-step">' + S.formatNumber(locCostDd) + ' ' + U.ddIconHtml() + '</span>';
+      if (loc.id === 'lustrascarpe') {
+        locBtnHtml = '<button type="button" class="btn btn-primary btn-sm" data-open-location="lustrascarpe"' + (S.state.mission.active ? ' disabled' : '') + '>' + U.icon('equip', 'boots') + ' Entra (Gratis)</button>';
+      } else {
+        locBtnHtml = '<button type="button" class="btn btn-ghost btn-sm" disabled>' + U.icon('equip', 'boots') + ' Visita (' + S.formatNumber(locCostDd) + ' ' + U.ddIconHtml() + ')</button>';
+      }
       locsHtml += (
         '<div class="module-card">' +
           '<div>' +
             '<div class="module-card-head">' +
-              '<h3 class="module-card-title">' + (loc.icon ? loc.icon + ' ' : '') + U.escapeHtml(loc.name) + '</h3>' +
-              '<span class="badge badge-step">5 ' + U.ddIconHtml() + '</span>' +
+              '<h3 class="module-card-title">' + locIconHtml + U.escapeHtml(loc.name) + '</h3>' +
+              locBadgeHtml +
             '</div>' +
             '<p class="module-card-desc" style="margin-top:6px;">' + U.escapeHtml(loc.description) + '</p>' +
           '</div>' +
           '<div class="btn-row">' +
-            '<button type="button" class="btn btn-ghost btn-sm" disabled>' + U.icon('equip', 'boots') + ' Visita (5 ' + U.ddIconHtml() + ')</button>' +
+            locBtnHtml +
           '</div>' +
         '</div>'
       );
@@ -443,7 +455,65 @@
     U.openModal('Fuga Riuscita', body);
   }
 
+  function renderLustrascarpeModalBodyHtml() {
+    var active = typeof S.hasActiveStatus === 'function' && S.hasActiveStatus('lustrascarpe');
+    var credits = Math.max(0, S.toInt(S.state && S.state.player && S.state.player.credits, 0));
+    var cost = 300;
+    var disabled = active || credits < cost || Boolean(S.state && S.state.mission && S.state.mission.active);
+
+    return (
+      '<div class="lustrascarpe-modal-box">' +
+        '<p class="section-subtitle" style="margin:0 0 12px;">Lucidatura per i tuoi stivali: al costo di <strong>' + S.formatNumber(cost) + ' ' + U.icon('stats', 'credits') + '</strong> ottieni lo status <strong>Lustrascarpe</strong>.</p>' +
+        '<div class="lustrascarpe-status-row">' +
+          '<span>Stato: ' + (active ? '<span class="badge badge-ok">✨ Attivo</span>' : '<span class="badge">Inattivo</span>') + '</span>' +
+          '<span class="mono">Crediti: <strong>' + S.formatNumber(credits) + ' ' + U.icon('stats', 'credits') + '</strong></span>' +
+        '</div>' +
+        '<div class="btn-row" style="margin-top:14px;">' +
+          '<button type="button" class="btn btn-primary" id="btn-buy-lustrascarpe"' + (disabled ? ' disabled' : '') + '>Lucida Stivali (' + S.formatNumber(cost) + ' ' + U.icon('stats', 'credits') + ')</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function openLustrascarpeModal() {
+    var titleHtml = '<img class="inline-ui-icon row-item-icon loc-title-icon" src="assets/ui/lustrascarpe.png" alt=""> Lustrascarpe';
+    U.openModal('Lustrascarpe', renderLustrascarpeModalBodyHtml(), {
+      kind: 'location_lustrascarpe',
+      titleHtml: titleHtml
+    });
+  }
+
+  function refreshLustrascarpeModal() {
+    if (!S.uiState || S.uiState.activeModalKind !== 'location_lustrascarpe') {
+      return;
+    }
+    var bodyEl = document.getElementById('modal-body');
+    if (bodyEl) {
+      bodyEl.innerHTML = renderLustrascarpeModalBodyHtml();
+    }
+  }
+
+  function handleLocationModalClick(e) {
+    if (e.target.closest('#btn-buy-lustrascarpe')) {
+      var res = typeof S.buyLustrascarpeService === 'function' ? S.buyLustrascarpeService() : { ok: false };
+      if (res && res.ok) {
+        refreshLustrascarpeModal();
+      }
+      return true;
+    }
+    return false;
+  }
+
   function handleMapMissionClick(e) {
+    var locBtn = e.target.closest('[data-open-location]');
+    if (locBtn) {
+      var locId = locBtn.getAttribute('data-open-location');
+      if (locId === 'lustrascarpe') {
+        openLustrascarpeModal();
+      }
+      return true;
+    }
+
     var diffBtn = e.target.closest('[data-select-diff]');
     if (diffBtn) {
       var diff = S.toInt(diffBtn.getAttribute('data-select-diff'), 0);
@@ -584,5 +654,7 @@
   U.renderMissionTab = renderMissionTab;
   U.openDefeatModal = openDefeatModal;
   U.openEscapeModal = openEscapeModal;
+  U.openLustrascarpeModal = openLustrascarpeModal;
+  U.handleLocationModalClick = handleLocationModalClick;
   U.handleMapMissionClick = handleMapMissionClick;
 })();

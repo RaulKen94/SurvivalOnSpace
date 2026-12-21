@@ -580,6 +580,7 @@
           icon: '👨‍🔧',
           name: 'Meccanico Spaziale',
           tag: 'Viaggi & Rotte',
+          enterCostDd: 5,
           description: 'Consente di preparare la Nave Spaziale per i viaggi interplanetari verso nuovi pianeti e satelliti.'
         },
         {
@@ -587,7 +588,17 @@
           icon: '🛰️',
           name: 'Centro di Ricerca Meteo',
           tag: 'Analisi Ambientale',
+          enterCostDd: 5,
           description: 'Archivio scientifico per consultare gli effetti e i modificatori di ciascun evento meteorologico.'
+        },
+        {
+          id: 'lustrascarpe',
+          iconPath: 'assets/ui/lustrascarpe.png',
+          name: 'Lustrascarpe',
+          tag: 'Cura Stivali',
+          enterCostDd: 0,
+          serviceCostCredits: 300,
+          description: 'Lucidatura per i tuoi stivali: al costo di 300 💳 farai un figurone con i tuoi stivali!'
         }
       ],
       missions: {

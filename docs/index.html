@@ -806,6 +806,7 @@
         fumarie_di_vapore: 'Meteo',
         instabilita_molecolare: 'Meteo',
         interferenza_radio: 'Meteo',
+        lustrascarpe: 'Location: Lustrascarpe (Terra)',
         pallone_sonda_aerostatico: 'Oggetto: Pallone Sonda Aerostatico',
         riposato: 'Camera di Rigenerazione'
       };
@@ -854,7 +855,7 @@
       }
 
       function richStatusDesc(statusId, text) {
-        var out = esc(text || '');
+        var out = richText(text || '');
         if (statusId === 'aria_tossica') {
           out = out.replace(/\bpuro\b/g, '<span class="pure-dmg">puro</span>');
         }
@@ -1259,6 +1260,8 @@
               srcHtml = makeJump('items', 'item-pallone_sonda_aerostatico', 'Pallone Sonda Aerostatico');
             } else if (st.id === 'riposato') {
               srcHtml = makeJump('ship', 'ship-regen', '🧬 Camera di Rigenerazione');
+            } else if (st.id === 'lustrascarpe') {
+              srcHtml = makeJump('missions', 'loc-earth-lustrascarpe', 'Lustrascarpe (Terra)');
             }
             var paramsNote = st.planetParams && st.planetParams.earth
               ? '<div class="mono muted" style="margin-top:4px;">Terra: ' + esc(JSON.stringify(st.planetParams.earth)) + '</div>'
@@ -1569,10 +1572,17 @@
             '<div class="panel">' +
               '<h2 class="panel-title">🌍 ' + esc(p.name) + ' <span class="badge">' + esc(p.subtitle) + '</span></h2>' +
               '<p class="panel-sub">' + esc(p.description) + '</p>' +
-              '<div class="sub-heading">Location del pianeta (costo visita: 5 ' + ddIconHtml() + ' Stivali)</div>' +
+              '<div class="sub-heading">Location del pianeta</div>' +
               '<div class="loc-grid">' +
                 (p.locations || []).map(function (loc) {
-                  return '<div class="loc-card"><strong>' + esc(loc.icon + ' ' + loc.name) + '</strong> <span class="badge">' + esc(loc.tag) + '</span><div style="font-size:0.82rem;margin-top:4px;color:var(--text-muted);">' + esc(loc.description) + '</div></div>';
+                  var locCostDd = loc.enterCostDd !== undefined ? Number(loc.enterCostDd) : 5;
+                  var locIcon = loc.iconPath
+                    ? '<img class="doc-icon-row" src="' + esc(ASSET_PREFIX + loc.iconPath) + '" alt="' + esc(loc.name) + '"> '
+                    : (loc.icon ? esc(loc.icon) + ' ' : '');
+                  var costBadge = locCostDd === 0
+                    ? '<span class="badge" style="background:#dff5d8;color:#1b4d12;">Gratis</span>'
+                    : '<span class="badge">' + fmtNum(locCostDd) + ' ' + ddIconHtml() + '</span>';
+                  return '<div class="loc-card" id="loc-' + esc(pid) + '-' + esc(loc.id) + '"><strong>' + locIcon + esc(loc.name) + '</strong> <span class="badge">' + esc(loc.tag) + '</span> ' + costBadge + '<div style="font-size:0.82rem;margin-top:4px;color:var(--text-muted);">' + richText(loc.description) + '</div></div>';
                 }).join('') +
               '</div>' +
             '</div>';

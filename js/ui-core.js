@@ -88,7 +88,11 @@
     }
     S.uiState.activeModalKind = options && options.kind ? options.kind : null;
     applyModalSizeClasses(cardEl, options);
-    titleEl.textContent = title;
+    if (options && options.titleHtml) {
+      titleEl.innerHTML = options.titleHtml;
+    } else {
+      titleEl.textContent = title;
+    }
     bodyEl.innerHTML = bodyHtml;
     root.classList.remove('hidden');
   }

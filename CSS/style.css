@@ -3589,3 +3589,27 @@ body.is-pointer-dragging * {
     max-width: none;
   }
 }
+
+.loc-title-icon {
+  vertical-align: -5px;
+}
+
+.lustrascarpe-modal-box {
+  background: rgba(6, 56, 73, 0.5);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.lustrascarpe-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--cream);
+  color: var(--text-dark);
+  border: 1px solid var(--cream-border);
+}

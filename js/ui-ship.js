@@ -603,6 +603,7 @@
     var targetItemId = cfg.targetItemId;
     var position = cfg.position;
     var pocketId = cfg.pocketId || '';
+    var targetPocketId = cfg.targetPocketId || '';
     closeDragQtyPopover();
     if (kind === 'ammo') {
       S.transferAmmo(direction, qty);
@@ -611,7 +612,8 @@
     S.transferItem(itemId, direction, qty, {
       targetItemId: targetItemId,
       position: position,
-      pocketId: pocketId
+      pocketId: pocketId,
+      targetPocketId: targetPocketId
     });
   }
 
@@ -634,6 +636,8 @@
       kind: isAmmo ? 'ammo' : 'item',
       source: cfg.source,
       itemId: cfg.itemId,
+      pocketId: cfg.pocketId || '',
+      targetPocketId: cfg.targetPocketId || '',
       direction: cfg.direction,
       targetItemId: cfg.targetItemId || null,
       position: cfg.position || 'after',
@@ -786,7 +790,7 @@
     return (iHtml ? iHtml + ' ' : '') + '<strong>' + U.escapeHtml(def ? def.name : itemId) + '</strong> <span class="drag-ghost-qty">×' + S.formatNumber(qty) + '</span>';
   }
 
-  function applyInventoryDrop(drag, zoneEl, targetZone, targetItemId, position, clientX, clientY) {
+  function applyInventoryDrop(drag, zoneEl, targetZone, targetItemId, position, clientX, clientY, targetPocketId) {
     if (!targetZone) {
       return;
     }
@@ -794,7 +798,15 @@
 
     if (targetZone === drag.source) {
       if (drag.kind === 'item') {
-        S.reorderInventoryItem(drag.source, drag.itemId, targetItemId, position);
+        if (drag.source === 'backpack' && drag.pocketId) {
+          if (targetItemId && targetPocketId === drag.pocketId) {
+            S.reorderInventoryItem('backpack', drag.itemId, targetItemId, position, { pocketId: drag.pocketId });
+          } else if (!targetItemId && typeof S.hasNonDefaultPocketItems === 'function' && !S.hasNonDefaultPocketItems()) {
+            S.reorderInventoryItem('backpack', drag.itemId, null, position, { pocketId: drag.pocketId });
+          }
+        } else {
+          S.reorderInventoryItem(drag.source, drag.itemId, targetItemId, position);
+        }
       }
       return;
     }
@@ -863,7 +875,8 @@
       var resSingle = S.transferItem(drag.itemId, dir, 1, {
         targetItemId: targetItemId,
         position: position,
-        pocketId: drag.pocketId || ''
+        pocketId: drag.pocketId || '',
+        targetPocketId: targetPocketId || ''
       });
       if (!resSingle.ok && typeof U.triggerSoftDeny === 'function') {
         U.triggerSoftDeny(zoneEl);
@@ -875,7 +888,8 @@
       var resAll = S.transferItem(drag.itemId, dir, 'all', {
         targetItemId: targetItemId,
         position: position,
-        pocketId: drag.pocketId || ''
+        pocketId: drag.pocketId || '',
+        targetPocketId: targetPocketId || ''
       });
       if (!resAll.ok && typeof U.triggerSoftDeny === 'function') {
         U.triggerSoftDeny(zoneEl);
@@ -894,7 +908,8 @@
       var resOne = S.transferItem(drag.itemId, dir, 1, {
         targetItemId: targetItemId,
         position: position,
-        pocketId: drag.pocketId || ''
+        pocketId: drag.pocketId || '',
+        targetPocketId: targetPocketId || ''
       });
       if (!resOne.ok && typeof U.triggerSoftDeny === 'function') {
         U.triggerSoftDeny(zoneEl);
@@ -907,6 +922,7 @@
       source: drag.source,
       itemId: drag.itemId,
       pocketId: drag.pocketId || '',
+      targetPocketId: targetPocketId || '',
       direction: dir,
       targetItemId: targetItemId,
       position: position,
@@ -1059,7 +1075,9 @@
         var overCard = hit.closest('.inv-item-card[data-inv-item]:not([data-inv-kind="ammo"]):not([data-inv-kind="patch"])');
         if (overCard && zoneEl.contains(overCard)) {
           var overId = overCard.getAttribute('data-inv-item');
-          if (!(isSameZone && overId === itemId)) {
+          var overPocket = overCard.getAttribute('data-inv-pocket') || '';
+          var samePocketOk = !(isSameZone && source === 'backpack' && dragObj.pocketId) || (overPocket === dragObj.pocketId);
+          if (samePocketOk && !(isSameZone && overId === itemId)) {
             var rect = overCard.getBoundingClientRect();
             var pos = ev.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
             overCard.classList.add(pos === 'before' ? 'inv-drop-before' : 'inv-drop-after');
@@ -1083,9 +1101,11 @@
         ? hit.closest('.inv-item-card[data-inv-item]:not([data-inv-kind="ammo"])')
         : null;
       var targetItemId = null;
+      var targetPocketId = '';
       var position = 'after';
       if (overCard && zoneEl && zoneEl.contains(overCard)) {
         targetItemId = overCard.getAttribute('data-inv-item');
+        targetPocketId = overCard.getAttribute('data-inv-pocket') || '';
         var rect = overCard.getBoundingClientRect();
         position = ev.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
       }
@@ -1094,7 +1114,7 @@
       window.setTimeout(function () {
         document.removeEventListener('click', suppressNextClick, true);
       }, 0);
-      applyInventoryDrop(dragObj, zoneEl, targetZone, targetItemId, position, ev.clientX, ev.clientY);
+      applyInventoryDrop(dragObj, zoneEl, targetZone, targetItemId, position, ev.clientX, ev.clientY, targetPocketId);
     }
 
     function onCancel() {
@@ -1187,7 +1207,9 @@
       var overCard = e.target.closest('.inv-item-card[data-inv-item]:not([data-inv-kind="ammo"])');
       if (overCard && zoneEl.contains(overCard)) {
         var overId = overCard.getAttribute('data-inv-item');
-        if (!(isSameZone && overId === drag.itemId)) {
+        var overPocket = overCard.getAttribute('data-inv-pocket') || '';
+        var samePocketOk = !(isSameZone && drag.source === 'backpack' && drag.pocketId) || (overPocket === drag.pocketId);
+        if (samePocketOk && !(isSameZone && overId === drag.itemId)) {
           var rect = overCard.getBoundingClientRect();
           var pos = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
           overCard.classList.add(pos === 'before' ? 'inv-drop-before' : 'inv-drop-after');
@@ -1222,9 +1244,11 @@
     var isAmmo = drag.kind === 'ammo';
     var overCard = (!isAmmo && zoneEl) ? e.target.closest('.inv-item-card[data-inv-item]:not([data-inv-kind="ammo"])') : null;
     var targetItemId = null;
+    var targetPocketId = '';
     var position = 'after';
     if (overCard && zoneEl && zoneEl.contains(overCard)) {
       targetItemId = overCard.getAttribute('data-inv-item');
+      targetPocketId = overCard.getAttribute('data-inv-pocket') || '';
       var rect = overCard.getBoundingClientRect();
       position = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
     }
@@ -1241,7 +1265,15 @@
 
     if (targetZone === drag.source) {
       if (!isAmmo) {
-        S.reorderInventoryItem(drag.source, drag.itemId, targetItemId, position);
+        if (drag.source === 'backpack' && drag.pocketId) {
+          if (targetItemId && targetPocketId === drag.pocketId) {
+            S.reorderInventoryItem('backpack', drag.itemId, targetItemId, position, { pocketId: drag.pocketId });
+          } else if (!targetItemId && typeof S.hasNonDefaultPocketItems === 'function' && !S.hasNonDefaultPocketItems()) {
+            S.reorderInventoryItem('backpack', drag.itemId, null, position, { pocketId: drag.pocketId });
+          }
+        } else {
+          S.reorderInventoryItem(drag.source, drag.itemId, targetItemId, position);
+        }
       }
       return true;
     }
@@ -1301,7 +1333,8 @@
       var resSingle = S.transferItem(drag.itemId, dir, 1, {
         targetItemId: targetItemId,
         position: position,
-        pocketId: drag.pocketId || ''
+        pocketId: drag.pocketId || '',
+        targetPocketId: targetPocketId || ''
       });
       if (!resSingle.ok && typeof U.triggerSoftDeny === 'function') {
         U.triggerSoftDeny(zoneEl);
@@ -1313,7 +1346,8 @@
       var resAll = S.transferItem(drag.itemId, dir, 'all', {
         targetItemId: targetItemId,
         position: position,
-        pocketId: drag.pocketId || ''
+        pocketId: drag.pocketId || '',
+        targetPocketId: targetPocketId || ''
       });
       if (!resAll.ok && typeof U.triggerSoftDeny === 'function') {
         U.triggerSoftDeny(zoneEl);
@@ -1332,7 +1366,8 @@
       var resOne = S.transferItem(drag.itemId, dir, 1, {
         targetItemId: targetItemId,
         position: position,
-        pocketId: drag.pocketId || ''
+        pocketId: drag.pocketId || '',
+        targetPocketId: targetPocketId || ''
       });
       if (!resOne.ok && typeof U.triggerSoftDeny === 'function') {
         U.triggerSoftDeny(zoneEl);
@@ -1345,6 +1380,7 @@
       source: drag.source,
       itemId: drag.itemId,
       pocketId: drag.pocketId || '',
+      targetPocketId: targetPocketId || '',
       direction: dir,
       targetItemId: targetItemId,
       position: position,

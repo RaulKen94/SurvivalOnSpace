@@ -380,12 +380,15 @@
     return defTenths === 0 || freeTenths >= defTenths;
   }
 
-  function reorderInventoryItem(sourceKey, itemId, targetItemId, position) {
+  function reorderInventoryItem(sourceKey, itemId, targetItemId, position, opts) {
     if (S.state.mission.active && sourceKey !== 'backpack') {
       return { ok: false, message: 'Durante una missione puoi riordinare solo gli oggetti nello Zaino.' };
     }
     if (sourceKey !== 'backpack' && sourceKey !== 'cargo') {
       return { ok: false, message: 'Sezione inventario non valida.' };
+    }
+    if (sourceKey === 'backpack' && opts && opts.pocketId && typeof S.reorderPocketItem === 'function') {
+      return S.reorderPocketItem(opts.pocketId, itemId, targetItemId, position);
     }
     var container = sourceKey === 'backpack' ? S.state.backpack : S.state.cargo;
     var map = container && container.items;
@@ -400,6 +403,17 @@
       return { ok: true, changed: false };
     }
     container.items = res.map;
+    if (
+      sourceKey === 'backpack' &&
+      typeof S.getDefaultPocket === 'function' &&
+      typeof S.hasNonDefaultPocketItems === 'function' &&
+      !S.hasNonDefaultPocketItems()
+    ) {
+      var defP = S.getDefaultPocket();
+      if (defP) {
+        defP.itemOrder = Object.keys(container.items);
+      }
+    }
     S.notifyUI();
     return { ok: true, changed: true };
   }
@@ -453,13 +467,35 @@
     }
     if (insertOptions && insertOptions.targetItemId && insertOptions.targetItemId !== itemId) {
       var dstContainer = isToBackpack ? S.state.backpack : S.state.cargo;
-      var reordered = rebuildMapWithItemPosition(
-        dstMap,
-        itemId,
-        insertOptions.targetItemId,
-        insertOptions.position === 'before' ? 'before' : 'after'
-      );
-      dstContainer.items = reordered.map;
+      if (!isToBackpack) {
+        var reorderedCargo = rebuildMapWithItemPosition(
+          dstMap,
+          itemId,
+          insertOptions.targetItemId,
+          insertOptions.position === 'before' ? 'before' : 'after'
+        );
+        dstContainer.items = reorderedCargo.map;
+      } else {
+        var defPocket = typeof S.getDefaultPocket === 'function' ? S.getDefaultPocket() : null;
+        var dropInDefault = !insertOptions.targetPocketId || (defPocket && insertOptions.targetPocketId === defPocket.id);
+        if (dropInDefault) {
+          var reorderedBp = rebuildMapWithItemPosition(
+            dstMap,
+            itemId,
+            insertOptions.targetItemId,
+            insertOptions.position === 'before' ? 'before' : 'after'
+          );
+          dstContainer.items = reorderedBp.map;
+          if (defPocket && Array.isArray(defPocket.itemOrder)) {
+            var pOrder = defPocket.itemOrder.filter(function (k) { return k !== itemId; });
+            var tIdx = pOrder.indexOf(insertOptions.targetItemId);
+            if (tIdx !== -1) {
+              pOrder.splice(insertOptions.position === 'before' ? tIdx : tIdx + 1, 0, itemId);
+              defPocket.itemOrder = pOrder;
+            }
+          }
+        }
+      }
     }
     S.notifyUI();
     return {

@@ -87,6 +87,15 @@
         return 'Riduce i ripristini dello Scudo del ' + params.shieldPctReduction + '% (minimo ' + params.minReduction + ' punti). Valore legato al corpo celeste in cui ci si trova.';
       }
     },
+    lustrascarpe: {
+      id: 'lustrascarpe',
+      name: 'Lustrascarpe',
+      type: 'passive',
+      duration: 99,
+      iconPath: 'assets/status/lustrascarpe.png',
+      zoomIconPath: 'assets/status/hd/lustrascarpe.jpg',
+      description: 'Al prossimo ingresso in una location con costo in {{dd}} degli Stivali, non ricevi alcun deterioramento degli Stivali.'
+    },
     pallone_sonda_aerostatico: {
       id: 'pallone_sonda_aerostatico',
       name: 'Pallone Sonda Aerostatico',

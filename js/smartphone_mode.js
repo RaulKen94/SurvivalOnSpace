@@ -115,7 +115,8 @@
     var rawKind = card.getAttribute('data-inv-kind');
     var kind = rawKind === 'ammo' ? 'ammo' : (rawKind === 'patch' ? 'patch' : 'item');
     var itemId = card.getAttribute('data-inv-item');
-    selectedInv = { source: source, kind: kind, itemId: itemId };
+    var pocketId = card.getAttribute('data-inv-pocket') || '';
+    selectedInv = { source: source, kind: kind, itemId: itemId, pocketId: pocketId };
     card.classList.add('tap-move-selected');
 
     var scope = card.closest('#modal-body') || card.closest('#tab-content') || document;
@@ -162,7 +163,7 @@
     showTapTooltip(row);
   }
 
-  function executeInventoryMove(sel, targetZoneEl, targetZone, targetItemId, position, clickX, clickY) {
+  function executeInventoryMove(sel, targetZoneEl, targetZone, targetItemId, position, clickX, clickY, targetPocketId) {
     if (!sel || !targetZone) {
       return;
     }
@@ -172,12 +173,22 @@
 
     if (targetZone === sel.source) {
       if (sel.kind === 'item' && targetItemId && targetItemId !== sel.itemId) {
-        var itemsMap = sel.source === 'backpack' ? S.state.backpack.items : S.state.cargo.items;
-        var keys = itemsMap ? Object.keys(itemsMap) : [];
-        var srcIdx = keys.indexOf(sel.itemId);
-        var dstIdx = keys.indexOf(targetItemId);
-        var smartPos = (srcIdx !== -1 && dstIdx !== -1 && srcIdx < dstIdx) ? 'after' : 'before';
-        S.reorderInventoryItem(sel.source, sel.itemId, targetItemId, smartPos);
+        if (sel.source === 'backpack' && sel.pocketId) {
+          if (targetPocketId === sel.pocketId && typeof S.getPocketItemsMap === 'function') {
+            var pKeys = Object.keys(S.getPocketItemsMap(sel.pocketId));
+            var pSrcIdx = pKeys.indexOf(sel.itemId);
+            var pDstIdx = pKeys.indexOf(targetItemId);
+            var pSmartPos = (pSrcIdx !== -1 && pDstIdx !== -1 && pSrcIdx < pDstIdx) ? 'after' : 'before';
+            S.reorderInventoryItem('backpack', sel.itemId, targetItemId, pSmartPos, { pocketId: sel.pocketId });
+          }
+        } else {
+          var itemsMap = sel.source === 'backpack' ? S.state.backpack.items : S.state.cargo.items;
+          var keys = itemsMap ? Object.keys(itemsMap) : [];
+          var srcIdx = keys.indexOf(sel.itemId);
+          var dstIdx = keys.indexOf(targetItemId);
+          var smartPos = (srcIdx !== -1 && dstIdx !== -1 && srcIdx < dstIdx) ? 'after' : 'before';
+          S.reorderInventoryItem(sel.source, sel.itemId, targetItemId, smartPos);
+        }
       }
       return;
     }
@@ -245,7 +256,9 @@
     if (mode === 'single') {
       var resSingle = S.transferItem(sel.itemId, dir, 1, {
         targetItemId: targetItemId,
-        position: position
+        position: position,
+        pocketId: sel.pocketId || '',
+        targetPocketId: targetPocketId || ''
       });
       if (!resSingle.ok && typeof U.triggerSoftDeny === 'function') {
         U.triggerSoftDeny(targetZoneEl);
@@ -256,7 +269,9 @@
     if (mode === 'all') {
       var resAll = S.transferItem(sel.itemId, dir, 'all', {
         targetItemId: targetItemId,
-        position: position
+        position: position,
+        pocketId: sel.pocketId || '',
+        targetPocketId: targetPocketId || ''
       });
       if (!resAll.ok && typeof U.triggerSoftDeny === 'function') {
         U.triggerSoftDeny(targetZoneEl);
@@ -264,7 +279,7 @@
       return;
     }
 
-    var lim = typeof U.getTransferPickerLimits === 'function' ? U.getTransferPickerLimits(sel.source, sel.itemId) : { maxMovable: 0, weight: 0 };
+    var lim = typeof U.getTransferPickerLimits === 'function' ? U.getTransferPickerLimits(sel.source, sel.itemId, sel.pocketId || '') : { maxMovable: 0, weight: 0 };
     if (lim.maxMovable <= 0) {
       if (typeof U.triggerSoftDeny === 'function') {
         U.triggerSoftDeny(targetZoneEl);
@@ -274,7 +289,9 @@
     if (lim.maxMovable === 1) {
       var resOne = S.transferItem(sel.itemId, dir, 1, {
         targetItemId: targetItemId,
-        position: position
+        position: position,
+        pocketId: sel.pocketId || '',
+        targetPocketId: targetPocketId || ''
       });
       if (!resOne.ok && typeof U.triggerSoftDeny === 'function') {
         U.triggerSoftDeny(targetZoneEl);
@@ -287,6 +304,8 @@
         kind: 'item',
         source: sel.source,
         itemId: sel.itemId,
+        pocketId: sel.pocketId || '',
+        targetPocketId: targetPocketId || '',
         direction: dir,
         targetItemId: targetItemId,
         position: position,
@@ -390,8 +409,9 @@
         var cRawKind = invCard.getAttribute('data-inv-kind');
         var cKind = cRawKind === 'ammo' ? 'ammo' : (cRawKind === 'patch' ? 'patch' : 'item');
         var cId = invCard.getAttribute('data-inv-item');
+        var cPocket = invCard.getAttribute('data-inv-pocket') || '';
 
-        if (cSource === sel.source && cKind === sel.kind && cId === sel.itemId) {
+        if (cSource === sel.source && cKind === sel.kind && cId === sel.itemId && cPocket === (sel.pocketId || '')) {
           clearAllSelection();
           e.stopPropagation();
           e.preventDefault();
@@ -399,8 +419,16 @@
         }
         if (cSource === sel.source) {
           if (sel.kind === 'item' && cKind === 'item') {
-            clearAllSelection();
-            executeInventoryMove(sel, invZone, cSource, cId, 'before', e.clientX, e.clientY);
+            if (sel.source === 'backpack' && sel.pocketId && cPocket !== sel.pocketId) {
+              if (isInvCardSelectable(invCard)) {
+                selectInvCard(invCard);
+              } else {
+                clearAllSelection();
+              }
+            } else {
+              clearAllSelection();
+              executeInventoryMove(sel, invZone, cSource, cId, 'before', e.clientX, e.clientY, cPocket);
+            }
             e.stopPropagation();
             e.preventDefault();
             return;
@@ -415,7 +443,7 @@
           return;
         }
         clearAllSelection();
-        executeInventoryMove(sel, invZone, cSource, cKind !== 'ammo' ? cId : null, 'after', e.clientX, e.clientY);
+        executeInventoryMove(sel, invZone, cSource, cKind !== 'ammo' ? cId : null, 'after', e.clientX, e.clientY, cPocket);
         e.stopPropagation();
         e.preventDefault();
         return;

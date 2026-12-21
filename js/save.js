@@ -448,6 +448,18 @@
           if (typeof rawPk.patchSlots[0] === 'string' && rawPk.patchSlots[0]) { pkSlots[0] = rawPk.patchSlots[0]; }
           if (typeof rawPk.patchSlots[1] === 'string' && rawPk.patchSlots[1]) { pkSlots[1] = rawPk.patchSlots[1]; }
         }
+        var cleanItemOrder = [];
+        var seenItemOrd = {};
+        if (Array.isArray(rawPk.itemOrder)) {
+          var ioIdx, ioId;
+          for (ioIdx = 0; ioIdx < rawPk.itemOrder.length; ioIdx += 1) {
+            ioId = rawPk.itemOrder[ioIdx];
+            if (typeof ioId === 'string' && S.ITEMS[ioId] && !seenItemOrd[ioId]) {
+              seenItemOrd[ioId] = true;
+              cleanItemOrder.push(ioId);
+            }
+          }
+        }
         cleanPockets.push({
           id: pkId,
           letter: pkLetter,
@@ -457,7 +469,8 @@
           row: pkRow,
           col: pkCol,
           unlockedPatchSlots: pkUnlocked,
-          patchSlots: pkSlots
+          patchSlots: pkSlots,
+          itemOrder: cleanItemOrder
         });
       }
       if (cleanPockets.length > 0) {
@@ -574,6 +587,9 @@
     base.pendingLoot = null;
     base.passiveHealNextAt = 0;
     base.lastPlayedMission = null;
+    base.lastDailyLoginDate = (typeof data.lastDailyLoginDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.lastDailyLoginDate))
+      ? data.lastDailyLoginDate
+      : '';
 
     // Riconcilia assegnazioni tasche e slot pezze sul nuovo base state
     var prevStateRef = S.state;
@@ -607,6 +623,7 @@
       discoveredDrops: stateObj.discoveredDrops,
       storyFlags: stateObj.storyFlags,
       lastMissionRecap: stateObj.lastMissionRecap,
+      lastDailyLoginDate: stateObj.lastDailyLoginDate || (typeof S.getLocalDateKey === 'function' ? S.getLocalDateKey() : ''),
       stats: stateObj.stats
     };
   }

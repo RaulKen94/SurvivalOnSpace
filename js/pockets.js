@@ -18,7 +18,8 @@
           row: 4,
           col: 1,
           unlockedPatchSlots: 0,
-          patchSlots: [null, null]
+          patchSlots: [null, null],
+          itemOrder: []
         },
         {
           id: 'P-2',
@@ -29,7 +30,8 @@
           row: 3,
           col: 1,
           unlockedPatchSlots: 0,
-          patchSlots: [null, null]
+          patchSlots: [null, null],
+          itemOrder: []
         }
       ],
       displayOrder: ['P-2'],
@@ -175,6 +177,12 @@
       S.state.pockets.items[0].isDefault = true;
       S.state.pockets.defaultPocketId = S.state.pockets.items[0].id;
     }
+    var pi;
+    for (pi = 0; pi < S.state.pockets.items.length; pi += 1) {
+      if (!Array.isArray(S.state.pockets.items[pi].itemOrder)) {
+        S.state.pockets.items[pi].itemOrder = [];
+      }
+    }
     syncDisplayOrder(S.state.pockets);
     return S.state.pockets;
   }
@@ -307,7 +315,8 @@
       row: pos.row,
       col: pos.col,
       unlockedPatchSlots: 0,
-      patchSlots: [null, null]
+      patchSlots: [null, null],
+      itemOrder: []
     };
     ps.items.push(newPocket);
     syncDisplayOrder(ps);
@@ -458,6 +467,54 @@
     return { ok: true, letter: clean };
   }
 
+  function syncPocketItemOrders(ps) {
+    if (!ps || !Array.isArray(ps.items)) {
+      return;
+    }
+    var assign = ps.assignments || {};
+    var bpKeys = Object.keys((S.state && S.state.backpack && S.state.backpack.items) || {});
+    var assignKeys = Object.keys(assign);
+    var i, p, pid, present, nextOrder, seen, k, j;
+
+    for (i = 0; i < ps.items.length; i += 1) {
+      p = ps.items[i];
+      pid = p.id;
+      present = {};
+      for (j = 0; j < assignKeys.length; j += 1) {
+        k = assignKeys[j];
+        if (S.ITEMS[k] && S.toInt(assign[k] && assign[k][pid], 0) > 0) {
+          present[k] = true;
+        }
+      }
+      nextOrder = [];
+      seen = {};
+      if (Array.isArray(p.itemOrder)) {
+        for (j = 0; j < p.itemOrder.length; j += 1) {
+          k = p.itemOrder[j];
+          if (typeof k === 'string' && present[k] && !seen[k]) {
+            seen[k] = true;
+            nextOrder.push(k);
+          }
+        }
+      }
+      for (j = 0; j < bpKeys.length; j += 1) {
+        k = bpKeys[j];
+        if (present[k] && !seen[k]) {
+          seen[k] = true;
+          nextOrder.push(k);
+        }
+      }
+      for (j = 0; j < assignKeys.length; j += 1) {
+        k = assignKeys[j];
+        if (present[k] && !seen[k]) {
+          seen[k] = true;
+          nextOrder.push(k);
+        }
+      }
+      p.itemOrder = nextOrder;
+    }
+  }
+
   function syncPocketAssignments() {
     var ps = ensurePocketsState();
     var defaultPocket = getDefaultPocket();
@@ -532,13 +589,25 @@
         }
       }
     }
+    syncPocketItemOrders(ps);
   }
 
   function getPocketItemsMap(pocketId) {
     syncPocketAssignments();
     var out = {};
     var assign = ensurePocketsState().assignments;
-    var itemId, q;
+    var p = getPocketById(pocketId);
+    var itemId, q, i;
+    if (p && Array.isArray(p.itemOrder)) {
+      for (i = 0; i < p.itemOrder.length; i += 1) {
+        itemId = p.itemOrder[i];
+        q = S.toInt(assign[itemId] && assign[itemId][pocketId], 0);
+        if (q > 0 && S.ITEMS[itemId]) {
+          out[itemId] = q;
+        }
+      }
+      return out;
+    }
     for (itemId in assign) {
       if (Object.prototype.hasOwnProperty.call(assign, itemId)) {
         q = S.toInt(assign[itemId] && assign[itemId][pocketId], 0);
@@ -548,6 +617,76 @@
       }
     }
     return out;
+  }
+
+  function reorderPocketItem(pocketId, itemId, targetItemId, position) {
+    syncPocketAssignments();
+    var p = getPocketById(pocketId);
+    if (!p || !Array.isArray(p.itemOrder)) {
+      return { ok: false, message: 'Tasca non trovata.' };
+    }
+    var orig = p.itemOrder;
+    if (orig.indexOf(itemId) === -1) {
+      return { ok: false, message: 'Oggetto non trovato nella tasca.' };
+    }
+    if (targetItemId && targetItemId === itemId) {
+      return { ok: true, changed: false };
+    }
+    var filtered = [];
+    var i;
+    for (i = 0; i < orig.length; i += 1) {
+      if (orig[i] !== itemId) {
+        filtered.push(orig[i]);
+      }
+    }
+    var next = filtered.slice();
+    if (targetItemId && targetItemId !== itemId) {
+      var targetIdx = next.indexOf(targetItemId);
+      if (targetIdx !== -1) {
+        var insertIdx = position === 'before' ? targetIdx : targetIdx + 1;
+        next.splice(insertIdx, 0, itemId);
+      } else {
+        next.push(itemId);
+      }
+    } else {
+      next.push(itemId);
+    }
+
+    var changed = next.length !== orig.length;
+    if (!changed) {
+      for (i = 0; i < next.length; i += 1) {
+        if (next[i] !== orig[i]) {
+          changed = true;
+          break;
+        }
+      }
+    }
+    if (!changed) {
+      return { ok: true, changed: false };
+    }
+
+    p.itemOrder = next;
+    if (p.isDefault && !hasNonDefaultPocketItems() && S.state && S.state.backpack && S.state.backpack.items) {
+      var bpMap = S.state.backpack.items;
+      var newBp = {};
+      var k;
+      for (i = 0; i < next.length; i += 1) {
+        k = next[i];
+        if (Object.prototype.hasOwnProperty.call(bpMap, k)) {
+          newBp[k] = bpMap[k];
+        }
+      }
+      var rest = Object.keys(bpMap);
+      for (i = 0; i < rest.length; i += 1) {
+        k = rest[i];
+        if (!Object.prototype.hasOwnProperty.call(newBp, k)) {
+          newBp[k] = bpMap[k];
+        }
+      }
+      S.state.backpack.items = newBp;
+    }
+    S.notifyUI();
+    return { ok: true, changed: true };
   }
 
   function getPocketItemCount(pocketId) {
@@ -1195,6 +1334,7 @@
   S.setPocketLetter = setPocketLetter;
   S.syncPocketAssignments = syncPocketAssignments;
   S.getPocketItemsMap = getPocketItemsMap;
+  S.reorderPocketItem = reorderPocketItem;
   S.getPocketItemCount = getPocketItemCount;
   S.getItemPocketBreakdown = getItemPocketBreakdown;
   S.moveItemBetweenPockets = moveItemBetweenPockets;

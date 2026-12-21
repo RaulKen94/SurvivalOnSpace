@@ -73,6 +73,9 @@
     if (typeof U.handlePocketModalClick === 'function' && U.handlePocketModalClick(e)) {
       return;
     }
+    if (typeof U.handleLocationModalClick === 'function' && U.handleLocationModalClick(e)) {
+      return;
+    }
     if (typeof U.handleBookClick === 'function' && U.handleBookClick(e)) {
       return;
     }

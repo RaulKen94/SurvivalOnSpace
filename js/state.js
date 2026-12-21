@@ -233,6 +233,7 @@
       pendingLoot: null,
       passiveHealNextAt: 0,
       lastPlayedMission: null,
+      lastDailyLoginDate: getLocalDateKey(),
       stats: {
         aliensKilled: 0,
         shotsFired: 0,
@@ -568,6 +569,92 @@
     return { ok: true, splitBackpackByPockets: prefs.splitBackpackByPockets };
   }
 
+  function getLocalDateKey(tsMs) {
+    var d = tsMs !== undefined && tsMs !== null ? new Date(tsMs) : new Date();
+    if (isNaN(d.getTime())) {
+      d = new Date();
+    }
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function applyDailyLoginBonus(fallbackSavedAtMs) {
+    if (!S.state) {
+      return { triggered: false, restored: 0 };
+    }
+    var todayKey = getLocalDateKey();
+    var rawPrev = S.state.lastDailyLoginDate;
+    var prevKey = (typeof rawPrev === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawPrev))
+      ? rawPrev
+      : (fallbackSavedAtMs ? getLocalDateKey(fallbackSavedAtMs) : '');
+
+    if (!prevKey || prevKey === todayKey) {
+      S.state.lastDailyLoginDate = todayKey;
+      return { triggered: false, restored: 0 };
+    }
+
+    S.state.lastDailyLoginDate = todayKey;
+    var boots = S.state.equipment && S.state.equipment.equipped && S.state.equipment.equipped.boots;
+    var model = boots && S.EQUIP_MODELS ? S.EQUIP_MODELS[boots.modelId] : null;
+    if (!boots || !model) {
+      return { triggered: true, restored: 0 };
+    }
+    var before = toInt(boots.dd, 0);
+    var after = Math.min(model.maxDd, before + 3);
+    boots.dd = after;
+    return { triggered: true, restored: Math.max(0, after - before) };
+  }
+
+  function buyLustrascarpeService() {
+    if (S.state.mission && S.state.mission.active) {
+      return { ok: false, message: 'Non disponibile durante una missione.' };
+    }
+    if (typeof S.hasActiveStatus === 'function' && S.hasActiveStatus('lustrascarpe')) {
+      return { ok: false, message: 'Lo status Lustrascarpe è già attivo.' };
+    }
+    var cost = 300;
+    if (toInt(S.state.player.credits, 0) < cost) {
+      return { ok: false, message: 'Crediti insufficienti.' };
+    }
+    S.state.player.credits -= cost;
+    if (S.state.stats) {
+      S.state.stats.creditsSpent = Math.max(0, toInt(S.state.stats.creditsSpent, 0)) + cost;
+    }
+    if (typeof S.addStatus === 'function') {
+      S.addStatus('lustrascarpe');
+    } else {
+      notifyUI();
+    }
+    if (typeof S.cloudAutoSave === 'function') {
+      S.cloudAutoSave('lustrascarpe');
+    }
+    return { ok: true };
+  }
+
+  function consumeLocationEntryCost(costDd) {
+    var cost = Math.max(0, toInt(costDd, 0));
+    if (cost <= 0) {
+      return { ok: true, consumedDd: 0, usedLustrascarpe: false };
+    }
+    if (typeof S.findStatusSlotIndex === 'function') {
+      var stIdx = S.findStatusSlotIndex('lustrascarpe');
+      if (stIdx !== -1 && typeof S.cleanseStatusSlot === 'function') {
+        S.cleanseStatusSlot(stIdx, { reason: 'location_entry', silent: true });
+        notifyUI();
+        return { ok: true, consumedDd: 0, usedLustrascarpe: true };
+      }
+    }
+    var boots = S.state.equipment && S.state.equipment.equipped && S.state.equipment.equipped.boots;
+    if (!boots || toInt(boots.dd, 0) < cost) {
+      return { ok: false, message: 'Durabilità degli Stivali insufficiente.' };
+    }
+    boots.dd = toInt(boots.dd, 0) - cost;
+    notifyUI();
+    return { ok: true, consumedDd: cost, usedLustrascarpe: false };
+  }
+
   function onStateChange(fn) {
     if (typeof fn === 'function') {
       listeners.push(fn);
@@ -617,6 +704,10 @@
   S.setPostMissionTabPreference = setPostMissionTabPreference;
   S.toggleHideEmptyPockets = toggleHideEmptyPockets;
   S.toggleSplitBackpackByPockets = toggleSplitBackpackByPockets;
+  S.getLocalDateKey = getLocalDateKey;
+  S.applyDailyLoginBonus = applyDailyLoginBonus;
+  S.buyLustrascarpeService = buyLustrascarpeService;
+  S.consumeLocationEntryCost = consumeLocationEntryCost;
   S.onStateChange = onStateChange;
   S.notifyUI = notifyUI;
 })();
