@@ -75,6 +75,41 @@
     return html;
   }
 
+  function renderPocketBonusTooltipHtml(pocketId) {
+    if (!pocketId || typeof S.getPocketById !== 'function' || typeof S.getPatchesInPocket !== 'function') {
+      return '';
+    }
+    var pocket = S.getPocketById(pocketId);
+    if (!pocket) {
+      return '';
+    }
+    var patches = S.getPatchesInPocket(pocket.id);
+    if (!patches || patches.length === 0) {
+      return '';
+    }
+    var lines = '';
+    var i, j, b, def;
+    for (i = 0; i < patches.length; i += 1) {
+      for (j = 0; j < patches[i].buffs.length; j += 1) {
+        b = patches[i].buffs[j];
+        def = typeof S.getPatchEffectDef === 'function' ? S.getPatchEffectDef(b.effectId) : null;
+        if (!def || def.scope !== 'pocket') {
+          continue;
+        }
+        lines += '<div class="patch-tt-buff">' + (b.upgraded ? '<span class="patch-star">★</span> ' : '• ') + U.renderRichTextHtml(S.formatPatchBuffText(b)) + '</div>';
+      }
+    }
+    if (!lines) {
+      return '';
+    }
+    return (
+      '<div class="entity-tt-pocket-bonuses">' +
+        '<div class="entity-tt-pocket-bonuses-title">Bonus Tasca ' + U.escapeHtml(pocket.letter) + ':</div>' +
+        lines +
+      '</div>'
+    );
+  }
+
   function renderPatchHoverHtml(uid) {
     var p = typeof S.getPatchByUid === 'function' ? S.getPatchByUid(uid) : null;
     if (!p) {
@@ -476,8 +511,8 @@
         '<div class="panel-title"><span>' + getPatchIconHtml() + ' Slot Pezze</span></div>' +
         patchSlotsHtml +
       '</div>' +
-      '<div class="grid-2">' +
-        '<div class="panel">' +
+      '<div class="grid-2 pocket-modal-lists-grid">' +
+        '<div class="panel pocket-modal-list-panel">' +
           '<div class="panel-title">' +
             '<span>In questa tasca</span>' +
             '<span class="pocket-in-title-right">' +
@@ -487,11 +522,11 @@
                 : '') +
             '</span>' +
           '</div>' +
-          leftHtml +
+          '<div class="pocket-modal-list-scroll">' + leftHtml + '</div>' +
         '</div>' +
-        '<div class="panel">' +
+        '<div class="panel pocket-modal-list-panel">' +
           '<div class="panel-title"><span>Altri oggetti nello Zaino</span></div>' +
-          rightHtml +
+          '<div class="pocket-modal-list-scroll">' + rightHtml + '</div>' +
         '</div>' +
       '</div>'
     );
@@ -1389,6 +1424,7 @@
 
   U.renderPocketBadgeHtml = renderPocketBadgeHtml;
   U.renderItemPocketsLineHtml = renderItemPocketsLineHtml;
+  U.renderPocketBonusTooltipHtml = renderPocketBonusTooltipHtml;
   U.renderPatchHoverHtml = renderPatchHoverHtml;
   U.renderPocketHoverHtml = renderPocketHoverHtml;
   U.renderPocketGridPanel = renderPocketGridPanel;

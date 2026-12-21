@@ -108,7 +108,7 @@
     var pickBtn = e.target.closest('[data-repair-pick]');
     if (pickBtn) {
       var parts = pickBtn.getAttribute('data-repair-pick').split('|');
-      var repRes = S.useItem(parts[0], parts[1], parts[2]);
+      var repRes = S.useItem(parts[0], parts[1], parts[2], parts[3] ? { pocketId: parts[3] } : undefined);
       U.closeModal();
       U.showToast(repRes.message, repRes.ok ? 'ok' : 'err');
       return;

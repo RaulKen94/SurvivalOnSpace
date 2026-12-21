@@ -72,6 +72,7 @@
     cardEl.classList.toggle('modal-wide', size === 'wide');
     cardEl.classList.toggle('modal-xl', size === 'xl');
     cardEl.classList.toggle('modal-full', size === 'full');
+    cardEl.classList.toggle('modal-pocket-fixed', Boolean(options && options.kind === 'pocket_detail'));
   }
 
   function openModal(title, bodyHtml, options) {
@@ -119,7 +120,7 @@
       U.closeDragQtyPopover();
     }
     if (cardEl) {
-      cardEl.classList.remove('modal-wide', 'modal-xl', 'modal-full');
+      cardEl.classList.remove('modal-wide', 'modal-xl', 'modal-full', 'modal-pocket-fixed');
     }
     if (root) {
       root.classList.add('hidden');
@@ -695,7 +696,7 @@
     for (i = 0; i < res.targets.length; i += 1) {
       t = res.targets[i];
       html += (
-        '<button type="button" class="target-pick-btn" data-repair-pick="' + escapeHtml(res.source) + '|' + escapeHtml(res.itemId) + '|' + escapeHtml(t.uid) + '">' +
+        '<button type="button" class="target-pick-btn" data-repair-pick="' + escapeHtml(res.source) + '|' + escapeHtml(res.itemId) + '|' + escapeHtml(t.uid) + '|' + escapeHtml(res.pocketId || '') + '">' +
           '<span><strong class="equip-text-' + escapeHtml(t.slot) + '">' + escapeHtml(t.name) + '</strong> (' + escapeHtml(t.uid) + ' · ' + (t.location === 'equipped' ? 'Indossato' : 'Deposito') + ')</span>' +
           '<span class="mono">' + ddIconHtml() + ' ' + S.formatNumber(t.dd) + ' → ' + S.formatNumber(t.dd + t.repairAmount) + ' / ' + S.formatNumber(t.maxDd) + '</span>' +
         '</button>'
@@ -854,9 +855,12 @@
       }
       var unitW = S.fromWeightTenths(S.toWeightTenths(def.weight));
       var itemIcon = itemIconHtml(def);
-      var pocketLine = (opts && opts.showPockets && typeof U.renderItemPocketsLineHtml === 'function')
-        ? U.renderItemPocketsLineHtml(id)
-        : '';
+      var extraPocketHtml = '';
+      if (opts && opts.pocketId && typeof U.renderPocketBonusTooltipHtml === 'function') {
+        extraPocketHtml = U.renderPocketBonusTooltipHtml(opts.pocketId);
+      } else if (opts && opts.showPockets && typeof U.renderItemPocketsLineHtml === 'function') {
+        extraPocketHtml = U.renderItemPocketsLineHtml(id);
+      }
       return (
         '<div class="entity-tt-head">' +
           '<strong class="entity-tt-name">' + (itemIcon ? itemIcon + ' ' : '') + escapeHtml(def.name) + '</strong>' +
@@ -864,7 +868,7 @@
           '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(unitW) + ' pt.</span>' +
         '</div>' +
         '<div class="entity-tt-desc">' + renderRichTextHtml(def.description || '') + '</div>' +
-        pocketLine
+        extraPocketHtml
       );
     }
 
@@ -1008,6 +1012,7 @@
     var slotAttr = anchorEl.getAttribute('data-hover-slot');
     var glossaryAttr = anchorEl.getAttribute('data-hover-glossary');
     var pocketsAttr = anchorEl.getAttribute('data-hover-pockets');
+    var pocketIdAttr = anchorEl.getAttribute('data-hover-pocket-id') || '';
     var html = renderEntityHoverHtml(kind, id, {
       qty: qtyAttr ? S.toInt(qtyAttr, 0) : 0,
       dd: ddAttr !== null && ddAttr !== '' ? S.toInt(ddAttr, 0) : null,
@@ -1015,7 +1020,8 @@
       turns: turnsAttr ? S.toInt(turnsAttr, 0) : 0,
       slot: slotAttr ? S.toInt(slotAttr, 0) : 0,
       glossary: glossaryAttr === '1',
-      showPockets: pocketsAttr === '1'
+      showPockets: pocketsAttr === '1',
+      pocketId: pocketIdAttr
     });
     if (!html) {
       hideEntityTooltip();

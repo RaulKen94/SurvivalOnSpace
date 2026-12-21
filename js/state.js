@@ -205,7 +205,8 @@
         combatDefaultShowAmmo: false,
         combatDefaultShowWeights: false,
         postMissionTab: 'mission',
-        hideEmptyPockets: false
+        hideEmptyPockets: false,
+        splitBackpackByPockets: true
       },
       pockets: typeof S.createInitialPocketsState === 'function'
         ? S.createInitialPocketsState()
@@ -490,7 +491,8 @@
         combatDefaultShowAmmo: false,
         combatDefaultShowWeights: false,
         postMissionTab: 'mission',
-        hideEmptyPockets: false
+        hideEmptyPockets: false,
+        splitBackpackByPockets: true
       };
     }
     return S.state.preferences;
@@ -558,6 +560,14 @@
     return { ok: true, hideEmptyPockets: prefs.hideEmptyPockets };
   }
 
+  function toggleSplitBackpackByPockets() {
+    var prefs = ensurePreferences();
+    var current = prefs.splitBackpackByPockets !== false;
+    prefs.splitBackpackByPockets = !current;
+    notifyUI();
+    return { ok: true, splitBackpackByPockets: prefs.splitBackpackByPockets };
+  }
+
   function onStateChange(fn) {
     if (typeof fn === 'function') {
       listeners.push(fn);
@@ -606,6 +616,7 @@
   S.toggleCombatDefaultShowWeights = toggleCombatDefaultShowWeights;
   S.setPostMissionTabPreference = setPostMissionTabPreference;
   S.toggleHideEmptyPockets = toggleHideEmptyPockets;
+  S.toggleSplitBackpackByPockets = toggleSplitBackpackByPockets;
   S.onStateChange = onStateChange;
   S.notifyUI = notifyUI;
 })();

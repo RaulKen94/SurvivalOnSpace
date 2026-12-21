@@ -419,7 +419,12 @@
 
     var srcMap = isToBackpack ? S.state.cargo.items : S.state.backpack.items;
     var dstMap = isToBackpack ? S.state.backpack.items : S.state.cargo.items;
+    var srcPocketId = (!isToBackpack && insertOptions && insertOptions.pocketId) ? insertOptions.pocketId : null;
     var avail = Math.max(0, S.toInt(srcMap[itemId], 0));
+    if (srcPocketId && typeof S.getPocketItemsMap === 'function') {
+      var pMap = S.getPocketItemsMap(srcPocketId);
+      avail = Math.max(0, S.toInt(pMap && pMap[itemId], 0));
+    }
     if (avail <= 0) {
       return { ok: false, message: 'Oggetto non disponibile nella sorgente.' };
     }
@@ -437,7 +442,11 @@
       };
     }
 
-    S.removeItemFromMap(srcMap, itemId, actual);
+    if (srcPocketId && typeof S.consumeItemFromPocket === 'function') {
+      S.consumeItemFromPocket(itemId, srcPocketId, actual);
+    } else {
+      S.removeItemFromMap(srcMap, itemId, actual);
+    }
     S.addItemToMap(dstMap, itemId, actual);
     if (typeof S.syncPocketAssignments === 'function') {
       S.syncPocketAssignments();
@@ -460,12 +469,13 @@
     };
   }
 
-  function getRepairTargetsForItem(itemId) {
+  function getRepairTargetsForItem(itemId, extraDdBonus) {
     var def = S.ITEMS[itemId];
     if (!def || !def.effect || (def.effect.type !== 'repair' && def.effect.type !== 'repair_full')) {
       return [];
     }
     var targetSlot = def.effect.targetSlot;
+    var bonusDd = Math.max(0, S.toInt(extraDdBonus, 0));
     var targets = [];
 
     function maybePush(inst, location) {
@@ -485,7 +495,7 @@
       var missing = model.maxDd - inst.dd;
       var amount = missing;
       if (def.effect.type === 'repair') {
-        var rawAmt = model.slot === 'boots' ? def.effect.bootsValue : def.effect.value;
+        var rawAmt = (model.slot === 'boots' ? def.effect.bootsValue : def.effect.value) + bonusDd;
         amount = Math.min(missing, S.toInt(rawAmt, 0));
       }
       targets.push({
@@ -802,7 +812,7 @@
     } else if (eff.type === 'rename_token') {
       return { ok: false, message: 'Usa il Chip Cambio Identità nella scheda Opzioni.' };
     } else if (eff.type === 'repair' || eff.type === 'repair_full') {
-      var targets = getRepairTargetsForItem(itemId);
+      var targets = getRepairTargetsForItem(itemId, eff.type === 'repair' ? pBonus.ddBonusOnRepair : 0);
       if (targets.length === 0) {
         return { ok: false, message: 'Nessun equipaggiamento compatibile danneggiato da riparare.' };
       }
@@ -826,6 +836,7 @@
           needsTarget: true,
           source: source,
           itemId: itemId,
+          pocketId: activePocketId || '',
           targets: targets,
           message: 'Scegli quale equipaggiamento riparare.'
         };
@@ -837,7 +848,7 @@
       }
       var eqModel = S.EQUIP_MODELS[found.inst.modelId];
       var beforeDd = found.inst.dd;
-      var repAmount = chosen.repairAmount + (eff.type === 'repair' ? pBonus.ddBonusOnRepair : 0);
+      var repAmount = chosen.repairAmount;
       found.inst.dd = Math.min(eqModel.maxDd, found.inst.dd + repAmount);
       consumeOneUsed();
       msg = eqModel.name + ' (' + found.inst.uid + '): +' + (found.inst.dd - beforeDd) + ' Dd (' + found.inst.dd + '/' + eqModel.maxDd + ').';

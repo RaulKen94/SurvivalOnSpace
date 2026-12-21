@@ -86,50 +86,126 @@
     return html;
   }
 
+  function renderInvItemRowHtml(sourceKey, id, qty, showWeights, canDrag, opts) {
+    var def = S.ITEMS[id];
+    if (!def || qty <= 0) {
+      return '';
+    }
+    var lineWeight = S.fromWeightTenths(S.toWeightTenths(def.weight) * qty);
+    var itemIcon = U.itemIconHtml(def, 'row-item-icon');
+    var pocketId = (opts && opts.pocketId) ? opts.pocketId : '';
+    var hideUse = Boolean(opts && opts.hideUse);
+    var showPocketsHover = Boolean(opts && opts.showPocketsHover);
+    var useAttr = sourceKey + '|' + U.escapeHtml(id) + (pocketId ? '|' + U.escapeHtml(pocketId) : '');
+    var useBtnHtml = hideUse
+      ? ''
+      : '<button type="button" class="btn btn-sm" data-use-item="' + useAttr + '">Usa</button>';
+    var pocketDataAttr = pocketId ? ' data-inv-pocket="' + U.escapeHtml(pocketId) + '"' : '';
+    var hoverAttr = pocketId
+      ? ' data-hover-pocket-id="' + U.escapeHtml(pocketId) + '"'
+      : (showPocketsHover ? ' data-hover-pockets="1"' : '');
+
+    return (
+      '<div class="inv-item-card' + (canDrag ? ' inv-item-draggable' : '') + '"' +
+        (canDrag ? ' data-inv-source="' + sourceKey + '" data-inv-item="' + U.escapeHtml(id) + '"' + pocketDataAttr : '') +
+        ' data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '"' + hoverAttr + '>' +
+        '<div class="inv-item-row">' +
+          '<div class="inv-item-info">' +
+            '<span class="inv-item-title-line">' +
+              '<span class="inv-item-qty-left">×' + S.formatNumber(qty) + '</span>' +
+              '<strong class="inv-item-name">' + (itemIcon ? itemIcon + ' ' : '') + U.escapeHtml(def.name) + '</strong>' +
+              (showWeights
+                ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(lineWeight) + ' pt.</span>'
+                : '') +
+            '</span>' +
+          '</div>' +
+          '<div class="inv-item-actions">' +
+            useBtnHtml +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderPocketDividerHtml(pocket) {
+    return (
+      '<div class="inv-pocket-divider" aria-label="Tasca ' + U.escapeHtml(pocket.letter) + '">' +
+        '<span class="inv-pocket-divider-line"></span>' +
+        '<span class="inv-pocket-divider-dot">·</span>' +
+        '<span class="inv-pocket-divider-id">' + U.escapeHtml(pocket.letter) + '</span>' +
+        '<span class="inv-pocket-divider-dot">·</span>' +
+        '<span class="inv-pocket-divider-line"></span>' +
+      '</div>'
+    );
+  }
+
   function renderInventoryList(sourceKey, itemsMap, emptyText) {
     var keys = Object.keys(itemsMap || {});
-    var patchesHtml = renderUnattachedPatchesList(sourceKey, Boolean(S.state.preferences && S.state.preferences.showItemWeights), !S.state.mission.active);
+    var showWeights = Boolean(S.state.preferences && S.state.preferences.showItemWeights);
+    var canDrag = !S.state.mission.active;
+    var patchesHtml = renderUnattachedPatchesList(sourceKey, showWeights, canDrag);
     if (keys.length === 0 && !patchesHtml) {
       return '<p class="section-subtitle" style="margin-top:10px;">' + U.escapeHtml(emptyText) + '</p>';
     }
-    var html = keys.length > 0 ? '<div class="inv-item-list">' : '';
-    var canDrag = !S.state.mission.active;
-    var showWeights = Boolean(S.state.preferences && S.state.preferences.showItemWeights);
-    var hoverPocketsAttr = sourceKey === 'backpack' ? ' data-hover-pockets="1"' : '';
-    var i, id, qty, def, lineWeight, useBtnHtml, itemIcon;
-    for (i = 0; i < keys.length; i += 1) {
-      id = keys[i];
-      qty = S.toInt(itemsMap[id], 0);
-      def = S.ITEMS[id];
-      if (!def || qty <= 0) {
-        continue;
-      }
-      lineWeight = S.fromWeightTenths(S.toWeightTenths(def.weight) * qty);
-      itemIcon = U.itemIconHtml(def, 'row-item-icon');
-      useBtnHtml = '<button type="button" class="btn btn-sm" data-use-item="' + sourceKey + '|' + U.escapeHtml(id) + '">Usa</button>';
 
-      html += (
-        '<div class="inv-item-card' + (canDrag ? ' inv-item-draggable' : '') + '"' +
-          (canDrag ? ' data-inv-source="' + sourceKey + '" data-inv-item="' + U.escapeHtml(id) + '"' : '') +
-          ' data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '"' + hoverPocketsAttr + '>' +
-          '<div class="inv-item-row">' +
-            '<div class="inv-item-info">' +
-              '<span class="inv-item-title-line">' +
-                '<span class="inv-item-qty-left">×' + S.formatNumber(qty) + '</span>' +
-                '<strong class="inv-item-name">' + (itemIcon ? itemIcon + ' ' : '') + U.escapeHtml(def.name) + '</strong>' +
-                (showWeights
-                  ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(lineWeight) + ' pt.</span>'
-                  : '') +
-              '</span>' +
-            '</div>' +
-            '<div class="inv-item-actions">' +
-              useBtnHtml +
-            '</div>' +
-          '</div>' +
-        '</div>'
-      );
+    var html = '';
+    var i, id, qty;
+
+    if (sourceKey === 'backpack' && typeof S.getOrderedPocketsForDisplay === 'function' && typeof S.hasNonDefaultPocketItems === 'function' && keys.length > 0) {
+      var hasOther = S.hasNonDefaultPocketItems();
+      var splitOn = !(S.state.preferences && S.state.preferences.splitBackpackByPockets === false);
+      var orderedPockets = S.getOrderedPocketsForDisplay();
+      var defaultPocket = typeof S.getDefaultPocket === 'function' ? S.getDefaultPocket() : null;
+
+      if (!hasOther) {
+        // Solo oggetti nella tasca Default: il toggle non cambia nulla graficamente
+        var defId = defaultPocket ? defaultPocket.id : '';
+        html += '<div class="inv-item-list">';
+        for (i = 0; i < keys.length; i += 1) {
+          id = keys[i];
+          qty = S.toInt(itemsMap[id], 0);
+          html += renderInvItemRowHtml('backpack', id, qty, showWeights, canDrag, { pocketId: defId });
+        }
+        html += '</div>';
+      } else if (splitOn) {
+        // Vista suddivisa per tasca (Default in alto senza titolo, poi altre tasche non vuote con divisore)
+        var pIdx, pObj, pMap, pKeys, j, pRows;
+        for (pIdx = 0; pIdx < orderedPockets.length; pIdx += 1) {
+          pObj = orderedPockets[pIdx];
+          pMap = S.getPocketItemsMap(pObj.id);
+          pKeys = Object.keys(pMap);
+          pRows = '';
+          for (j = 0; j < pKeys.length; j += 1) {
+            pRows += renderInvItemRowHtml('backpack', pKeys[j], S.toInt(pMap[pKeys[j]], 0), showWeights, canDrag, { pocketId: pObj.id });
+          }
+          if (!pRows) {
+            continue;
+          }
+          if (!pObj.isDefault) {
+            html += renderPocketDividerHtml(pObj);
+          }
+          html += '<div class="inv-item-list">' + pRows + '</div>';
+        }
+      } else {
+        // Vista raggruppata: nessun tasto Usa per evitare consumi con ordine fittizio
+        html += '<div class="inv-item-list">';
+        for (i = 0; i < keys.length; i += 1) {
+          id = keys[i];
+          qty = S.toInt(itemsMap[id], 0);
+          html += renderInvItemRowHtml('backpack', id, qty, showWeights, canDrag, { hideUse: true, showPocketsHover: true });
+        }
+        html += '</div>';
+      }
+      return html + patchesHtml;
     }
+
     if (keys.length > 0) {
+      html += '<div class="inv-item-list">';
+      for (i = 0; i < keys.length; i += 1) {
+        id = keys[i];
+        qty = S.toInt(itemsMap[id], 0);
+        html += renderInvItemRowHtml(sourceKey, id, qty, showWeights, canDrag, {});
+      }
       html += '</div>';
     }
     return html + patchesHtml;
@@ -183,12 +259,14 @@
         '</button>'
       );
     }
+    var splitOn = !(S.state.preferences && S.state.preferences.splitBackpackByPockets === false);
     return (
       '<div class="inv-panel-controls">' +
         '<button type="button" class="inv-icon-toggle inv-ammo-toggle' + (showAmmo ? ' active' : '') + '" data-toggle-ammo-section="1" aria-pressed="' + (showAmmo ? 'true' : 'false') + '" aria-label="Mostra o nascondi munizioni">' + U.ammoIconHtml() + '</button>' +
         '<button type="button" class="inv-icon-toggle inv-weight-toggle' + (showWeights ? ' active' : '') + '" data-toggle-item-weights="1" aria-pressed="' + (showWeights ? 'true' : 'false') + '" aria-label="Mostra o nascondi peso oggetti">' + U.weightIconHtml() + '</button>' +
         (zoneKey === 'backpack'
-          ? '<button type="button" class="inv-icon-toggle inv-pockets-toggle' + (showPockets ? ' active' : '') + '" data-toggle-ship-pockets="1" aria-pressed="' + (showPockets ? 'true' : 'false') + '" aria-label="Mostra o nascondi tasche Zaino">🗂️</button>'
+          ? '<button type="button" class="inv-icon-toggle inv-split-pockets-toggle' + (splitOn ? ' active' : '') + '" data-toggle-split-pockets="1" aria-pressed="' + (splitOn ? 'true' : 'false') + '" aria-label="Mostra oggetti suddivisi per tasca o raggruppati" title="Suddivisione per tasche">🗂️</button>' +
+            '<button type="button" class="inv-icon-toggle inv-pockets-toggle' + (showPockets ? ' active' : '') + '" data-toggle-ship-pockets="1" aria-pressed="' + (showPockets ? 'true' : 'false') + '" aria-label="Mostra o nascondi tasche Zaino" title="Griglia tasche">📇</button>'
           : '') +
         '<div class="inv-mode-switch" role="radiogroup" aria-label="Modalità trascinamento">' +
           btnsHtml +
@@ -388,9 +466,13 @@
     U.renderActiveTab();
   }
 
-  function getTransferPickerLimits(source, itemId) {
+  function getTransferPickerLimits(source, itemId, pocketId) {
     var srcMap = source === 'backpack' ? S.state.backpack.items : S.state.cargo.items;
     var avail = Math.max(0, S.toInt(srcMap && srcMap[itemId], 0));
+    if (source === 'backpack' && pocketId && typeof S.getPocketItemsMap === 'function') {
+      var pMap = S.getPocketItemsMap(pocketId);
+      avail = Math.max(0, S.toInt(pMap && pMap[itemId], 0));
+    }
     var def = S.ITEMS[itemId];
     if (!def || avail <= 0) {
       return { avail: 0, maxMovable: 0, weight: 0 };
@@ -463,6 +545,14 @@
       return true;
     }
 
+    if (e.target.closest('[data-toggle-split-pockets]')) {
+      closeDragQtyPopover();
+      if (typeof S.toggleSplitBackpackByPockets === 'function') {
+        S.toggleSplitBackpackByPockets();
+      }
+      return true;
+    }
+
     if (e.target.closest('[data-toggle-ship-pockets]')) {
       closeDragQtyPopover();
       S.uiState.shipShowPockets = !Boolean(S.uiState.shipShowPockets);
@@ -473,7 +563,7 @@
     var useBtn = e.target.closest('[data-use-item]');
     if (useBtn) {
       var uParts = useBtn.getAttribute('data-use-item').split('|');
-      U.handleUseItemClick(uParts[0], uParts[1], useBtn);
+      U.handleUseItemClick(uParts[0], uParts[1], useBtn, uParts[2] ? { pocketId: uParts[2] } : undefined);
       return true;
     }
 
@@ -512,6 +602,7 @@
     var direction = cfg.direction;
     var targetItemId = cfg.targetItemId;
     var position = cfg.position;
+    var pocketId = cfg.pocketId || '';
     closeDragQtyPopover();
     if (kind === 'ammo') {
       S.transferAmmo(direction, qty);
@@ -519,7 +610,8 @@
     }
     S.transferItem(itemId, direction, qty, {
       targetItemId: targetItemId,
-      position: position
+      position: position,
+      pocketId: pocketId
     });
   }
 
@@ -770,7 +862,8 @@
     if (mode === 'single') {
       var resSingle = S.transferItem(drag.itemId, dir, 1, {
         targetItemId: targetItemId,
-        position: position
+        position: position,
+        pocketId: drag.pocketId || ''
       });
       if (!resSingle.ok && typeof U.triggerSoftDeny === 'function') {
         U.triggerSoftDeny(zoneEl);
@@ -781,7 +874,8 @@
     if (mode === 'all') {
       var resAll = S.transferItem(drag.itemId, dir, 'all', {
         targetItemId: targetItemId,
-        position: position
+        position: position,
+        pocketId: drag.pocketId || ''
       });
       if (!resAll.ok && typeof U.triggerSoftDeny === 'function') {
         U.triggerSoftDeny(zoneEl);
@@ -789,7 +883,7 @@
       return;
     }
 
-    var lim = getTransferPickerLimits(drag.source, drag.itemId);
+    var lim = getTransferPickerLimits(drag.source, drag.itemId, drag.pocketId || '');
     if (lim.maxMovable <= 0) {
       if (typeof U.triggerSoftDeny === 'function') {
         U.triggerSoftDeny(zoneEl);
@@ -799,7 +893,8 @@
     if (lim.maxMovable === 1) {
       var resOne = S.transferItem(drag.itemId, dir, 1, {
         targetItemId: targetItemId,
-        position: position
+        position: position,
+        pocketId: drag.pocketId || ''
       });
       if (!resOne.ok && typeof U.triggerSoftDeny === 'function') {
         U.triggerSoftDeny(zoneEl);
@@ -811,6 +906,7 @@
       kind: 'item',
       source: drag.source,
       itemId: drag.itemId,
+      pocketId: drag.pocketId || '',
       direction: dir,
       targetItemId: targetItemId,
       position: position,
@@ -881,7 +977,7 @@
     var pointerId = e.pointerId;
     var started = false;
     var ghost = null;
-    var dragObj = { source: source, kind: kind, itemId: itemId };
+    var dragObj = { source: source, kind: kind, itemId: itemId, pocketId: card.getAttribute('data-inv-pocket') || '' };
 
     function cleanup() {
       window.removeEventListener('pointermove', onMove, true);
@@ -1043,7 +1139,7 @@
       U.hideEntityTooltip();
     }
     closeDragQtyPopover();
-    S.uiState.draggingInventoryItem = { source: source, kind: kind, itemId: itemId };
+    S.uiState.draggingInventoryItem = { source: source, kind: kind, itemId: itemId, pocketId: card.getAttribute('data-inv-pocket') || '' };
     if (e.dataTransfer) {
       e.dataTransfer.effectAllowed = 'move';
       e.dataTransfer.setData('text/plain', source + '|' + itemId);
@@ -1204,7 +1300,8 @@
     if (mode === 'single') {
       var resSingle = S.transferItem(drag.itemId, dir, 1, {
         targetItemId: targetItemId,
-        position: position
+        position: position,
+        pocketId: drag.pocketId || ''
       });
       if (!resSingle.ok && typeof U.triggerSoftDeny === 'function') {
         U.triggerSoftDeny(zoneEl);
@@ -1215,7 +1312,8 @@
     if (mode === 'all') {
       var resAll = S.transferItem(drag.itemId, dir, 'all', {
         targetItemId: targetItemId,
-        position: position
+        position: position,
+        pocketId: drag.pocketId || ''
       });
       if (!resAll.ok && typeof U.triggerSoftDeny === 'function') {
         U.triggerSoftDeny(zoneEl);
@@ -1223,7 +1321,7 @@
       return true;
     }
 
-    var lim = getTransferPickerLimits(drag.source, drag.itemId);
+    var lim = getTransferPickerLimits(drag.source, drag.itemId, drag.pocketId || '');
     if (lim.maxMovable <= 0) {
       if (typeof U.triggerSoftDeny === 'function') {
         U.triggerSoftDeny(zoneEl);
@@ -1233,7 +1331,8 @@
     if (lim.maxMovable === 1) {
       var resOne = S.transferItem(drag.itemId, dir, 1, {
         targetItemId: targetItemId,
-        position: position
+        position: position,
+        pocketId: drag.pocketId || ''
       });
       if (!resOne.ok && typeof U.triggerSoftDeny === 'function') {
         U.triggerSoftDeny(zoneEl);
@@ -1245,6 +1344,7 @@
       kind: 'item',
       source: drag.source,
       itemId: drag.itemId,
+      pocketId: drag.pocketId || '',
       direction: dir,
       targetItemId: targetItemId,
       position: position,
@@ -1335,6 +1435,7 @@
 
   U.renderStorageEquipSection = renderStorageEquipSection;
   U.renderUnattachedPatchesList = renderUnattachedPatchesList;
+  U.renderPocketDividerHtml = renderPocketDividerHtml;
   U.renderInventoryList = renderInventoryList;
   U.renderAmmoSubsection = renderAmmoSubsection;
   U.renderBackpackCargoSection = renderBackpackCargoSection;

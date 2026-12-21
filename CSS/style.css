@@ -1254,10 +1254,11 @@ body.is-pointer-dragging * {
 
 .inv-ammo-toggle.active,
 .inv-weight-toggle.active,
+.inv-split-pockets-toggle.active,
 .inv-pockets-toggle.active {
-  background: var(--weight-bg);
-  border-color: var(--weight-green);
-  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35);
+  background: #2b1906;
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.45), 0 0 8px rgba(217, 119, 6, 0.35);
 }
 
 .inv-mode-switch {
@@ -1831,6 +1832,94 @@ body.is-pointer-dragging * {
 .modal-card.modal-full {
   max-width: 1380px;
   width: 96vw;
+}
+
+.modal-card.modal-pocket-fixed {
+  height: min(82vh, 720px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-card.modal-pocket-fixed #modal-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pocket-modal-lists-grid {
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.pocket-modal-list-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pocket-modal-list-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+@media (max-width: 780px) {
+  .modal-card.modal-pocket-fixed #modal-body {
+    overflow-y: auto;
+  }
+  .pocket-modal-list-panel {
+    overflow: visible;
+  }
+  .pocket-modal-list-scroll {
+    overflow-y: visible;
+  }
+}
+
+.inv-pocket-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0 6px;
+}
+
+.inv-pocket-divider-line {
+  width: 52px;
+  height: 1.5px;
+  background: rgba(255, 255, 255, 0.48);
+  border-radius: 999px;
+}
+
+.inv-pocket-divider-dot {
+  color: rgba(255, 255, 255, 0.75);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.inv-pocket-divider-id {
+  font-weight: 900;
+  font-size: 0.84rem;
+  letter-spacing: 0.4px;
+  color: var(--text-light);
+}
+
+.entity-tt-pocket-bonuses {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--cream-border);
+}
+
+.entity-tt-pocket-bonuses-title {
+  font-weight: 800;
+  font-size: 0.78rem;
+  color: #063d50;
+  margin-bottom: 3px;
 }
 
 .modal-close-x {

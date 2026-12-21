@@ -235,6 +235,9 @@
       if (typeof data.preferences.hideEmptyPockets === 'boolean') {
         base.preferences.hideEmptyPockets = data.preferences.hideEmptyPockets;
       }
+      if (typeof data.preferences.splitBackpackByPockets === 'boolean') {
+        base.preferences.splitBackpackByPockets = data.preferences.splitBackpackByPockets;
+      }
     }
 
     if (data.backpack && typeof data.backpack === 'object') {

@@ -1077,6 +1077,32 @@
     return res;
   }
 
+  function getOrderedPocketsForDisplay() {
+    var list = getPockets().slice();
+    list.sort(function (a, b) {
+      if (a.isDefault && !b.isDefault) { return -1; }
+      if (!a.isDefault && b.isDefault) { return 1; }
+      var dr = S.toInt(a.row, 0) - S.toInt(b.row, 0);
+      if (dr !== 0) { return dr; }
+      var dc = S.toInt(a.col, 0) - S.toInt(b.col, 0);
+      if (dc !== 0) { return dc; }
+      return String(a.letter || '').localeCompare(String(b.letter || ''));
+    });
+    return list;
+  }
+
+  function hasNonDefaultPocketItems() {
+    syncPocketAssignments();
+    var list = getPockets();
+    var i;
+    for (i = 0; i < list.length; i += 1) {
+      if (!list[i].isDefault && getPocketItemCount(list[i].id).totalUnits > 0) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   S.createInitialPocketsState = createInitialPocketsState;
   S.createInitialPatchesState = createInitialPatchesState;
   S.formatPatchUid = formatPatchUid;
@@ -1090,6 +1116,8 @@
   S.getPockets = getPockets;
   S.getPocketById = getPocketById;
   S.getDefaultPocket = getDefaultPocket;
+  S.getOrderedPocketsForDisplay = getOrderedPocketsForDisplay;
+  S.hasNonDefaultPocketItems = hasNonDefaultPocketItems;
   S.canPlacePocketAt = canPlacePocketAt;
   S.findFirstFreePlacement = findFirstFreePlacement;
   S.findNextAvailableLetter = findNextAvailableLetter;
