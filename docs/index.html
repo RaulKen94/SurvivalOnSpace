@@ -526,6 +526,20 @@
       padding: 10px 12px;
     }
 
+    .loc-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .loc-cost {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      white-space: nowrap;
+    }
+
     .intro-box {
       background: var(--bg-hud-deep);
       border: 1px solid var(--border-light);
@@ -1579,10 +1593,10 @@
                   var locIcon = loc.iconPath
                     ? '<img class="doc-icon-row" src="' + esc(ASSET_PREFIX + loc.iconPath) + '" alt="' + esc(loc.name) + '"> '
                     : (loc.icon ? esc(loc.icon) + ' ' : '');
-                  var costBadge = locCostDd === 0
-                    ? '<span class="badge" style="background:#dff5d8;color:#1b4d12;">Gratis</span>'
-                    : '<span class="badge">' + fmtNum(locCostDd) + ' ' + ddIconHtml() + '</span>';
-                  return '<div class="loc-card" id="loc-' + esc(pid) + '-' + esc(loc.id) + '"><strong>' + locIcon + esc(loc.name) + '</strong> <span class="badge">' + esc(loc.tag) + '</span> ' + costBadge + '<div style="font-size:0.82rem;margin-top:4px;color:var(--text-muted);">' + richText(loc.description) + '</div></div>';
+                  var costText = locCostDd === 0
+                    ? 'N/A ' + ddIconHtml()
+                    : fmtNum(locCostDd) + ' ' + ddIconHtml();
+                  return '<div class="loc-card" id="loc-' + esc(pid) + '-' + esc(loc.id) + '"><div class="loc-card-head"><strong>' + locIcon + esc(loc.name) + '</strong><span class="loc-cost">' + costText + '</span></div><div style="font-size:0.82rem;margin-top:4px;color:var(--text-muted);">' + richText(loc.description) + '</div></div>';
                 }).join('') +
               '</div>' +
             '</div>';
