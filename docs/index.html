@@ -655,10 +655,6 @@
       transform: rotate(180deg);
     }
 
-    .src-toggle-btn.has-none {
-      opacity: 0.55;
-    }
-
     .src-detail-row td {
       padding: 0 12px 10px;
       background: #f5ecda;
@@ -1300,7 +1296,7 @@
               '<td class="mono">' + esc(def.id) + '</td>' +
               '<td class="num weight-val">' + fmtWeight(def.weight) + '</td>' +
               '<td>' + descHtml + '</td>' +
-              '<td class="src-cell"><button type="button" class="src-toggle-btn' + (sources.length === 0 ? ' has-none' : '') + '" data-toggle-source="' + esc(srcRowId) + '" aria-expanded="false" title="Mostra dove si ottiene"><span class="src-caret">▾</span></button></td>' +
+              '<td class="src-cell"><button type="button" class="src-toggle-btn" data-toggle-source="' + esc(srcRowId) + '" aria-expanded="false" title="Mostra dove si ottiene"><span class="src-caret">▾</span></button></td>' +
             '</tr>' +
             '<tr id="' + esc(srcRowId) + '" class="src-detail-row hidden">' +
               '<td colspan="6">' + renderSourceDetailBox(sources) + '</td>' +
@@ -1530,7 +1526,7 @@
                 '<td class="num">' + fmtNum(m.maxDd) + '</td>' +
                 '<td class="num">' + fmtNum(m.sellPrice) + ' 💳</td>' +
                 '<td>' + esc(m.description) + '</td>' +
-                '<td class="src-cell"><button type="button" class="src-toggle-btn' + (sources.length === 0 ? ' has-none' : '') + '" data-toggle-source="' + esc(srcRowId) + '" aria-expanded="false" title="Mostra dove si ottiene"><span class="src-caret">▾</span></button></td>' +
+                '<td class="src-cell"><button type="button" class="src-toggle-btn" data-toggle-source="' + esc(srcRowId) + '" aria-expanded="false" title="Mostra dove si ottiene"><span class="src-caret">▾</span></button></td>' +
               '</tr>' +
               '<tr id="' + esc(srcRowId) + '" class="src-detail-row hidden">' +
                 '<td colspan="8">' + renderSourceDetailBox(sources) + '</td>' +
