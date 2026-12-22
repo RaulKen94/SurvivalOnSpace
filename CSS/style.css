@@ -1627,8 +1627,25 @@ body.is-pointer-dragging * {
 
 .combat-counters {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
+}
+
+.combat-weather-box {
+  cursor: help;
+}
+
+.combat-weather-val {
+  font-size: 0.92rem;
+  line-height: 1.2;
+}
+
+.btn-item-locked,
+.btn-item-locked:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+  background: rgba(15, 23, 42, 0.75);
+  border-color: rgba(148, 163, 184, 0.45);
 }
 
 .combat-stat-box {
@@ -3567,7 +3584,7 @@ body.is-pointer-dragging * {
     grid-template-columns: 1fr;
   }
   .combat-counters {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
   }
   .briefing-cancel-row {
@@ -3612,4 +3629,110 @@ body.is-pointer-dragging * {
   background: var(--cream);
   color: var(--text-dark);
   border: 1px solid var(--cream-border);
+}
+
+.weather-center-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.weather-center-card {
+  background: var(--cream);
+  color: var(--text-dark);
+  border: 1.5px solid var(--cream-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.weather-center-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.weather-center-name {
+  font-size: 0.98rem;
+}
+
+.weather-params-grid {
+  margin-top: 8px;
+  display: grid;
+  gap: 4px;
+  font-size: 0.82rem;
+}
+
+.weather-status-matrix {
+  padding: 6px 8px;
+  background: rgba(6, 56, 73, 0.08);
+  border-radius: 6px;
+}
+
+.weather-reward-line {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--cream-border);
+}
+
+.weather-report-box {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: rgba(6, 56, 73, 0.1);
+  border-left: 3px solid #0891b2;
+  font-size: 0.82rem;
+}
+
+.warehouse-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.compounder-drop-zone {
+  border: 2px dashed rgba(255, 255, 255, 0.45);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: rgba(4, 43, 56, 0.45);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.compounder-drop-zone.inv-zone-over {
+  border-color: #fde047;
+  background: rgba(253, 224, 71, 0.14);
+}
+
+.compounder-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+}
+
+.compounder-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--cream-border);
+  background: var(--cream);
+  color: var(--text-dark);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.compounder-slot.is-filled {
+  background: #dff5d8;
+  border-color: #16a34a;
+}
+
+@media (max-width: 960px) {
+  .warehouse-grid-3,
+  .weather-center-list {
+    grid-template-columns: 1fr;
+  }
 }

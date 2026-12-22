@@ -109,6 +109,9 @@
     if (prevModalKind === 'patch_spin' && typeof U.flushPendingSpinCommit === 'function') {
       U.flushPendingSpinCommit();
     }
+    if ((prevModalKind === 'location_warehouse' || prevModalKind === 'location_compounder') && typeof U.resetLocationModalSession === 'function') {
+      U.resetLocationModalSession();
+    }
 
     S.uiState.activeModalKind = null;
     S.uiState.transferPicker = null;
@@ -580,6 +583,7 @@
           '<div class="hud-chip"><span class="hud-chip-label">' + icon('stats', 'credits') + ' Crediti</span><span class="hud-chip-val val-credits" data-hud-credits></span></div>' +
           '<div class="hud-chip"><span class="hud-chip-label">' + icon('stats', 'liquids') + ' Liquidi Plusvalenti</span><span class="hud-chip-val val-liquids" data-hud-liquids></span></div>' +
           '<div class="hud-chip"><span class="hud-chip-label">' + icon('stats', 'clues') + ' Punti Indizio</span><span class="hud-chip-val val-clues" data-hud-clues></span></div>' +
+          '<div class="hud-chip"><span class="hud-chip-label">' + icon('stats', 'passepartout') + ' Passepartout</span><span class="hud-chip-val" data-hud-passepartout></span></div>' +
         '</div>' +
       '</div>' +
       '<div class="hud-bars-grid">' +
@@ -645,6 +649,10 @@
     var cluesEl = hud.querySelector('[data-hud-clues]');
     if (cluesEl) {
       cluesEl.textContent = S.formatNumber(p.clues);
+    }
+    var ppEl = hud.querySelector('[data-hud-passepartout]');
+    if (ppEl) {
+      ppEl.textContent = S.formatNumber(p.passepartout || 0);
     }
     var expTitleEl = hud.querySelector('[data-hud-exp-title]');
     if (expTitleEl) {
@@ -779,6 +787,8 @@
       U.openApplicatoreModal(source, res.pocketId);
     } else if (res.needsTarget) {
       openRepairTargetModal(res);
+    } else if (res.silentBlocked) {
+      return;
     } else if (itemId === 'caricatore') {
       triggerSoftDeny(triggerEl);
     } else {
@@ -841,6 +851,31 @@
         if (textEl) {
           textEl.textContent = kind === 'regen' ? icon('modules', 'regen') + ' Rigenera' : icon('modules', 'supply') + ' Rifornimenti';
         }
+      }
+    }
+
+    var wBtns = document.querySelectorAll('[data-weather-cd-btn]');
+    var wIdx, wBtn, wId, wSt, wDef;
+    for (wIdx = 0; wIdx < wBtns.length; wIdx += 1) {
+      wBtn = wBtns[wIdx];
+      wId = wBtn.getAttribute('data-weather-cd-btn');
+      if (!wId || typeof S.getWeatherResearchState !== 'function') {
+        continue;
+      }
+      wSt = S.getWeatherResearchState(wId);
+      wDef = typeof S.getWeatherDef === 'function' ? S.getWeatherDef(wId) : null;
+      if (wSt.remainingSec > 0) {
+        wBtn.disabled = true;
+        wBtn.classList.remove('btn-primary');
+        wBtn.classList.add('btn-ghost');
+        wBtn.removeAttribute('data-wc-research');
+        wBtn.textContent = 'In ricarica: ' + S.formatDuration(wSt.remainingSec);
+      } else if (!wSt.completed && wSt.analyzed) {
+        wBtn.disabled = false;
+        wBtn.classList.remove('btn-ghost');
+        wBtn.classList.add('btn-primary');
+        wBtn.setAttribute('data-wc-research', wId);
+        wBtn.textContent = 'Esegui Ricerca (' + S.formatNumber(wDef ? wDef.researchCooldownMin : 15) + ' min)';
       }
     }
   }
@@ -964,6 +999,10 @@
       return typeof U.renderStatusHoverHtml === 'function' ? U.renderStatusHoverHtml(id, opts) : '';
     }
 
+    if (kind === 'weather') {
+      return typeof U.renderWeatherHoverHtml === 'function' ? U.renderWeatherHoverHtml(id, opts) : '';
+    }
+
     return '';
   }
 
@@ -1026,6 +1065,7 @@
     var glossaryAttr = anchorEl.getAttribute('data-hover-glossary');
     var pocketsAttr = anchorEl.getAttribute('data-hover-pockets');
     var pocketIdAttr = anchorEl.getAttribute('data-hover-pocket-id') || '';
+    var planetAttr = anchorEl.getAttribute('data-hover-planet') || '';
     var html = renderEntityHoverHtml(kind, id, {
       qty: qtyAttr ? S.toInt(qtyAttr, 0) : 0,
       dd: ddAttr !== null && ddAttr !== '' ? S.toInt(ddAttr, 0) : null,
@@ -1034,7 +1074,8 @@
       slot: slotAttr ? S.toInt(slotAttr, 0) : 0,
       glossary: glossaryAttr === '1',
       showPockets: pocketsAttr === '1',
-      pocketId: pocketIdAttr
+      pocketId: pocketIdAttr,
+      planet: planetAttr
     });
     if (!html) {
       hideEntityTooltip();
@@ -1118,6 +1159,18 @@
     } else if (S.uiState.activeModalKind === 'pocket_detail') {
       if (typeof U.refreshPocketModal === 'function') {
         U.refreshPocketModal();
+      }
+    } else if (S.uiState.activeModalKind === 'location_weather_center') {
+      if (typeof U.refreshWeatherCenterModal === 'function') {
+        U.refreshWeatherCenterModal();
+      }
+    } else if (S.uiState.activeModalKind === 'location_warehouse') {
+      if (typeof U.refreshWarehouseModal === 'function') {
+        U.refreshWarehouseModal();
+      }
+    } else if (S.uiState.activeModalKind === 'location_compounder') {
+      if (typeof U.refreshCompounderModal === 'function') {
+        U.refreshCompounderModal();
       }
     }
   }

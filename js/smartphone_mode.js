@@ -410,6 +410,62 @@
 
     var invCard = target.closest('.inv-item-card[data-inv-item][data-inv-source]');
     var invZone = target.closest('[data-inv-zone]');
+    // Tap-to-move per Magazzino (3 zone) e Compounder
+    var locCard = target.closest('.inv-item-card[data-loc-source][data-loc-item]');
+    if (S.uiState && (S.uiState.activeModalKind === 'location_warehouse' || S.uiState.activeModalKind === 'location_compounder') && target.closest('#modal-body')) {
+      if (S.uiState.activeModalKind === 'location_warehouse') {
+        var whZone = target.closest('[data-wh-zone]');
+        if (selectedInv && selectedInv.isLoc) {
+          if (whZone && whZone.getAttribute('data-wh-zone') !== selectedInv.source) {
+            var locSel = selectedInv;
+            clearAllSelection();
+            if (typeof U.executeWarehouseTransfer === 'function') {
+              U.executeWarehouseTransfer(locSel.source, locSel.kind, locSel.itemId, whZone.getAttribute('data-wh-zone'), e.clientX, e.clientY, whZone);
+            }
+            e.stopPropagation();
+            e.preventDefault();
+            return;
+          }
+          if (locCard) {
+            clearAllSelection();
+            selectedInv = { isLoc: true, source: locCard.getAttribute('data-loc-source'), kind: locCard.getAttribute('data-loc-kind') || 'item', itemId: locCard.getAttribute('data-loc-item') };
+            locCard.classList.add('tap-move-selected');
+            showTapTooltip(locCard);
+            e.stopPropagation();
+            e.preventDefault();
+            return;
+          }
+        } else if (locCard) {
+          clearAllSelection();
+          selectedInv = { isLoc: true, source: locCard.getAttribute('data-loc-source'), kind: locCard.getAttribute('data-loc-kind') || 'item', itemId: locCard.getAttribute('data-loc-item') };
+          locCard.classList.add('tap-move-selected');
+          showTapTooltip(locCard);
+          e.stopPropagation();
+          e.preventDefault();
+          return;
+        }
+      } else if (S.uiState.activeModalKind === 'location_compounder') {
+        if (target.closest('[data-cmp-drop-zone]') && selectedInv && selectedInv.isLoc && selectedInv.kind === 'item') {
+          var cmpSel = selectedInv;
+          clearAllSelection();
+          if (typeof U.stageIngredientIntoCompounder === 'function') {
+            U.stageIngredientIntoCompounder(cmpSel.itemId, cmpSel.source);
+          }
+          e.stopPropagation();
+          e.preventDefault();
+          return;
+        }
+        if (locCard) {
+          clearAllSelection();
+          selectedInv = { isLoc: true, source: locCard.getAttribute('data-loc-source'), kind: locCard.getAttribute('data-loc-kind') || 'item', itemId: locCard.getAttribute('data-loc-item') };
+          locCard.classList.add('tap-move-selected');
+          showTapTooltip(locCard);
+          e.stopPropagation();
+          e.preventDefault();
+          return;
+        }
+      }
+    }
     if (selectedInv) {
       var sel = selectedInv;
       if (invCard) {

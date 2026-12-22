@@ -139,7 +139,7 @@
     var html = (
       (subInfo ? '<p class="section-subtitle" style="margin-bottom:10px;">' + subInfo + '</p>' : '') +
       '<div class="panel" style="margin-bottom:0;">' +
-        '<div class="panel-title"><span>' + U.escapeHtml((recapData.weatherIcon || '🛰️') + ' ' + (recapData.weatherName || 'Rilevamento Meteo')) + '</span></div>' +
+        '<div class="panel-title"><span>' + U.escapeHtml(recapData.weatherName || 'Rilevamento Meteo') + '</span></div>' +
         '<p class="section-subtitle" style="margin:0;">' + U.escapeHtml(recapData.weatherSummary || '') + '</p>' +
       '</div>'
     );

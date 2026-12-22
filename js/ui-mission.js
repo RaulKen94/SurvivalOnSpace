@@ -52,18 +52,26 @@
     var gsPct = U.percentInt(gs.streak, gsTarget);
 
     var locsHtml = '';
-    var i, loc, locIconHtml, locCostDd, locBadgeHtml, locBtnHtml;
+    var hasShine = typeof S.hasActiveStatus === 'function' && S.hasActiveStatus('lustrascarpe');
+    var i, loc, locIconHtml, locCostDd, locBadgeHtml, locBtnHtml, effCostDd, implemented;
     for (i = 0; i < planet.locations.length; i += 1) {
       loc = planet.locations[i];
+      if (loc.unlockFlag && !(S.state.storyFlags && S.state.storyFlags[loc.unlockFlag])) {
+        continue;
+      }
       locIconHtml = loc.iconPath
         ? '<img class="inline-ui-icon row-item-icon loc-title-icon" src="' + U.escapeHtml(loc.iconPath) + '" alt="' + U.escapeHtml(loc.name) + '"> '
         : (loc.icon ? loc.icon + ' ' : '');
       locCostDd = loc.enterCostDd !== undefined ? S.toInt(loc.enterCostDd, 5) : 5;
+      effCostDd = (locCostDd > 0 && hasShine) ? 0 : locCostDd;
       locBadgeHtml = locCostDd === 0
         ? '<span class="badge badge-ok">Gratis</span>'
-        : '<span class="badge badge-step">' + S.formatNumber(locCostDd) + ' ' + U.ddIconHtml() + '</span>';
-      if (loc.id === 'lustrascarpe') {
-        locBtnHtml = '<button type="button" class="btn btn-primary btn-sm" data-open-location="lustrascarpe"' + (S.state.mission.active ? ' disabled' : '') + '>' + U.icon('equip', 'boots') + ' Entra (Gratis)</button>';
+        : (hasShine
+            ? '<span class="badge badge-ok">0 ' + U.ddIconHtml() + '</span>'
+            : '<span class="badge badge-step">' + S.formatNumber(locCostDd) + ' ' + U.ddIconHtml() + '</span>');
+      implemented = loc.id === 'lustrascarpe' || loc.id === 'centro_ricerca_meteo' || loc.id === 'magazzino' || loc.id === 'compounder';
+      if (implemented) {
+        locBtnHtml = '<button type="button" class="btn btn-primary btn-sm" data-open-location="' + U.escapeHtml(loc.id) + '"' + (S.state.mission.active ? ' disabled' : '') + '>' + U.icon('equip', 'boots') + ' Entra (' + (locCostDd === 0 ? 'Gratis' : (S.formatNumber(effCostDd) + ' ' + U.ddIconHtml())) + ')</button>';
       } else {
         locBtnHtml = '<button type="button" class="btn btn-ghost btn-sm" disabled>' + U.icon('equip', 'boots') + ' Visita (' + S.formatNumber(locCostDd) + ' ' + U.ddIconHtml() + ')</button>';
       }
@@ -127,6 +135,12 @@
     var hoverAttr = pocketId
       ? ' data-hover-pocket-id="' + U.escapeHtml(pocketId) + '"'
       : (showPocketsHover ? ' data-hover-pockets="1"' : '');
+    var blockInfo = typeof S.getMissionItemBlockReason === 'function' ? S.getMissionItemBlockReason(id) : { blocked: false };
+    var actionBtnHtml = hideUse
+      ? ''
+      : (blockInfo.blocked
+          ? '<button type="button" class="btn btn-sm btn-item-locked" disabled aria-label="Oggetto bloccato">🔒</button>'
+          : '<button type="button" class="btn btn-sm" data-use-item="' + useAttr + '">Usa</button>');
     return (
       '<div class="inv-item-card inv-item-draggable" data-inv-source="backpack" data-inv-item="' + U.escapeHtml(id) + '"' + pocketDataAttr +
         ' data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '"' + hoverAttr + '>' +
@@ -141,7 +155,7 @@
             '</span>' +
           '</div>' +
           '<div class="inv-item-actions">' +
-            (hideUse ? '' : '<button type="button" class="btn btn-sm" data-use-item="' + useAttr + '">Usa</button>') +
+            actionBtnHtml +
           '</div>' +
         '</div>' +
       '</div>'
@@ -287,7 +301,7 @@
       } else {
         actionHtml = (
           lastShotHtml +
-          '<p class="section-subtitle notice-danger" style="margin-bottom:10px;"><strong>' + U.ammoIconHtml() + ' Munizioni esaurite!</strong> Usa un Caricatore nello Zaino oppure tenta la fuga d\'emergenza (tiro 1d20, serve almeno 18; in caso di successo perdi il 30% dell\'EXP attuale, altrimenti subisci il contrattacco).</p>' +
+          '<p class="section-subtitle notice-danger" style="margin-bottom:10px;"><strong>' + U.ammoIconHtml() + ' Munizioni esaurite!</strong> Usa un Caricatore nello Zaino oppure tenta la fuga d\'emergenza (tiro 1d20, serve almeno 18; in caso di successo perdi il ' + S.formatNumber((S.COMBAT_RULES && S.COMBAT_RULES.escapeExpLossPct) || 10) + '% dell\'EXP attuale, altrimenti subisci il contrattacco).</p>' +
           '<button type="button" class="btn btn-danger btn-combat-big" id="btn-escape-mission">FUGGI (Tira 1d20 — serve ≥ 18)</button>'
         );
       }
@@ -302,6 +316,7 @@
           '</div>' +
           '<div class="combat-counters">' +
             '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'turns') + ' Turni</span><span class="combat-stat-value">' + S.formatNumber(ms.turn) + '</span></div>' +
+            '<div class="combat-stat-box combat-weather-box"' + (ms.weather && ms.weather.id ? ' data-hover-entity="weather" data-hover-id="' + U.escapeHtml(ms.weather.id) + '" data-hover-planet="' + U.escapeHtml(planet.id) + '"' : '') + '><span class="combat-stat-label">Meteo</span><span class="combat-stat-value combat-weather-val">' + U.escapeHtml(ms.weather && ms.weather.name ? ms.weather.name : '—') + '</span></div>' +
             '<div class="combat-stat-box"><span class="combat-stat-label">Alieni Rimanenti</span><span class="combat-stat-value aliens-val">' + S.formatNumber(ms.aliensLeft) + ' / ' + S.formatNumber(ms.aliensTotal) + '</span></div>' +
             '<div class="combat-stat-box"><span class="combat-stat-label">' + U.ammoIconHtml() + ' Munizioni Zaino</span><span class="combat-stat-value">' + S.formatNumber(ammoLeft) + '</span></div>' +
           '</div>' +
@@ -331,8 +346,8 @@
           '</div>' +
         '</div>' +
         (typeof U.renderStatusBarPanel === 'function' ? U.renderStatusBarPanel() : '') +
-        (ms.selectedDifficulty >= 2
-          ? '<p class="section-subtitle">Nota: le meccaniche speciali di Meteo (Diff. 2) e Alieni Mutati / Boss (Diff. 3–4) saranno completate nei prossimi aggiornamenti.</p>'
+        (ms.selectedDifficulty >= 3
+          ? '<p class="section-subtitle">Nota: le meccaniche speciali di Alieni Mutati / Boss (Diff. 3–4) saranno completate nei prossimi aggiornamenti.</p>'
           : '') +
         '<div class="panel">' +
           '<div class="panel-title"><span>' + U.icon('modules', 'equip') + ' Equipaggiamento</span></div>' +
@@ -511,8 +526,33 @@
     var locBtn = e.target.closest('[data-open-location]');
     if (locBtn) {
       var locId = locBtn.getAttribute('data-open-location');
+      var curPlanet = typeof S.getPlanet === 'function' ? S.getPlanet() : null;
+      var locDef = null;
+      if (curPlanet && Array.isArray(curPlanet.locations)) {
+        var li;
+        for (li = 0; li < curPlanet.locations.length; li += 1) {
+          if (curPlanet.locations[li].id === locId) {
+            locDef = curPlanet.locations[li];
+            break;
+          }
+        }
+      }
+      var costDd = locDef && locDef.enterCostDd !== undefined ? S.toInt(locDef.enterCostDd, 5) : 0;
+      if (costDd > 0 && typeof S.consumeLocationEntryCost === 'function') {
+        var payRes = S.consumeLocationEntryCost(costDd);
+        if (!payRes.ok) {
+          U.showToast(payRes.message || 'Durabilità degli Stivali insufficiente.', 'err');
+          return true;
+        }
+      }
       if (locId === 'lustrascarpe') {
         openLustrascarpeModal();
+      } else if (locId === 'centro_ricerca_meteo' && typeof U.openWeatherCenterModal === 'function') {
+        U.openWeatherCenterModal();
+      } else if (locId === 'magazzino' && typeof U.openWarehouseModal === 'function') {
+        U.openWarehouseModal(curPlanet ? curPlanet.id : 'earth');
+      } else if (locId === 'compounder' && typeof U.openCompounderModal === 'function') {
+        U.openCompounderModal(curPlanet ? curPlanet.id : 'earth');
       }
       return true;
     }

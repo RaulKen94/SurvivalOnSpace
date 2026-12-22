@@ -76,6 +76,9 @@
     if (typeof U.handleLocationModalClick === 'function' && U.handleLocationModalClick(e)) {
       return;
     }
+    if (typeof U.handleLocationsModalClick === 'function' && U.handleLocationsModalClick(e)) {
+      return;
+    }
     if (typeof U.handleBookClick === 'function' && U.handleBookClick(e)) {
       return;
     }
@@ -137,6 +140,9 @@
 
   function handleModalPointerDownRouter(e) {
     if (typeof U.handlePocketGridPointerDown === 'function' && U.handlePocketGridPointerDown(e)) {
+      return;
+    }
+    if (typeof U.handleLocationsModalPointerDown === 'function' && U.handleLocationsModalPointerDown(e)) {
       return;
     }
     if (typeof U.handleInventoryPointerDown === 'function' && U.handleInventoryPointerDown(e)) {
