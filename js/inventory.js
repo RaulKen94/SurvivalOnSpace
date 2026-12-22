@@ -664,6 +664,12 @@
     if (def.effervescent && typeof S.canConsumeEffervescent === 'function' && !S.canConsumeEffervescent()) {
       return { ok: false, message: 'Non puoi assumere altre sostanze effervescenti finché Effervescenza è attivo.' };
     }
+    if (S.state.mission && S.state.mission.active && typeof S.getMissionItemBlockReason === 'function') {
+      var blk = S.getMissionItemBlockReason(itemId);
+      if (blk && blk.blocked) {
+        return { ok: false, silentBlocked: true, message: '' };
+      }
+    }
 
     if (eff.type === 'repair_patch') {
       return { ok: false, needsPatchRepairModal: true, source: source, itemId: itemId, pocketId: activePocketId || '' };
@@ -819,6 +825,48 @@
         S.state.cargo.ammo += rolledCargo;
         msg = 'Aggiunte +' + rolledCargo + ' Munizioni nella Stiva.';
       }
+    } else if (eff.type === 'cleanse_all') {
+      var activeCount = 0;
+      var sSlots = typeof S.getStatusSlots === 'function' ? S.getStatusSlots() : [];
+      var si;
+      for (si = 0; si < sSlots.length; si += 1) {
+        if (sSlots[si]) {
+          activeCount += 1;
+        }
+      }
+      if (activeCount <= 0) {
+        return { ok: false, message: 'Nessuno status attivo da purificare.' };
+      }
+      if (typeof S.cleanseAllStatuses === 'function') {
+        S.cleanseAllStatuses({ reason: 'item_cleanse_all', silent: true });
+      }
+      consumeOneUsed();
+      msg = def.name + ': purificati tutti gli status attuali.';
+    } else if (eff.type === 'add_passepartout') {
+      var ppGain = Math.max(1, S.toInt(eff.value, 100));
+      S.state.player.passepartout = Math.max(0, S.toInt(S.state.player.passepartout, 0)) + ppGain;
+      consumeOneUsed();
+      if (typeof S.cloudAutoSave === 'function') {
+        S.cloudAutoSave('use_passepartout');
+      }
+      msg = def.name + ': +' + S.formatNumber(ppGain) + ' punti Passepartout 🫆.';
+    } else if (eff.type === 'heal_pct_range_and_shield') {
+      var minPct = Math.max(1, S.toInt(eff.minPct, 10));
+      var maxPct = Math.max(minPct, S.toInt(eff.maxPct, 15));
+      var rolledPct = S.randomInt(minPct, maxPct);
+      var rawPctHp = Math.max(1, Math.round((lv.maxHp * rolledPct) / 100)) + pBonus.healBonusOnHeal;
+      var effPctHp = typeof S.computeModifiedHeal === 'function' ? S.computeModifiedHeal(rawPctHp) : rawPctHp;
+      var prevHpClapp = S.state.player.hp;
+      S.state.player.hp = Math.min(lv.maxHp, S.state.player.hp + effPctHp);
+      var rawShClapp = Math.max(0, S.toInt(eff.shield, 1)) + pBonus.shieldBonusOnHeal;
+      var effShClapp = typeof S.computeModifiedShield === 'function' ? S.computeModifiedShield(rawShClapp) : rawShClapp;
+      var prevShClapp = S.state.player.shield;
+      S.state.player.shield = Math.min(lv.maxShield, S.state.player.shield + effShClapp);
+      if (eff.applyStatusId && typeof S.addStatus === 'function') {
+        S.addStatus(eff.applyStatusId, { silent: true });
+      }
+      consumeOneUsed();
+      msg = def.name + ': +' + (S.state.player.hp - prevHpClapp) + ' Vita, +' + (S.state.player.shield - prevShClapp) + ' Scudo (Effervescenza attiva).';
     } else if (eff.type === 'apply_status') {
       var targetStatusId = eff.statusId;
       var statusMeta = {};
@@ -832,7 +880,6 @@
           difficulty: S.state.mission && S.state.mission.active ? S.toInt(S.state.mission.selectedDifficulty, 0) : 0,
           weatherId: curWeather && curWeather.id ? curWeather.id : null,
           weatherName: curWeather && curWeather.name ? curWeather.name : 'Nessuna condizione meteorologica attiva',
-          weatherIcon: curWeather && curWeather.icon ? curWeather.icon : '🛰️',
           weatherSummary: curWeather && curWeather.summary ? curWeather.summary : 'Rilevamento ambientale completato.'
         };
       }
