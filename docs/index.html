@@ -815,14 +815,16 @@
       var STATUS_SOURCES = {
         al_rifugio: 'Meteo',
         aria_tossica: 'Meteo',
-        effervescenza: 'Futuri oggetti gassati',
+        effervescenza: 'Oggetto: 7 Clapp Al Vetro 350ml',
         equipaggiamento_disciolto: 'Meteo',
         fumarie_di_vapore: 'Meteo',
+        geomagnetismo: 'Meteo',
         instabilita_molecolare: 'Meteo',
         interferenza_radio: 'Meteo',
         lustrascarpe: 'Location: Lustrascarpe (Terra)',
         pallone_sonda_aerostatico: 'Oggetto: Pallone Sonda Aerostatico',
-        riposato: 'Camera di Rigenerazione'
+        riposato: 'Camera di Rigenerazione',
+        spray_ristorativo: 'Oggetto: Spray al Carbonio'
       };
 
       function esc(str) {
@@ -909,6 +911,32 @@
         if (STARTING_ITEMS[itemId]) {
           sources.push('🚀 <strong>Dotazione iniziale</strong> (' + esc(STARTING_ITEMS[itemId]) + ')');
         }
+
+        // Premi Ricerca Meteo (Centro di Ricerca Meteo -> Magazzino)
+        var weathersMap = S.WEATHERS || {};
+        Object.keys(weathersMap).forEach(function (wid) {
+          var w = weathersMap[wid];
+          var rewItems = (w.researchReward && Array.isArray(w.researchReward.items)) ? w.researchReward.items : [];
+          rewItems.forEach(function (ri) {
+            if (ri && ri.id === itemId) {
+              sources.push('🏬 ' + makeJump('missions', 'weather-' + wid, 'Ricerca Meteo: ' + w.name) + ' — ×' + fmtNum(ri.qty || 1) + ' <em>(al Magazzino)</em>');
+            }
+          });
+        });
+
+        // Ricette Compounder
+        var recipesMap = S.COMPOUNDER_RECIPES || {};
+        Object.keys(recipesMap).forEach(function (rid) {
+          var rec = recipesMap[rid];
+          if (rec && rec.outputItemId === itemId) {
+            var ingText = (rec.ingredients || []).map(function (ing) {
+              var idf = S.ITEMS && S.ITEMS[ing.itemId];
+              return fmtNum(ing.qty || 1) + '× ' + (idf ? idf.name : ing.itemId);
+            }).join(' + ');
+            sources.push('🎋 ' + makeJump('missions', 'loc-' + (rec.planetId || 'earth') + '-compounder', 'Compounder') + ' — ×' + fmtNum(rec.outputQty || 1) + ' (' + esc(ingText) + ')');
+          }
+        });
+
         return sources;
       }
 
@@ -1025,16 +1053,21 @@
                 '<div class="phase-head"><span class="phase-title">Fase 1 — Risoluzione Status</span><span class="mono">resolveStatusPhase()</span></div>' +
                 '<ul>' +
                   '<li>Scorre i <strong>10 slot Status</strong> da sinistra a destra (<code>#1 → #10</code>) <strong>senza</strong> decrementarne la durata.</li>' +
-                  '<li><strong>Passivi:</strong> ' + makeJump('statuses', 'status-fumarie_di_vapore', 'Fumarie di Vapore') + ' aggiunge <strong>+33%</strong> al malus di miss del turno.</li>' +
+                  '<li><strong>Passivi:</strong> ' + makeJump('statuses', 'status-fumarie_di_vapore', 'Fumarie di Vapore') + ' (+33% miss), ' + makeJump('statuses', 'status-geomagnetismo', 'Geomagnetismo') + ' (blocca oggetti ≥ 10 pt. e -2 🛡️ cure), ' + makeJump('statuses', 'status-instabilita_molecolare', 'Instabilità Molecolare') + '.</li>' +
                   '<li><strong>Trigger:</strong> ' + makeJump('statuses', 'status-al_rifugio', 'Al rifugio') + ' (1–3 Scudo, +20% miss, 20% roll fino a 3 drop bonus <code>da ⛩️</code> con chance ≥ 10%), ' +
                     makeJump('statuses', 'status-aria_tossica', 'Aria Tossica') + ' (danno <span class="pure-dmg">puro</span>), ' +
-                    makeJump('statuses', 'status-equipaggiamento_disciolto', 'Equipaggiamento Disciolto') + ' (Casco/Tuta/Fucile 1/3 ciascuno + contraccolpo -2 Fucile).</li>' +
+                    makeJump('statuses', 'status-equipaggiamento_disciolto', 'Equipaggiamento Disciolto') + ' (Casco/Tuta/Fucile 1/3 ciascuno + contraccolpo -2 Fucile), ' +
+                    makeJump('statuses', 'status-interferenza_radio', 'Interferenza Radio') + ' (-2 🛡️), ' +
+                    makeJump('statuses', 'status-spray_ristorativo', 'Spray Ristorativo') + ' (+1..2 ' + ddIconHtml() + ' Casco/Tuta/Fucile, +2% miss).</li>' +
                   '<li><strong>Scadenza:</strong> nessuna azione in Fase 1 (si attivano al Cleanse).</li>' +
                 '</ul>' +
               '</div>' +
               '<div class="phase-card phase-2">' +
                 '<div class="phase-head"><span class="phase-title">Fase 2 — Risoluzione Meteo</span><span class="mono">resolveWeatherPhase()</span></div>' +
-                '<ul><li>Attualmente segnaposto (danni ed effetti meteorologici, ' + ddIconHtml() + ' Casco Spaziale e nuovi Status).</li></ul>' +
+                '<ul>' +
+                  '<li>Tiro <strong>Erosione Casco</strong> (<code>% Erosione</code>): applica <code>Erosione - V Casco</code> al Casco; l\'eventuale eccedenza (o assenza Casco / ' + ddIconHtml() + ' 0) diventa danno <span class="pure-dmg">puro</span>.</li>' +
+                  '<li>Esegue i tiri separati della matrice <strong>Corpo Celeste + Difficoltà + Meteo</strong> per applicare nuovi Status (singoli o combinati contemporaneamente).</li>' +
+                '</ul>' +
               '</div>' +
               '<div class="phase-card phase-3">' +
                 '<div class="phase-head"><span class="phase-title">Fase 3 — Risoluzione Danni Combattimento</span><span class="mono">resolveCombatDamagePhase()</span></div>' +
@@ -1045,21 +1078,21 @@
                 '</ul>' +
               '</div>' +
               '<div class="phase-card phase-4">' +
-                '<div class="phase-head"><span class="phase-title">Fase 4 — Incremento Turno &amp; Decremento Durata Status</span><span class="mono">resolveTurnIncrementPhase()</span></div>' +
+                '<div class="phase-head"><span class="phase-title">Fase 4 — Incremento Turno &amp; Decremento Scadenza/Trigger</span><span class="mono">resolveTurnIncrementPhase()</span></div>' +
                 '<ul>' +
                   '<li>Incrementa il contatore <strong>⌛ Turni</strong> (<code>turn += 1</code>).</li>' +
-                  '<li>Scorre i 10 slot Status (<code>#1 → #10</code>), decrementa di <strong>1</strong> la durata residua e su quelli scesi a <strong>0</strong> lancia <code>cleanseStatusSlot()</code> attivando gli effetti di tipo <strong>🈯 Scadenza</strong> (es. ' +
+                  '<li>Scorre i 10 slot Status (<code>#1 → #10</code>) e decrementa di <strong>1</strong> la durata residua <strong>solo</strong> per gli Status <strong>🈯 Scadenza</strong> e <strong>🈷️ Trigger</strong> (su quelli a <strong>0</strong> lancia <code>cleanseStatusSlot()</code> attivando eventuali effetti Scadenza come ' +
                     makeJump('statuses', 'status-riposato', 'Riposato') + ', ' +
                     makeJump('statuses', 'status-pallone_sonda_aerostatico', 'Pallone Sonda Aerostatico') + ').</li>' +
                 '</ul>' +
               '</div>' +
               '<div class="phase-card phase-5">' +
-                '<div class="phase-head"><span class="phase-title">Fase 5 — Risoluzione del Colpo</span><span class="mono">resolveShotPhase()</span></div>' +
+                '<div class="phase-head"><span class="phase-title">Fase 5 — Risoluzione del Colpo &amp; Decremento Passivi</span><span class="mono">resolveShotPhase()</span></div>' +
                 '<ul>' +
-                  '<li><strong>Check JustTanked:</strong> se Vita ≤ 0, scatta subito la <strong>Sconfitta</strong> (il colpo non parte, cleanse totale).</li>' +
-                  '<li><strong>Calcolo Miss:</strong> <code>8,3%</code> base + malus Status − bonus precisione globale delle Pezze applicate.</li>' +
-                  '<li><strong>Mancato:</strong> nessun alieno eliminato, nessuna EXP.</li>' +
-                  '<li><strong>A segno:</strong> -1 alieno, +1 uccisione, +1 ⭐ EXP al giocatore e +1 EXP a ogni Pezza applicata non al cap. A 0 alieni si attiva <strong>Completa Missione</strong>.</li>' +
+                  '<li><strong>1. Calcolo Miss:</strong> <code>8,3%</code> base + <code>% Miss Meteo</code> + malus Status − bonus precisione globale delle Pezze applicate.</li>' +
+                  '<li><strong>2. Decremento Status Passivi:</strong> scorre gli slot <code>#1 → #10</code> e decrementa di <strong>1</strong> la durata dei soli Status <strong>🈂️ Passivi</strong> (cleanse a 0).</li>' +
+                  '<li><strong>3. Check JustTanked:</strong> se Vita ≤ 0, scatta subito la <strong>Sconfitta</strong> (cleanse totale).</li>' +
+                  '<li><strong>4. Outcome Mancato / A segno:</strong> se a segno, -1 alieno, +1 uccisione, +1 ⭐ EXP al giocatore e +1 EXP a ogni Pezza applicata non al cap. A 0 alieni si attiva <strong>Completa Missione</strong>.</li>' +
                 '</ul>' +
               '</div>' +
             '</div>' +
@@ -1070,7 +1103,7 @@
               '<thead><tr><th>Evento</th><th>Condizione</th><th>Effetto</th><th>Status</th></tr></thead>' +
               '<tbody>' +
                 '<tr><td><strong>Uso oggetto dallo Zaino</strong></td><td>Durante la missione</td><td>Applica subito l\'effetto (<strong>non fa avanzare il turno</strong>).</td><td>Solo se l\'oggetto cleansa/applica Status</td></tr>' +
-                '<tr><td><strong>Fuga</strong></td><td>Solo con 0 munizioni e non pronta al completamento</td><td>Tira <code>1d20</code>: se <strong>≥ 18</strong>, fuga riuscita (-30% EXP attuale, ritorno alla Nave); altrimenti subisce contrattacco.</td><td>Cleanse totale se riuscita</td></tr>' +
+                '<tr><td><strong>Fuga</strong></td><td>Solo con 0 munizioni e non pronta al completamento</td><td>Tira <code>1d20</code>: se <strong>≥ 18</strong>, fuga riuscita (-10% EXP attuale, ritorno alla Nave); altrimenti esegue la pipeline completa di turno (Fasi 1→5).</td><td>Cleanse totale se riuscita</td></tr>' +
                 '<tr><td><strong>Sconfitta</strong></td><td>Vita ≤ 0 al Check JustTanked</td><td>-75% EXP attuale, -50% Crediti attuali, respawn con 5 ❤️ / 0 🛡️, ritorno alla Nave.</td><td>Cleanse totale</td></tr>' +
                 '<tr><td><strong>Completamento Missione</strong></td><td><code>aliensLeft === 0</code></td><td>Crediti, 🔍 Punti Indizio, bonus Pezze, Global Score e bozza <code>pendingLoot</code> (inclusi drop <code>da ⛩️</code>).</td><td>Cleanse totale</td></tr>' +
               '</tbody>' +
@@ -1276,6 +1309,10 @@
               srcHtml = makeJump('ship', 'ship-regen', '🧬 Camera di Rigenerazione');
             } else if (st.id === 'lustrascarpe') {
               srcHtml = makeJump('missions', 'loc-earth-lustrascarpe', 'Lustrascarpe (Terra)');
+            } else if (st.id === 'spray_ristorativo') {
+              srcHtml = makeJump('items', 'item-spray_al_carbonio', 'Spray al Carbonio');
+            } else if (st.id === 'effervescenza') {
+              srcHtml = makeJump('items', 'item-sette_clapp_350ml', '7 Clapp Al Vetro 350ml');
             }
             var paramsNote = st.planetParams && st.planetParams.earth
               ? '<div class="mono muted" style="margin-top:4px;">Terra: ' + esc(JSON.stringify(st.planetParams.earth)) + '</div>'
@@ -1353,11 +1390,11 @@
         // Categorie rigide (ogni oggetto compare 1 sola volta)
         var healHp = pickList(['snack_70g', 'snack_300g', 'medikit']);
         var healShield = pickList(['fluido_energizzante']);
-        var healBoth = [];
+        var healBoth = pickList(['sette_clapp_350ml']);
         var damageItems = [];
         var ammoItems = pickList(['caricatore']);
         var containers = [];
-        var cleanseItems = pickList(['bombola_decontaminante']);
+        var cleanseItems = pickList(['bombola_decontaminante', 'sciroppo_500ml']);
         var patchItems = pickList(['pezza', 'riparatore_pezza', 'applicatore_sorfilatura']);
 
         // Riparatori equipaggiamento (tutti tranne riparatore_pezza)
@@ -1370,9 +1407,11 @@
             if (d) repairItems.push(d);
           });
         });
+        var sprayDef = pick('spray_al_carbonio');
+        if (sprayDef) repairItems.push(sprayDef);
 
         // Miscellanei + fallback automatico per futuri oggetti non ancora classificati
-        var miscItems = pickList(['chip_identita', 'pallone_sonda_aerostatico']);
+        var miscItems = pickList(['chip_identita', 'pallone_sonda_aerostatico', 'passepartout_digitale']);
         Object.keys(items).forEach(function (id) {
           if (!used[id]) {
             miscItems.push(items[id]);
@@ -1384,6 +1423,7 @@
         var catMap = [
           [healHp, 'Curativi · Vita'],
           [healShield, 'Curativi · Scudo'],
+          [healBoth, 'Curativi · Vita + Scudo'],
           [ammoItems, 'Munizioni'],
           [repairItems, 'Riparatore'],
           [cleanseItems, 'Cleanse'],
@@ -1599,6 +1639,26 @@
                   return '<div class="loc-card" id="loc-' + esc(pid) + '-' + esc(loc.id) + '"><div class="loc-card-head"><strong>' + locIcon + esc(loc.name) + '</strong><span class="loc-cost">' + costText + '</span></div><div style="font-size:0.82rem;margin-top:4px;color:var(--text-muted);">' + richText(loc.description) + '</div></div>';
                 }).join('') +
               '</div>' +
+              (function () {
+                var wOrder = Array.isArray(S.WEATHER_ORDER) ? S.WEATHER_ORDER : Object.keys(S.WEATHERS || {});
+                if (!wOrder.length) return '';
+                var wRows = wOrder.map(function (wid) {
+                  var w = S.WEATHERS && S.WEATHERS[wid];
+                  if (!w) return '';
+                  var banIds = (w.bannedItemsByPlanet && w.bannedItemsByPlanet[pid]) || [];
+                  var banStr = banIds.length ? banIds.map(function (id) { return (S.ITEMS[id] && S.ITEMS[id].name) || id; }).join(', ') : 'Nessuno';
+                  return '<tr id="weather-' + esc(wid) + '">' +
+                    '<td><strong>' + esc(w.name) + '</strong></td>' +
+                    '<td class="num">' + fmtNum(w.erosionValue) + ' (' + fmtNum(w.erosionChancePct) + '%)</td>' +
+                    '<td class="num">+' + fmtNum(w.missChancePct) + '%</td>' +
+                    '<td class="num">+' + fmtNum(w.expBonus) + ' (' + fmtNum(w.expBonusChancePct) + '%)</td>' +
+                    '<td class="num">' + fmtNum(w.researchDifficulty) + ' (' + fmtNum(w.researchCooldownMin) + ' min)</td>' +
+                    '<td>' + esc(banStr) + '</td>' +
+                  '</tr>';
+                }).join('');
+                return '<div class="sub-heading" style="margin-top:14px;">Condizioni Meteo (Terra)</div>' +
+                  '<div class="table-wrap"><table><thead><tr><th>Meteo</th><th class="num">Erosione</th><th class="num">Miss</th><th class="num">Exp Bonus</th><th class="num">Ricerca (CD)</th><th>Oggetti Bannati</th></tr></thead><tbody>' + wRows + '</tbody></table></div>';
+              })() +
             '</div>';
 
           Object.keys(p.missions || {}).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (dKey) {
