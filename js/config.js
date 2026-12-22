@@ -53,7 +53,7 @@
     purple:  { id: 'purple',  name: 'Purple',  iconPath: 'assets/ammo/purple.png' }
   };
 
-  window.Survival.CARGO_UPGRADE_COSTS = [200, 400, 800, 1600, 3200, 6400, 12800, 25600, 51200, 102400];
+  window.Survival.CARGO_UPGRADE_COSTS = [200, 400, 800, 1600, 3200, 6400, 12800, 25600, 51200, 107800];
 
   window.Survival.MAX_STATUS_SLOTS = 10;
 
@@ -194,7 +194,7 @@
     expPerAlien: 1,
     missChancePermille: 83,
     escapeRollTarget: 18,
-    escapeExpLossPct: 30,
+    escapeExpLossPct: 10,
     deathExpLossPct: 75,
     deathCreditsLossPct: 50,
     deathRespawnHp: 5,
@@ -218,7 +218,8 @@
       weight: '🟢',
       clues: '🔍',
       turns: '⌛',
-      planet: '🌍'
+      planet: '🌍',
+      passepartout: '🫆'
     },
     equip: {
       helmet: '👩‍🚀',
@@ -250,7 +251,9 @@
       status: '⛩️',
       combat: '🔫',
       mechanic: '👨‍🔧',
-      weatherCenter: '🛰️',
+      weatherCenter: '🏬',
+      warehouse: '🏣',
+      compounder: '🎋',
       save: '💾'
     }
   };
@@ -433,7 +436,7 @@
       name: 'Medikit',
       category: 'consumable',
       weight: 20,
-      description: 'Ripristina il 75% della ❤️ massima e rimuove tutti gli ⛩️ attuali.',
+      description: 'Ripristina il 75% della ❤️ massima e purifica tutti gli ⛩️ attuali.',
       effect: { type: 'heal_pct', value: 75, cleanseAllStatuses: true }
     },
     fluido_energizzante: {
@@ -441,7 +444,7 @@
       icon: '⚡',
       name: 'Fluido Energizzante 50ml',
       category: 'consumable',
-      weight: 4,
+      weight: 2.5,
       description: 'Ripristina da 7 a 12 punti 🛡️.',
       effect: { type: 'shield_range', min: 7, max: 12 }
     },
@@ -508,6 +511,45 @@
       weight: 5,
       description: 'Sblocca uno slot Pezza in una tasca dello Zaino oppure esegue il Reroll di un potenziamento su una pezza non applicata (consuma 1 {{dd}}).',
       effect: { type: 'applicatore_sorfilatura' }
+    },
+    sciroppo_500ml: {
+      id: 'sciroppo_500ml',
+      icon: '',
+      iconPath: 'assets/items/sciroppo_500ml.png',
+      name: 'Sciroppo 500ml',
+      category: 'consumable',
+      weight: 5,
+      description: 'Purifica tutti gli ⛩️ attuali.',
+      effect: { type: 'cleanse_all' }
+    },
+    spray_al_carbonio: {
+      id: 'spray_al_carbonio',
+      icon: '',
+      iconPath: 'assets/items/spray_al_carbonio.png',
+      name: 'Spray al Carbonio',
+      category: 'consumable',
+      weight: 3.7,
+      description: 'Quando applicato permette di ricostituire nel tempo la {{dd}} del proprio equipaggiamento.',
+      effect: { type: 'apply_status', statusId: 'spray_ristorativo' }
+    },
+    passepartout_digitale: {
+      id: 'passepartout_digitale',
+      icon: '🫆',
+      name: 'Passepartout Digitale',
+      category: 'special',
+      weight: 0.1,
+      description: 'Viene utilizzato per accedere a delle aree di gioco speciali. Usandolo ottieni 100 punti Passepartout 🫆.',
+      effect: { type: 'add_passepartout', value: 100 }
+    },
+    sette_clapp_350ml: {
+      id: 'sette_clapp_350ml',
+      icon: '🍾',
+      name: '7 Clapp Al Vetro 350ml',
+      category: 'consumable',
+      weight: 3,
+      effervescent: true,
+      description: 'Ripristina dal 10% al 15% della ❤️ massima e 1 punto 🛡️. Ottieni lo status Effervescenza. Conta come sostanza effervescente.',
+      effect: { type: 'heal_pct_range_and_shield', minPct: 10, maxPct: 15, shield: 1, applyStatusId: 'effervescenza' }
     }
   };
 
@@ -568,12 +610,201 @@
 
   window.Survival.ITEMS = ITEMS;
 
+  window.Survival.WEATHER_ORDER = [
+    'cielo_limpido',
+    'pulsazioni_radio_intermittenti',
+    'pioggia_acida',
+    'tempesta_geomagnetica'
+  ];
+
+  window.Survival.WEATHERS = {
+    cielo_limpido: {
+      id: 'cielo_limpido',
+      name: 'Cielo Limpido',
+      erosionValue: 0,
+      erosionChancePct: 0,
+      missChancePct: 0,
+      expBonus: 0,
+      expBonusChancePct: 0,
+      bannedItemsByPlanet: { earth: [] },
+      researchDifficulty: 15,
+      researchCooldownMin: 15,
+      researchReward: {
+        credits: 1000,
+        liquids: 0,
+        items: [
+          { id: 'sciroppo_500ml', qty: 5 },
+          { id: 'pallone_sonda_aerostatico', qty: 2 },
+          { id: 'spray_al_carbonio', qty: 10 },
+          { id: 'passepartout_digitale', qty: 1 }
+        ],
+        unlocks: []
+      }
+    },
+    pulsazioni_radio_intermittenti: {
+      id: 'pulsazioni_radio_intermittenti',
+      name: 'Pulsazioni Radio Intermittenti',
+      erosionValue: 8,
+      erosionChancePct: 18,
+      missChancePct: 10,
+      expBonus: 10,
+      expBonusChancePct: 20,
+      bannedItemsByPlanet: { earth: ['fluido_energizzante', 'snack_300g'] },
+      researchDifficulty: 20,
+      researchCooldownMin: 20,
+      researchReward: {
+        credits: 1500,
+        liquids: 0,
+        items: [
+          { id: 'fluido_energizzante', qty: 50 },
+          { id: 'sciroppo_500ml', qty: 5 },
+          { id: 'spray_al_carbonio', qty: 10 },
+          { id: 'passepartout_digitale', qty: 1 }
+        ],
+        unlocks: []
+      }
+    },
+    pioggia_acida: {
+      id: 'pioggia_acida',
+      name: 'Pioggia Acida',
+      erosionValue: 8,
+      erosionChancePct: 18,
+      missChancePct: 5,
+      expBonus: 10,
+      expBonusChancePct: 20,
+      bannedItemsByPlanet: { earth: ['rep_helmet_c', 'rep_boots_c', 'rep_rifle_c', 'rep_suit_c'] },
+      researchDifficulty: 25,
+      researchCooldownMin: 30,
+      researchReward: {
+        credits: 2000,
+        liquids: 0,
+        items: [
+          { id: 'snack_300g', qty: 21 },
+          { id: 'fluido_energizzante', qty: 7 },
+          { id: 'bombola_decontaminante', qty: 7 },
+          { id: 'rep_helmet_c', qty: 10 },
+          { id: 'rep_suit_c', qty: 10 },
+          { id: 'spray_al_carbonio', qty: 10 },
+          { id: 'passepartout_digitale', qty: 1 }
+        ],
+        unlocks: [
+          { type: 'location', planetId: 'earth', flag: 'earth_compounder_unlocked', label: 'Location Compounder (Terra)' },
+          { type: 'recipe', recipeId: 'medikit', label: 'Ricetta Compounder: Medikit' }
+        ]
+      }
+    },
+    tempesta_geomagnetica: {
+      id: 'tempesta_geomagnetica',
+      name: 'Tempesta Geomagnetica',
+      erosionValue: 8,
+      erosionChancePct: 18,
+      missChancePct: 12,
+      expBonus: 10,
+      expBonusChancePct: 20,
+      bannedItemsByPlanet: { earth: ['sciroppo_500ml', 'spray_al_carbonio'] },
+      researchDifficulty: 30,
+      researchCooldownMin: 60,
+      researchReward: {
+        credits: 9000,
+        liquids: 50,
+        items: [
+          { id: 'sette_clapp_350ml', qty: 50 },
+          { id: 'bombola_decontaminante', qty: 100 },
+          { id: 'rep_rifle_c', qty: 30 },
+          { id: 'spray_al_carbonio', qty: 20 },
+          { id: 'passepartout_digitale', qty: 1 }
+        ],
+        unlocks: []
+      }
+    }
+  };
+
+  window.Survival.COMPOUNDER_RECIPES = {
+    medikit: {
+      id: 'medikit',
+      planetId: 'earth',
+      outputItemId: 'medikit',
+      outputQty: 1,
+      ingredients: [
+        { itemId: 'snack_300g', qty: 3 },
+        { itemId: 'fluido_energizzante', qty: 1 },
+        { itemId: 'bombola_decontaminante', qty: 1 }
+      ]
+    }
+  };
+
   window.Survival.PLANETS = {
     earth: {
       id: 'earth',
       name: 'Terra',
       subtitle: 'Settore Orbitale Alpha-01',
       description: 'Pianeta madre contaminato da frammenti alieni. Punto di partenza della spedizione.',
+      warehouseMaxWeight: 500,
+      weatherByDifficulty: {
+        1: {
+          weights: [{ id: 'cielo_limpido', chance: 100 }],
+          statusMatrix: {}
+        },
+        2: {
+          weights: [
+            { id: 'cielo_limpido', chance: 60 },
+            { id: 'pulsazioni_radio_intermittenti', chance: 25 },
+            { id: 'pioggia_acida', chance: 15 }
+          ],
+          statusMatrix: {
+            pulsazioni_radio_intermittenti: [
+              { chance: 10, statuses: ['al_rifugio'] },
+              { chance: 33, statuses: ['instabilita_molecolare', 'interferenza_radio'] }
+            ],
+            pioggia_acida: [
+              { chance: 10, statuses: ['al_rifugio'] },
+              { chance: 33, statuses: ['equipaggiamento_disciolto'] }
+            ]
+          }
+        },
+        3: {
+          weights: [
+            { id: 'cielo_limpido', chance: 34 },
+            { id: 'pulsazioni_radio_intermittenti', chance: 33 },
+            { id: 'pioggia_acida', chance: 33 }
+          ],
+          statusMatrix: {
+            pulsazioni_radio_intermittenti: [
+              { chance: 8, statuses: ['al_rifugio'] },
+              { chance: 35, statuses: ['instabilita_molecolare', 'interferenza_radio'] }
+            ],
+            pioggia_acida: [
+              { chance: 8, statuses: ['al_rifugio'] },
+              { chance: 35, statuses: ['equipaggiamento_disciolto'] }
+            ]
+          }
+        },
+        4: {
+          weights: [
+            { id: 'cielo_limpido', chance: 1 },
+            { id: 'pulsazioni_radio_intermittenti', chance: 9 },
+            { id: 'pioggia_acida', chance: 35 },
+            { id: 'tempesta_geomagnetica', chance: 55 }
+          ],
+          statusMatrix: {
+            pulsazioni_radio_intermittenti: [
+              { chance: 5, statuses: ['al_rifugio'] },
+              { chance: 42, statuses: ['instabilita_molecolare', 'interferenza_radio'] }
+            ],
+            pioggia_acida: [
+              { chance: 5, statuses: ['al_rifugio'] },
+              { chance: 42, statuses: ['equipaggiamento_disciolto'] }
+            ],
+            tempesta_geomagnetica: [
+              { chance: 5, statuses: ['al_rifugio'] },
+              { chance: 15, statuses: ['equipaggiamento_disciolto'] },
+              { chance: 15, statuses: ['fumarie_di_vapore'] },
+              { chance: 42, statuses: ['instabilita_molecolare', 'interferenza_radio'] },
+              { chance: 33, statuses: ['geomagnetismo'] }
+            ]
+          }
+        }
+      },
       locations: [
         {
           id: 'meccanico_spaziale',
@@ -585,11 +816,30 @@
         },
         {
           id: 'centro_ricerca_meteo',
-          icon: '🛰️',
+          icon: '🏬',
           name: 'Centro di Ricerca Meteo',
           tag: 'Analisi Ambientale',
           enterCostDd: 5,
-          description: 'Archivio scientifico per consultare gli effetti e i modificatori di ciascun evento meteorologico.'
+          description: 'Archivio scientifico per consultare i rilevamenti del Pallone Sonda, eseguire ricerche meteo e riscattare i premi.'
+        },
+        {
+          id: 'magazzino',
+          icon: '🏣',
+          name: 'Magazzino',
+          tag: 'Deposito Planetario',
+          enterCostDd: 2,
+          serviceCostPassepartout: 1,
+          description: 'Deposito planetario (500 pt. su Terra) per stoccare oggetti, munizioni e pezze. Richiede 1 🫆 per accedere al servizio.'
+        },
+        {
+          id: 'compounder',
+          icon: '🎋',
+          name: 'Compounder',
+          tag: 'Ricette & Sintesi',
+          enterCostDd: 5,
+          serviceCostPassepartout: 1,
+          unlockFlag: 'earth_compounder_unlocked',
+          description: 'Raccoglitore di ricette planetario. La prima ricetta della visita richiede 1 🫆.'
         },
         {
           id: 'lustrascarpe',
@@ -669,6 +919,7 @@
           features: ['weather', 'mutants'],
           dropTable: [
             { kind: 'item', id: 'snack_300g', chance: 50, qty: 1, clueCost: 30 },
+            { kind: 'item', id: 'spray_al_carbonio', chance: 20, qty: 2, clueCost: 100 },
             { kind: 'patch', id: 'pezza', chance: 1, qty: 1, clueCost: 25 },
             { kind: 'item', id: 'riparatore_pezza', chance: 1, qty: 1, clueCost: 25 },
             { kind: 'item', id: 'applicatore_sorfilatura', chance: 1, qty: 1, clueCost: 25 }

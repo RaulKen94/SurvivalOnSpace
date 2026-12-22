@@ -198,6 +198,7 @@
       base.player.credits = Math.max(0, S.toInt(data.player.credits, base.player.credits));
       base.player.liquids = Math.max(0, S.toInt(data.player.liquids, base.player.liquids));
       base.player.clues = Math.max(0, S.toInt(data.player.clues, 0));
+      base.player.passepartout = Math.max(0, S.toInt(data.player.passepartout, 0));
       base.player.planetId = S.PLANETS[data.player.planetId] ? data.player.planetId : 'earth';
     }
 
@@ -215,6 +216,9 @@
       }
       if (validModes.indexOf(data.preferences.cargoDragMode) !== -1) {
         base.preferences.cargoDragMode = data.preferences.cargoDragMode;
+      }
+      if (validModes.indexOf(data.preferences.warehouseDragMode) !== -1) {
+        base.preferences.warehouseDragMode = data.preferences.warehouseDragMode;
       }
       if (typeof data.preferences.showAmmoSection === 'boolean') {
         base.preferences.showAmmoSection = data.preferences.showAmmoSection;
@@ -392,6 +396,66 @@
         }
       }
     }
+    if (data.weatherResearch && typeof data.weatherResearch === 'object' && !Array.isArray(data.weatherResearch)) {
+      var wrKey, wrRaw;
+      for (wrKey in data.weatherResearch) {
+        if (Object.prototype.hasOwnProperty.call(data.weatherResearch, wrKey)) {
+          wrRaw = data.weatherResearch[wrKey];
+          if (wrRaw && typeof wrRaw === 'object') {
+            base.weatherResearch[wrKey] = {
+              count: Math.max(0, S.toInt(wrRaw.count, 0)),
+              nextReadyAt: Math.max(0, S.toInt(wrRaw.nextReadyAt, 0)),
+              rewardClaimed: Boolean(wrRaw.rewardClaimed)
+            };
+          }
+        }
+      }
+    }
+    if (data.weatherReports && typeof data.weatherReports === 'object' && !Array.isArray(data.weatherReports)) {
+      var repKey, repRaw;
+      for (repKey in data.weatherReports) {
+        if (Object.prototype.hasOwnProperty.call(data.weatherReports, repKey)) {
+          repRaw = data.weatherReports[repKey];
+          if (repRaw && typeof repRaw === 'object') {
+            base.weatherReports[repKey] = {
+              planetId: typeof repRaw.planetId === 'string' ? repRaw.planetId : 'earth',
+              planetName: typeof repRaw.planetName === 'string' ? repRaw.planetName : 'Terra',
+              difficulty: Math.max(0, S.toInt(repRaw.difficulty, 0)),
+              weatherId: typeof repRaw.weatherId === 'string' ? repRaw.weatherId : '',
+              weatherName: typeof repRaw.weatherName === 'string' ? repRaw.weatherName : '',
+              weatherSummary: typeof repRaw.weatherSummary === 'string' ? repRaw.weatherSummary : '',
+              recordedAt: Math.max(0, S.toInt(repRaw.recordedAt, 0))
+            };
+          }
+        }
+      }
+    }
+    if (data.warehouses && typeof data.warehouses === 'object' && !Array.isArray(data.warehouses)) {
+      var whKey, whRaw;
+      for (whKey in data.warehouses) {
+        if (Object.prototype.hasOwnProperty.call(data.warehouses, whKey) && S.PLANETS && S.PLANETS[whKey]) {
+          whRaw = data.warehouses[whKey];
+          if (whRaw && typeof whRaw === 'object') {
+            base.warehouses[whKey] = {
+              ammo: Math.max(0, S.toInt(whRaw.ammo, 0)),
+              items: sanitizeItemsMap(whRaw.items, {})
+            };
+          }
+        }
+      }
+    }
+    if (Array.isArray(data.unlockedRecipes)) {
+      var seenRec = {};
+      base.unlockedRecipes = [];
+      var rcIdx, rcId;
+      for (rcIdx = 0; rcIdx < data.unlockedRecipes.length; rcIdx += 1) {
+        rcId = data.unlockedRecipes[rcIdx];
+        if (typeof rcId === 'string' && rcId && !seenRec[rcId]) {
+          seenRec[rcId] = true;
+          base.unlockedRecipes.push(rcId);
+        }
+      }
+    }
     if (data.discoveredDrops && typeof data.discoveredDrops === 'object' && !Array.isArray(data.discoveredDrops)) {
       var dropKey;
       for (dropKey in data.discoveredDrops) {
@@ -566,7 +630,8 @@
         'liquidsEarned',
         'cluesEarned',
         'statusesObtained',
-        'patchExpTotal'
+        'patchExpTotal',
+        'weatherResearches'
       ];
       var fIdx, field;
       for (fIdx = 0; fIdx < statFields.length; fIdx += 1) {
@@ -623,6 +688,10 @@
       statuses: stateObj.statuses,
       discoveredStatuses: stateObj.discoveredStatuses,
       analyzedWeathers: stateObj.analyzedWeathers,
+      weatherResearch: stateObj.weatherResearch,
+      weatherReports: stateObj.weatherReports,
+      warehouses: stateObj.warehouses,
+      unlockedRecipes: stateObj.unlockedRecipes,
       discoveredDrops: stateObj.discoveredDrops,
       storyFlags: stateObj.storyFlags,
       lastMissionRecap: stateObj.lastMissionRecap,

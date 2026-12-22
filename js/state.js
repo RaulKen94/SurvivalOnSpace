@@ -154,6 +154,7 @@
         credits: 100,
         liquids: 0,
         clues: 0,
+        passepartout: 0,
         planetId: 'earth'
       },
       ui: {
@@ -200,6 +201,7 @@
         lootColumns: 4,
         backpackDragMode: 'all',
         cargoDragMode: 'slider',
+        warehouseDragMode: 'all',
         showAmmoSection: false,
         showItemWeights: false,
         combatDefaultShowAmmo: false,
@@ -227,6 +229,12 @@
       statuses: createEmptyStatusSlots(),
       discoveredStatuses: [],
       analyzedWeathers: [],
+      weatherResearch: {},
+      weatherReports: {},
+      warehouses: {
+        earth: { ammo: 0, items: {} }
+      },
+      unlockedRecipes: [],
       discoveredDrops: {},
       storyFlags: {},
       lastMissionRecap: null,
@@ -247,6 +255,7 @@
         cluesEarned: 0,
         statusesObtained: 0,
         patchExpTotal: 0,
+        weatherResearches: 0,
         missionsWon: {
           1: 0,
           2: 0,
@@ -487,6 +496,7 @@
         lootColumns: 4,
         backpackDragMode: 'all',
         cargoDragMode: 'slider',
+        warehouseDragMode: 'all',
         showAmmoSection: false,
         showItemWeights: false,
         combatDefaultShowAmmo: false,
@@ -500,11 +510,11 @@
   }
 
   function setInventoryDragMode(zone, mode) {
-    if ((zone !== 'backpack' && zone !== 'cargo') || VALID_DRAG_MODES.indexOf(mode) === -1) {
+    if ((zone !== 'backpack' && zone !== 'cargo' && zone !== 'warehouse') || VALID_DRAG_MODES.indexOf(mode) === -1) {
       return { ok: false };
     }
     var prefs = ensurePreferences();
-    var key = zone === 'backpack' ? 'backpackDragMode' : 'cargoDragMode';
+    var key = zone === 'backpack' ? 'backpackDragMode' : (zone === 'cargo' ? 'cargoDragMode' : 'warehouseDragMode');
     if (prefs[key] === mode) {
       return { ok: true, changed: false };
     }

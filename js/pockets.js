@@ -74,7 +74,7 @@
         }
       }
     }
-    var loc = o.location === 'cargo' || o.location === 'pocket' ? o.location : 'backpack';
+    var loc = (o.location === 'cargo' || o.location === 'pocket' || o.location === 'warehouse') ? o.location : 'backpack';
     return {
       uid: String(uid || formatPatchUid(1)),
       dd: dd,
@@ -84,7 +84,8 @@
       buffs: buffs,
       location: loc,
       pocketId: loc === 'pocket' && typeof o.pocketId === 'string' ? o.pocketId : null,
-      slotIndex: loc === 'pocket' ? S.clampInt(o.slotIndex, 0, 1, 0) : null
+      slotIndex: loc === 'pocket' ? S.clampInt(o.slotIndex, 0, 1, 0) : null,
+      warehousePlanetId: loc === 'warehouse' ? (typeof o.warehousePlanetId === 'string' && o.warehousePlanetId ? o.warehousePlanetId : 'earth') : null
     };
   }
 
@@ -795,7 +796,7 @@
     return null;
   }
 
-  function getUnattachedPatches(location) {
+  function getUnattachedPatches(location, planetId) {
     var list = getAllPatches();
     var out = [];
     var i, p;
@@ -803,6 +804,10 @@
       p = list[i];
       if (!location && p.location !== 'pocket') {
         out.push(p);
+      } else if (location === 'warehouse') {
+        if (p.location === 'warehouse' && (!planetId || (p.warehousePlanetId || 'earth') === planetId)) {
+          out.push(p);
+        }
       } else if (p.location === location) {
         out.push(p);
       }
@@ -827,13 +832,18 @@
     return out;
   }
 
-  function getPatchesWeightTenths(location) {
+  function getPatchesWeightTenths(location, planetId) {
     var list = getAllPatches();
     var unitTenths = S.toWeightTenths(S.PATCH_WEIGHT || 0.1);
     var total = 0;
-    var i;
+    var i, p;
     for (i = 0; i < list.length; i += 1) {
-      if (list[i].location === location) {
+      p = list[i];
+      if (location === 'warehouse') {
+        if (p.location === 'warehouse' && (!planetId || (p.warehousePlanetId || 'earth') === planetId)) {
+          total += unitTenths;
+        }
+      } else if (p.location === location) {
         total += unitTenths;
       }
     }

@@ -57,6 +57,21 @@
       missBonusPermille: 330,
       description: 'Aumenta la probabilità di missare un colpo del 33% finché è attivo.'
     },
+    geomagnetismo: {
+      id: 'geomagnetismo',
+      name: 'Geomagnetismo',
+      type: 'passive',
+      duration: 2,
+      iconPath: 'assets/status/geomagnetismo.png',
+      zoomIconPath: 'assets/status/hd/geomagnetismo.jpg',
+      planetParams: {
+        earth: { shieldPenalty: 2, blockedMinWeight: 10 }
+      },
+      getDescription: function (planetId) {
+        var params = (this.planetParams && this.planetParams[planetId || 'earth']) || { shieldPenalty: 2, blockedMinWeight: 10 };
+        return 'Non è possibile usare gli oggetti con peso >= ' + params.blockedMinWeight + ' pt. Riduce il ripristino di 🛡️ di ' + params.shieldPenalty + ' punti. Valore legato al corpo celeste in cui si trova.';
+      }
+    },
     instabilita_molecolare: {
       id: 'instabilita_molecolare',
       name: 'Instabilità Molecolare',
@@ -69,22 +84,22 @@
       },
       getDescription: function (planetId) {
         var params = (this.planetParams && this.planetParams[planetId || 'earth']) || { minPenalty: 4, maxPenalty: 6 };
-        return 'Riduce il ripristino netto di Vita e Scudo di un valore casuale tra ' + params.minPenalty + ' e ' + params.maxPenalty + ' punti per ogni tentativo di cura o ricarica. Valore legato al corpo celeste in cui si trova.';
+        return 'Ad ogni tentativo di ripristino di ❤️ e 🛡️ riduce di un valore casuale tra ' + params.minPenalty + ' e ' + params.maxPenalty + ' punti tale ripristino. Valore legato al corpo celeste in cui si trova.';
       }
     },
     interferenza_radio: {
       id: 'interferenza_radio',
       name: 'Interferenza Radio',
-      type: 'passive',
+      type: 'trigger',
       duration: 3,
       iconPath: 'assets/status/interferenza_radio.png',
       zoomIconPath: 'assets/status/hd/interferenza_radio.jpg',
       planetParams: {
-        earth: { shieldPctReduction: 40, minReduction: 3 }
+        earth: { shieldLoss: 2 }
       },
       getDescription: function (planetId) {
-        var params = (this.planetParams && this.planetParams[planetId || 'earth']) || { shieldPctReduction: 40, minReduction: 3 };
-        return 'Riduce i ripristini dello Scudo del ' + params.shieldPctReduction + '% (minimo ' + params.minReduction + ' punti). Valore legato al corpo celeste in cui ci si trova.';
+        var params = (this.planetParams && this.planetParams[planetId || 'earth']) || { shieldLoss: 2 };
+        return 'Perdi ' + params.shieldLoss + ' punti 🛡️. Valore legato al corpo celeste in cui si trova.';
       }
     },
     lustrascarpe: {
@@ -114,6 +129,16 @@
       zoomIconPath: 'assets/status/hd/riposato.jpg',
       healPct: 35,
       description: 'Alla scadenza ripristina il 35% della Vita massima.'
+    },
+    spray_ristorativo: {
+      id: 'spray_ristorativo',
+      name: 'Spray Ristorativo',
+      type: 'trigger',
+      duration: 9,
+      iconPath: 'assets/status/spray_ristorativo.png',
+      zoomIconPath: 'assets/status/hd/spray_ristorativo.jpg',
+      missBonusPermille: 20,
+      description: 'Ad ogni turno ripristina da 1 a 2 punti {{dd}} al Casco, da 1 a 2 alla Tuta e da 1 a 2 al Fucile. Aumenta la probabilità di missare un colpo del 2% per il turno in corso.'
     }
   };
 
@@ -225,12 +250,10 @@
       return 0;
     }
     var pid = (S.state && S.state.mission && S.state.mission.planetId) || (S.state && S.state.player && S.state.player.planetId) || 'earth';
-    if (hasActiveStatus('interferenza_radio')) {
-      var radioDef = getStatusDef('interferenza_radio');
-      var rParams = (radioDef && radioDef.planetParams && radioDef.planetParams[pid]) || { shieldPctReduction: 40, minReduction: 3 };
-      var pctCut = Math.round((amt * rParams.shieldPctReduction) / 100);
-      var cut = Math.max(rParams.minReduction, pctCut);
-      amt = Math.max(0, amt - cut);
+    if (hasActiveStatus('geomagnetismo')) {
+      var geoDef = getStatusDef('geomagnetismo');
+      var gParams = (geoDef && geoDef.planetParams && geoDef.planetParams[pid]) || { shieldPenalty: 2, blockedMinWeight: 10 };
+      amt = Math.max(0, amt - Math.max(0, S.toInt(gParams.shieldPenalty, 2)));
     }
     if (amt > 0 && hasActiveStatus('instabilita_molecolare')) {
       var instDef = getStatusDef('instabilita_molecolare');
@@ -262,6 +285,10 @@
     if (def.id === 'pallone_sonda_aerostatico') {
       var meta = entry.meta && typeof entry.meta === 'object' ? entry.meta : {};
       var weatherId = meta.weatherId ? String(meta.weatherId) : '';
+      var wPlanetId = meta.planetId || S.state.player.planetId || 'earth';
+      var wPlanetName = meta.planetName || (S.getPlanet && S.getPlanet(wPlanetId).name) || 'Terra';
+      var wSummary = meta.weatherSummary || 'Rilevamento completato. Consulta il Centro di Ricerca Meteo per approfondire le ricerche.';
+      var wName = meta.weatherName || 'Nessuna condizione meteorologica rilevata';
       if (weatherId) {
         if (!Array.isArray(S.state.analyzedWeathers)) {
           S.state.analyzedWeathers = [];
@@ -269,16 +296,27 @@
         if (S.state.analyzedWeathers.indexOf(weatherId) === -1) {
           S.state.analyzedWeathers.push(weatherId);
         }
+        if (!S.state.weatherReports || typeof S.state.weatherReports !== 'object') {
+          S.state.weatherReports = {};
+        }
+        S.state.weatherReports[wPlanetId + ':' + weatherId] = {
+          planetId: wPlanetId,
+          planetName: wPlanetName,
+          difficulty: S.toInt(meta.difficulty, 0),
+          weatherId: weatherId,
+          weatherName: wName,
+          weatherSummary: wSummary,
+          recordedAt: Date.now()
+        };
       }
       if (S.uiState) {
         S.uiState.pendingWeatherRecap = {
-          planetId: meta.planetId || S.state.player.planetId || 'earth',
-          planetName: meta.planetName || (S.getPlanet && S.getPlanet(meta.planetId || S.state.player.planetId).name) || 'Terra',
+          planetId: wPlanetId,
+          planetName: wPlanetName,
           difficulty: S.toInt(meta.difficulty, 0),
           weatherId: weatherId || null,
-          weatherName: meta.weatherName || 'Nessuna condizione meteorologica rilevata',
-          weatherIcon: meta.weatherIcon || '🛰️',
-          weatherSummary: meta.weatherSummary || 'Rilevamento completato. Le schede dettagliate di ciascun evento meteo verranno collegate nel Centro Meteorologico.'
+          weatherName: wName,
+          weatherSummary: wSummary
         };
       }
     }
