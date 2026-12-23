@@ -729,6 +729,15 @@
       margin-bottom: 0;
     }
 
+    .col-weather-banned {
+      min-width: 175px;
+    }
+
+    .col-weather-reward {
+      min-width: 270px;
+      width: 32%;
+    }
+
     .src-expandable-row {
       cursor: pointer;
     }
@@ -1692,10 +1701,10 @@
                 if (!w) return '';
                 var banIds = (w.bannedItemsByPlanet && w.bannedItemsByPlanet[pid]) || [];
                 var banHtml = banIds.length
-                  ? banIds.map(function (id) {
+                  ? '<ul class="doc-cell-list">' + banIds.map(function (id) {
                       var it = S.ITEMS && S.ITEMS[id];
-                      return it ? makeJump('items', 'item-' + id, it.name) : esc(id);
-                    }).join(', ')
+                      return '<li>' + (it ? makeJump('items', 'item-' + id, it.name) : esc(id)) + '</li>';
+                    }).join('') + '</ul>'
                   : 'Nessuno';
                 var rew = w.researchReward || {};
                 var rewParts = [];
@@ -1725,8 +1734,8 @@
                   '<td class="num">+' + fmtNum(w.missChancePct) + '%</td>' +
                   '<td class="num">+' + fmtNum(w.expBonus) + ' (' + fmtNum(w.expBonusChancePct) + '%)</td>' +
                   '<td class="num">' + fmtNum(w.researchDifficulty) + ' (' + fmtNum(w.researchCooldownMin) + ' min)</td>' +
-                  '<td>' + banHtml + '</td>' +
-                  '<td>' + (rewParts.length ? ('<ul class="doc-cell-list">' + rewParts.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul>') : '—') + '</td>' +
+                  '<td class="col-weather-banned">' + banHtml + '</td>' +
+                  '<td class="col-weather-reward">' + (rewParts.length ? ('<ul class="doc-cell-list">' + rewParts.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul>') : '—') + '</td>' +
                 '</tr>';
               }).join('');
 
@@ -1736,7 +1745,7 @@
                   'Completando tutte le ricerche si sbloccano parametri completi, oggetti bannati e il <strong>Premio Ricerca</strong>. Tutti i premi ricerca vengono depositati automaticamente nel ' + makeJump('locations', 'loc-' + pid + '-magazzino', '🏣 Magazzino') + ' del corpo celeste in cui ci si trova (anche in overflow).' +
                 '</div>' +
                 '<div class="sub-heading">Condizioni Meteo (' + esc(p.name) + ')</div>' +
-                '<div class="table-wrap"><table><thead><tr><th>Meteo</th><th class="num">Erosione</th><th class="num">Miss</th><th class="num">Exp Bonus</th><th class="num">Ricerca (CD)</th><th>Oggetti Bannati</th><th>Premio Ricerca</th></tr></thead><tbody>' + wRows + '</tbody></table></div>';
+                '<div class="table-wrap"><table><thead><tr><th>Meteo</th><th class="num">Erosione</th><th class="num">Miss</th><th class="num">Exp Bonus</th><th class="num">Ricerca (CD)</th><th class="col-weather-banned">Oggetti Bannati</th><th class="col-weather-reward">Premio Ricerca</th></tr></thead><tbody>' + wRows + '</tbody></table></div>';
             } else if (loc.id === 'magazzino') {
               var whCap = Number(p.warehouseMaxWeight || 500);
               extraHtml =
