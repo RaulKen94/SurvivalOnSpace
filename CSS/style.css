@@ -1168,15 +1168,15 @@ body {
 }
 
 .inv-icon-toggle .inline-ui-icon {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   vertical-align: middle;
 }
 
 .inline-ui-icon {
   display: inline-block;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   object-fit: contain;
   vertical-align: -4px;
   border-radius: 3px;
@@ -1188,8 +1188,8 @@ body {
 }
 
 .inline-ui-icon.row-item-icon {
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
   vertical-align: middle;
 }
 
@@ -1201,9 +1201,9 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
-  font-size: 17px;
+  width: 28px;
+  height: 28px;
+  font-size: 21px;
   line-height: 1;
   vertical-align: middle;
   flex-shrink: 0;
@@ -1704,8 +1704,8 @@ body.is-pointer-dragging * {
 }
 
 .boots-dd-val .inline-ui-icon {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   vertical-align: middle;
 }
 
