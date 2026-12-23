@@ -40,7 +40,7 @@
           '</div>' +
           '<div class="mission-option-meta">' +
             '<span>Alieni: <strong>' + U.formatAliensRange(m) + '</strong></span>' +
-            '<span>Premio base: <strong class="val-credits">' + U.icon('stats', 'credits') + ' ' + S.formatNumber(m.creditsReward) + ' Crediti</strong></span>' +
+            '<span>Premio base: <strong class="val-credits">' + U.creditsIconHtml() + ' ' + S.formatNumber(m.creditsReward) + ' Crediti</strong></span>' +
             U.renderFeatureBadges(m.features) +
           '</div>' +
         '</button>'
@@ -79,7 +79,7 @@
             '<div class="module-card-head">' +
               '<h3 class="module-card-title">' + locIconHtml + U.escapeHtml(loc.name) + '</h3>' +
             '</div>' +
-            '<p class="module-card-desc" style="margin-top:6px;">' + U.escapeHtml(loc.description) + '</p>' +
+            '<p class="module-card-desc" style="margin-top:6px;">' + U.renderRichTextHtml(loc.description) + '</p>' +
           '</div>' +
           '<div class="btn-row">' +
             locBtnHtml +
@@ -428,7 +428,7 @@
           '<div class="inv-item-list" style="margin-top:12px;">' +
             '<div class="inv-item-row"><span>Alieni da abbattere</span><strong class="mono">' + U.formatAliensRange(m) + '</strong></div>' +
             '<div class="inv-item-row"><span>Danno base nemico</span><strong class="mono">' + S.formatNumber(m.enemyDamage) + ' / turno</strong></div>' +
-            '<div class="inv-item-row"><span>' + U.icon('stats', 'credits') + ' Ricompensa base</span><strong class="mono val-credits">' + S.formatNumber(m.creditsReward) + ' Crediti</strong></div>' +
+            '<div class="inv-item-row"><span>' + U.creditsIconHtml() + ' Ricompensa base</span><strong class="mono val-credits">' + S.formatNumber(m.creditsReward) + ' Crediti</strong></div>' +
             '<button type="button" class="inv-item-row inv-item-row-clickable" id="btn-open-prep-backpack"><span>' + U.icon('modules', 'backpack') + ' Zaino</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(bpTotal) + ' / ' + S.formatWeight(bpCap) + ' pt.</span></button>' +
             '<div class="inv-item-row"><span>' + U.ammoIconHtml() + ' Munizioni pronte</span><strong class="mono val-ammo">' + S.formatNumber(S.state.backpack.ammo) + '</strong></div>' +
           '</div>' +
@@ -486,16 +486,28 @@
     var credits = Math.max(0, S.toInt(S.state && S.state.player && S.state.player.credits, 0));
     var cost = 300;
     var disabled = active || credits < cost || Boolean(S.state && S.state.mission && S.state.mission.active);
+    var planet = typeof S.getPlanet === 'function' ? S.getPlanet() : null;
+    var locDesc = '';
+    if (planet && Array.isArray(planet.locations)) {
+      var li;
+      for (li = 0; li < planet.locations.length; li += 1) {
+        if (planet.locations[li] && planet.locations[li].id === 'lustrascarpe') {
+          locDesc = planet.locations[li].description || '';
+          break;
+        }
+      }
+    }
 
     return (
       '<div class="lustrascarpe-modal-box">' +
-        '<p class="section-subtitle" style="margin:0 0 12px;">Lucidatura per i tuoi stivali: al costo di <strong>' + S.formatNumber(cost) + ' ' + U.icon('stats', 'credits') + '</strong> ottieni lo status <strong>Lustrascarpe</strong>.</p>' +
+        (locDesc ? '<p class="section-subtitle" style="margin:0 0 8px;">' + U.renderRichTextHtml(locDesc) + '</p>' : '') +
+        '<p class="section-subtitle" style="margin:0 0 12px;">Prezzo servizio <em>Lucida Stivali</em>: <strong>' + S.formatNumber(cost) + ' ' + U.creditsIconHtml() + '</strong></p>' +
         '<div class="lustrascarpe-status-row">' +
           '<span>Stato: ' + (active ? '<span class="badge badge-ok">✨ Attivo</span>' : '<span class="badge">Inattivo</span>') + '</span>' +
-          '<span class="mono">Crediti: <strong>' + S.formatNumber(credits) + ' ' + U.icon('stats', 'credits') + '</strong></span>' +
+          '<span class="mono">Crediti: <strong>' + S.formatNumber(credits) + ' ' + U.creditsIconHtml() + '</strong></span>' +
         '</div>' +
         '<div class="btn-row" style="margin-top:14px;">' +
-          '<button type="button" class="btn btn-primary" id="btn-buy-lustrascarpe"' + (disabled ? ' disabled' : '') + '>Lucida Stivali (' + S.formatNumber(cost) + ' ' + U.icon('stats', 'credits') + ')</button>' +
+          '<button type="button" class="btn btn-primary" id="btn-buy-lustrascarpe"' + (disabled ? ' disabled' : '') + '>Lucida Stivali</button>' +
         '</div>' +
       '</div>'
     );

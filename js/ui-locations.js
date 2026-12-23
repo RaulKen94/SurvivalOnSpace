@@ -93,11 +93,25 @@
     }).join(' · ');
   }
 
+  function getLocationDescription(planetId, locId) {
+    var planet = typeof S.getPlanet === 'function' ? S.getPlanet(planetId) : null;
+    if (!planet || !Array.isArray(planet.locations)) {
+      return '';
+    }
+    var i;
+    for (i = 0; i < planet.locations.length; i += 1) {
+      if (planet.locations[i] && planet.locations[i].id === locId) {
+        return planet.locations[i].description || '';
+      }
+    }
+    return '';
+  }
+
   function renderWeatherRewardSummaryHtml(def) {
     var rew = def.researchReward || {};
     var parts = [];
     if (rew.credits > 0) {
-      parts.push(S.formatNumber(rew.credits) + ' ' + U.icon('stats', 'credits'));
+      parts.push(S.formatNumber(rew.credits) + ' ' + U.creditsIconHtml());
     }
     if (rew.liquids > 0) {
       parts.push(S.formatNumber(rew.liquids) + ' ' + U.icon('stats', 'liquids'));
@@ -162,7 +176,7 @@
               '<div>Exp Bonus: <strong>+' + S.formatNumber(def.expBonus) + '</strong> (' + S.formatNumber(def.expBonusChancePct) + '%)</div>' +
               '<div>Oggetti bannati: <strong>' + U.escapeHtml(banText) + '</strong></div>' +
               (statusDiffLines.length > 0 ? '<div class="weather-status-matrix">' + statusDiffLines.join('') + '</div>' : '') +
-              '<div class="weather-reward-line">Premio Ricerca (al Magazzino): <strong>' + renderWeatherRewardSummaryHtml(def) + '</strong></div>' +
+              '<div class="weather-reward-line">Premio Ricerca: <strong>' + renderWeatherRewardSummaryHtml(def) + '</strong></div>' +
             '</div>'
           );
           actionRow = (
@@ -200,8 +214,10 @@
       );
     }
 
+    var locDesc = getLocationDescription(planetId, 'centro_ricerca_meteo');
     return (
-      '<p class="section-subtitle" style="margin-bottom:12px;">Ricerche effettuate: <strong class="mono">' + S.formatNumber((S.state.stats && S.state.stats.weatherResearches) || 0) + '</strong> · I premi riscattati vengono depositati automaticamente nel <strong>' + U.icon('modules', 'warehouse') + ' Magazzino</strong> (anche in overflow).</p>' +
+      (locDesc ? '<p class="section-subtitle" style="margin:0 0 8px;">' + U.renderRichTextHtml(locDesc) + '</p>' : '') +
+      '<p class="section-subtitle" style="margin-bottom:12px;">Ricerche effettuate: <strong class="mono">' + S.formatNumber((S.state.stats && S.state.stats.weatherResearches) || 0) + '</strong> · Tutti i premi ricerca vengono depositati automaticamente nel <strong>' + U.icon('modules', 'warehouse') + ' Magazzino</strong> del corpo celeste in cui ci si trova (anche in overflow).</p>' +
       '<div class="weather-center-list">' + cards + '</div>'
     );
   }
@@ -325,10 +341,11 @@
     var overflow = S.isWarehouseOverflow(pid);
     var pp = Math.max(0, S.toInt(S.state.player && S.state.player.passepartout, 0));
 
+    var locDesc = getLocationDescription(pid, 'magazzino');
     if (!warehouseSession.unlocked) {
       return (
         '<div class="lustrascarpe-modal-box">' +
-          '<p class="section-subtitle" style="margin:0 0 10px;">Deposito planetario per stoccare oggetti, munizioni e pezze. Richiede 1 ' + U.icon('stats', 'passepartout') + ' per accedere al servizio.</p>' +
+          '<p class="section-subtitle" style="margin:0 0 10px;">' + U.renderRichTextHtml(locDesc || 'Deposito planetario per stoccare oggetti, munizioni e pezze. Richiede 1 🫆 per accedere al servizio.') + '</p>' +
           (overflow ? '<p class="feedback-line feedback-err" style="margin-bottom:10px;">Magazzino in overflow (' + S.formatWeight(whUsed) + ' / ' + S.formatWeight(whMax) + ' pt.): puoi solo ritirare finché il peso non rientra nel limite.</p>' : '') +
           '<div class="lustrascarpe-status-row">' +
             '<span>Capienza: <span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(whUsed) + ' / ' + S.formatWeight(whMax) + ' pt.</span></span>' +
@@ -347,6 +364,7 @@
     var cgMax = S.getCargoMaxWeight();
 
     return (
+      (locDesc ? '<p class="section-subtitle" style="margin:0 0 10px;">' + U.renderRichTextHtml(locDesc) + '</p>' : '') +
       (overflow ? '<p class="feedback-line feedback-err" style="margin-bottom:10px;">Magazzino in overflow (' + S.formatWeight(whUsed) + ' / ' + S.formatWeight(whMax) + ' pt.): puoi solo ritirare finché il peso non rientra nel limite.</p>' : '') +
       '<div class="warehouse-grid-3">' +
         '<div class="panel inv-drop-zone" data-wh-zone="warehouse">' +
@@ -498,7 +516,9 @@
     var canCraft = allReady && (!needPay || pp >= 1);
     var savedShowW = compounderSession.showWeights;
 
+    var locDesc = getLocationDescription(pid, 'compounder');
     return (
+      (locDesc ? '<p class="section-subtitle" style="margin:0 0 10px;">' + U.renderRichTextHtml(locDesc) + '</p>' : '') +
       '<div class="panel panel-highlight" style="margin-bottom:12px;">' +
         '<div class="panel-title">' +
           '<span>' + U.itemIconHtml(outDef, 'row-item-icon') + ' Ricetta: ' + U.escapeHtml(outDef ? outDef.name : rec.outputItemId) + ' ×' + S.formatNumber(rec.outputQty) + '</span>' +

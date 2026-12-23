@@ -258,7 +258,7 @@
         sortText: r.sortText,
         html: (
           '<div class="stat-row">' +
-            '<span class="stat-row-label">' + U.escapeHtml(r.label) + '</span>' +
+            '<span class="stat-row-label">' + U.renderRichTextHtml(r.label) + '</span>' +
             '<span class="stat-row-val">' + U.escapeHtml(r.val) + '</span>' +
           '</div>'
         )

@@ -236,6 +236,11 @@
     return '<img class="inline-ui-icon inline-ammo-icon' + (extraClass ? ' ' + extraClass : '') + '" src="' + escapeHtml(src) + '" alt="Munizioni">';
   }
 
+  function creditsIconHtml(extraClass) {
+    var src = (S.UI_ICONS && S.UI_ICONS.credits) || 'assets/ui/credits.png';
+    return '<img class="inline-ui-icon inline-credits-icon' + (extraClass ? ' ' + extraClass : '') + '" src="' + escapeHtml(src) + '" alt="Crediti">';
+  }
+
   function itemIconHtml(defOrId, extraClass) {
     var def = (defOrId && typeof defOrId === 'object') ? defOrId : (S.ITEMS && S.ITEMS[defOrId]);
     if (!def) {
@@ -255,7 +260,9 @@
   function renderRichTextHtml(text) {
     return escapeHtml(text || '')
       .replace(/\{\{dd\}\}/g, ddIconHtml())
-      .replace(/\{\{ammo\}\}/g, ammoIconHtml());
+      .replace(/\{\{ammo\}\}/g, ammoIconHtml())
+      .replace(/\{\{credits\}\}/g, creditsIconHtml())
+      .replace(/💳/g, creditsIconHtml());
   }
 
   function formatRecapValue(val, prefix) {
@@ -580,10 +587,10 @@
           '<span class="hud-mission-flag hidden" data-hud-mission-flag>' + icon('tabs', 'mission') + ' In Missione</span>' +
         '</div>' +
         '<div class="hud-currencies">' +
-          '<div class="hud-chip"><span class="hud-chip-label">' + icon('stats', 'credits') + ' Crediti</span><span class="hud-chip-val val-credits" data-hud-credits></span></div>' +
+          '<div class="hud-chip"><span class="hud-chip-label">' + creditsIconHtml() + ' Crediti</span><span class="hud-chip-val val-credits" data-hud-credits></span></div>' +
           '<div class="hud-chip"><span class="hud-chip-label">' + icon('stats', 'liquids') + ' Liquidi Plusvalenti</span><span class="hud-chip-val val-liquids" data-hud-liquids></span></div>' +
           '<div class="hud-chip"><span class="hud-chip-label">' + icon('stats', 'clues') + ' Punti Indizio</span><span class="hud-chip-val val-clues" data-hud-clues></span></div>' +
-          '<div class="hud-chip"><span class="hud-chip-label">' + icon('stats', 'passepartout') + ' Passepartout</span><span class="hud-chip-val" data-hud-passepartout></span></div>' +
+          '<div class="hud-chip"><span class="hud-chip-label">' + icon('stats', 'passepartout') + ' Punti Passepartout</span><span class="hud-chip-val" data-hud-passepartout></span></div>' +
         '</div>' +
       '</div>' +
       '<div class="hud-bars-grid">' +
@@ -971,7 +978,7 @@
           '<span class="entity-tt-sep">·</span>' +
           '<span class="entity-tt-meta">' + ddIconHtml() + ' ' + ddText + '</span>' +
           '<span class="entity-tt-sep">·</span>' +
-          '<span class="entity-tt-credits">' + icon('stats', 'credits') + ' ' + S.formatNumber(model.sellPrice) + '</span>' +
+          '<span class="entity-tt-credits">' + creditsIconHtml() + ' ' + S.formatNumber(model.sellPrice) + '</span>' +
         '</div>' +
         '<div class="entity-tt-desc">' + renderRichTextHtml(model.description || '') + '</div>'
       );
@@ -989,7 +996,7 @@
         '<div class="entity-tt-head">' +
           '<strong class="entity-tt-name">' + escapeHtml((icon('items', 'book') || '📖') + ' ' + title) + '</strong>' +
           '<span class="entity-tt-sep">·</span>' +
-          '<span class="entity-tt-credits">' + icon('stats', 'credits') + ' ' + S.formatNumber(val) + '</span>' +
+          '<span class="entity-tt-credits">' + creditsIconHtml() + ' ' + S.formatNumber(val) + '</span>' +
         '</div>' +
         '<div class="entity-tt-desc">' + escapeHtml(isOpened ? (book.effectText || '') : 'Libro da collezione — leggilo nella Biblioteca di bordo.') + '</div>'
       );
@@ -1187,6 +1194,7 @@
   U.ddIconHtml = ddIconHtml;
   U.ammoIconHtml = ammoIconHtml;
   U.itemIconHtml = itemIconHtml;
+  U.creditsIconHtml = creditsIconHtml;
   U.renderRichTextHtml = renderRichTextHtml;
   U.formatRecapValue = formatRecapValue;
   U.formatGlobalScoreActive = formatGlobalScoreActive;

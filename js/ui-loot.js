@@ -59,7 +59,7 @@
         subHtml = '<span class="loot-item-dest">→ ' + U.icon('modules', 'equip') + ' Equipaggiamento</span>';
       } else if (e.kind === 'book') {
         subHtml = e.alreadyOwned
-          ? '<span class="loot-item-dest val-credits">' + U.icon('stats', 'credits') + ' + ' + S.formatNumber(e.duplicateCredits || S.BOOK_DUPLICATE_CREDITS || 2000) + '</span>'
+          ? '<span class="loot-item-dest val-credits">' + U.creditsIconHtml() + ' + ' + S.formatNumber(e.duplicateCredits || S.BOOK_DUPLICATE_CREDITS || 2000) + '</span>'
           : '<span class="loot-item-dest">→ ' + U.icon('modules', 'library') + ' Biblioteca</span>';
       } else {
         var destLabel = e.dest === 'cargo' ? U.icon('modules', 'cargo') + ' Stiva' : U.icon('modules', 'backpack') + ' Zaino';
@@ -224,7 +224,7 @@
         dropsHtml += (
           '<div class="drop-row" data-hover-entity="book" data-hover-id="' + U.escapeHtml(d.id) + '">' +
             '<div class="drop-row-left"><strong>' + U.escapeHtml((U.icon('items', 'book') || '📖') + ' ' + d.name) + '</strong></div>' +
-            '<div class="drop-row-right"><span class="badge badge-step">' + U.escapeHtml(d.destination) + '</span></div>' +
+            '<div class="drop-row-right"><span class="badge badge-step">' + U.renderRichTextHtml(d.destination) + '</span></div>' +
           '</div>'
         );
       } else if (d.kind === 'ammo') {
@@ -262,7 +262,7 @@
       '<div class="panel recap-gs-panel">' +
         '<div class="panel-title recap-gs-title"><span>' + U.icon('modules', 'recap') + ' Global Score (' + U.escapeHtml(recap.planetName) + ' — Difficoltà ' + recap.difficulty + ')</span><span class="badge badge-cyan">' + S.formatNumber(gs.streakShown || 0) + ' / ' + S.formatNumber(gs.target || 10) + '</span></div>' +
         (gs.completed && gs.reward
-          ? '<p class="feedback-line feedback-ok recap-gs-reward">STREAK 10/10 COMPLETATA! Premio ottenuto: +' + S.formatNumber(gs.reward.liquids) + ' ' + U.icon('stats', 'liquids') + ' Liquidi Plusvalenti e +' + S.formatNumber(gs.reward.credits) + ' ' + U.icon('stats', 'credits') + ' Crediti!</p>'
+          ? '<p class="feedback-line feedback-ok recap-gs-reward">STREAK 10/10 COMPLETATA! Premio ottenuto: +' + S.formatNumber(gs.reward.liquids) + ' ' + U.icon('stats', 'liquids') + ' Liquidi Plusvalenti e +' + S.formatNumber(gs.reward.credits) + ' ' + U.creditsIconHtml() + ' Crediti!</p>'
           : '') +
       '</div>';
 
@@ -272,7 +272,7 @@
         '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'turns') + ' Turni impiegati</span><span class="stat-row-val">' + U.formatRecapValue(recap.turns) + '</span></div>' +
         '<div class="stat-row"><span class="stat-row-label">Alieni uccisi</span><span class="stat-row-val">' + U.formatRecapValue(recap.aliensKilled) + '</span></div>' +
         '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'exp') + ' EXP ottenuta</span><span class="stat-row-val">' + U.formatRecapValue(recap.expGained, '+') + (recap.weatherBonusExp > 0 ? ' <span class="badge badge-step">(+' + S.formatNumber(recap.weatherBonusExp) + ' Meteo)</span>' : '') + (recap.patchBonusExp > 0 ? ' <span class="badge badge-step">(+' + S.formatNumber(recap.patchBonusExp) + ' Pezze)</span>' : '') + '</span></div>' +
-        '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'credits') + ' Crediti missione</span><span class="stat-row-val val-credits">' + U.formatRecapValue(recap.creditsEarned, '+') + (recap.patchBonusCredits > 0 ? ' <span class="badge badge-step">(+' + S.formatNumber(recap.patchBonusCredits) + ' Pezze)</span>' : '') + '</span></div>' +
+        '<div class="stat-row"><span class="stat-row-label">' + U.creditsIconHtml() + ' Crediti missione</span><span class="stat-row-val val-credits">' + U.formatRecapValue(recap.creditsEarned, '+') + (recap.patchBonusCredits > 0 ? ' <span class="badge badge-step">(+' + S.formatNumber(recap.patchBonusCredits) + ' Pezze)</span>' : '') + '</span></div>' +
         '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'clues') + ' Punti Indizio</span><span class="stat-row-val val-clues">' + U.formatRecapValue(recap.cluesEarned, '+') + '</span></div>' +
         '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'hp') + ' Danni subiti</span><span class="stat-row-val">' + U.formatRecapValue(recap.damageTaken) + '</span></div>' +
         '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'exp') + ' Livelli ottenuti</span><span class="stat-row-val">' + U.formatRecapValue(recap.levelsGained, '+') + '</span></div>' +

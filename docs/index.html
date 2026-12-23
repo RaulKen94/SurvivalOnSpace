@@ -817,7 +817,7 @@
       var STATUS_SOURCES = {
         al_rifugio: 'Meteo',
         aria_tossica: 'Meteo',
-        effervescenza: 'Oggetto: 7 Clapp Al Vetro 350ml',
+        effervescenza: 'Oggetto: 7Clap al Vetro 350ml',
         equipaggiamento_disciolto: 'Meteo',
         fumarie_di_vapore: 'Meteo',
         geomagnetismo: 'Meteo',
@@ -851,6 +851,11 @@
         return '<img class="doc-icon-inline" src="' + esc(src) + '" alt="Dd" title="Durabilità">';
       }
 
+      function creditsIconHtml() {
+        var src = ASSET_PREFIX + ((S.UI_ICONS && S.UI_ICONS.credits) || 'assets/ui/credits.png');
+        return '<img class="doc-icon-inline" src="' + esc(src) + '" alt="Crediti" title="Crediti">';
+      }
+
       function ammoIconHtml(colorId) {
         var defColor = S.DEFAULT_AMMO_COLOR || 'grey';
         var c = (colorId && S.AMMO_TYPES && S.AMMO_TYPES[colorId]) ? colorId : defColor;
@@ -869,7 +874,9 @@
       function richText(text) {
         return esc(text || '')
           .replace(/\{\{dd\}\}/g, ddIconHtml())
-          .replace(/\{\{ammo\}\}/g, ammoIconHtml());
+          .replace(/\{\{ammo\}\}/g, ammoIconHtml())
+          .replace(/\{\{credits\}\}/g, creditsIconHtml())
+          .replace(/💳/g, creditsIconHtml());
       }
 
       function richStatusDesc(statusId, text) {
@@ -921,7 +928,7 @@
           var rewItems = (w.researchReward && Array.isArray(w.researchReward.items)) ? w.researchReward.items : [];
           rewItems.forEach(function (ri) {
             if (ri && ri.id === itemId) {
-              sources.push(makeJump('locations', 'weather-' + wid, '🏬 Centro di Ricerca Meteo — ' + w.name) + ' — ×' + fmtNum(ri.qty || 1) + ' <em>(al Magazzino)</em>');
+              sources.push(makeJump('locations', 'weather-' + wid, '🏬 Centro di Ricerca Meteo — ' + w.name) + ' — ×' + fmtNum(ri.qty || 1));
             }
           });
         });
@@ -1162,8 +1169,8 @@
               '<td><strong>Liv. ' + lvl + '</strong></td>' +
               '<td class="num weight-val">' + fmtWeight(newMax) + '</td>' +
               '<td class="num"><span class="delta-tag">+' + fmtNum(stepCargo) + ' pt.</span></td>' +
-              '<td class="num"><strong>' + fmtNum(cost) + ' 💳</strong></td>' +
-              '<td class="num">' + fmtNum(cumCost) + ' 💳</td>' +
+              '<td class="num"><strong>' + fmtNum(cost) + ' ' + creditsIconHtml() + '</strong></td>' +
+              '<td class="num">' + fmtNum(cumCost) + ' ' + creditsIconHtml() + '</td>' +
             '</tr>';
         });
 
@@ -1251,7 +1258,7 @@
               '<div class="meta-box"><div class="meta-label">Capienza base</div><div class="meta-val">' + fmtWeight(baseCargo) + '</div></div>' +
               '<div class="meta-box"><div class="meta-label">Incremento</div><div class="meta-val">+' + fmtNum(stepCargo) + ' pt. / livello</div></div>' +
               '<div class="meta-box"><div class="meta-label">Livelli max</div><div class="meta-val">' + fmtNum(costs.length) + ' (max ' + fmtWeight(maxCargo) + ')</div></div>' +
-              '<div class="meta-box"><div class="meta-label">Costo totale max</div><div class="meta-val">' + fmtNum(cumCost) + ' 💳</div></div>' +
+              '<div class="meta-box"><div class="meta-label">Costo totale max</div><div class="meta-val">' + fmtNum(cumCost) + ' ' + creditsIconHtml() + '</div></div>' +
             '</div>' +
             '<div class="table-wrap"><table>' +
               '<thead><tr><th>Livello</th><th class="num">Capienza Stiva</th><th class="num">Incremento</th><th class="num">Costo Upgrade</th><th class="num">Costo Cumulativo</th></tr></thead>' +
@@ -1314,7 +1321,7 @@
             } else if (st.id === 'spray_ristorativo') {
               srcHtml = makeJump('items', 'item-spray_al_carbonio', 'Spray al Carbonio');
             } else if (st.id === 'effervescenza') {
-              srcHtml = makeJump('items', 'item-sette_clapp_350ml', '7 Clapp Al Vetro 350ml');
+              srcHtml = makeJump('items', 'item-sette_clapp_350ml', '7Clap al Vetro 350ml');
             } else if (src === 'Meteo') {
               srcHtml = makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro di Ricerca Meteo') + ' <span class="muted">(Meteo)</span>';
             }
@@ -1594,7 +1601,7 @@
                 '<td>' + esc(m.tier) + '</td>' +
                 '<td class="num"><strong>' + fmtNum(m.score) + '</strong></td>' +
                 '<td class="num">' + fmtNum(m.maxDd) + '</td>' +
-                '<td class="num">' + fmtNum(m.sellPrice) + ' 💳</td>' +
+                '<td class="num">' + fmtNum(m.sellPrice) + ' ' + creditsIconHtml() + '</td>' +
                 '<td>' + esc(m.description) + '</td>' +
                 '<td class="src-cell"><button type="button" class="src-toggle-btn" data-toggle-source="' + esc(srcRowId) + '" aria-expanded="false" title="Mostra dove si ottiene"><span class="src-caret">▾</span></button></td>' +
               '</tr>' +
@@ -1678,7 +1685,7 @@
                   : 'Nessuno';
                 var rew = w.researchReward || {};
                 var rewParts = [];
-                if (rew.credits > 0) rewParts.push(fmtNum(rew.credits) + ' 💳');
+                if (rew.credits > 0) rewParts.push(fmtNum(rew.credits) + ' ' + creditsIconHtml());
                 if (rew.liquids > 0) rewParts.push(fmtNum(rew.liquids) + ' ⚗️');
                 (rew.items || []).forEach(function (ri) {
                   var it = S.ITEMS && S.ITEMS[ri.id];
@@ -1712,7 +1719,7 @@
               extraHtml =
                 '<div class="intro-box" style="margin-top:10px;">' +
                   'Una condizione meteo diventa ricercabile dopo averla analizzata almeno 1 volta in missione con il ' + makeJump('items', 'item-pallone_sonda_aerostatico', 'Pallone Sonda Aerostatico') + '. ' +
-                  'Completando tutte le ricerche si sbloccano parametri completi, oggetti bannati e il <strong>Premio Ricerca</strong> (depositato nel ' + makeJump('locations', 'loc-' + pid + '-magazzino', '🏣 Magazzino') + ', anche in overflow).' +
+                  'Completando tutte le ricerche si sbloccano parametri completi, oggetti bannati e il <strong>Premio Ricerca</strong>. Tutti i premi ricerca vengono depositati automaticamente nel ' + makeJump('locations', 'loc-' + pid + '-magazzino', '🏣 Magazzino') + ' del corpo celeste in cui ci si trova (anche in overflow).' +
                 '</div>' +
                 '<div class="sub-heading">Condizioni Meteo (' + esc(p.name) + ')</div>' +
                 '<div class="table-wrap"><table><thead><tr><th>Meteo</th><th class="num">Erosione</th><th class="num">Miss</th><th class="num">Exp Bonus</th><th class="num">Ricerca (CD)</th><th>Oggetti Bannati</th><th>Premio Ricerca</th></tr></thead><tbody>' + wRows + '</tbody></table></div>';
@@ -1753,7 +1760,7 @@
             } else if (loc.id === 'lustrascarpe') {
               extraHtml =
                 '<div class="intro-box" style="margin-top:10px;margin-bottom:0;">' +
-                  'Al costo di <strong>' + fmtNum(loc.serviceCostCredits || 300) + ' 💳</strong> conferisce lo Status ' + makeJump('statuses', 'status-lustrascarpe', 'Lustrascarpe') + ', che azzera il costo in ' + ddIconHtml() + ' degli Stivali al prossimo ingresso in una location a pagamento.' +
+                  'Al costo di <strong>' + fmtNum(loc.serviceCostCredits || 300) + ' ' + creditsIconHtml() + '</strong> conferisce lo Status ' + makeJump('statuses', 'status-lustrascarpe', 'Lustrascarpe') + ', che azzera il costo in ' + ddIconHtml() + ' degli Stivali al prossimo ingresso in una location a pagamento.' +
                 '</div>';
             }
 
@@ -1802,7 +1809,7 @@
 
             searchIndex.push({
               name: p.name + ' · Diff. ' + m.difficulty + ' — ' + m.name,
-              sub: 'Missione · ' + aliensStr + ' alieni · ' + m.creditsReward + ' 💳',
+              sub: 'Missione · ' + aliensStr + ' alieni · ' + m.creditsReward + ' Crediti',
               tab: 'missions',
               id: missionId,
               iconHtml: '<span class="doc-emoji-row">🎯</span>'
@@ -1817,9 +1824,9 @@
                   '<div class="meta-box"><div class="meta-label">Alieni</div><div class="meta-val">' + aliensStr + '</div></div>' +
                   '<div class="meta-box"><div class="meta-label">Danno base</div><div class="meta-val">' + fmtNum(m.enemyDamage) + ' / turno</div></div>' +
                   '<div class="meta-box"><div class="meta-label">EXP base</div><div class="meta-val">' + fmtNum((S.COMBAT_RULES && S.COMBAT_RULES.expPerAlien) || 1) + ' ⭐ / alieno</div></div>' +
-                  '<div class="meta-box"><div class="meta-label">Crediti</div><div class="meta-val">' + fmtNum(m.creditsReward) + ' 💳</div></div>' +
+                  '<div class="meta-box"><div class="meta-label">Crediti</div><div class="meta-val">' + fmtNum(m.creditsReward) + ' ' + creditsIconHtml() + '</div></div>' +
                   '<div class="meta-box"><div class="meta-label">Punti Indizio</div><div class="meta-val">🔍 ' + fmtNum(m.cluesMin) + ' – ' + fmtNum(m.cluesMax) + '</div></div>' +
-                  '<div class="meta-box"><div class="meta-label">Global Score</div><div class="meta-val">' + fmtNum(gs.liquids) + ' ⚗️ + ' + fmtNum(gs.credits) + ' 💳</div></div>' +
+                  '<div class="meta-box"><div class="meta-label">Global Score</div><div class="meta-val">' + fmtNum(gs.liquids) + ' ⚗️ + ' + fmtNum(gs.credits) + ' ' + creditsIconHtml() + '</div></div>' +
                   '<div class="meta-box"><div class="meta-label">Feature</div><div class="meta-val">' + esc(feats) + '</div></div>' +
                 '</div>' +
                 '<div class="table-wrap"><table>' +
@@ -1850,7 +1857,7 @@
                 nameHtml = '<span class="doc-emoji-row">📖</span> <strong>' + esc(bk ? (bk.title + ' [Capitolo ' + bk.chapter + ']') : entry.id) + '</strong>';
                 tipoLabel = 'Libro';
                 if (bk) {
-                  noteHtml = esc(bk.effectText) + ' · duplicato: +' + fmtNum(S.BOOK_DUPLICATE_CREDITS || 2000) + ' 💳';
+                  noteHtml = esc(bk.effectText) + ' · duplicato: +' + fmtNum(S.BOOK_DUPLICATE_CREDITS || 2000) + ' ' + creditsIconHtml();
                 }
               } else if (entry.kind === 'ammo') {
                 nameHtml = ammoIconHtml() + ' <strong>Munizioni</strong>';

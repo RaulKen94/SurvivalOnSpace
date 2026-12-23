@@ -39,7 +39,7 @@
             '<span></span>' +
             '<div class="btn-row" style="gap:6px;">' +
               '<button type="button" class="btn btn-primary btn-sm" data-equip-uid="' + U.escapeHtml(inst.uid) + '">Equipaggia</button>' +
-              '<button type="button" class="btn btn-warn btn-sm" data-sell-uid="' + U.escapeHtml(inst.uid) + '">Vendi (' + U.icon('stats', 'credits') + ' +' + S.formatNumber(model.sellPrice) + ')</button>' +
+              '<button type="button" class="btn btn-warn btn-sm" data-sell-uid="' + U.escapeHtml(inst.uid) + '"><span>Vendi (' + U.creditsIconHtml() + ' +' + S.formatNumber(model.sellPrice) + ')</span></button>' +
             '</div>' +
           '</div>' +
         '</div>'
@@ -434,7 +434,7 @@
           '<button type="button" class="btn btn-primary" id="btn-upgrade-cargo"' + (upgInfo.isMaxed || S.state.player.credits < upgInfo.nextCost ? ' disabled' : '') + '>' +
             (upgInfo.isMaxed
               ? 'Capienza Stiva al Massimo'
-              : U.icon('modules', 'upgrades') + ' Potenzia Stiva (' + U.icon('stats', 'credits') + ' ' + S.formatNumber(upgInfo.nextCost) + ' Crediti)') +
+              : '<span>' + U.icon('modules', 'upgrades') + ' Potenzia Stiva (' + U.creditsIconHtml() + ' ' + S.formatNumber(upgInfo.nextCost) + ' Crediti)</span>') +
           '</button>' +
         '</div>' +
         '<div class="panel">' +

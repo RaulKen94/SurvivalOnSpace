@@ -29,7 +29,8 @@
 
   window.Survival.UI_ICONS = {
     durability: 'assets/ui/durability.png',
-    ammoDefault: 'assets/ammo/grey.png'
+    ammoDefault: 'assets/ammo/grey.png',
+    credits: 'assets/ui/credits.png'
   };
 
   window.Survival.DEFAULT_AMMO_COLOR = 'grey';
@@ -170,7 +171,7 @@
       base: 25,
       upgraded: 50,
       bonusPct: 30,
-      template: '+{v}% di probabilità di guadagnare il 30% della 💳 ottenuti alla fine di una missione.'
+      template: '+{v}% di probabilità di guadagnare il 30% della {{credits}} ottenuti alla fine di una missione.'
     }
   ];
 
@@ -544,7 +545,7 @@
     sette_clapp_350ml: {
       id: 'sette_clapp_350ml',
       icon: '🍾',
-      name: '7 Clapp Al Vetro 350ml',
+      name: '7Clap al Vetro 350ml',
       category: 'consumable',
       weight: 3,
       effervescent: true,
@@ -848,7 +849,7 @@
           tag: 'Cura Stivali',
           enterCostDd: 0,
           serviceCostCredits: 300,
-          description: 'Lucidatura per i tuoi stivali: al costo di 300 💳 farai un figurone con i tuoi stivali!'
+          description: 'Lucidatura per i tuoi stivali: al costo di 300 {{credits}} farai un figurone con i tuoi stivali!'
         }
       ],
       missions: {
