@@ -715,6 +715,20 @@
       margin-bottom: 0;
     }
 
+    .doc-cell-list {
+      margin: 0;
+      padding-left: 16px;
+      line-height: 1.45;
+    }
+
+    .doc-cell-list li {
+      margin-bottom: 2px;
+    }
+
+    .doc-cell-list li:last-child {
+      margin-bottom: 0;
+    }
+
     .src-expandable-row {
       cursor: pointer;
     }
@@ -1712,7 +1726,7 @@
                   '<td class="num">+' + fmtNum(w.expBonus) + ' (' + fmtNum(w.expBonusChancePct) + '%)</td>' +
                   '<td class="num">' + fmtNum(w.researchDifficulty) + ' (' + fmtNum(w.researchCooldownMin) + ' min)</td>' +
                   '<td>' + banHtml + '</td>' +
-                  '<td>' + (rewParts.length ? rewParts.join(' · ') : '—') + '</td>' +
+                  '<td>' + (rewParts.length ? ('<ul class="doc-cell-list">' + rewParts.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul>') : '—') + '</td>' +
                 '</tr>';
               }).join('');
 
@@ -1740,10 +1754,11 @@
                 var rec = recipesMap[rid];
                 if (!rec || (rec.planetId && rec.planetId !== pid)) return '';
                 var outDef = S.ITEMS && S.ITEMS[rec.outputItemId];
-                var ingHtml = (rec.ingredients || []).map(function (ing) {
+                var ingItems = (rec.ingredients || []).map(function (ing) {
                   var idf = S.ITEMS && S.ITEMS[ing.itemId];
-                  return fmtNum(ing.qty || 1) + '× ' + (idf ? makeJump('items', 'item-' + ing.itemId, idf.name) : esc(ing.itemId));
-                }).join(' + ');
+                  return '<li>' + fmtNum(ing.qty || 1) + '× ' + (idf ? makeJump('items', 'item-' + ing.itemId, idf.name) : esc(ing.itemId)) + '</li>';
+                }).join('');
+                var ingHtml = ingItems ? '<ul class="doc-cell-list">' + ingItems + '</ul>' : '—';
                 return '<tr>' +
                   '<td>' + itemIconHtml(outDef) + ' ' + (outDef ? makeJump('items', 'item-' + rec.outputItemId, outDef.name) : esc(rec.outputItemId)) + '</td>' +
                   '<td class="num">×' + fmtNum(rec.outputQty || 1) + '</td>' +
