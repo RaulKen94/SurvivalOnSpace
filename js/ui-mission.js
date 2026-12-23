@@ -53,7 +53,7 @@
 
     var locsHtml = '';
     var hasShine = typeof S.hasActiveStatus === 'function' && S.hasActiveStatus('lustrascarpe');
-    var i, loc, locIconHtml, locCostDd, locBadgeHtml, locBtnHtml, effCostDd, implemented;
+    var i, loc, locIconHtml, locCostDd, costPartHtml, locBtnHtml, effCostDd, implemented;
     for (i = 0; i < planet.locations.length; i += 1) {
       loc = planet.locations[i];
       if (loc.unlockFlag && !(S.state.storyFlags && S.state.storyFlags[loc.unlockFlag])) {
@@ -64,23 +64,20 @@
         : (loc.icon ? loc.icon + ' ' : '');
       locCostDd = loc.enterCostDd !== undefined ? S.toInt(loc.enterCostDd, 5) : 5;
       effCostDd = (locCostDd > 0 && hasShine) ? 0 : locCostDd;
-      locBadgeHtml = locCostDd === 0
-        ? '<span class="badge badge-ok">Gratis</span>'
-        : (hasShine
-            ? '<span class="badge badge-ok">0 ' + U.ddIconHtml() + '</span>'
-            : '<span class="badge badge-step">' + S.formatNumber(locCostDd) + ' ' + U.ddIconHtml() + '</span>');
       implemented = loc.id === 'lustrascarpe' || loc.id === 'centro_ricerca_meteo' || loc.id === 'magazzino' || loc.id === 'compounder';
+      costPartHtml = locCostDd > 0
+        ? '<span class="loc-btn-sep">·</span><span class="loc-btn-cost' + (hasShine && implemented ? ' is-free' : '') + '">' + S.formatNumber(implemented ? effCostDd : locCostDd) + U.ddIconHtml() + '</span>'
+        : '';
       if (implemented) {
-        locBtnHtml = '<button type="button" class="btn btn-primary btn-sm" data-open-location="' + U.escapeHtml(loc.id) + '"' + (S.state.mission.active ? ' disabled' : '') + '>' + U.icon('equip', 'boots') + ' Entra (' + (locCostDd === 0 ? 'Gratis' : (S.formatNumber(effCostDd) + ' ' + U.ddIconHtml())) + ')</button>';
+        locBtnHtml = '<button type="button" class="btn btn-location-visit btn-sm" data-open-location="' + U.escapeHtml(loc.id) + '"' + (S.state.mission.active ? ' disabled' : '') + '><span class="loc-btn-main">' + U.icon('equip', 'boots') + ' Visita</span>' + costPartHtml + '</button>';
       } else {
-        locBtnHtml = '<button type="button" class="btn btn-ghost btn-sm" disabled>' + U.icon('equip', 'boots') + ' Visita (' + S.formatNumber(locCostDd) + ' ' + U.ddIconHtml() + ')</button>';
+        locBtnHtml = '<button type="button" class="btn btn-location-visit btn-sm" disabled><span class="loc-btn-main">' + U.icon('equip', 'boots') + ' Visita</span>' + costPartHtml + '</button>';
       }
       locsHtml += (
         '<div class="module-card">' +
           '<div>' +
             '<div class="module-card-head">' +
               '<h3 class="module-card-title">' + locIconHtml + U.escapeHtml(loc.name) + '</h3>' +
-              locBadgeHtml +
             '</div>' +
             '<p class="module-card-desc" style="margin-top:6px;">' + U.escapeHtml(loc.description) + '</p>' +
           '</div>' +
@@ -89,6 +86,17 @@
           '</div>' +
         '</div>'
       );
+    }
+
+    var boots = S.state.equipment && S.state.equipment.equipped && S.state.equipment.equipped.boots;
+    var bootsPillHtml = '';
+    if (!boots) {
+      bootsPillHtml = '<span class="boots-dd-pill is-alert">Stivali: Non equipaggiati</span>';
+    } else {
+      var bootsModel = S.EQUIP_MODELS && S.EQUIP_MODELS[boots.modelId];
+      var bootsDd = Math.max(0, S.toInt(boots.dd, 0));
+      var bootsMaxDd = Math.max(1, S.toInt(boots.maxDd, bootsModel ? bootsModel.maxDd : 1));
+      bootsPillHtml = '<span class="boots-dd-pill' + (bootsDd <= 0 ? ' is-alert' : '') + '">Stivali: <span class="boots-dd-val">' + U.ddIconHtml() + S.formatNumber(bootsDd) + '/' + S.formatNumber(bootsMaxDd) + '</span></span>';
     }
 
     container.innerHTML = (
@@ -102,7 +110,6 @@
         '<div class="panel-title"><span>' + U.icon('tabs', 'mission') + ' Missioni Disponibili</span></div>' +
         '<div class="mission-list">' + listHtml + '</div>' +
       '</div>' +
-      (typeof U.renderStatusBarPanel === 'function' ? U.renderStatusBarPanel() : '') +
       '<div class="panel">' +
         '<div class="panel-title">' +
           '<span>' + U.icon('modules', 'recap') + ' Global Score</span>' +
@@ -114,9 +121,10 @@
         '<p class="section-subtitle">Attivo: <strong>' + U.escapeHtml(U.formatGlobalScoreActive(gs.activeKey)) + '</strong></p>' +
       '</div>' +
       '<div class="panel">' +
-        '<div class="panel-title"><span>' + U.icon('equip', 'boots') + ' Esplorazione Pianeta (Fuori Missione)</span></div>' +
+        '<div class="panel-title"><span>' + U.icon('equip', 'boots') + ' Esplorazione Pianeta</span>' + bootsPillHtml + '</div>' +
         '<div class="grid-2">' + locsHtml + '</div>' +
-      '</div>'
+      '</div>' +
+      (typeof U.renderStatusBarPanel === 'function' ? U.renderStatusBarPanel() : '')
     );
   }
 
@@ -301,7 +309,7 @@
       } else {
         actionHtml = (
           lastShotHtml +
-          '<p class="section-subtitle notice-danger" style="margin-bottom:10px;"><strong>' + U.ammoIconHtml() + ' Munizioni esaurite!</strong> Usa un Caricatore nello Zaino oppure tenta la fuga d\'emergenza (tiro 1d20, serve almeno 18; in caso di successo perdi il ' + S.formatNumber((S.COMBAT_RULES && S.COMBAT_RULES.escapeExpLossPct) || 10) + '% dell\'EXP attuale, altrimenti subisci il contrattacco).</p>' +
+          '<p class="section-subtitle notice-danger" style="margin-bottom:10px;"><strong>' + U.ammoIconHtml() + ' Munizioni esaurite!</strong> Usa un Caricatore nello Zaino oppure tenta la fuga d\'emergenza (tiro 1d20, serve almeno 18; in caso di successo perdi il ' + S.formatNumber((S.COMBAT_RULES && S.COMBAT_RULES.escapeExpLossPct) || 20) + '% dell\'EXP attuale, altrimenti subisci il contrattacco).</p>' +
           '<button type="button" class="btn btn-danger btn-combat-big" id="btn-escape-mission">FUGGI (Tira 1d20 — serve ≥ 18)</button>'
         );
       }
@@ -451,7 +459,7 @@
     var body = (
       '<p class="section-subtitle notice-danger" style="margin-bottom:12px;">La tua Vita è scesa a zero durante <strong>' + U.escapeHtml(summary.missionName) + '</strong> su ' + U.escapeHtml(summary.planetName) + '.</p>' +
       '<div class="recap-summary-grid">' +
-        '<div class="stat-row"><span class="stat-row-label">EXP persa (-75%)</span><span class="stat-row-val stat-val-danger">-' + S.formatNumber(summary.expLost) + '</span></div>' +
+        '<div class="stat-row"><span class="stat-row-label">EXP persa (-' + S.formatNumber((S.COMBAT_RULES && S.COMBAT_RULES.deathExpLossPct) || 70) + '%)</span><span class="stat-row-val stat-val-danger">-' + S.formatNumber(summary.expLost) + '</span></div>' +
         '<div class="stat-row"><span class="stat-row-label">Crediti persi (-50%)</span><span class="stat-row-val stat-val-danger">-' + S.formatNumber(summary.creditsLost) + '</span></div>' +
         '<div class="stat-row"><span class="stat-row-label">Alieni abbattuti</span><span class="stat-row-val">' + S.formatNumber(summary.aliensKilled) + ' / ' + S.formatNumber(summary.aliensTotal) + '</span></div>' +
         '<div class="stat-row"><span class="stat-row-label">Stato rientro</span><span class="stat-row-val">' + S.formatNumber(summary.respawnHp) + ' Vita · 0 Scudo</span></div>' +
@@ -465,7 +473,7 @@
     var body = (
       '<p class="section-subtitle notice-ok" style="margin-bottom:12px;">Tiro 1d20 riuscito con <strong>' + S.formatNumber(summary.roll) + ' / 20</strong>! Sei riuscito a sganciarti da <strong>' + U.escapeHtml(summary.missionName) + '</strong>.</p>' +
       '<div class="recap-summary-grid">' +
-        '<div class="stat-row"><span class="stat-row-label">EXP persa (-30%)</span><span class="stat-row-val stat-val-warn">-' + S.formatNumber(summary.expLost) + '</span></div>' +
+        '<div class="stat-row"><span class="stat-row-label">EXP persa (-' + S.formatNumber((S.COMBAT_RULES && S.COMBAT_RULES.escapeExpLossPct) || 20) + '%)</span><span class="stat-row-val stat-val-warn">-' + S.formatNumber(summary.expLost) + '</span></div>' +
         '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'turns') + ' Turno di fuga</span><span class="stat-row-val">' + S.formatNumber(summary.turn) + '</span></div>' +
       '</div>' +
       '<p class="section-subtitle">Sei rientrato sulla tua Nave Spaziale su ' + U.escapeHtml(summary.planetName) + '.</p>'

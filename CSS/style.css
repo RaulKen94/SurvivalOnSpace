@@ -1614,6 +1614,83 @@ body.is-pointer-dragging * {
   color: var(--text-dark-muted);
 }
 
+.btn-location-visit {
+  background: #e6f4f9;
+  border: 1px solid #0c6e8c;
+  color: #132533;
+  gap: 6px;
+  padding: 6px 12px;
+}
+
+.btn-location-visit:hover:not(:disabled) {
+  background: #d0ecf6;
+  border-color: #063d50;
+  color: #132533;
+}
+
+.loc-btn-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.loc-btn-sep {
+  opacity: 0.45;
+  font-weight: 700;
+}
+
+.loc-btn-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  color: #132533;
+}
+
+.loc-btn-cost .inline-ui-icon {
+  vertical-align: middle;
+}
+
+.loc-btn-cost.is-free {
+  color: #15803d;
+}
+
+.boots-dd-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #e6f4f9;
+  border: 1px solid #0c6e8c;
+  color: #132533;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.boots-dd-pill.is-alert {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #b91c1c;
+}
+
+.boots-dd-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-weight: 800;
+}
+
+.boots-dd-val .inline-ui-icon {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
+
 /* Combattimento a Turni (Tab Missione) */
 .combat-banner {
   background: var(--bg-panel-dark);

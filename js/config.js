@@ -194,8 +194,8 @@
     expPerAlien: 1,
     missChancePermille: 83,
     escapeRollTarget: 18,
-    escapeExpLossPct: 10,
-    deathExpLossPct: 75,
+    escapeExpLossPct: 20,
+    deathExpLossPct: 70,
     deathCreditsLossPct: 50,
     deathRespawnHp: 5,
     deathRespawnShield: 0
@@ -839,7 +839,7 @@
           enterCostDd: 5,
           serviceCostPassepartout: 1,
           unlockFlag: 'earth_compounder_unlocked',
-          description: 'Raccoglitore di ricette planetario. La prima ricetta della visita richiede 1 🫆.'
+          description: 'Raccoglitore di ricette planetario. Richiede 1 🫆 per accedere al servizio.'
         },
         {
           id: 'lustrascarpe',

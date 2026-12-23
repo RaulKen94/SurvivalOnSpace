@@ -491,7 +491,7 @@
       return { ok: false, message: 'Ricetta non ancora sbloccata.' };
     }
     if (payPassepartout && S.toInt(S.state.player.passepartout, 0) < 1) {
-      return { ok: false, message: 'Punti Passepartout insufficienti (serve 1 🫆).' };
+      return { ok: false, message: 'Punti Passepartout insufficienti. Richiede 1 🫆 per accedere al servizio.' };
     }
     var needByItem = {};
     var i, ing;

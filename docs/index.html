@@ -762,6 +762,7 @@
         <button type="button" class="tab-btn" data-tab="statuses">⛩️ Status</button>
         <button type="button" class="tab-btn" data-tab="items">🎒 Oggetti</button>
         <button type="button" class="tab-btn" data-tab="equip">👤 Equipaggiamento</button>
+        <button type="button" class="tab-btn" data-tab="locations">📍 Location</button>
         <button type="button" class="tab-btn" data-tab="missions">🗺️ Missioni &amp; Drop</button>
       </nav>
     </div>
@@ -774,6 +775,7 @@
     <section id="tab-statuses" class="tab-section hidden"></section>
     <section id="tab-items" class="tab-section hidden"></section>
     <section id="tab-equip" class="tab-section hidden"></section>
+    <section id="tab-locations" class="tab-section hidden"></section>
     <section id="tab-missions" class="tab-section hidden"></section>
   </main>
 
@@ -919,7 +921,7 @@
           var rewItems = (w.researchReward && Array.isArray(w.researchReward.items)) ? w.researchReward.items : [];
           rewItems.forEach(function (ri) {
             if (ri && ri.id === itemId) {
-              sources.push('🏬 ' + makeJump('missions', 'weather-' + wid, 'Ricerca Meteo: ' + w.name) + ' — ×' + fmtNum(ri.qty || 1) + ' <em>(al Magazzino)</em>');
+              sources.push(makeJump('locations', 'weather-' + wid, '🏬 Centro di Ricerca Meteo — ' + w.name) + ' — ×' + fmtNum(ri.qty || 1) + ' <em>(al Magazzino)</em>');
             }
           });
         });
@@ -933,7 +935,7 @@
               var idf = S.ITEMS && S.ITEMS[ing.itemId];
               return fmtNum(ing.qty || 1) + '× ' + (idf ? idf.name : ing.itemId);
             }).join(' + ');
-            sources.push('🎋 ' + makeJump('missions', 'loc-' + (rec.planetId || 'earth') + '-compounder', 'Compounder') + ' — ×' + fmtNum(rec.outputQty || 1) + ' (' + esc(ingText) + ')');
+            sources.push(makeJump('locations', 'loc-' + (rec.planetId || 'earth') + '-compounder', '🎋 Compounder') + ' — ×' + fmtNum(rec.outputQty || 1) + ' (' + esc(ingText) + ')');
           }
         });
 
@@ -1037,57 +1039,57 @@
 
       function renderTurnTab() {
         var el = document.getElementById('tab-turn');
+        var rules = S.COMBAT_RULES || {};
+        var escapeLossPct = fmtNum(rules.escapeExpLossPct !== undefined ? rules.escapeExpLossPct : 20);
+        var deathLossPct = fmtNum(rules.deathExpLossPct !== undefined ? rules.deathExpLossPct : 70);
+        var deathCreditsPct = fmtNum(rules.deathCreditsLossPct !== undefined ? rules.deathCreditsLossPct : 50);
+        var respawnHp = fmtNum(rules.deathRespawnHp !== undefined ? rules.deathRespawnHp : 5);
+        var respawnShield = fmtNum(rules.deathRespawnShield !== undefined ? rules.deathRespawnShield : 0);
         el.innerHTML =
           '<div class="panel">' +
             '<h2 class="panel-title">⌛ Sequenza del Turno in Missione</h2>' +
             '<p class="panel-sub">Ordine esatto delle fasi eseguite ad ogni turno durante una missione.</p>' +
             '<div class="phase-grid">' +
               '<div class="phase-card phase-pre">' +
-                '<div class="phase-head"><span class="phase-title">Pre-turno — Azione Spara</span><span class="mono">shootAlien()</span></div>' +
+                '<div class="phase-head"><span class="phase-title">Pre-turno — Azione Spara</span></div>' +
                 '<ul>' +
-                  '<li>Controlla che la missione sia attiva, non ancora pronta al completamento (<code>completedReady === false</code>) e con almeno <strong>1</strong> munizione nello Zaino.</li>' +
-                  '<li>Consuma <strong>1 munizione</strong> dallo Zaino e incrementa <code>shotsFired</code>.</li>' +
+                  '<li>Controlla che la missione sia attiva, non ancora pronta al completamento e con almeno <strong>1</strong> munizione nello Zaino.</li>' +
+                  '<li>Consuma <strong>1 munizione</strong> dallo Zaino e registra il colpo sparato.</li>' +
                 '</ul>' +
               '</div>' +
               '<div class="phase-card phase-1">' +
-                '<div class="phase-head"><span class="phase-title">Fase 1 — Risoluzione Status</span><span class="mono">resolveStatusPhase()</span></div>' +
+                '<div class="phase-head"><span class="phase-title">Fase 1 — Risoluzione Status</span></div>' +
                 '<ul>' +
                   '<li>Scorre i <strong>10 slot Status</strong> da sinistra a destra (<code>#1 → #10</code>) <strong>senza</strong> decrementarne la durata.</li>' +
-                  '<li><strong>Passivi:</strong> ' + makeJump('statuses', 'status-fumarie_di_vapore', 'Fumarie di Vapore') + ' (+33% miss), ' + makeJump('statuses', 'status-geomagnetismo', 'Geomagnetismo') + ' (blocca oggetti ≥ 10 pt. e -2 🛡️ cure), ' + makeJump('statuses', 'status-instabilita_molecolare', 'Instabilità Molecolare') + '.</li>' +
-                  '<li><strong>Trigger:</strong> ' + makeJump('statuses', 'status-al_rifugio', 'Al rifugio') + ' (1–3 Scudo, +20% miss, 20% roll fino a 3 drop bonus <code>da ⛩️</code> con chance ≥ 10%), ' +
-                    makeJump('statuses', 'status-aria_tossica', 'Aria Tossica') + ' (danno <span class="pure-dmg">puro</span>), ' +
-                    makeJump('statuses', 'status-equipaggiamento_disciolto', 'Equipaggiamento Disciolto') + ' (Casco/Tuta/Fucile 1/3 ciascuno + contraccolpo -2 Fucile), ' +
-                    makeJump('statuses', 'status-interferenza_radio', 'Interferenza Radio') + ' (-2 🛡️), ' +
-                    makeJump('statuses', 'status-spray_ristorativo', 'Spray Ristorativo') + ' (+1..2 ' + ddIconHtml() + ' Casco/Tuta/Fucile, +2% miss).</li>' +
+                  '<li><strong>Passivi:</strong> applica gli effetti passivi attivi (e.g. ' + makeJump('statuses', 'status-fumarie_di_vapore', 'Fumarie di Vapore') + ' aggiunge <strong>+33%</strong> al malus di miss del turno).</li>' +
+                  '<li><strong>Trigger:</strong> attiva gli effetti di turno (e.g. ' + makeJump('statuses', 'status-interferenza_radio', 'Interferenza Radio') + ' fa perdere <strong>2 punti 🛡️</strong>).</li>' +
                   '<li><strong>Scadenza:</strong> nessuna azione in Fase 1 (si attivano al Cleanse).</li>' +
                 '</ul>' +
               '</div>' +
               '<div class="phase-card phase-2">' +
-                '<div class="phase-head"><span class="phase-title">Fase 2 — Risoluzione Meteo</span><span class="mono">resolveWeatherPhase()</span></div>' +
+                '<div class="phase-head"><span class="phase-title">Fase 2 — Risoluzione Meteo</span></div>' +
                 '<ul>' +
                   '<li>Tiro <strong>Erosione Casco</strong> (<code>% Erosione</code>): applica <code>Erosione - V Casco</code> al Casco; l\'eventuale eccedenza (o assenza Casco / ' + ddIconHtml() + ' 0) diventa danno <span class="pure-dmg">puro</span>.</li>' +
                   '<li>Esegue i tiri separati della matrice <strong>Corpo Celeste + Difficoltà + Meteo</strong> per applicare nuovi Status (singoli o combinati contemporaneamente).</li>' +
                 '</ul>' +
               '</div>' +
               '<div class="phase-card phase-3">' +
-                '<div class="phase-head"><span class="phase-title">Fase 3 — Risoluzione Danni Combattimento</span><span class="mono">resolveCombatDamagePhase()</span></div>' +
+                '<div class="phase-head"><span class="phase-title">Fase 3 — Risoluzione Danni Combattimento</span></div>' +
                 '<ul>' +
-                  '<li>Prende il danno base nemico della missione (<code>enemyDamage</code>).</li>' +
+                  '<li>Prende il danno base nemico della missione.</li>' +
                   '<li>Se la <strong>Tuta</strong> equipaggiata ha ' + ddIconHtml() + ' &gt; 0: riduce il danno del valore <code>V</code> della Tuta e consuma <strong>-1</strong> ' + ddIconHtml() + ' alla Tuta.</li>' +
                   '<li>Applica il danno finale prima allo <strong>🛡️ Scudo</strong>, poi l\'eventuale eccedenza alla <strong>❤️ Vita</strong>.</li>' +
                 '</ul>' +
               '</div>' +
               '<div class="phase-card phase-4">' +
-                '<div class="phase-head"><span class="phase-title">Fase 4 — Incremento Turno &amp; Decremento Scadenza/Trigger</span><span class="mono">resolveTurnIncrementPhase()</span></div>' +
+                '<div class="phase-head"><span class="phase-title">Fase 4 — Incremento Turno &amp; Decremento Scadenza/Trigger</span></div>' +
                 '<ul>' +
-                  '<li>Incrementa il contatore <strong>⌛ Turni</strong> (<code>turn += 1</code>).</li>' +
-                  '<li>Scorre i 10 slot Status (<code>#1 → #10</code>) e decrementa di <strong>1</strong> la durata residua <strong>solo</strong> per gli Status <strong>🈯 Scadenza</strong> e <strong>🈷️ Trigger</strong> (su quelli a <strong>0</strong> lancia <code>cleanseStatusSlot()</code> attivando eventuali effetti Scadenza come ' +
-                    makeJump('statuses', 'status-riposato', 'Riposato') + ', ' +
-                    makeJump('statuses', 'status-pallone_sonda_aerostatico', 'Pallone Sonda Aerostatico') + ').</li>' +
+                  '<li>Incrementa il contatore <strong>⌛ Turni</strong> di <strong>1</strong>.</li>' +
+                  '<li>Scorre i 10 slot Status (<code>#1 → #10</code>) e decrementa di <strong>1</strong> la durata residua <strong>solo</strong> per gli Status <strong>🈯 Scadenza</strong> e <strong>🈷️ Trigger</strong>.</li>' +
                 '</ul>' +
               '</div>' +
               '<div class="phase-card phase-5">' +
-                '<div class="phase-head"><span class="phase-title">Fase 5 — Risoluzione del Colpo &amp; Decremento Passivi</span><span class="mono">resolveShotPhase()</span></div>' +
+                '<div class="phase-head"><span class="phase-title">Fase 5 — Risoluzione del Colpo &amp; Decremento Passivi</span></div>' +
                 '<ul>' +
                   '<li><strong>1. Calcolo Miss:</strong> <code>8,3%</code> base + <code>% Miss Meteo</code> + malus Status − bonus precisione globale delle Pezze applicate.</li>' +
                   '<li><strong>2. Decremento Status Passivi:</strong> scorre gli slot <code>#1 → #10</code> e decrementa di <strong>1</strong> la durata dei soli Status <strong>🈂️ Passivi</strong> (cleanse a 0).</li>' +
@@ -1103,9 +1105,9 @@
               '<thead><tr><th>Evento</th><th>Condizione</th><th>Effetto</th><th>Status</th></tr></thead>' +
               '<tbody>' +
                 '<tr><td><strong>Uso oggetto dallo Zaino</strong></td><td>Durante la missione</td><td>Applica subito l\'effetto (<strong>non fa avanzare il turno</strong>).</td><td>Solo se l\'oggetto cleansa/applica Status</td></tr>' +
-                '<tr><td><strong>Fuga</strong></td><td>Solo con 0 munizioni e non pronta al completamento</td><td>Tira <code>1d20</code>: se <strong>≥ 18</strong>, fuga riuscita (-10% EXP attuale, ritorno alla Nave); altrimenti esegue la pipeline completa di turno (Fasi 1→5).</td><td>Cleanse totale se riuscita</td></tr>' +
-                '<tr><td><strong>Sconfitta</strong></td><td>Vita ≤ 0 al Check JustTanked</td><td>-75% EXP attuale, -50% Crediti attuali, respawn con 5 ❤️ / 0 🛡️, ritorno alla Nave.</td><td>Cleanse totale</td></tr>' +
-                '<tr><td><strong>Completamento Missione</strong></td><td><code>aliensLeft === 0</code></td><td>Crediti, 🔍 Punti Indizio, bonus Pezze, Global Score e bozza <code>pendingLoot</code> (inclusi drop <code>da ⛩️</code>).</td><td>Cleanse totale</td></tr>' +
+                '<tr><td><strong>Fuga</strong></td><td>Solo con 0 munizioni e non pronta al completamento</td><td>Tira <code>1d20</code>: se <strong>≥ ' + fmtNum(rules.escapeRollTarget || 18) + '</strong>, fuga riuscita (-' + escapeLossPct + '% EXP attuale, ritorno alla Nave); altrimenti esegue la pipeline completa di turno (Fasi 1→5).</td><td>Cleanse totale se riuscita</td></tr>' +
+                '<tr><td><strong>Sconfitta</strong></td><td>Vita ≤ 0 al Check JustTanked</td><td>-' + deathLossPct + '% EXP attuale, -' + deathCreditsPct + '% Crediti attuali, respawn con ' + respawnHp + ' ❤️ / ' + respawnShield + ' 🛡️, ritorno alla Nave.</td><td>Cleanse totale</td></tr>' +
+                '<tr><td><strong>Completamento Missione</strong></td><td>0 alieni rimanenti</td><td>Crediti, 🔍 Punti Indizio, bonus Pezze, Global Score e bottino missione (inclusi eventuali drop <code>da ⛩️</code>).</td><td>Cleanse totale</td></tr>' +
               '</tbody>' +
             '</table></div>' +
           '</div>';
@@ -1308,11 +1310,13 @@
             } else if (st.id === 'riposato') {
               srcHtml = makeJump('ship', 'ship-regen', '🧬 Camera di Rigenerazione');
             } else if (st.id === 'lustrascarpe') {
-              srcHtml = makeJump('missions', 'loc-earth-lustrascarpe', 'Lustrascarpe (Terra)');
+              srcHtml = makeJumpHtml('locations', 'loc-earth-lustrascarpe', '<img class="doc-icon-inline" src="' + esc(ASSET_PREFIX + 'assets/ui/lustrascarpe.png') + '" alt=""> Lustrascarpe (Terra)');
             } else if (st.id === 'spray_ristorativo') {
               srcHtml = makeJump('items', 'item-spray_al_carbonio', 'Spray al Carbonio');
             } else if (st.id === 'effervescenza') {
               srcHtml = makeJump('items', 'item-sette_clapp_350ml', '7 Clapp Al Vetro 350ml');
+            } else if (src === 'Meteo') {
+              srcHtml = makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro di Ricerca Meteo') + ' <span class="muted">(Meteo)</span>';
             }
             var paramsNote = st.planetParams && st.planetParams.earth
               ? '<div class="mono muted" style="margin-top:4px;">Terra: ' + esc(JSON.stringify(st.planetParams.earth)) + '</div>'
@@ -1611,6 +1615,163 @@
         el.innerHTML = html;
       }
 
+      function renderLocationsTab() {
+        var el = document.getElementById('tab-locations');
+        var planets = S.PLANETS || {};
+        var html =
+          '<div class="panel">' +
+            '<h2 class="panel-title">📍 Location Planetarie</h2>' +
+            '<p class="panel-sub">Elenco delle location esplorabili su ogni corpo celeste, con costi in ' + ddIconHtml() + ' degli Stivali, servizi disponibili, condizioni meteo e ricette.</p>' +
+          '</div>';
+
+        Object.keys(planets).forEach(function (pid) {
+          var p = planets[pid];
+          var locs = Array.isArray(p.locations) ? p.locations : [];
+          var quickNavHtml = locs.map(function (loc) {
+            var pillIcon = loc.iconPath
+              ? '<img class="doc-icon-inline" src="' + esc(ASSET_PREFIX + loc.iconPath) + '" alt=""> '
+              : (loc.icon ? esc(loc.icon) + ' ' : '');
+            return '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'loc-' + esc(pid) + '-' + esc(loc.id) + '\')">' + pillIcon + esc(loc.name) + '</button>';
+          }).join('');
+
+          html +=
+            '<div class="panel">' +
+              '<h2 class="panel-title">🌍 ' + esc(p.name) + ' <span class="badge">' + esc(p.subtitle) + '</span></h2>' +
+              '<p class="panel-sub">' + esc(p.description) + '</p>' +
+              '<div class="quick-nav">' + quickNavHtml + '</div>' +
+            '</div>';
+
+          locs.forEach(function (loc) {
+            var locCostDd = loc.enterCostDd !== undefined ? Number(loc.enterCostDd) : 5;
+            var locIconHtml = loc.iconPath
+              ? '<img class="doc-icon-row" src="' + esc(ASSET_PREFIX + loc.iconPath) + '" alt="' + esc(loc.name) + '"> '
+              : (loc.icon ? esc(loc.icon) + ' ' : '');
+            var searchIconHtml = loc.iconPath
+              ? '<img class="doc-icon-row" src="' + esc(ASSET_PREFIX + loc.iconPath) + '" alt="">'
+              : '<span class="doc-emoji-row">' + esc(loc.icon || '📍') + '</span>';
+            var costText = locCostDd === 0
+              ? 'N/A ' + ddIconHtml()
+              : fmtNum(locCostDd) + ' ' + ddIconHtml();
+            var anchorId = 'loc-' + pid + '-' + loc.id;
+
+            searchIndex.push({
+              name: loc.name + ' (' + p.name + ')',
+              sub: 'Location · ' + (loc.tag || p.name),
+              tab: 'locations',
+              id: anchorId,
+              iconHtml: searchIconHtml
+            });
+
+            var extraHtml = '';
+
+            if (loc.id === 'centro_ricerca_meteo') {
+              var wOrder = Array.isArray(S.WEATHER_ORDER) ? S.WEATHER_ORDER : Object.keys(S.WEATHERS || {});
+              var wRows = wOrder.map(function (wid) {
+                var w = S.WEATHERS && S.WEATHERS[wid];
+                if (!w) return '';
+                var banIds = (w.bannedItemsByPlanet && w.bannedItemsByPlanet[pid]) || [];
+                var banHtml = banIds.length
+                  ? banIds.map(function (id) {
+                      var it = S.ITEMS && S.ITEMS[id];
+                      return it ? makeJump('items', 'item-' + id, it.name) : esc(id);
+                    }).join(', ')
+                  : 'Nessuno';
+                var rew = w.researchReward || {};
+                var rewParts = [];
+                if (rew.credits > 0) rewParts.push(fmtNum(rew.credits) + ' 💳');
+                if (rew.liquids > 0) rewParts.push(fmtNum(rew.liquids) + ' ⚗️');
+                (rew.items || []).forEach(function (ri) {
+                  var it = S.ITEMS && S.ITEMS[ri.id];
+                  rewParts.push(fmtNum(ri.qty || 1) + '× ' + (it ? makeJump('items', 'item-' + ri.id, it.name) : esc(ri.id)));
+                });
+                (rew.unlocks || []).forEach(function (u) {
+                  if (u.type === 'location' && u.flag === 'earth_compounder_unlocked') {
+                    rewParts.push('Sblocca: ' + makeJump('locations', 'loc-' + (u.planetId || pid) + '-compounder', '🎋 Compounder'));
+                  } else {
+                    rewParts.push('Sblocca: ' + esc(u.label || ''));
+                  }
+                });
+                searchIndex.push({
+                  name: w.name,
+                  sub: 'Meteo (' + p.name + ') · Ricerca: ' + w.researchDifficulty + ' (' + w.researchCooldownMin + ' min)',
+                  tab: 'locations',
+                  id: 'weather-' + wid,
+                  iconHtml: '<span class="doc-emoji-row">🏬</span>'
+                });
+                return '<tr id="weather-' + esc(wid) + '">' +
+                  '<td><strong>' + esc(w.name) + '</strong></td>' +
+                  '<td class="num">' + fmtNum(w.erosionValue) + ' (' + fmtNum(w.erosionChancePct) + '%)</td>' +
+                  '<td class="num">+' + fmtNum(w.missChancePct) + '%</td>' +
+                  '<td class="num">+' + fmtNum(w.expBonus) + ' (' + fmtNum(w.expBonusChancePct) + '%)</td>' +
+                  '<td class="num">' + fmtNum(w.researchDifficulty) + ' (' + fmtNum(w.researchCooldownMin) + ' min)</td>' +
+                  '<td>' + banHtml + '</td>' +
+                  '<td>' + (rewParts.length ? rewParts.join(' · ') : '—') + '</td>' +
+                '</tr>';
+              }).join('');
+
+              extraHtml =
+                '<div class="intro-box" style="margin-top:10px;">' +
+                  'Una condizione meteo diventa ricercabile dopo averla analizzata almeno 1 volta in missione con il ' + makeJump('items', 'item-pallone_sonda_aerostatico', 'Pallone Sonda Aerostatico') + '. ' +
+                  'Completando tutte le ricerche si sbloccano parametri completi, oggetti bannati e il <strong>Premio Ricerca</strong> (depositato nel ' + makeJump('locations', 'loc-' + pid + '-magazzino', '🏣 Magazzino') + ', anche in overflow).' +
+                '</div>' +
+                '<div class="sub-heading">Condizioni Meteo (' + esc(p.name) + ')</div>' +
+                '<div class="table-wrap"><table><thead><tr><th>Meteo</th><th class="num">Erosione</th><th class="num">Miss</th><th class="num">Exp Bonus</th><th class="num">Ricerca (CD)</th><th>Oggetti Bannati</th><th>Premio Ricerca</th></tr></thead><tbody>' + wRows + '</tbody></table></div>';
+            } else if (loc.id === 'magazzino') {
+              var whCap = Number(p.warehouseMaxWeight || 500);
+              extraHtml =
+                '<div class="intro-box" style="margin-top:10px;margin-bottom:0;">' +
+                  '<ul>' +
+                    '<li><strong>Capienza su ' + esc(p.name) + ':</strong> <span class="weight-val">' + fmtWeight(whCap) + '</span>.</li>' +
+                    '<li><strong>Accesso al servizio:</strong> Richiede 1 🫆 per accedere al servizio.</li>' +
+                    '<li><strong>Overflow:</strong> i premi riscattati dal ' + makeJump('locations', 'loc-' + pid + '-centro_ricerca_meteo', '🏬 Centro di Ricerca Meteo') + ' vengono depositati qui anche oltre il limite massimo; mentre è in overflow è consentito solo ritirare.</li>' +
+                    '<li><strong>Vista a 3 colonne:</strong> permette di spostare oggetti, munizioni e pezze tra <strong>Magazzino</strong>, <strong>Zaino</strong> (compatto senza gestione tasche) e <strong>Stiva</strong>.</li>' +
+                  '</ul>' +
+                '</div>';
+            } else if (loc.id === 'compounder') {
+              var recipesMap = S.COMPOUNDER_RECIPES || {};
+              var recRows = Object.keys(recipesMap).map(function (rid) {
+                var rec = recipesMap[rid];
+                if (!rec || (rec.planetId && rec.planetId !== pid)) return '';
+                var outDef = S.ITEMS && S.ITEMS[rec.outputItemId];
+                var ingHtml = (rec.ingredients || []).map(function (ing) {
+                  var idf = S.ITEMS && S.ITEMS[ing.itemId];
+                  return fmtNum(ing.qty || 1) + '× ' + (idf ? makeJump('items', 'item-' + ing.itemId, idf.name) : esc(ing.itemId));
+                }).join(' + ');
+                return '<tr>' +
+                  '<td>' + itemIconHtml(outDef) + ' ' + (outDef ? makeJump('items', 'item-' + rec.outputItemId, outDef.name) : esc(rec.outputItemId)) + '</td>' +
+                  '<td class="num">×' + fmtNum(rec.outputQty || 1) + '</td>' +
+                  '<td>' + ingHtml + '</td>' +
+                '</tr>';
+              }).join('');
+              extraHtml =
+                '<div class="intro-box" style="margin-top:10px;">' +
+                  '<strong>Sblocco:</strong> si sblocca riscattando il premio ricerca di <strong>Pioggia Acida</strong> dal ' + makeJump('locations', 'weather-pioggia_acida', '🏬 Centro di Ricerca Meteo') + '. ' +
+                  '<strong>Accesso al servizio:</strong> Richiede 1 🫆 per accedere al servizio. (Le sintesi successive nella stessa visita non richiedono ulteriori 🫆.)' +
+                '</div>' +
+                '<div class="sub-heading">Ricette disponibili</div>' +
+                '<div class="table-wrap"><table><thead><tr><th>Prodotto</th><th class="num">Q.tà</th><th>Ingredienti</th></tr></thead><tbody>' + recRows + '</tbody></table></div>';
+            } else if (loc.id === 'lustrascarpe') {
+              extraHtml =
+                '<div class="intro-box" style="margin-top:10px;margin-bottom:0;">' +
+                  'Al costo di <strong>' + fmtNum(loc.serviceCostCredits || 300) + ' 💳</strong> conferisce lo Status ' + makeJump('statuses', 'status-lustrascarpe', 'Lustrascarpe') + ', che azzera il costo in ' + ddIconHtml() + ' degli Stivali al prossimo ingresso in una location a pagamento.' +
+                '</div>';
+            }
+
+            html +=
+              '<div class="panel" id="' + esc(anchorId) + '">' +
+                '<div class="loc-card-head">' +
+                  '<h3 class="panel-title" style="margin:0;">' + locIconHtml + esc(loc.name) + (loc.tag ? ' <span class="badge">' + esc(loc.tag) + '</span>' : '') + '</h3>' +
+                  '<span class="loc-cost">' + costText + '</span>' +
+                '</div>' +
+                '<p class="panel-sub" style="margin-top:6px;">' + richText(loc.description || '') + '</p>' +
+                extraHtml +
+              '</div>';
+          });
+        });
+
+        el.innerHTML = html;
+      }
+
       function renderMissionsTab() {
         var el = document.getElementById('tab-missions');
         var planets = S.PLANETS || {};
@@ -1626,39 +1787,10 @@
             '<div class="panel">' +
               '<h2 class="panel-title">🌍 ' + esc(p.name) + ' <span class="badge">' + esc(p.subtitle) + '</span></h2>' +
               '<p class="panel-sub">' + esc(p.description) + '</p>' +
-              '<div class="sub-heading">Location del pianeta</div>' +
-              '<div class="loc-grid">' +
-                (p.locations || []).map(function (loc) {
-                  var locCostDd = loc.enterCostDd !== undefined ? Number(loc.enterCostDd) : 5;
-                  var locIcon = loc.iconPath
-                    ? '<img class="doc-icon-row" src="' + esc(ASSET_PREFIX + loc.iconPath) + '" alt="' + esc(loc.name) + '"> '
-                    : (loc.icon ? esc(loc.icon) + ' ' : '');
-                  var costText = locCostDd === 0
-                    ? 'N/A ' + ddIconHtml()
-                    : fmtNum(locCostDd) + ' ' + ddIconHtml();
-                  return '<div class="loc-card" id="loc-' + esc(pid) + '-' + esc(loc.id) + '"><div class="loc-card-head"><strong>' + locIcon + esc(loc.name) + '</strong><span class="loc-cost">' + costText + '</span></div><div style="font-size:0.82rem;margin-top:4px;color:var(--text-muted);">' + richText(loc.description) + '</div></div>';
-                }).join('') +
+              '<div class="intro-box" style="margin-top:8px;margin-bottom:0;">' +
+                'Consulta tutte le location di <strong>' + esc(p.name) + '</strong> nella scheda ' + makeJump('locations', 'loc-' + pid + '-centro_ricerca_meteo', '📍 Location') +
+                ' e le condizioni meteo nel ' + makeJump('locations', 'loc-' + pid + '-centro_ricerca_meteo', '🏬 Centro di Ricerca Meteo') + '.' +
               '</div>' +
-              (function () {
-                var wOrder = Array.isArray(S.WEATHER_ORDER) ? S.WEATHER_ORDER : Object.keys(S.WEATHERS || {});
-                if (!wOrder.length) return '';
-                var wRows = wOrder.map(function (wid) {
-                  var w = S.WEATHERS && S.WEATHERS[wid];
-                  if (!w) return '';
-                  var banIds = (w.bannedItemsByPlanet && w.bannedItemsByPlanet[pid]) || [];
-                  var banStr = banIds.length ? banIds.map(function (id) { return (S.ITEMS[id] && S.ITEMS[id].name) || id; }).join(', ') : 'Nessuno';
-                  return '<tr id="weather-' + esc(wid) + '">' +
-                    '<td><strong>' + esc(w.name) + '</strong></td>' +
-                    '<td class="num">' + fmtNum(w.erosionValue) + ' (' + fmtNum(w.erosionChancePct) + '%)</td>' +
-                    '<td class="num">+' + fmtNum(w.missChancePct) + '%</td>' +
-                    '<td class="num">+' + fmtNum(w.expBonus) + ' (' + fmtNum(w.expBonusChancePct) + '%)</td>' +
-                    '<td class="num">' + fmtNum(w.researchDifficulty) + ' (' + fmtNum(w.researchCooldownMin) + ' min)</td>' +
-                    '<td>' + esc(banStr) + '</td>' +
-                  '</tr>';
-                }).join('');
-                return '<div class="sub-heading" style="margin-top:14px;">Condizioni Meteo (Terra)</div>' +
-                  '<div class="table-wrap"><table><thead><tr><th>Meteo</th><th class="num">Erosione</th><th class="num">Miss</th><th class="num">Exp Bonus</th><th class="num">Ricerca (CD)</th><th>Oggetti Bannati</th></tr></thead><tbody>' + wRows + '</tbody></table></div>';
-              })() +
             '</div>';
 
           Object.keys(p.missions || {}).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (dKey) {
@@ -1750,6 +1882,10 @@
 
       function makeJump(tabId, targetId, label) {
         return '<a href="#' + esc(tabId) + '/' + esc(targetId) + '" class="jump-link" data-jump-tab="' + esc(tabId) + '" data-jump-target="' + esc(targetId) + '">' + esc(label) + '</a>';
+      }
+
+      function makeJumpHtml(tabId, targetId, innerHtml) {
+        return '<a href="#' + esc(tabId) + '/' + esc(targetId) + '" class="jump-link" data-jump-tab="' + esc(tabId) + '" data-jump-target="' + esc(targetId) + '">' + innerHtml + '</a>';
       }
 
       function switchTab(tabId, updateHash) {
@@ -1890,6 +2026,7 @@
         renderStatusesTab();
         renderItemsTab();
         renderEquipTab();
+        renderLocationsTab();
         renderMissionsTab();
         setupSearch();
 

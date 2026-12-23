@@ -328,7 +328,7 @@
     if (!warehouseSession.unlocked) {
       return (
         '<div class="lustrascarpe-modal-box">' +
-          '<p class="section-subtitle" style="margin:0 0 10px;">Deposito planetario per stoccare oggetti, munizioni e pezze. Richiede <strong>1 ' + U.icon('stats', 'passepartout') + '</strong> per accedere al servizio per questa visita.</p>' +
+          '<p class="section-subtitle" style="margin:0 0 10px;">Deposito planetario per stoccare oggetti, munizioni e pezze. Richiede 1 ' + U.icon('stats', 'passepartout') + ' per accedere al servizio.</p>' +
           (overflow ? '<p class="feedback-line feedback-err" style="margin-bottom:10px;">Magazzino in overflow (' + S.formatWeight(whUsed) + ' / ' + S.formatWeight(whMax) + ' pt.): puoi solo ritirare finché il peso non rientra nel limite.</p>' : '') +
           '<div class="lustrascarpe-status-row">' +
             '<span>Capienza: <span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(whUsed) + ' / ' + S.formatWeight(whMax) + ' pt.</span></span>' +
@@ -502,7 +502,7 @@
       '<div class="panel panel-highlight" style="margin-bottom:12px;">' +
         '<div class="panel-title">' +
           '<span>' + U.itemIconHtml(outDef, 'row-item-icon') + ' Ricetta: ' + U.escapeHtml(outDef ? outDef.name : rec.outputItemId) + ' ×' + S.formatNumber(rec.outputQty) + '</span>' +
-          '<span class="badge ' + (needPay ? 'badge-warn' : 'badge-ok') + '">' + (needPay ? ('Prima ricetta: 1 ' + U.icon('stats', 'passepartout')) : ('Visita attiva: 0 ' + U.icon('stats', 'passepartout'))) + '</span>' +
+          '<span class="badge ' + (needPay ? 'badge-warn' : 'badge-ok') + '">' + (needPay ? ('Richiede 1 ' + U.icon('stats', 'passepartout') + ' per accedere al servizio.') : ('Visita attiva: 0 ' + U.icon('stats', 'passepartout'))) + '</span>' +
         '</div>' +
         '<div class="compounder-drop-zone" data-cmp-drop-zone="1">' +
           '<p class="section-subtitle" style="margin:0 0 8px;">Trascina gli ingredienti dallo Zaino o dalla Stiva qui sopra (clicca uno slot per togliere 1 unità).</p>' +
@@ -771,7 +771,7 @@
     // Magazzino
     if (e.target.closest('#btn-unlock-warehouse')) {
       if (S.toInt(S.state.player.passepartout, 0) < 1) {
-        U.showToast('Punti Passepartout insufficienti (serve 1 🫆).', 'err');
+        U.showToast('Punti Passepartout insufficienti. Richiede 1 🫆 per accedere al servizio.', 'err');
         return true;
       }
       S.state.player.passepartout -= 1;
