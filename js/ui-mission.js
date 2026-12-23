@@ -340,7 +340,7 @@
             '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'turns') + ' Turni</span><span class="combat-stat-value">' + S.formatNumber(ms.turn) + '</span></div>' +
             '<div class="combat-stat-box combat-weather-box"' + (ms.weather && ms.weather.id ? ' data-hover-entity="weather" data-hover-id="' + U.escapeHtml(ms.weather.id) + '" data-hover-planet="' + U.escapeHtml(planet.id) + '"' : '') + '><span class="combat-stat-label">Meteo</span><span class="combat-stat-value combat-weather-val">' + U.escapeHtml(ms.weather && ms.weather.name ? ms.weather.name : '-') + '</span></div>' +
             '<div class="combat-stat-box"><span class="combat-stat-label">Alieni Rimanenti</span><span class="combat-stat-value aliens-val">' + S.formatNumber(ms.aliensLeft) + ' / ' + S.formatNumber(ms.aliensTotal) + '</span></div>' +
-            '<div class="combat-stat-box"><span class="combat-stat-label">' + U.ammoIconHtml() + ' Munizioni Zaino</span><span class="combat-stat-value">' + S.formatNumber(ammoLeft) + '</span></div>' +
+            '<div class="combat-stat-box"><span class="combat-stat-label">Munizioni</span><span class="combat-stat-value">' + S.formatNumber(ammoLeft) + '</span></div>' +
           '</div>' +
         '</div>' +
         '<div class="grid-2">' +
@@ -433,7 +433,7 @@
           '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'turns') + ' Turni</span><span class="combat-stat-value">0</span></div>' +
           '<div class="combat-stat-box"><span class="combat-stat-label">Meteo</span><span class="combat-stat-value combat-weather-val">-</span></div>' +
           '<div class="combat-stat-box"><span class="combat-stat-label">Alieni Rimanenti</span><span class="combat-stat-value aliens-val">' + U.formatAliensRange(m) + '</span></div>' +
-          '<div class="combat-stat-box"><span class="combat-stat-label">' + U.ammoIconHtml() + ' Munizioni Zaino</span><span class="combat-stat-value">' + S.formatNumber(S.state.backpack.ammo) + '</span></div>' +
+          '<div class="combat-stat-box"><span class="combat-stat-label">Munizioni</span><span class="combat-stat-value">' + S.formatNumber(S.state.backpack.ammo) + '</span></div>' +
         '</div>' +
       '</div>' +
       '<div class="grid-2">' +
