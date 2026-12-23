@@ -1733,6 +1733,7 @@ body.is-pointer-dragging * {
 .combat-weather-val {
   font-size: 0.92rem;
   line-height: 1.2;
+  color: #000000;
 }
 
 .btn-item-locked,

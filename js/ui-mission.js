@@ -282,6 +282,20 @@
     };
   }
 
+  function renderMissionHeaderBadges(features) {
+    if (!Array.isArray(features) || features.length === 0) {
+      return '';
+    }
+    var filtered = [];
+    var i;
+    for (i = 0; i < features.length; i += 1) {
+      if (features[i] !== 'weather') {
+        filtered.push(features[i]);
+      }
+    }
+    return U.renderFeatureBadges(filtered);
+  }
+
   function renderMissionTab(container) {
     var ms = S.state.mission;
     var planet = S.getPlanet(ms.planetId || S.state.player.planetId);
@@ -320,11 +334,11 @@
             '<div>' +
               '<h1 class="section-title">' + U.icon('tabs', 'mission') + ' ' + U.escapeHtml(planet.name) + ' · Difficoltà ' + ms.selectedDifficulty + ' — ' + U.escapeHtml(mCfg ? mCfg.name : '') + '</h1>' +
             '</div>' +
-            U.renderFeatureBadges(mCfg ? mCfg.features : []) +
+            renderMissionHeaderBadges(mCfg ? mCfg.features : []) +
           '</div>' +
           '<div class="combat-counters">' +
             '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'turns') + ' Turni</span><span class="combat-stat-value">' + S.formatNumber(ms.turn) + '</span></div>' +
-            '<div class="combat-stat-box combat-weather-box"' + (ms.weather && ms.weather.id ? ' data-hover-entity="weather" data-hover-id="' + U.escapeHtml(ms.weather.id) + '" data-hover-planet="' + U.escapeHtml(planet.id) + '"' : '') + '><span class="combat-stat-label">Meteo</span><span class="combat-stat-value combat-weather-val">' + U.escapeHtml(ms.weather && ms.weather.name ? ms.weather.name : '—') + '</span></div>' +
+            '<div class="combat-stat-box combat-weather-box"' + (ms.weather && ms.weather.id ? ' data-hover-entity="weather" data-hover-id="' + U.escapeHtml(ms.weather.id) + '" data-hover-planet="' + U.escapeHtml(planet.id) + '"' : '') + '><span class="combat-stat-label">Meteo</span><span class="combat-stat-value combat-weather-val">' + U.escapeHtml(ms.weather && ms.weather.name ? ms.weather.name : '-') + '</span></div>' +
             '<div class="combat-stat-box"><span class="combat-stat-label">Alieni Rimanenti</span><span class="combat-stat-value aliens-val">' + S.formatNumber(ms.aliensLeft) + ' / ' + S.formatNumber(ms.aliensTotal) + '</span></div>' +
             '<div class="combat-stat-box"><span class="combat-stat-label">' + U.ammoIconHtml() + ' Munizioni Zaino</span><span class="combat-stat-value">' + S.formatNumber(ammoLeft) + '</span></div>' +
           '</div>' +
@@ -413,10 +427,11 @@
           '<div>' +
             '<h1 class="section-title">' + U.icon('tabs', 'mission') + ' ' + U.escapeHtml(planet.name) + ' · Difficoltà ' + diff + ' — ' + U.escapeHtml(m.name) + '</h1>' +
           '</div>' +
-          U.renderFeatureBadges(m.features) +
+          renderMissionHeaderBadges(m.features) +
         '</div>' +
         '<div class="combat-counters">' +
           '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'turns') + ' Turni</span><span class="combat-stat-value">0</span></div>' +
+          '<div class="combat-stat-box"><span class="combat-stat-label">Meteo</span><span class="combat-stat-value combat-weather-val">-</span></div>' +
           '<div class="combat-stat-box"><span class="combat-stat-label">Alieni Rimanenti</span><span class="combat-stat-value aliens-val">' + U.formatAliensRange(m) + '</span></div>' +
           '<div class="combat-stat-box"><span class="combat-stat-label">' + U.ammoIconHtml() + ' Munizioni Zaino</span><span class="combat-stat-value">' + S.formatNumber(S.state.backpack.ammo) + '</span></div>' +
         '</div>' +
