@@ -433,7 +433,8 @@
     },
     medikit: {
       id: 'medikit',
-      icon: '💊',
+      icon: '',
+      iconPath: 'assets/items/medikit.png',
       name: 'Medikit',
       category: 'consumable',
       weight: 20,
@@ -442,7 +443,8 @@
     },
     fluido_energizzante: {
       id: 'fluido_energizzante',
-      icon: '⚡',
+      icon: '',
+      iconPath: 'assets/items/fluido_energizzante.png',
       name: 'Fluido Energizzante 50ml',
       category: 'consumable',
       weight: 2.5,
@@ -544,7 +546,8 @@
     },
     sette_clapp_350ml: {
       id: 'sette_clapp_350ml',
-      icon: '🍾',
+      icon: '',
+      iconPath: 'assets/items/sette_clapp_350ml.png',
       name: '7Clap al Vetro 350ml',
       category: 'consumable',
       weight: 3,
