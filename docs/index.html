@@ -882,7 +882,7 @@
         geomagnetismo: 'Meteo',
         instabilita_molecolare: 'Meteo',
         interferenza_radio: 'Meteo',
-        lustrascarpe: 'Location: Lustrascarpe (Terra)',
+        lustrascarpe: 'Location: Lustrascarpe',
         pallone_sonda_aerostatico: 'Oggetto: Pallone Sonda Aerostatico',
         riposato: 'Camera di Rigenerazione',
         spray_ristorativo: 'Oggetto: Spray al Carbonio'
@@ -930,6 +930,21 @@
         return '<span class="doc-emoji-row">' + esc(def.icon || '') + '</span>';
       }
 
+      function itemIconInlineHtml(def) {
+        if (!def) return '';
+        if (def.iconPath) {
+          return '<img class="doc-icon-inline" src="' + esc(ASSET_PREFIX + def.iconPath) + '" alt="' + esc(def.name || '') + '">';
+        }
+        return def.icon ? esc(def.icon) : '';
+      }
+
+      function itemLinkWithIcon(itemId) {
+        var def = S.ITEMS && S.ITEMS[itemId];
+        if (!def) return esc(itemId);
+        var ic = itemIconInlineHtml(def);
+        return (ic ? ic + ' ' : '') + makeJump('items', 'item-' + itemId, def.name);
+      }
+
       function richText(text) {
         return esc(text || '')
           .replace(/\{\{dd\}\}/g, ddIconHtml())
@@ -972,12 +987,12 @@
         pool.forEach(function (entry) {
           if (entry.id === itemId && totalWeight > 0) {
             var pct = Math.round((Number(entry.weight || 0) / totalWeight) * 100);
-            sources.push('🪂 ' + makeJump('ship', 'ship-supply', 'Capsula Rifornimenti') + ' (Nave Spaziale · <strong>' + pct + '%</strong> del pool consumabili)');
+            sources.push('🪂 ' + makeJump('ship', 'ship-supply', 'Capsula Rifornimenti') + ' — <strong>' + pct + '%</strong> del pool consumabili');
           }
         });
 
         if (STARTING_ITEMS[itemId]) {
-          sources.push('🚀 <strong>Dotazione iniziale</strong> (' + esc(STARTING_ITEMS[itemId]) + ')');
+          sources.push('🚀 <strong>Dotazione iniziale</strong> — ' + esc(STARTING_ITEMS[itemId]));
         }
 
         // Premi Ricerca Meteo (Centro di Ricerca Meteo -> Magazzino)
@@ -987,7 +1002,7 @@
           var rewItems = (w.researchReward && Array.isArray(w.researchReward.items)) ? w.researchReward.items : [];
           rewItems.forEach(function (ri) {
             if (ri && ri.id === itemId) {
-              sources.push(makeJump('weather', 'weather-' + wid, '🏬 Centro di Ricerca Meteo — ' + w.name) + ' — ×' + fmtNum(ri.qty || 1));
+              sources.push(makeJump('weather', 'weather-' + wid, '🏬 Centro di Ricerca Meteo — ' + w.name) + ' — ' + fmtNum(ri.qty || 1) + '×');
             }
           });
         });
@@ -997,11 +1012,7 @@
         Object.keys(recipesMap).forEach(function (rid) {
           var rec = recipesMap[rid];
           if (rec && rec.outputItemId === itemId) {
-            var ingText = (rec.ingredients || []).map(function (ing) {
-              var idf = S.ITEMS && S.ITEMS[ing.itemId];
-              return fmtNum(ing.qty || 1) + '× ' + (idf ? idf.name : ing.itemId);
-            }).join(' + ');
-            sources.push(makeJump('locations', 'loc-' + (rec.planetId || 'earth') + '-compounder', '🎋 Compounder') + ' — ×' + fmtNum(rec.outputQty || 1) + ' (' + esc(ingText) + ')');
+            sources.push(makeJump('locations', 'loc-' + (rec.planetId || 'earth') + '-compounder', '🎋 Compounder') + ' — ' + fmtNum(rec.outputQty || 1) + '×');
           }
         });
 
@@ -1017,17 +1028,17 @@
             var m = p.missions[dKey];
             (m.dropTable || []).forEach(function (entry) {
               if (entry.kind !== 'equip' || entry.id !== model.id) return;
-              var reqNote = entry.requiresAllItems ? ' <em>(richiede prima tutti gli altri oggetti scoperti)</em>' : '';
+              var reqNote = entry.requiresAllItems ? ' — <em>richiede prima tutti gli altri oggetti scoperti</em>' : '';
               sources.push(
                 '🗺️ ' + makeJump('missions', 'mission-' + pid + '-' + m.difficulty, p.name + ' · Diff. ' + m.difficulty + ' — ' + m.name) +
-                ' — <strong>' + fmtNum(entry.chance) + '%</strong> ×' + fmtNum(entry.qty || 1) + reqNote
+                ' — <strong>' + fmtNum(entry.chance) + '%</strong> ' + fmtNum(entry.qty || 1) + '×' + reqNote
               );
             });
           });
         });
 
         if (model.tier === 'simple') {
-          sources.push('🚀 <strong>Dotazione iniziale</strong> (equipaggiato allo start della partita)');
+          sources.push('🚀 <strong>Dotazione iniziale</strong> — equipaggiato allo start della partita');
         }
         return sources;
       }
@@ -1228,8 +1239,8 @@
               '<td><strong>Liv. ' + lvl + '</strong></td>' +
               '<td class="num weight-val">' + fmtWeight(newMax) + '</td>' +
               '<td class="num"><span class="delta-tag">+' + fmtNum(stepCargo) + ' pt.</span></td>' +
-              '<td class="num"><strong>' + fmtNum(cost) + ' ' + creditsIconHtml() + '</strong></td>' +
-              '<td class="num">' + fmtNum(cumCost) + ' ' + creditsIconHtml() + '</td>' +
+              '<td class="num"><strong>' + fmtNum(cost) + '× ' + creditsIconHtml() + '</strong></td>' +
+              '<td class="num">' + fmtNum(cumCost) + '× ' + creditsIconHtml() + '</td>' +
             '</tr>';
         });
 
@@ -1317,7 +1328,7 @@
               '<div class="meta-box"><div class="meta-label">Capienza base</div><div class="meta-val">' + fmtWeight(baseCargo) + '</div></div>' +
               '<div class="meta-box"><div class="meta-label">Incremento</div><div class="meta-val">+' + fmtNum(stepCargo) + ' pt. / livello</div></div>' +
               '<div class="meta-box"><div class="meta-label">Livelli max</div><div class="meta-val">' + fmtNum(costs.length) + ' (max ' + fmtWeight(maxCargo) + ')</div></div>' +
-              '<div class="meta-box"><div class="meta-label">Costo totale max</div><div class="meta-val">' + fmtNum(cumCost) + ' ' + creditsIconHtml() + '</div></div>' +
+              '<div class="meta-box"><div class="meta-label">Costo totale max</div><div class="meta-val">' + fmtNum(cumCost) + '× ' + creditsIconHtml() + '</div></div>' +
             '</div>' +
             '<div class="table-wrap"><table>' +
               '<thead><tr><th>Livello</th><th class="num">Capienza Stiva</th><th class="num">Incremento</th><th class="num">Costo Upgrade</th><th class="num">Costo Cumulativo</th></tr></thead>' +
@@ -1327,7 +1338,7 @@
             '<div class="intro-box" style="margin-bottom:0;">' +
               '<ul>' +
                 '<li>Griglia fantasma <strong>' + rowsGrid + '×' + colsGrid + '</strong> con <strong>2 tasche iniziali</strong> (<code>Z ★</code> default + <code>A</code>), espandibile fino a <strong>' + maxPockets + ' tasche</strong> (max 8 sblocchi).</li>' +
-                '<li>Costo per ogni nuova tasca sbloccata: <strong>' + fmtNum(unlockCost.liquids) + ' ⚗️ Liquidi</strong> + <strong>' + fmtNum(unlockCost.clues) + ' 🔍 Punti Indizio</strong>.</li>' +
+                '<li>Costo per ogni nuova tasca sbloccata: <strong>' + fmtNum(unlockCost.liquids) + '× ⚗️ Liquidi Plusvalenti</strong> + <strong>' + fmtNum(unlockCost.clues) + '× 🔍 Punti Indizio</strong>.</li>' +
                 '<li>Le nuove tasche partono come <strong>Quadrato</strong> nero (<code>#111827</code>); modifica forma (quadrato, rettangolo H/V, cerchio), colore (30 colori) e lettera (A–Z univoca) sono <strong>gratuiti</strong> sulla Nave Spaziale.</li>' +
               '</ul>' +
             '</div>' +
@@ -1372,17 +1383,17 @@
             var src = STATUS_SOURCES[st.id] || '—';
             var srcHtml = esc(src);
             if (st.id === 'pallone_sonda_aerostatico') {
-              srcHtml = makeJump('items', 'item-pallone_sonda_aerostatico', 'Pallone Sonda Aerostatico');
+              srcHtml = itemLinkWithIcon('pallone_sonda_aerostatico');
             } else if (st.id === 'riposato') {
               srcHtml = makeJump('ship', 'ship-regen', '🧬 Camera di Rigenerazione');
             } else if (st.id === 'lustrascarpe') {
-              srcHtml = makeJumpHtml('locations', 'loc-earth-lustrascarpe', '<img class="doc-icon-inline" src="' + esc(ASSET_PREFIX + 'assets/ui/lustrascarpe.png') + '" alt=""> Lustrascarpe (Terra)');
+              srcHtml = makeJumpHtml('locations', 'loc-earth-lustrascarpe', '<img class="doc-icon-inline" src="' + esc(ASSET_PREFIX + 'assets/ui/lustrascarpe.png') + '" alt=""> Lustrascarpe');
             } else if (st.id === 'spray_ristorativo') {
-              srcHtml = makeJump('items', 'item-spray_al_carbonio', 'Spray al Carbonio');
+              srcHtml = itemLinkWithIcon('spray_al_carbonio');
             } else if (st.id === 'effervescenza') {
-              srcHtml = makeJump('items', 'item-sette_clapp_350ml', '7Clap al Vetro 350ml');
+              srcHtml = itemLinkWithIcon('sette_clapp_350ml');
             } else if (src === 'Meteo') {
-              srcHtml = makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro di Ricerca Meteo') + ' <span class="muted">(Meteo)</span>';
+              srcHtml = makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro di Ricerca Meteo');
             }
             var paramsNote = st.planetParams && st.planetParams.earth
               ? '<div class="mono muted" style="margin-top:4px;">Terra: ' + esc(JSON.stringify(st.planetParams.earth)) + '</div>'
@@ -1553,7 +1564,7 @@
             '<p class="panel-sub">Ogni oggetto compare <strong>una sola volta</strong> nella sua sezione di riferimento.</p>' +
             '<div class="quick-nav">' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-heal\')">💗 Curativi</button>' +
-              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-dmg\')">⚔️ Danno</button>' +
+              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-dmg\')">💣 Granate</button>' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-ammo\')">💥 Munizioni</button>' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-containers\')">🎁 Contenitori</button>' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-repairs\')">🔧 Riparatori</button>' +
@@ -1567,18 +1578,18 @@
             '<h3 class="panel-title">1. Curativi</h3>' +
             '<div class="sub-heading">1.1 Vita</div>' + renderItemRows(healHp) +
             '<div class="sub-heading">1.2 Scudo</div>' + renderItemRows(healShield) +
-            '<div class="sub-heading">1.3 Vita + Scudo (Entrambi)</div>' + renderItemRows(healBoth) +
+            '<div class="sub-heading">1.3 Vita + Scudo</div>' + renderItemRows(healBoth) +
           '</div>' +
 
           '<div class="panel" id="sec-dmg">' +
-            '<h3 class="panel-title">2. Oggetti che infliggono danno</h3>' + renderItemRows(damageItems) +
+            '<h3 class="panel-title">2. Granate</h3>' + renderItemRows(damageItems) +
           '</div>' +
 
           '<div class="panel" id="sec-ammo">' +
             '<h3 class="panel-title">3. Munizioni e Caricatori</h3>' +
             renderItemRows(ammoItems) +
             '<div class="intro-box" style="margin-top:12px;margin-bottom:0;">' +
-              '<strong>Munizioni (<code>ammo</code>)</strong> — peso <span class="weight-val">' + fmtWeight(S.AMMO_WEIGHT || 0.2) + '</span> / unità. ' +
+              '<strong>Munizioni</strong> — peso <span class="weight-val">' + fmtWeight(S.AMMO_WEIGHT || 0.2) + '</span> / unità. ' +
               'Predisposti <strong>' + (S.AMMO_COLORS || []).length + ' colori</strong> (default attuale: <strong>Grey</strong>):' +
               ammoGridHtml +
             '</div>' +
@@ -1660,7 +1671,7 @@
                 '<td>' + esc(m.tier) + '</td>' +
                 '<td class="num"><strong>' + fmtNum(m.score) + '</strong></td>' +
                 '<td class="num">' + fmtNum(m.maxDd) + '</td>' +
-                '<td class="num">' + fmtNum(m.sellPrice) + ' ' + creditsIconHtml() + '</td>' +
+                '<td class="num">' + fmtNum(m.sellPrice) + '× ' + creditsIconHtml() + '</td>' +
                 '<td>' + esc(m.description) + '</td>' +
                 '<td class="src-cell"><button type="button" class="src-toggle-btn" data-toggle-source="' + esc(srcRowId) + '" aria-expanded="false" title="Mostra dove si ottiene"><span class="src-caret">▾</span></button></td>' +
               '</tr>' +
@@ -1749,17 +1760,15 @@
           var banIds = (w.bannedItemsByPlanet && w.bannedItemsByPlanet.earth) || [];
           var banHtml = banIds.length
             ? '<ul class="doc-cell-list">' + banIds.map(function (id) {
-                var it = S.ITEMS && S.ITEMS[id];
-                return '<li>' + (it ? makeJump('items', 'item-' + id, it.name) : esc(id)) + '</li>';
+                return '<li>' + itemLinkWithIcon(id) + '</li>';
               }).join('') + '</ul>'
             : 'Nessuno';
           var rew = w.researchReward || {};
           var rewParts = [];
-          if (rew.credits > 0) rewParts.push(fmtNum(rew.credits) + ' ' + creditsIconHtml());
-          if (rew.liquids > 0) rewParts.push(fmtNum(rew.liquids) + ' ⚗️');
+          if (rew.credits > 0) rewParts.push(fmtNum(rew.credits) + '× ' + creditsIconHtml() + ' Crediti');
+          if (rew.liquids > 0) rewParts.push(fmtNum(rew.liquids) + '× ⚗️ Liquidi Plusvalenti');
           (rew.items || []).forEach(function (ri) {
-            var it = S.ITEMS && S.ITEMS[ri.id];
-            rewParts.push(fmtNum(ri.qty || 1) + '× ' + (it ? makeJump('items', 'item-' + ri.id, it.name) : esc(ri.id)));
+            rewParts.push(fmtNum(ri.qty || 1) + '× ' + itemLinkWithIcon(ri.id));
           });
           (rew.unlocks || []).forEach(function (u) {
             if (u.type === 'location' && u.flag === 'earth_compounder_unlocked') {
@@ -1881,8 +1890,7 @@
                 if (!rec || (rec.planetId && rec.planetId !== pid)) return '';
                 var outDef = S.ITEMS && S.ITEMS[rec.outputItemId];
                 var ingItems = (rec.ingredients || []).map(function (ing) {
-                  var idf = S.ITEMS && S.ITEMS[ing.itemId];
-                  return '<li>' + fmtNum(ing.qty || 1) + '× ' + (idf ? makeJump('items', 'item-' + ing.itemId, idf.name) : esc(ing.itemId)) + '</li>';
+                  return '<li>' + fmtNum(ing.qty || 1) + '× ' + itemLinkWithIcon(ing.itemId) + '</li>';
                 }).join('');
                 var ingHtml = ingItems ? '<ul class="doc-cell-list">' + ingItems + '</ul>' : '—';
                 return '<tr>' +
@@ -1901,7 +1909,7 @@
             } else if (loc.id === 'lustrascarpe') {
               extraHtml =
                 '<div class="intro-box" style="margin-top:10px;margin-bottom:0;">' +
-                  'Al costo di <strong>' + fmtNum(loc.serviceCostCredits || 300) + ' ' + creditsIconHtml() + '</strong> conferisce lo Status ' + makeJump('statuses', 'status-lustrascarpe', 'Lustrascarpe') + ', che azzera il costo in ' + ddIconHtml() + ' degli Stivali al prossimo ingresso in una location a pagamento.' +
+                  'Al costo di <strong>' + fmtNum(loc.serviceCostCredits || 300) + '× ' + creditsIconHtml() + '</strong> conferisce lo Status ' + makeJump('statuses', 'status-lustrascarpe', 'Lustrascarpe') + ', che azzera il costo in ' + ddIconHtml() + ' degli Stivali al prossimo ingresso in una location a pagamento.' +
                 '</div>';
             }
 
@@ -1966,9 +1974,9 @@
                   '<div class="meta-box"><div class="meta-label">Alieni</div><div class="meta-val">' + aliensStr + '</div></div>' +
                   '<div class="meta-box"><div class="meta-label">Danno base</div><div class="meta-val">' + fmtNum(m.enemyDamage) + ' / turno</div></div>' +
                   '<div class="meta-box"><div class="meta-label">EXP base</div><div class="meta-val">' + fmtNum((S.COMBAT_RULES && S.COMBAT_RULES.expPerAlien) || 1) + ' ⭐ / alieno</div></div>' +
-                  '<div class="meta-box"><div class="meta-label">Crediti</div><div class="meta-val">' + fmtNum(m.creditsReward) + ' ' + creditsIconHtml() + '</div></div>' +
+                  '<div class="meta-box"><div class="meta-label">Crediti</div><div class="meta-val">' + fmtNum(m.creditsReward) + '× ' + creditsIconHtml() + '</div></div>' +
                   '<div class="meta-box"><div class="meta-label">Punti Indizio</div><div class="meta-val">🔍 ' + fmtNum(m.cluesMin) + ' – ' + fmtNum(m.cluesMax) + '</div></div>' +
-                  '<div class="meta-box"><div class="meta-label">Global Score</div><div class="meta-val">' + fmtNum(gs.liquids) + ' ⚗️ + ' + fmtNum(gs.credits) + ' ' + creditsIconHtml() + '</div></div>' +
+                  '<div class="meta-box"><div class="meta-label">Global Score</div><div class="meta-val">' + fmtNum(gs.liquids) + '× ⚗️ + ' + fmtNum(gs.credits) + '× ' + creditsIconHtml() + '</div></div>' +
                   '<div class="meta-box"><div class="meta-label">Feature</div><div class="meta-val">' + esc(feats) + '</div></div>' +
                 '</div>' +
                 '<div class="table-wrap"><table>' +
@@ -1979,7 +1987,7 @@
               var nameHtml = '';
               var tipoLabel = 'Oggetto';
               var noteHtml = '—';
-              var clueHtml = entry.clueCost ? '<span class="badge badge-warn">' + fmtNum(entry.clueCost) + ' 🔍</span>' : '<span class="badge badge-ok">N/A</span>';
+              var clueHtml = entry.clueCost ? '<span class="badge badge-warn">' + fmtNum(entry.clueCost) + '× 🔍</span>' : '<span class="badge badge-ok">N/A</span>';
 
               if (entry.kind === 'patch') {
                 var pz = (S.ITEMS && S.ITEMS.pezza) || { id: 'pezza', name: 'Pezza' };
@@ -1999,7 +2007,7 @@
                 nameHtml = '<span class="doc-emoji-row">📖</span> <strong>' + esc(bk ? (bk.title + ' [Capitolo ' + bk.chapter + ']') : entry.id) + '</strong>';
                 tipoLabel = 'Libro';
                 if (bk) {
-                  noteHtml = esc(bk.effectText) + ' · duplicato: +' + fmtNum(S.BOOK_DUPLICATE_CREDITS || 2000) + ' ' + creditsIconHtml();
+                  noteHtml = esc(bk.effectText) + ' · duplicato: +' + fmtNum(S.BOOK_DUPLICATE_CREDITS || 2000) + '× ' + creditsIconHtml();
                 }
               } else if (entry.kind === 'ammo') {
                 nameHtml = ammoIconHtml() + ' <strong>Munizioni</strong>';
