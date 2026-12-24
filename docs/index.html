@@ -396,14 +396,24 @@
     .equip-rifle { color: var(--equip-rifle); font-weight: 800; }
 
     /* Highlight flash on jump */
-    @keyframes jumpFlash {
-      0%   { background-color: #fef08a; box-shadow: inset 0 0 0 2px #ca8a04; }
-      65%  { background-color: #fef9c3; box-shadow: inset 0 0 0 2px #eab308; }
+    @keyframes jumpFlashRow {
+      0%   { background-color: #dbeafe; box-shadow: inset 0 0 0 2px #0284c7; }
+      65%  { background-color: #e0f2fe; box-shadow: inset 0 0 0 2px #38bdf8; }
       100% { background-color: transparent; box-shadow: none; }
     }
 
+    @keyframes jumpFlashPanel {
+      0%   { background-color: #1898bd; box-shadow: 0 0 0 3px #38bdf8, 0 0 18px rgba(56, 189, 248, 0.5); }
+      65%  { background-color: #1589aa; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.65), 0 0 10px rgba(56, 189, 248, 0.25); }
+      100% { background-color: var(--bg-panel); box-shadow: none; }
+    }
+
     .jump-highlight {
-      animation: jumpFlash 2.2s ease-out;
+      animation: jumpFlashRow 2.2s ease-out;
+    }
+
+    .panel.jump-highlight {
+      animation: jumpFlashPanel 2.2s ease-out;
     }
 
     /* Turn phases */
@@ -534,7 +544,14 @@
     }
 
     .loc-cost {
-      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--cream);
+      border: 1.5px solid var(--cream-border);
+      font-size: 0.86rem;
       font-weight: 800;
       color: var(--text-dark);
       white-space: nowrap;
@@ -1781,7 +1798,6 @@
             var cText = cDd === 0 ? 'N/A ' + ddIconHtml() : fmtNum(cDd) + ' ' + ddIconHtml();
             return '<tr>' +
               '<td>' + iconEl + makeJump('locations', 'loc-' + pid + '-' + loc.id, loc.name) + '</td>' +
-              '<td>' + esc(loc.tag || '—') + '</td>' +
               '<td class="num"><strong>' + cText + '</strong></td>' +
             '</tr>';
           }).join('');
@@ -1790,7 +1806,7 @@
             '<div class="panel">' +
               '<h2 class="panel-title">🌍 ' + esc(p.name) + ' <span class="badge">' + esc(p.subtitle) + '</span></h2>' +
               '<p class="panel-sub">' + esc(p.description) + '</p>' +
-              '<div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Location</th><th>Tipologia</th><th class="num">Costo Stivali</th></tr></thead><tbody>' + summaryRows + '</tbody></table></div>' +
+              '<div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Location</th><th class="num">Costo Stivali</th></tr></thead><tbody>' + summaryRows + '</tbody></table></div>' +
             '</div>';
 
           locs.forEach(function (loc) {
@@ -1808,7 +1824,7 @@
 
             searchIndex.push({
               name: loc.name + ' (' + p.name + ')',
-              sub: 'Location · ' + (loc.tag || p.name),
+              sub: 'Location · ' + p.name,
               tab: 'locations',
               id: anchorId,
               iconHtml: searchIconHtml
@@ -1820,7 +1836,7 @@
               extraHtml =
                 '<div class="intro-box" style="margin-top:10px;margin-bottom:0;">' +
                   'Una condizione meteo si sblocca come nome dopo averla incontrata almeno 1 volta in missione (vinta, persa o fuggita); diventa ricercabile dopo averla analizzata con il ' + makeJump('items', 'item-pallone_sonda_aerostatico', 'Pallone Sonda Aerostatico') + '. ' +
-                  'Completando tutte le ricerche e riscattando il premio si svelano tutti i parametri completi. Tutti i premi ricerca vengono depositati automaticamente nel ' + makeJump('locations', 'loc-' + pid + '-magazzino', '🏣 Magazzino') + ' del corpo celeste in cui ci si trova (anche in overflow).' +
+                  'Completando tutte le ricerche si svelano tutti i parametri completi. Tutti i premi ricerca vengono depositati automaticamente nel ' + makeJump('locations', 'loc-' + pid + '-magazzino', '🏣 Magazzino') + ' del corpo celeste in cui ci si trova (anche in overflow).' +
                   '<div style="margin-top:6px;">Consulta probabilità, combinazioni e premi nella scheda ' + makeJump('weather', 'weather-planet-' + pid, 'Condizioni Meteo') + '.</div>' +
                 '</div>';
             } else if (loc.id === 'magazzino') {
@@ -1868,7 +1884,7 @@
             html +=
               '<div class="panel" id="' + esc(anchorId) + '">' +
                 '<div class="loc-card-head">' +
-                  '<h3 class="panel-title" style="margin:0;">' + locIconHtml + esc(loc.name) + (loc.tag ? ' <span class="badge">' + esc(loc.tag) + '</span>' : '') + '</h3>' +
+                  '<h3 class="panel-title" style="margin:0;">' + locIconHtml + esc(loc.name) + '</h3>' +
                   '<span class="loc-cost">' + costText + '</span>' +
                 '</div>' +
                 '<p class="panel-sub" style="margin-top:6px;">' + richText(loc.description || '') + '</p>' +

@@ -90,16 +90,34 @@
     );
   }
 
+  function renderBriefingWeatherHoverHtml(difficulty, opts) {
+    var diff = S.toInt(difficulty, 1);
+    var planetId = (opts && opts.planet) || (S.state && S.state.player && S.state.player.planetId) || 'earth';
+    var planet = typeof S.getPlanet === 'function' ? S.getPlanet(planetId) : null;
+    var byDiff = planet && planet.weatherByDifficulty ? planet.weatherByDifficulty[diff] : null;
+    var weights = byDiff && Array.isArray(byDiff.weights) ? byDiff.weights : [{ id: 'cielo_limpido', chance: 100 }];
+    var itemsHtml = weights.map(function (wt) {
+      var wDef = typeof S.getWeatherDef === 'function' ? S.getWeatherDef(wt.id) : null;
+      var discovered = typeof S.isWeatherDiscovered === 'function' ? S.isWeatherDiscovered(wt.id) : false;
+      var label = discovered ? U.escapeHtml(wDef ? wDef.name : wt.id) : '???';
+      return '<li><strong>' + S.formatNumber(wt.chance) + '%</strong> · ' + label + '</li>';
+    }).join('');
+    return (
+      '<div class="entity-tt-head"><strong class="entity-tt-name">Probabilità Meteo (Diff. ' + S.formatNumber(diff) + ')</strong></div>' +
+      '<div class="entity-tt-status-meta"><ul class="weather-bullet-list">' + itemsHtml + '</ul></div>'
+    );
+  }
+
   function renderWeatherHoverHtml(weatherId, opts) {
     var def = typeof S.getWeatherDef === 'function' ? S.getWeatherDef(weatherId) : null;
     if (!def) {
       return '';
     }
     var planetId = (opts && opts.planet) || (S.state && S.state.mission && S.state.mission.planetId) || (S.state && S.state.player && S.state.player.planetId) || 'earth';
-    var st = typeof S.getWeatherResearchState === 'function' ? S.getWeatherResearchState(weatherId) : { analyzed: false, completed: false, fullyUnlocked: false, count: 0, target: 1 };
+    var st = typeof S.getWeatherResearchState === 'function' ? S.getWeatherResearchState(weatherId) : { analyzed: false, completed: false, count: 0, target: 1 };
 
     var body = '';
-    if (st.fullyUnlocked) {
+    if (st.completed) {
       body = '<div class="entity-tt-status-meta">' + renderWeatherReportParamsHtml(weatherId, planetId, true) + '</div>';
     } else if (st.analyzed) {
       body = (
@@ -169,12 +187,11 @@
     var planetId = (S.state.player && S.state.player.planetId) || 'earth';
     var weathers = typeof S.getAllWeathers === 'function' ? S.getAllWeathers() : [];
     var cards = '';
-    var i, def, st, cdBtnHtml, reportHtml, detailsHtml, actionRow, cardTitle, badgeClass, badgeLabel;
+    var i, def, st, cdBtnHtml, detailsHtml, actionRow, cardTitle, badgeClass, badgeLabel;
 
     for (i = 0; i < weathers.length; i += 1) {
       def = weathers[i];
       st = S.getWeatherResearchState(def.id);
-      reportHtml = '';
       detailsHtml = '';
       actionRow = '';
       cardTitle = '???';
@@ -189,30 +206,14 @@
         badgeLabel = 'Non analizzato';
       } else {
         cardTitle = U.escapeHtml(def.name);
-        if (weatherCenterState.expandedReportId === def.id) {
-          reportHtml = (
-            '<div class="weather-report-box">' +
-              '<strong>Rilevamento ' + U.icon('items', 'pallone_sonda_aerostatico') + ' Pallone Sonda:</strong>' +
-              renderWeatherReportParamsHtml(def.id, planetId, Boolean(st.fullyUnlocked)) +
-            '</div>'
-          );
-        }
-
-        if (st.fullyUnlocked) {
+        if (st.completed) {
           badgeClass = 'badge-ok';
           badgeLabel = 'Completata';
-          detailsHtml = '<div class="weather-params-grid">' + renderWeatherReportParamsHtml(def.id, planetId, true) + '</div>';
           actionRow = (
             '<button type="button" class="btn btn-ghost btn-sm" data-wc-toggle-report="' + U.escapeHtml(def.id) + '">' + U.icon('items', 'pallone_sonda_aerostatico') + ' Consulta Rilevamento</button>' +
-            '<span class="badge badge-ok">Premio riscattato</span>'
-          );
-        } else if (st.completed) {
-          badgeClass = 'badge-ok';
-          badgeLabel = 'Completata';
-          detailsHtml = '<p class="section-subtitle" style="margin:6px 0 0;">Ricerche completate! Riscatta il premio ricerca per svelare tutti i parametri completi.</p>';
-          actionRow = (
-            '<button type="button" class="btn btn-ghost btn-sm" data-wc-toggle-report="' + U.escapeHtml(def.id) + '">' + U.icon('items', 'pallone_sonda_aerostatico') + ' Consulta Rilevamento</button>' +
-            '<button type="button" class="btn btn-primary btn-sm" data-wc-claim-reward="' + U.escapeHtml(def.id) + '">Riscatta Premio Ricerca</button>'
+            (st.rewardClaimed
+              ? '<span class="badge badge-ok">Premio riscattato</span>'
+              : '<button type="button" class="btn btn-primary btn-sm" data-wc-claim-reward="' + U.escapeHtml(def.id) + '">Riscatta Premio Ricerca</button>')
           );
         } else {
           badgeClass = 'badge-cyan';
@@ -237,7 +238,6 @@
             '<span class="badge' + (badgeClass ? ' ' + badgeClass : '') + '">' + badgeLabel + '</span>' +
           '</div>' +
           detailsHtml +
-          reportHtml +
           (actionRow ? '<div class="btn-row" style="margin-top:10px;">' + actionRow + '</div>' : '') +
         '</div>'
       );
@@ -800,8 +800,23 @@
     var repBtn = e.target.closest('[data-wc-toggle-report]');
     if (repBtn) {
       var rid = repBtn.getAttribute('data-wc-toggle-report');
-      weatherCenterState.expandedReportId = weatherCenterState.expandedReportId === rid ? null : rid;
-      refreshWeatherCenterModal();
+      var wDef = typeof S.getWeatherDef === 'function' ? S.getWeatherDef(rid) : null;
+      var pid = (S.state.player && S.state.player.planetId) || 'earth';
+      var planet = typeof S.getPlanet === 'function' ? S.getPlanet(pid) : null;
+      var rep = typeof S.getSavedWeatherReport === 'function' ? S.getSavedWeatherReport(pid, rid) : null;
+      if (S.uiState) {
+        S.uiState.returnToWeatherCenter = true;
+      }
+      if (typeof U.openWeatherRecapModal === 'function') {
+        U.openWeatherRecapModal({
+          planetId: pid,
+          planetName: planet ? planet.name : 'Terra',
+          difficulty: rep ? rep.difficulty : 0,
+          weatherId: rid,
+          weatherName: wDef ? wDef.name : rid,
+          weatherSummary: rep ? rep.weatherSummary : ''
+        });
+      }
       return true;
     }
     var resBtn = e.target.closest('[data-wc-research]');
@@ -874,6 +889,7 @@
 
   U.renderWeatherReportParamsHtml = renderWeatherReportParamsHtml;
   U.renderWeatherHoverHtml = renderWeatherHoverHtml;
+  U.renderBriefingWeatherHoverHtml = renderBriefingWeatherHoverHtml;
   U.openWeatherCenterModal = openWeatherCenterModal;
   U.refreshWeatherCenterModal = refreshWeatherCenterModal;
   U.openWarehouseModal = openWarehouseModal;

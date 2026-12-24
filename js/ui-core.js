@@ -102,6 +102,8 @@
     var cardEl = root ? root.querySelector('.modal-card') : null;
     var prevModalKind = S.uiState.activeModalKind;
     var wasRecapWithPending = prevModalKind === 'mission_recap' && Boolean(S.state.pendingLoot);
+    var shouldReturnToWeatherCenter = prevModalKind === 'weather_recap' && Boolean(S.uiState.returnToWeatherCenter);
+    S.uiState.returnToWeatherCenter = false;
 
     if (prevModalKind === 'pocket_detail' && typeof U.flushPocketModalChanges === 'function') {
       U.flushPocketModalChanges();
@@ -144,7 +146,9 @@
     if (wasRecapWithPending && typeof S.commitPendingLoot === 'function') {
       S.commitPendingLoot();
     }
-    if (typeof U.flushPendingWeatherRecap === 'function') {
+    if (shouldReturnToWeatherCenter && typeof U.openWeatherCenterModal === 'function') {
+      U.openWeatherCenterModal();
+    } else if (typeof U.flushPendingWeatherRecap === 'function') {
       U.flushPendingWeatherRecap();
     }
   }
@@ -1008,6 +1012,10 @@
 
     if (kind === 'weather') {
       return typeof U.renderWeatherHoverHtml === 'function' ? U.renderWeatherHoverHtml(id, opts) : '';
+    }
+
+    if (kind === 'weather_briefing') {
+      return typeof U.renderBriefingWeatherHoverHtml === 'function' ? U.renderBriefingWeatherHoverHtml(id, opts) : '';
     }
 
     return '';

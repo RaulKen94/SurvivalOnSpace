@@ -811,7 +811,6 @@
           id: 'meccanico_spaziale',
           icon: '👨‍🔧',
           name: 'Meccanico Spaziale',
-          tag: 'Viaggi & Rotte',
           enterCostDd: 5,
           description: 'Consente di preparare la Nave Spaziale per i viaggi interplanetari verso nuovi pianeti e satelliti.'
         },
@@ -819,7 +818,6 @@
           id: 'centro_ricerca_meteo',
           icon: '🏬',
           name: 'Centro di Ricerca Meteo',
-          tag: 'Analisi Ambientale',
           enterCostDd: 1,
           description: 'Centro di studio dei fenomeni Meteorologici.'
         },
@@ -827,7 +825,6 @@
           id: 'magazzino',
           icon: '🏣',
           name: 'Magazzino',
-          tag: 'Deposito Planetario',
           enterCostDd: 2,
           serviceCostPassepartout: 1,
           description: 'Deposito planetario (500 pt. su Terra) per stoccare oggetti, munizioni e pezze. Richiede 1 🫆 per accedere al servizio.'
@@ -836,7 +833,6 @@
           id: 'compounder',
           icon: '🎋',
           name: 'Compounder',
-          tag: 'Ricette & Sintesi',
           enterCostDd: 5,
           serviceCostPassepartout: 1,
           unlockFlag: 'earth_compounder_unlocked',
@@ -846,7 +842,6 @@
           id: 'lustrascarpe',
           iconPath: 'assets/ui/lustrascarpe.png',
           name: 'Lustrascarpe',
-          tag: 'Cura Stivali',
           enterCostDd: 0,
           serviceCostCredits: 300,
           description: 'Lucidatura per i tuoi stivali: al costo di 300 {{credits}} farai un figurone con i tuoi stivali!'

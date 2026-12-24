@@ -138,8 +138,8 @@
       : '';
     var bodyContent = '';
     if (recapData.weatherId && typeof U.renderWeatherReportParamsHtml === 'function') {
-      var wSt = typeof S.getWeatherResearchState === 'function' ? S.getWeatherResearchState(recapData.weatherId) : { fullyUnlocked: false };
-      bodyContent = U.renderWeatherReportParamsHtml(recapData.weatherId, recapData.planetId || 'earth', Boolean(wSt.fullyUnlocked));
+      var wSt = typeof S.getWeatherResearchState === 'function' ? S.getWeatherResearchState(recapData.weatherId) : { completed: false };
+      bodyContent = U.renderWeatherReportParamsHtml(recapData.weatherId, recapData.planetId || 'earth', Boolean(wSt.completed));
     } else {
       bodyContent = '<p class="section-subtitle" style="margin:0;">' + U.escapeHtml(recapData.weatherSummary || '') + '</p>';
     }
