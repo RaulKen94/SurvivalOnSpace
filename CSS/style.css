@@ -844,6 +844,12 @@ body {
   border: 1px solid var(--cream-border);
   color: var(--text-dark);
   font-size: 0.85rem;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.drop-row[data-hover-entity]:hover {
+  background: var(--cream-hover);
+  border-color: var(--bg-hud-deep);
 }
 
 .drop-row-left {
@@ -2099,12 +2105,23 @@ body.is-pointer-dragging * {
   color: var(--text-dark);
   font-size: 0.8rem;
   user-select: none;
+  transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.12s ease;
+}
+
+.loot-item-row[data-hover-entity]:hover {
+  background: var(--cream-hover);
+  border-color: var(--bg-hud-deep);
 }
 
 .loot-item-row.loot-item-drop {
   background: #ffedd5;
   border-color: #ea580c;
   border-left-width: 4px;
+}
+
+.loot-item-row.loot-item-drop[data-hover-entity]:hover {
+  background: #fff7ed;
+  border-color: #9a3412;
 }
 
 .loot-item-row.dragging {
