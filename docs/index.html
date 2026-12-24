@@ -1184,6 +1184,28 @@
                 '<tr><td><strong>Completamento Missione</strong></td><td>0 alieni rimanenti</td><td>Crediti, 🔍 Punti Indizio, Global Score e bottino missione (inclusi eventuali drop <code>da ⛩️</code>).</td><td>Cleanse totale</td></tr>' +
               '</tbody>' +
             '</table></div>' +
+          '</div>' +
+          '<div class="panel">' +
+            '<h3 class="panel-title">Salvataggio Automatico (Cloud)</h3>' +
+            '<p class="panel-sub">Eventi che salvano automaticamente i progressi sul Cloud quando sei autenticato con un account (in modalità Ospite il salvataggio resta manuale da Opzioni).</p>' +
+            '<div class="table-wrap"><table>' +
+              '<thead><tr><th>Evento</th><th>Area</th><th>Quando scatta</th></tr></thead>' +
+              '<tbody>' +
+                '<tr><td><strong>Completamento Missione</strong></td><td>🎯 Missione</td><td>Alla chiusura del Resoconto Missione, subito dopo la conferma del bottino raccolto.</td></tr>' +
+                '<tr><td><strong>Sconfitta in Missione</strong></td><td>🎯 Missione</td><td>Quando la Vita scende a 0 al Check JustTanked.</td></tr>' +
+                '<tr><td><strong>Fuga riuscita</strong></td><td>🎯 Missione</td><td>Quando il tiro <code>1d20</code> per la fuga ha successo (≥ ' + fmtNum(rules.escapeRollTarget || 18) + ').</td></tr>' +
+                '<tr><td><strong>' + makeJump('ship', 'ship-regen', '🧬 Camera di Rigenerazione') + '</strong></td><td>🚀 Nave Spaziale</td><td>All\'attivazione della rigenerazione di Vita e Scudo.</td></tr>' +
+                '<tr><td><strong>' + makeJump('ship', 'ship-supply', '🪂 Capsula Rifornimenti') + '</strong></td><td>🚀 Nave Spaziale</td><td>Al riscatto della capsula rifornimenti.</td></tr>' +
+                '<tr><td><strong>Uso di ' + itemLinkWithIcon('passepartout_digitale') + '</strong></td><td>🎒 Zaino / Stiva</td><td>Quando viene consumato per ottenere <strong>100× 🫆 Punti Passepartout</strong>.</td></tr>' +
+                '<tr><td><strong>' + makeJumpHtml('locations', 'loc-earth-lustrascarpe', '<img class="doc-icon-inline" src="' + esc(ASSET_PREFIX + 'assets/ui/lustrascarpe.png') + '" alt=""> Lustrascarpe') + '</strong></td><td>🗺️ Mappa (Location)</td><td>All\'acquisto del servizio <em>Lucida Stivali</em> (300× ' + creditsIconHtml() + ').</td></tr>' +
+                '<tr><td><strong>' + makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro Meteorologico') + ' — Ricerca</strong></td><td>🗺️ Mappa (Location)</td><td>Ogni volta che completi una ricerca meteorologica.</td></tr>' +
+                '<tr><td><strong>' + makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro Meteorologico') + ' — Premio</strong></td><td>🗺️ Mappa (Location)</td><td>Al riscatto del premio ricerca (depositato nel Magazzino).</td></tr>' +
+                '<tr><td><strong>' + makeJump('locations', 'loc-earth-magazzino', '🏣 Magazzino') + ' — Sblocco Servizio</strong></td><td>🗺️ Mappa (Location)</td><td>All\'attivazione del servizio da 30 minuti (1× 🫆).</td></tr>' +
+                '<tr><td><strong>' + makeJump('locations', 'loc-earth-compounder', '🎋 Compounder') + ' — Sintesi</strong></td><td>🗺️ Mappa (Location)</td><td>Al completamento della sintesi di una ricetta.</td></tr>' +
+                '<tr><td><strong>Primo accesso giornaliero</strong></td><td>⚙️ Account / Login</td><td>Al primo login in un nuovo giorno di calendario (dopo il ripristino di +3 ' + ddIconHtml() + ' agli Stivali equipaggiati).</td></tr>' +
+                '<tr><td><strong>Cambio Nickname</strong></td><td>⚙️ Opzioni</td><td>Al completamento del cambio Nickname con ' + itemLinkWithIcon('chip_identita') + '.</td></tr>' +
+              '</tbody>' +
+            '</table></div>' +
           '</div>';
       }
 
