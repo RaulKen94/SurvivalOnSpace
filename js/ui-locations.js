@@ -278,29 +278,46 @@
 
   // --- Magazzino Planetario (3 colonne) ---
 
-  function renderLocZoneControls(zoneKey, activeMode) {
-    var modes = [
-      { id: 'single', label: '1️⃣' },
-      { id: 'all', label: '⏩' },
-      { id: 'slider', label: '🔢' }
-    ];
-    var modeBtns = '';
-    var i, m, isAct;
-    for (i = 0; i < modes.length; i += 1) {
-      m = modes[i];
-      isAct = activeMode === m.id;
-      modeBtns += '<button type="button" class="inv-mode-btn' + (isAct ? ' active' : '') + '" data-loc-drag-mode="' + zoneKey + '|' + m.id + '">' + m.label + '</button>';
+  function renderWarehouseModalTitleHtml(pid) {
+    if (warehouseSession.unlocked) {
+      var rem = typeof S.getWarehouseServiceRemainingSec === 'function' ? S.getWarehouseServiceRemainingSec(pid) : 0;
+      return (
+        '<span>' + U.icon('modules', 'warehouse') + ' Magazzino</span>' +
+        '<span class="wh-modal-timer mono" data-wh-timer="' + U.escapeHtml(pid) + '">' + U.icon('stats', 'turns') + ' ' + S.formatDuration(rem) + '</span>'
+      );
+    }
+    return '<span>' + U.icon('modules', 'warehouse') + ' Magazzino</span>';
+  }
+
+  function renderLocZoneControls(zoneKey, activeMode, showModes) {
+    var modeHtml = '';
+    if (showModes !== false) {
+      var modes = [
+        { id: 'single', label: '1️⃣' },
+        { id: 'all', label: '⏩' },
+        { id: 'slider', label: '🔢' }
+      ];
+      var modeBtns = '';
+      var i, m, isAct;
+      for (i = 0; i < modes.length; i += 1) {
+        m = modes[i];
+        isAct = activeMode === m.id;
+        modeBtns += '<button type="button" class="inv-mode-btn' + (isAct ? ' active' : '') + '" data-loc-drag-mode="' + zoneKey + '|' + m.id + '">' + m.label + '</button>';
+      }
+      modeHtml = '<div class="inv-mode-switch" role="radiogroup" aria-label="Modalità trascinamento">' + modeBtns + '</div>';
     }
     return (
-      '<div class="inv-header-controls">' +
+      '<div class="inv-panel-controls">' +
         '<button type="button" class="inv-icon-toggle inv-ammo-toggle' + (warehouseSession.showAmmo ? ' active' : '') + '" data-wh-toggle-ammo="1" title="Mostra/nascondi munizioni">' + U.ammoIconHtml() + '</button>' +
         '<button type="button" class="inv-icon-toggle inv-weight-toggle' + (warehouseSession.showWeights ? ' active' : '') + '" data-wh-toggle-weights="1" title="Mostra/nascondi peso">' + U.weightIconHtml() + '</button>' +
-        '<div class="inv-mode-group">' + modeBtns + '</div>' +
+        modeHtml +
       '</div>'
     );
   }
 
-  function renderLocZoneItemsHtml(zoneKey, container, showWeights, showAmmoFlag, dragAttrName) {
+  function renderLocZoneItemsHtml(zoneKey, container, showWeights, showAmmoFlag, dragAttrName, opts) {
+    var readOnly = Boolean(opts && opts.readOnly);
+    var reorderOnly = Boolean(opts && opts.reorderOnly);
     var itemsMap = (container && container.items) || {};
     var keys = Object.keys(itemsMap);
     var html = '';
@@ -308,9 +325,12 @@
       var ammoQty = Math.max(0, S.toInt(container && container.ammo, 0));
       if (ammoQty > 0) {
         var ammoW = S.fromWeightTenths(ammoQty * S.toWeightTenths(S.AMMO_WEIGHT));
+        var ammoCanDrag = !readOnly && !reorderOnly;
         html += (
           '<div class="inv-ammo-subsection">' +
-            '<div class="inv-item-card inv-ammo-card inv-item-draggable has-qty-corner" data-loc-source="' + zoneKey + '" data-loc-kind="ammo" data-loc-item="ammo" data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + ammoQty + '"' + (zoneKey !== 'backpack' ? ' data-hover-cargo="1"' : '') + '>' +
+            '<div class="inv-item-card inv-ammo-card has-qty-corner' + (ammoCanDrag ? ' inv-item-draggable' : '') + '"' +
+              (ammoCanDrag ? (' data-loc-source="' + zoneKey + '" data-loc-kind="ammo" data-loc-item="ammo"') : '') +
+              ' data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + ammoQty + '"' + (zoneKey !== 'backpack' ? ' data-hover-cargo="1"' : '') + '>' +
               '<div class="inv-item-row"><div class="inv-item-info"><span class="inv-item-title-line">' +
                 '<strong class="inv-item-name">' + U.ammoIconHtml(null, 'row-item-icon') + ' Munizioni</strong>' +
                 (showWeights ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(ammoW) + ' pt.</span>' : '') +
@@ -325,7 +345,8 @@
     }
 
     var rows = '';
-    var i, id, qty, def, lineW, iconHtml;
+    var i, id, qty, def, lineW, iconHtml, itemCanDrag, itemDragAttrs;
+    itemCanDrag = !readOnly;
     for (i = 0; i < keys.length; i += 1) {
       id = keys[i];
       qty = S.toInt(itemsMap[id], 0);
@@ -335,8 +356,11 @@
       }
       lineW = S.fromWeightTenths(S.toWeightTenths(def.weight) * qty);
       iconHtml = U.itemIconHtml(def, 'row-item-icon');
+      itemDragAttrs = itemCanDrag
+        ? (' data-loc-source="' + zoneKey + '" data-loc-kind="item" data-loc-item="' + U.escapeHtml(id) + '"' + (reorderOnly ? ' data-loc-reorder-only="1"' : ''))
+        : '';
       rows += (
-        '<div class="inv-item-card inv-item-draggable has-qty-corner" data-loc-source="' + zoneKey + '" data-loc-kind="item" data-loc-item="' + U.escapeHtml(id) + '" data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '">' +
+        '<div class="inv-item-card has-qty-corner' + (itemCanDrag ? ' inv-item-draggable' : '') + '"' + itemDragAttrs + ' data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '">' +
           '<div class="inv-item-row"><div class="inv-item-info"><span class="inv-item-title-line">' +
             '<strong class="inv-item-name">' + (iconHtml ? iconHtml + ' ' : '') + U.escapeHtml(def.name) + '</strong>' +
             (showWeights ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(lineW) + ' pt.</span>' : '') +
@@ -352,53 +376,101 @@
     return html + '<div class="inv-item-list">' + rows + '</div>';
   }
 
+  function renderWarehouseCapGridHtml(zoneKey, ammoQty, ammoW, usedW, maxW) {
+    var wIcon = U.weightIconHtml();
+    var capLabel = zoneKey === 'backpack'
+      ? (S.formatWeight(usedW) + ' / ' + S.formatWeight(maxW) + ' pt.')
+      : (S.formatWeight(usedW) + ' / ' + S.formatWeight(maxW) + ' pt.');
+    return (
+      '<div class="inv-cap-grid">' +
+        '<div class="inv-cap-box">' +
+          '<span class="inv-cap-label">Munizioni</span>' +
+          '<span class="inv-cap-val"><strong class="mono val-ammo">' + S.formatNumber(ammoQty) + '</strong> <span class="weight-text">' + wIcon + ' ' + S.formatWeight(ammoW) + ' pt.</span></span>' +
+        '</div>' +
+        '<div class="inv-cap-box inv-cap-box-hover" data-hover-entity="inv_weight" data-hover-id="' + zoneKey + '">' +
+          '<span class="inv-cap-label">Peso</span>' +
+          '<span class="inv-cap-val"><span class="weight-text">' + wIcon + ' ' + capLabel + '</span></span>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
   function renderWarehouseModalBody() {
     var pid = warehouseSession.planetId || 'earth';
     var wh = S.ensureWarehouse(pid);
     var whUsed = S.getWarehouseItemsWeight(pid);
     var whMax = S.getWarehouseMaxWeight(pid);
+    var whAmmo = Math.max(0, S.toInt(wh.ammo, 0));
+    var whAmmoW = S.getWarehouseAmmoWeight(pid);
     var overflow = S.isWarehouseOverflow(pid);
     var pp = Math.max(0, S.toInt(S.state.player && S.state.player.passepartout, 0));
+    var wIcon = U.weightIconHtml();
 
     var locDesc = getLocationDescription(pid, 'magazzino');
+    var overflowHtml = overflow
+      ? '<p class="feedback-line feedback-err" style="margin:0 0 12px;">Magazzino in overflow (' + S.formatWeight(whUsed) + ' / ' + S.formatWeight(whMax) + ' pt.): puoi solo ritirare oggetti finché il peso non rientra nel limite (le munizioni restano illimitate).</p>'
+      : '';
+
     if (!warehouseSession.unlocked) {
       return (
-        '<div class="lustrascarpe-modal-box">' +
-          '<p class="section-subtitle" style="margin:0 0 10px;">' + U.renderRichTextHtml(locDesc || 'Deposito planetario per stoccare oggetti e munizioni. Richiede 1 🫆 per accedere al servizio.') + '</p>' +
-          (overflow ? '<p class="feedback-line feedback-err" style="margin-bottom:10px;">Magazzino in overflow (' + S.formatWeight(whUsed) + ' / ' + S.formatWeight(whMax) + ' pt.): puoi solo ritirare finché il peso non rientra nel limite.</p>' : '') +
-          '<div class="lustrascarpe-status-row">' +
-            '<span>Capienza: <span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(whUsed) + ' / ' + S.formatWeight(whMax) + ' pt.</span></span>' +
-            '<span class="mono">' + U.icon('stats', 'passepartout') + ' Passepartout: <strong>' + S.formatNumber(pp) + '</strong></span>' +
+        (locDesc ? '<p class="section-subtitle" style="margin:0 0 12px;">' + U.renderRichTextHtml(locDesc) + '</p>' : '') +
+        overflowHtml +
+        '<div class="wh-summary-grid">' +
+          '<div class="inv-cap-box inv-cap-box-hover" data-hover-entity="inv_weight" data-hover-id="warehouse">' +
+            '<span class="inv-cap-label">Capienza Oggetti</span>' +
+            '<span class="inv-cap-val"><span class="weight-text">' + wIcon + ' ' + S.formatWeight(whUsed) + ' / ' + S.formatWeight(whMax) + ' pt.</span></span>' +
           '</div>' +
-          '<div class="btn-row" style="margin-top:14px;">' +
-            '<button type="button" class="btn btn-primary" id="btn-unlock-warehouse"' + (pp < 1 ? ' disabled' : '') + '>Accedi al Servizio Magazzino (1 ' + U.icon('stats', 'passepartout') + ')</button>' +
+          '<div class="inv-cap-box">' +
+            '<span class="inv-cap-label">Munizioni (∞)</span>' +
+            '<span class="inv-cap-val"><strong class="mono val-ammo">' + S.formatNumber(whAmmo) + '</strong> <span class="weight-text">' + wIcon + ' ' + S.formatWeight(whAmmoW) + ' pt.</span></span>' +
+          '</div>' +
+          '<div class="inv-cap-box">' +
+            '<span class="inv-cap-label">Punti Passepartout</span>' +
+            '<span class="inv-cap-val"><strong class="mono">' + U.icon('stats', 'passepartout') + ' ' + S.formatNumber(pp) + '</strong></span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="wh-unlock-row">' +
+          '<button type="button" class="btn btn-primary" id="btn-unlock-warehouse"' + (pp < 1 ? ' disabled' : '') + '>Accedi al Servizio (1 ' + U.icon('stats', 'passepartout') + ' · 30 min)</button>' +
+        '</div>' +
+        '<p class="section-subtitle wh-preview-note">Anteprima contenuto (Magazzino in sola lettura · Zaino sempre riordinabile):</p>' +
+        '<div class="warehouse-preview-grid-2">' +
+          '<div class="panel" data-wh-zone="warehouse" data-wh-locked="1">' +
+            '<div class="panel-title"><span>' + U.icon('modules', 'warehouse') + ' Magazzino</span>' + renderLocZoneControls('warehouse', 'all', false) + '</div>' +
+            renderLocZoneItemsHtml('warehouse', wh, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone', { readOnly: true }) +
+          '</div>' +
+          '<div class="panel inv-drop-zone" data-wh-zone="backpack" data-wh-reorder-only="1">' +
+            '<div class="panel-title"><span>' + U.icon('modules', 'backpack') + ' Zaino</span>' + renderLocZoneControls('backpack', 'all', false) + '</div>' +
+            renderLocZoneItemsHtml('backpack', S.state.backpack, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone', { reorderOnly: true }) +
           '</div>' +
         '</div>'
       );
     }
 
     var prefs = S.state.preferences || {};
+    var bpAmmo = Math.max(0, S.toInt(S.state.backpack.ammo, 0));
+    var bpAmmoW = S.getBackpackAmmoWeight();
     var bpUsed = S.getBackpackTotalWeight();
+    var cgAmmo = Math.max(0, S.toInt(S.state.cargo.ammo, 0));
+    var cgAmmoW = S.getCargoAmmoWeight();
     var cgUsed = S.getCargoItemsWeight();
     var cgMax = S.getCargoMaxWeight();
 
     return (
-      (locDesc ? '<p class="section-subtitle" style="margin:0 0 10px;">' + U.renderRichTextHtml(locDesc) + '</p>' : '') +
-      (overflow ? '<p class="feedback-line feedback-err" style="margin-bottom:10px;">Magazzino in overflow (' + S.formatWeight(whUsed) + ' / ' + S.formatWeight(whMax) + ' pt.): puoi solo ritirare finché il peso non rientra nel limite.</p>' : '') +
+      overflowHtml +
       '<div class="warehouse-grid-3">' +
         '<div class="panel inv-drop-zone" data-wh-zone="warehouse">' +
-          '<div class="panel-title"><span>' + U.icon('modules', 'warehouse') + ' Magazzino</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(whUsed) + ' / ' + S.formatWeight(whMax) + ' pt.</span></div>' +
-          renderLocZoneControls('warehouse', prefs.warehouseDragMode || 'all') +
+          '<div class="panel-title"><span>' + U.icon('modules', 'warehouse') + ' Magazzino</span>' + renderLocZoneControls('warehouse', prefs.warehouseDragMode || 'all', true) + '</div>' +
+          renderWarehouseCapGridHtml('warehouse', whAmmo, whAmmoW, whUsed, whMax) +
           renderLocZoneItemsHtml('warehouse', wh, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone') +
         '</div>' +
         '<div class="panel inv-drop-zone" data-wh-zone="backpack">' +
-          '<div class="panel-title"><span>' + U.icon('modules', 'backpack') + ' Zaino</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(bpUsed) + ' / ' + S.formatWeight(S.state.backpack.maxWeight) + ' pt.</span></div>' +
-          renderLocZoneControls('backpack', prefs.backpackDragMode || 'all') +
+          '<div class="panel-title"><span>' + U.icon('modules', 'backpack') + ' Zaino</span>' + renderLocZoneControls('backpack', prefs.backpackDragMode || 'all', true) + '</div>' +
+          renderWarehouseCapGridHtml('backpack', bpAmmo, bpAmmoW, bpUsed, S.state.backpack.maxWeight) +
           renderLocZoneItemsHtml('backpack', S.state.backpack, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone') +
         '</div>' +
         '<div class="panel inv-drop-zone" data-wh-zone="cargo">' +
-          '<div class="panel-title"><span>' + U.icon('modules', 'cargo') + ' Stiva</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(cgUsed) + ' / ' + S.formatWeight(cgMax) + ' pt.</span></div>' +
-          renderLocZoneControls('cargo', prefs.cargoDragMode || 'slider') +
+          '<div class="panel-title"><span>' + U.icon('modules', 'cargo') + ' Stiva</span>' + renderLocZoneControls('cargo', prefs.cargoDragMode || 'slider', true) + '</div>' +
+          renderWarehouseCapGridHtml('cargo', cgAmmo, cgAmmoW, cgUsed, cgMax) +
           renderLocZoneItemsHtml('cargo', S.state.cargo, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone') +
         '</div>' +
       '</div>'
@@ -407,18 +479,23 @@
 
   function openWarehouseModal(planetId) {
     warehouseSession.planetId = planetId || (S.state.player && S.state.player.planetId) || 'earth';
-    warehouseSession.unlocked = false;
+    warehouseSession.unlocked = typeof S.isWarehouseServiceActive === 'function' && S.isWarehouseServiceActive(warehouseSession.planetId);
     warehouseSession.showAmmo = Boolean(S.state.preferences && S.state.preferences.showAmmoSection);
     warehouseSession.showWeights = Boolean(S.state.preferences && S.state.preferences.showItemWeights);
-    U.openModal(U.icon('modules', 'warehouse') + ' Magazzino', renderWarehouseModalBody(), {
+    U.openModal('', renderWarehouseModalBody(), {
       kind: 'location_warehouse',
-      size: 'full'
+      size: 'full',
+      titleHtml: renderWarehouseModalTitleHtml(warehouseSession.planetId)
     });
   }
 
   function refreshWarehouseModal() {
     if (!S.uiState || S.uiState.activeModalKind !== 'location_warehouse') {
       return;
+    }
+    var titleEl = document.getElementById('modal-title');
+    if (titleEl) {
+      titleEl.innerHTML = renderWarehouseModalTitleHtml(warehouseSession.planetId || 'earth');
     }
     var bodyEl = document.getElementById('modal-body');
     if (bodyEl) {
@@ -599,9 +676,6 @@
     if (kind === 'ammo') {
       if (!S.canTransferZoneAmmo(source, targetZone, pid)) {
         if (typeof U.triggerSoftDeny === 'function') { U.triggerSoftDeny(zoneEl); }
-        if (targetZone === 'warehouse' && S.isWarehouseOverflow(pid)) {
-          U.showToast('Magazzino in overflow: puoi solo ritirare.', 'err');
-        }
         return;
       }
       if (mode === 'single') {
@@ -663,6 +737,7 @@
     var source = card.getAttribute('data-loc-source');
     var kind = card.getAttribute('data-loc-kind') || 'item';
     var itemId = card.getAttribute('data-loc-item');
+    var isReorderOnly = card.getAttribute('data-loc-reorder-only') === '1';
     var startX = e.clientX;
     var startY = e.clientY;
     var pointerId = e.pointerId;
@@ -674,6 +749,10 @@
       var i;
       for (i = 0; i < els.length; i += 1) {
         els[i].classList.remove('inv-zone-over');
+      }
+      var cards = document.querySelectorAll('#modal-body .inv-item-card[data-loc-item]');
+      for (i = 0; i < cards.length; i += 1) {
+        cards[i].classList.remove('inv-drop-before', 'inv-drop-after');
       }
     }
 
@@ -723,7 +802,20 @@
       if (!hit || !hit.closest) { return; }
       if (modalKind === 'location_warehouse') {
         var zEl = hit.closest('[data-wh-zone]');
-        if (zEl && zEl.getAttribute('data-wh-zone') !== source) {
+        if (!zEl) { return; }
+        var tz = zEl.getAttribute('data-wh-zone');
+        if (isReorderOnly && tz !== source) {
+          return;
+        }
+        if (tz === source && kind === 'item') {
+          zEl.classList.add('inv-zone-over');
+          var overCard = hit.closest('.inv-item-card[data-loc-item]:not([data-loc-kind="ammo"])');
+          if (overCard && zEl.contains(overCard) && overCard.getAttribute('data-loc-item') !== itemId) {
+            var rect = overCard.getBoundingClientRect();
+            var pos = ev.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+            overCard.classList.add(pos === 'before' ? 'inv-drop-before' : 'inv-drop-after');
+          }
+        } else if (!isReorderOnly && tz !== source) {
           zEl.classList.add('inv-zone-over');
         }
       } else if (modalKind === 'location_compounder') {
@@ -747,8 +839,22 @@
       if (!hit || !hit.closest) { return; }
       if (modalKind === 'location_warehouse') {
         var zEl = hit.closest('[data-wh-zone]');
-        if (zEl) {
-          executeWarehouseTransfer(source, kind, itemId, zEl.getAttribute('data-wh-zone'), ev.clientX, ev.clientY, zEl);
+        if (!zEl) { return; }
+        var tz = zEl.getAttribute('data-wh-zone');
+        if (tz === source && kind === 'item') {
+          var overCard = hit.closest('.inv-item-card[data-loc-item]:not([data-loc-kind="ammo"])');
+          var targetId = null;
+          var pos = 'after';
+          if (overCard && zEl.contains(overCard)) {
+            targetId = overCard.getAttribute('data-loc-item');
+            var rect = overCard.getBoundingClientRect();
+            pos = ev.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+          }
+          if (typeof S.reorderZoneItem === 'function') {
+            S.reorderZoneItem(source, itemId, targetId, pos, warehouseSession.planetId || 'earth');
+          }
+        } else if (!isReorderOnly && tz && tz !== source) {
+          executeWarehouseTransfer(source, kind, itemId, tz, ev.clientX, ev.clientY, zEl);
         }
       } else if (modalKind === 'location_compounder') {
         if (hit.closest('[data-cmp-drop-zone]') && kind === 'item') {
@@ -815,16 +921,14 @@
 
     // Magazzino
     if (e.target.closest('#btn-unlock-warehouse')) {
-      if (S.toInt(S.state.player.passepartout, 0) < 1) {
-        U.showToast('Punti Passepartout insufficienti. Richiede 1 🫆 per accedere al servizio.', 'err');
+      var actRes = typeof S.activateWarehouseService === 'function'
+        ? S.activateWarehouseService(warehouseSession.planetId || 'earth')
+        : { ok: false, message: 'Servizio non disponibile.' };
+      if (!actRes.ok) {
+        U.showToast(actRes.message || 'Impossibile accedere al servizio.', 'err');
         return true;
       }
-      S.state.player.passepartout -= 1;
       warehouseSession.unlocked = true;
-      if (typeof S.cloudAutoSave === 'function') {
-        S.cloudAutoSave('warehouse_unlock');
-      }
-      S.notifyUI();
       refreshWarehouseModal();
       return true;
     }
@@ -877,6 +981,7 @@
   U.refreshWarehouseModal = refreshWarehouseModal;
   U.openCompounderModal = openCompounderModal;
   U.refreshCompounderModal = refreshCompounderModal;
+  U.isWarehouseModalUnlocked = function () { return Boolean(warehouseSession.unlocked); };
   U.executeWarehouseTransfer = executeWarehouseTransfer;
   U.stageIngredientIntoCompounder = stageIngredientIntoCompounder;
   U.resetLocationModalSession = resetLocationModalSession;

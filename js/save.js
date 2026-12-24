@@ -452,7 +452,8 @@
           if (whRaw && typeof whRaw === 'object') {
             base.warehouses[whKey] = {
               ammo: Math.max(0, S.toInt(whRaw.ammo, 0)),
-              items: sanitizeItemsMap(whRaw.items, {})
+              items: sanitizeItemsMap(whRaw.items, {}),
+              serviceActiveUntil: Math.max(0, S.toInt(whRaw.serviceActiveUntil, 0))
             };
           }
         }

@@ -217,7 +217,7 @@
       weatherResearch: {},
       weatherReports: {},
       warehouses: {
-        earth: { ammo: 0, items: {} }
+        earth: { ammo: 0, items: {}, serviceActiveUntil: 0 }
       },
       unlockedRecipes: [],
       discoveredDrops: {},

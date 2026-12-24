@@ -366,8 +366,28 @@
     if (S.uiState && (S.uiState.activeModalKind === 'location_warehouse' || S.uiState.activeModalKind === 'location_compounder') && target.closest('#modal-body')) {
       if (S.uiState.activeModalKind === 'location_warehouse') {
         var whZone = target.closest('[data-wh-zone]');
+        var whUnlocked = typeof U.isWarehouseModalUnlocked === 'function' && U.isWarehouseModalUnlocked();
+        var pidWh = (S.state.player && S.state.player.planetId) || 'earth';
         if (selectedInv && selectedInv.isLoc) {
-          if (whZone && whZone.getAttribute('data-wh-zone') !== selectedInv.source) {
+          if (locCard && locCard.getAttribute('data-loc-source') === selectedInv.source && locCard.getAttribute('data-loc-item') === selectedInv.itemId) {
+            clearAllSelection();
+            e.stopPropagation();
+            e.preventDefault();
+            return;
+          }
+          if (locCard && selectedInv.kind === 'item' && locCard.getAttribute('data-loc-kind') !== 'ammo' && locCard.getAttribute('data-loc-source') === selectedInv.source) {
+            var rSrc = selectedInv.source;
+            var rItem = selectedInv.itemId;
+            var rTarget = locCard.getAttribute('data-loc-item');
+            clearAllSelection();
+            if (typeof S.reorderZoneItem === 'function') {
+              S.reorderZoneItem(rSrc, rItem, rTarget, 'before', pidWh);
+            }
+            e.stopPropagation();
+            e.preventDefault();
+            return;
+          }
+          if (whUnlocked && whZone && whZone.getAttribute('data-wh-zone') !== selectedInv.source && !selectedInv.reorderOnly) {
             var locSel = selectedInv;
             clearAllSelection();
             if (typeof U.executeWarehouseTransfer === 'function') {
@@ -379,7 +399,13 @@
           }
           if (locCard) {
             clearAllSelection();
-            selectedInv = { isLoc: true, source: locCard.getAttribute('data-loc-source'), kind: locCard.getAttribute('data-loc-kind') || 'item', itemId: locCard.getAttribute('data-loc-item') };
+            selectedInv = {
+              isLoc: true,
+              source: locCard.getAttribute('data-loc-source'),
+              kind: locCard.getAttribute('data-loc-kind') || 'item',
+              itemId: locCard.getAttribute('data-loc-item'),
+              reorderOnly: locCard.getAttribute('data-loc-reorder-only') === '1'
+            };
             locCard.classList.add('tap-move-selected');
             showTapTooltip(locCard);
             e.stopPropagation();
@@ -388,7 +414,13 @@
           }
         } else if (locCard) {
           clearAllSelection();
-          selectedInv = { isLoc: true, source: locCard.getAttribute('data-loc-source'), kind: locCard.getAttribute('data-loc-kind') || 'item', itemId: locCard.getAttribute('data-loc-item') };
+          selectedInv = {
+            isLoc: true,
+            source: locCard.getAttribute('data-loc-source'),
+            kind: locCard.getAttribute('data-loc-kind') || 'item',
+            itemId: locCard.getAttribute('data-loc-item'),
+            reorderOnly: locCard.getAttribute('data-loc-reorder-only') === '1'
+          };
           locCard.classList.add('tap-move-selected');
           showTapTooltip(locCard);
           e.stopPropagation();

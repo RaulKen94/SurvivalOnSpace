@@ -16,6 +16,8 @@
     supply: 240
   };
 
+  window.Survival.WAREHOUSE_SERVICE_DURATION_SEC = 1800;
+
   window.Survival.PASSIVE_HEAL_CONFIG = {
     intervalSec: 30,
     hpPerTick: 1

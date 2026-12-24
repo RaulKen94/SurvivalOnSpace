@@ -868,6 +868,26 @@
         wBtn.textContent = 'Esegui Ricerca (' + S.formatNumber(wDef ? wDef.researchCooldownMin : 15) + ' min)';
       }
     }
+
+    var whTimers = document.querySelectorAll('[data-wh-timer]');
+    var wtIdx, wtEl, wtPid, wtRem, needMapRefresh = false;
+    for (wtIdx = 0; wtIdx < whTimers.length; wtIdx += 1) {
+      wtEl = whTimers[wtIdx];
+      wtPid = wtEl.getAttribute('data-wh-timer') || 'earth';
+      wtRem = typeof S.getWarehouseServiceRemainingSec === 'function' ? S.getWarehouseServiceRemainingSec(wtPid) : 0;
+      if (wtEl.classList.contains('wh-modal-timer')) {
+        wtEl.textContent = icon('stats', 'turns') + ' ' + S.formatDuration(wtRem);
+      } else if (wtEl.classList.contains('wh-map-timer')) {
+        if (wtRem > 0) {
+          wtEl.textContent = icon('stats', 'turns') + ' ' + S.formatDuration(wtRem);
+        } else {
+          needMapRefresh = true;
+        }
+      }
+    }
+    if (needMapRefresh) {
+      renderActiveTab();
+    }
   }
 
   var tooltipAnchorEl = null;
@@ -882,7 +902,7 @@
           '<span class="entity-tt-sep">·</span>' +
           '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(unitAmmoW) + ' pt.</span>' +
         '</div>' +
-        '<div class="entity-tt-desc">Munizioni per il fucile spaziale (' + S.formatWeight(S.AMMO_WEIGHT) + ' pt. ciascuna; capienza infinita in Stiva).</div>'
+        '<div class="entity-tt-desc">Munizioni per il fucile spaziale (' + S.formatWeight(S.AMMO_WEIGHT) + ' pt. ciascuna; capienza infinita in Stiva e Magazzino).</div>'
       );
     }
 
@@ -905,15 +925,25 @@
 
     if (kind === 'inv_weight') {
       var isCargoZone = id === 'cargo';
-      var itemsW = isCargoZone ? S.getCargoItemsWeight() : S.getBackpackItemsWeight();
-      var ammoW = isCargoZone ? S.getCargoAmmoWeight() : S.getBackpackAmmoWeight();
-      var totalShownW = isCargoZone ? itemsW : S.getBackpackTotalWeight();
-      var maxW = isCargoZone ? S.getCargoMaxWeight() : S.state.backpack.maxWeight;
-      var titleLabel = isCargoZone
-        ? (icon('modules', 'cargo') + ' Peso Stiva')
-        : (icon('modules', 'backpack') + ' Peso Zaino');
+      var isWarehouseZone = id === 'warehouse';
+      var curPid = (S.state.player && S.state.player.planetId) || 'earth';
+      var itemsW = isWarehouseZone
+        ? (typeof S.getWarehouseItemsWeight === 'function' ? S.getWarehouseItemsWeight(curPid) : 0)
+        : (isCargoZone ? S.getCargoItemsWeight() : S.getBackpackItemsWeight());
+      var ammoW = isWarehouseZone
+        ? (typeof S.getWarehouseAmmoWeight === 'function' ? S.getWarehouseAmmoWeight(curPid) : 0)
+        : (isCargoZone ? S.getCargoAmmoWeight() : S.getBackpackAmmoWeight());
+      var totalShownW = (isCargoZone || isWarehouseZone) ? itemsW : S.getBackpackTotalWeight();
+      var maxW = isWarehouseZone
+        ? (typeof S.getWarehouseMaxWeight === 'function' ? S.getWarehouseMaxWeight(curPid) : 500)
+        : (isCargoZone ? S.getCargoMaxWeight() : S.state.backpack.maxWeight);
+      var titleLabel = isWarehouseZone
+        ? (icon('modules', 'warehouse') + ' Peso Magazzino')
+        : (isCargoZone ? (icon('modules', 'cargo') + ' Peso Stiva') : (icon('modules', 'backpack') + ' Peso Zaino'));
       var wIc = weightIconHtml();
-      var ammoNote = isCargoZone ? ' <span class="entity-tt-note">(escluse dal limite Stiva)</span>' : '';
+      var ammoNote = isWarehouseZone
+        ? ' <span class="entity-tt-note">(escluse dal limite Magazzino)</span>'
+        : (isCargoZone ? ' <span class="entity-tt-note">(escluse dal limite Stiva)</span>' : '');
       return (
         '<div class="entity-tt-head">' +
           '<strong class="entity-tt-name">' + escapeHtml(titleLabel) + '</strong>' +

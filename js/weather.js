@@ -298,13 +298,47 @@
       S.state.warehouses = {};
     }
     if (!S.state.warehouses[pid] || typeof S.state.warehouses[pid] !== 'object') {
-      S.state.warehouses[pid] = { ammo: 0, items: {} };
+      S.state.warehouses[pid] = { ammo: 0, items: {}, serviceActiveUntil: 0 };
     }
     if (!S.state.warehouses[pid].items || typeof S.state.warehouses[pid].items !== 'object') {
       S.state.warehouses[pid].items = {};
     }
     S.state.warehouses[pid].ammo = Math.max(0, S.toInt(S.state.warehouses[pid].ammo, 0));
+    S.state.warehouses[pid].serviceActiveUntil = Math.max(0, S.toInt(S.state.warehouses[pid].serviceActiveUntil, 0));
     return S.state.warehouses[pid];
+  }
+
+  function getWarehouseServiceRemainingSec(planetId) {
+    var wh = ensureWarehouse(planetId);
+    var until = Math.max(0, S.toInt(wh.serviceActiveUntil, 0));
+    if (until <= 0) {
+      return 0;
+    }
+    var diff = until - Date.now();
+    return diff > 0 ? Math.max(0, Math.ceil(diff / 1000)) : 0;
+  }
+
+  function isWarehouseServiceActive(planetId) {
+    return getWarehouseServiceRemainingSec(planetId) > 0;
+  }
+
+  function activateWarehouseService(planetId) {
+    if (S.state.mission && S.state.mission.active) {
+      return { ok: false, message: 'Non disponibile durante una missione.' };
+    }
+    if (S.toInt(S.state.player && S.state.player.passepartout, 0) < 1) {
+      return { ok: false, message: 'Punti Passepartout insufficienti. Richiede 1 🫆 per accedere al servizio.' };
+    }
+    var pid = planetId || (S.state && S.state.player && S.state.player.planetId) || 'earth';
+    var wh = ensureWarehouse(pid);
+    var durationSec = Math.max(60, S.toInt(S.WAREHOUSE_SERVICE_DURATION_SEC, 1800));
+    S.state.player.passepartout -= 1;
+    wh.serviceActiveUntil = Date.now() + durationSec * 1000;
+    S.notifyUI();
+    if (typeof S.cloudAutoSave === 'function') {
+      S.cloudAutoSave('warehouse_unlock');
+    }
+    return { ok: true, serviceActiveUntil: wh.serviceActiveUntil };
   }
 
   function getWarehouseMaxWeight(planetId) {
@@ -388,13 +422,59 @@
     if (!src || S.toInt(src.ammo, 0) <= 0) {
       return false;
     }
-    if (toZone === 'warehouse' && isWarehouseOverflow(planetId)) {
-      return false;
-    }
     if (toZone === 'backpack') {
       return getZoneFreeTenths('backpack', planetId) >= S.toWeightTenths(S.AMMO_WEIGHT);
     }
     return true;
+  }
+
+  function reorderZoneItem(zoneKey, itemId, targetItemId, position, planetId) {
+    if (zoneKey === 'backpack' || zoneKey === 'cargo') {
+      return typeof S.reorderInventoryItem === 'function'
+        ? S.reorderInventoryItem(zoneKey, itemId, targetItemId, position)
+        : { ok: false };
+    }
+    if (zoneKey !== 'warehouse') {
+      return { ok: false, message: 'Sezione non valida.' };
+    }
+    var wh = ensureWarehouse(planetId);
+    var map = wh && wh.items;
+    if (!map || S.toInt(map[itemId], 0) <= 0) {
+      return { ok: false, message: 'Oggetto non trovato nel Magazzino.' };
+    }
+    if (targetItemId && targetItemId === itemId) {
+      return { ok: true, changed: false };
+    }
+    var keys = Object.keys(map).filter(function (k) { return k !== itemId; });
+    var insertIdx = keys.length;
+    if (targetItemId) {
+      var tIdx = keys.indexOf(targetItemId);
+      if (tIdx !== -1) {
+        insertIdx = position === 'before' ? tIdx : tIdx + 1;
+      }
+    }
+    keys.splice(insertIdx, 0, itemId);
+    var oldKeys = Object.keys(map);
+    var changed = keys.length !== oldKeys.length;
+    var i;
+    if (!changed) {
+      for (i = 0; i < keys.length; i += 1) {
+        if (keys[i] !== oldKeys[i]) {
+          changed = true;
+          break;
+        }
+      }
+    }
+    if (!changed) {
+      return { ok: true, changed: false };
+    }
+    var nextMap = {};
+    for (i = 0; i < keys.length; i += 1) {
+      nextMap[keys[i]] = map[keys[i]];
+    }
+    wh.items = nextMap;
+    S.notifyUI();
+    return { ok: true, changed: true };
   }
 
   function transferItemBetweenZones(itemId, fromZone, toZone, qty, planetId) {
@@ -437,9 +517,6 @@
     }
     if (S.state.mission && S.state.mission.active) {
       return { ok: false, message: 'Non disponibile durante una missione.' };
-    }
-    if (toZone === 'warehouse' && isWarehouseOverflow(planetId)) {
-      return { ok: false, message: 'Magazzino in overflow: puoi solo ritirare finché il peso non rientra nel limite.' };
     }
     var src = getZoneContainer(fromZone, planetId);
     var dst = getZoneContainer(toZone, planetId);
@@ -587,6 +664,9 @@
   S.performWeatherResearch = performWeatherResearch;
   S.claimWeatherReward = claimWeatherReward;
   S.ensureWarehouse = ensureWarehouse;
+  S.getWarehouseServiceRemainingSec = getWarehouseServiceRemainingSec;
+  S.isWarehouseServiceActive = isWarehouseServiceActive;
+  S.activateWarehouseService = activateWarehouseService;
   S.getWarehouseMaxWeight = getWarehouseMaxWeight;
   S.getWarehouseItemsWeight = getWarehouseItemsWeight;
   S.getWarehouseAmmoWeight = getWarehouseAmmoWeight;
@@ -594,6 +674,7 @@
   S.isWarehouseOverflow = isWarehouseOverflow;
   S.canTransferZoneItem = canTransferZoneItem;
   S.canTransferZoneAmmo = canTransferZoneAmmo;
+  S.reorderZoneItem = reorderZoneItem;
   S.transferItemBetweenZones = transferItemBetweenZones;
   S.transferAmmoBetweenZones = transferAmmoBetweenZones;
   S.getUnlockedRecipesForPlanet = getUnlockedRecipesForPlanet;

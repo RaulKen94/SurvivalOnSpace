@@ -2161,6 +2161,26 @@ body.is-pointer-dragging * {
   margin: 0;
   font-size: 1.1rem;
   color: var(--text-light);
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wh-modal-timer {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #fde047;
+  white-space: nowrap;
+}
+
+.wh-map-timer {
+  margin-top: 6px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #063d50;
 }
 
 .stats-grid,
@@ -3218,6 +3238,29 @@ body.is-pointer-dragging * {
   font-size: 0.82rem;
 }
 
+.wh-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.wh-unlock-row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.wh-preview-note {
+  margin: 0 0 8px;
+}
+
+.warehouse-preview-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
 .warehouse-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3265,6 +3308,8 @@ body.is-pointer-dragging * {
 }
 
 @media (max-width: 960px) {
+  .wh-summary-grid,
+  .warehouse-preview-grid-2,
   .warehouse-grid-3,
   .weather-center-list {
     grid-template-columns: 1fr;

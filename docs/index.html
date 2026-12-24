@@ -1818,10 +1818,11 @@
               extraHtml =
                 '<div class="intro-box" style="margin-top:10px;margin-bottom:0;">' +
                   '<ul>' +
-                    '<li><strong>Capienza su ' + esc(p.name) + ':</strong> <span class="weight-val">' + fmtWeight(whCap) + '</span>.</li>' +
-                    '<li><strong>Accesso al servizio:</strong> Richiede 1 🫆 per accedere al servizio.</li>' +
-                    '<li><strong>Overflow:</strong> i premi riscattati dal ' + makeJump('locations', 'loc-' + pid + '-centro_ricerca_meteo', '🏬 Centro Meteorologico') + ' vengono depositati qui anche oltre il limite massimo; mentre è in overflow è consentito solo ritirare.</li>' +
-                    '<li><strong>Vista a 3 colonne:</strong> permette di spostare oggetti e munizioni tra <strong>Magazzino</strong>, <strong>Zaino</strong> e <strong>Stiva</strong>.</li>' +
+                    '<li><strong>Capienza oggetti su ' + esc(p.name) + ':</strong> <span class="weight-val">' + fmtWeight(whCap) + '</span>. <strong>Munizioni:</strong> capienza infinita (come la Stiva, sempre depositabili anche in overflow).</li>' +
+                    '<li><strong>Accesso al servizio:</strong> Richiede 1 🫆 per accedere al servizio. Il servizio dura <strong>30 minuti</strong> in tempo reale (timer visibile sia in Mappa sia in alto a destra nel Magazzino).</li>' +
+                    '<li><strong>Durante il timer attivo:</strong> rientrare nel Magazzino non consuma durabilità degli Stivali (né consuma lo status Lustrascarpe). Se il timer scade mentre sei dentro, puoi continuare a operare finché non chiudi la finestra.</li>' +
+                    '<li><strong>Overflow:</strong> i premi riscattati dal ' + makeJump('locations', 'loc-' + pid + '-centro_ricerca_meteo', '🏬 Centro Meteorologico') + ' vengono depositati qui anche oltre il limite massimo; mentre è in overflow è consentito solo ritirare oggetti (le munizioni restano libere).</li>' +
+                    '<li><strong>Prima dello sblocco:</strong> anteprima in sola lettura di Magazzino e Zaino (lo Zaino resta sempre riordinabile). <strong>Dopo lo sblocco:</strong> vista a 3 colonne per spostare e riordinare oggetti e munizioni tra <strong>Magazzino</strong>, <strong>Zaino</strong> e <strong>Stiva</strong>.</li>' +
                   '</ul>' +
                 '</div>';
             } else if (loc.id === 'compounder') {

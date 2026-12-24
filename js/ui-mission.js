@@ -53,7 +53,7 @@
 
     var locsHtml = '';
     var hasShine = typeof S.hasActiveStatus === 'function' && S.hasActiveStatus('lustrascarpe');
-    var i, loc, locIconHtml, locCostDd, costPartHtml, locBtnHtml, effCostDd, implemented;
+    var i, loc, locIconHtml, locCostDd, costPartHtml, locBtnHtml, effCostDd, implemented, whServiceActive, whRemSec, whTimerHtml;
     for (i = 0; i < planet.locations.length; i += 1) {
       loc = planet.locations[i];
       if (loc.unlockFlag && !(S.state.storyFlags && S.state.storyFlags[loc.unlockFlag])) {
@@ -63,9 +63,14 @@
         ? '<img class="inline-ui-icon row-item-icon loc-title-icon" src="' + U.escapeHtml(loc.iconPath) + '" alt="' + U.escapeHtml(loc.name) + '"> '
         : (loc.icon ? loc.icon + ' ' : '');
       locCostDd = loc.enterCostDd !== undefined ? S.toInt(loc.enterCostDd, 5) : 5;
+      whServiceActive = loc.id === 'magazzino' && typeof S.isWarehouseServiceActive === 'function' && S.isWarehouseServiceActive(planet.id);
+      whRemSec = whServiceActive && typeof S.getWarehouseServiceRemainingSec === 'function' ? S.getWarehouseServiceRemainingSec(planet.id) : 0;
+      whTimerHtml = whServiceActive
+        ? '<div class="wh-map-timer mono" data-wh-timer="' + U.escapeHtml(planet.id) + '">' + U.icon('stats', 'turns') + ' ' + S.formatDuration(whRemSec) + '</div>'
+        : '';
       effCostDd = (locCostDd > 0 && hasShine) ? 0 : locCostDd;
       implemented = loc.id === 'lustrascarpe' || loc.id === 'centro_ricerca_meteo' || loc.id === 'magazzino' || loc.id === 'compounder';
-      costPartHtml = locCostDd > 0
+      costPartHtml = (locCostDd > 0 && !whServiceActive)
         ? '<span class="loc-btn-sep">·</span><span class="loc-btn-cost' + (hasShine && implemented ? ' is-free' : '') + '">' + S.formatNumber(implemented ? effCostDd : locCostDd) + U.ddIconHtml() + '</span>'
         : '';
       if (implemented) {
@@ -80,6 +85,7 @@
               '<h3 class="module-card-title">' + locIconHtml + U.escapeHtml(loc.name) + '</h3>' +
             '</div>' +
             '<p class="module-card-desc" style="margin-top:6px;">' + U.renderRichTextHtml(loc.description) + '</p>' +
+            whTimerHtml +
           '</div>' +
           '<div class="btn-row">' +
             locBtnHtml +
@@ -505,7 +511,8 @@
         }
       }
       var costDd = locDef && locDef.enterCostDd !== undefined ? S.toInt(locDef.enterCostDd, 5) : 0;
-      if (costDd > 0 && typeof S.consumeLocationEntryCost === 'function') {
+      var isFreeActiveWarehouse = locId === 'magazzino' && typeof S.isWarehouseServiceActive === 'function' && S.isWarehouseServiceActive(curPlanet ? curPlanet.id : 'earth');
+      if (!isFreeActiveWarehouse && costDd > 0 && typeof S.consumeLocationEntryCost === 'function') {
         var payRes = S.consumeLocationEntryCost(costDd);
         if (!payRes.ok) {
           U.showToast(payRes.message || 'Durabilità degli Stivali insufficiente.', 'err');
