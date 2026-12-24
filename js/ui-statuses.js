@@ -136,11 +136,18 @@
     var subInfo = recapData.planetName
       ? ('Pianeta: <strong>' + U.escapeHtml(recapData.planetName) + '</strong>' + (recapData.difficulty > 0 ? ' · Difficoltà ' + S.formatNumber(recapData.difficulty) : ''))
       : '';
+    var bodyContent = '';
+    if (recapData.weatherId && typeof U.renderWeatherReportParamsHtml === 'function') {
+      var wSt = typeof S.getWeatherResearchState === 'function' ? S.getWeatherResearchState(recapData.weatherId) : { fullyUnlocked: false };
+      bodyContent = U.renderWeatherReportParamsHtml(recapData.weatherId, recapData.planetId || 'earth', Boolean(wSt.fullyUnlocked));
+    } else {
+      bodyContent = '<p class="section-subtitle" style="margin:0;">' + U.escapeHtml(recapData.weatherSummary || '') + '</p>';
+    }
     var html = (
       (subInfo ? '<p class="section-subtitle" style="margin-bottom:10px;">' + subInfo + '</p>' : '') +
       '<div class="panel" style="margin-bottom:0;">' +
         '<div class="panel-title"><span>' + U.escapeHtml(recapData.weatherName || 'Rilevamento Meteo') + '</span></div>' +
-        '<p class="section-subtitle" style="margin:0;">' + U.escapeHtml(recapData.weatherSummary || '') + '</p>' +
+        bodyContent +
       '</div>'
     );
     U.openModal('Riepilogo Meteo (da 🎈)', html, { kind: 'weather_recap' });

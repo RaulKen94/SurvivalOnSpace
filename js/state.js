@@ -228,6 +228,7 @@
       booksOpened: [],
       statuses: createEmptyStatusSlots(),
       discoveredStatuses: [],
+      discoveredWeathers: [],
       analyzedWeathers: [],
       weatherResearch: {},
       weatherReports: {},

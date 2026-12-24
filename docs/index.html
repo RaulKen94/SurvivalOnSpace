@@ -785,8 +785,9 @@
         <button type="button" class="tab-btn" data-tab="statuses">⛩️ Status</button>
         <button type="button" class="tab-btn" data-tab="items">🎒 Oggetti</button>
         <button type="button" class="tab-btn" data-tab="equip">👤 Equipaggiamento</button>
+        <button type="button" class="tab-btn" data-tab="weather">Condizioni Meteo</button>
         <button type="button" class="tab-btn" data-tab="locations">📍 Location</button>
-        <button type="button" class="tab-btn" data-tab="missions">🗺️ Missioni &amp; Drop</button>
+        <button type="button" class="tab-btn" data-tab="missions">🗺️ Missioni</button>
       </nav>
     </div>
   </header>
@@ -798,6 +799,7 @@
     <section id="tab-statuses" class="tab-section hidden"></section>
     <section id="tab-items" class="tab-section hidden"></section>
     <section id="tab-equip" class="tab-section hidden"></section>
+    <section id="tab-weather" class="tab-section hidden"></section>
     <section id="tab-locations" class="tab-section hidden"></section>
     <section id="tab-missions" class="tab-section hidden"></section>
   </main>
@@ -951,7 +953,7 @@
           var rewItems = (w.researchReward && Array.isArray(w.researchReward.items)) ? w.researchReward.items : [];
           rewItems.forEach(function (ri) {
             if (ri && ri.id === itemId) {
-              sources.push(makeJump('locations', 'weather-' + wid, '🏬 Centro di Ricerca Meteo — ' + w.name) + ' — ×' + fmtNum(ri.qty || 1));
+              sources.push(makeJump('weather', 'weather-' + wid, '🏬 Centro di Ricerca Meteo — ' + w.name) + ' — ×' + fmtNum(ri.qty || 1));
             }
           });
         });
@@ -1645,30 +1647,150 @@
         el.innerHTML = html;
       }
 
+      function renderWeatherTab() {
+        var el = document.getElementById('tab-weather');
+        var planets = S.PLANETS || {};
+        var wOrder = Array.isArray(S.WEATHER_ORDER) ? S.WEATHER_ORDER : Object.keys(S.WEATHERS || {});
+        var html =
+          '<div class="panel">' +
+            '<h2 class="panel-title">Condizioni Meteo</h2>' +
+            '<p class="panel-sub">Probabilità di comparsa e combinazioni di Status per corpo celeste e difficoltà, seguite dall\'elenco completo delle condizioni meteo esistenti. Per sbloccarle e studiarle in gioco usa il ' + makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro di Ricerca Meteo') + '.</p>' +
+          '</div>';
+
+        // Parte 1 — Probabilità e combinazioni per Corpo Celeste & Difficoltà
+        Object.keys(planets).forEach(function (pid) {
+          var p = planets[pid];
+          var wByDiff = p.weatherByDifficulty || {};
+          var diffKeys = Object.keys(wByDiff).sort(function (a, b) { return Number(a) - Number(b); });
+          if (!diffKeys.length) return;
+          var diffRows = diffKeys.map(function (dKey) {
+            var entry = wByDiff[dKey] || {};
+            var mCfg = p.missions && p.missions[dKey];
+            var diffLabel = mCfg
+              ? makeJump('missions', 'mission-' + pid + '-' + dKey, 'Diff. ' + dKey + ' — ' + mCfg.name)
+              : ('<strong>Diff. ' + esc(dKey) + '</strong>');
+            var weights = Array.isArray(entry.weights) ? entry.weights : [];
+            var probHtml = weights.length
+              ? '<ul class="doc-cell-list">' + weights.map(function (wt) {
+                  var wd = S.WEATHERS && S.WEATHERS[wt.id];
+                  return '<li><strong>' + fmtNum(wt.chance) + '%</strong> · ' + makeJump('weather', 'weather-' + wt.id, wd ? wd.name : wt.id) + '</li>';
+                }).join('') + '</ul>'
+              : '—';
+            var matrix = entry.statusMatrix || {};
+            var mKeys = Object.keys(matrix);
+            var statusHtml = 'Nessuno';
+            if (mKeys.length) {
+              statusHtml = '<ul class="doc-cell-list">' + mKeys.map(function (wid) {
+                var wd = S.WEATHERS && S.WEATHERS[wid];
+                var rules = Array.isArray(matrix[wid]) ? matrix[wid] : [];
+                var rulesList = rules.map(function (r) {
+                  var combo = (r.statuses || []).map(function (sid) {
+                    var sd = (typeof S.getStatusDef === 'function') ? S.getStatusDef(sid) : null;
+                    return makeJump('statuses', 'status-' + sid, sd ? sd.name : sid);
+                  }).join(' + ');
+                  return '<li><strong>' + fmtNum(r.chance) + '%:</strong> ' + combo + '</li>';
+                }).join('');
+                return '<li><strong>' + esc(wd ? wd.name : wid) + '</strong>' + (rulesList ? '<ul class="doc-cell-list" style="margin-top:2px;">' + rulesList + '</ul>' : '') + '</li>';
+              }).join('') + '</ul>';
+            }
+            return '<tr>' +
+              '<td>' + diffLabel + '</td>' +
+              '<td>' + probHtml + '</td>' +
+              '<td>' + statusHtml + '</td>' +
+            '</tr>';
+          }).join('');
+
+          html +=
+            '<div class="panel" id="weather-planet-' + esc(pid) + '">' +
+              '<h3 class="panel-title">🌍 ' + esc(p.name) + ' — Probabilità e Combinazioni per Difficoltà</h3>' +
+              '<div class="table-wrap"><table><thead><tr><th>Difficoltà</th><th>Probabilità Meteo</th><th>Status associati</th></tr></thead><tbody>' + diffRows + '</tbody></table></div>' +
+            '</div>';
+        });
+
+        // Parte 2 — Elenco condizioni meteo esistenti
+        var allRows = wOrder.map(function (wid) {
+          var w = S.WEATHERS && S.WEATHERS[wid];
+          if (!w) return '';
+          var banIds = (w.bannedItemsByPlanet && w.bannedItemsByPlanet.earth) || [];
+          var banHtml = banIds.length
+            ? '<ul class="doc-cell-list">' + banIds.map(function (id) {
+                var it = S.ITEMS && S.ITEMS[id];
+                return '<li>' + (it ? makeJump('items', 'item-' + id, it.name) : esc(id)) + '</li>';
+              }).join('') + '</ul>'
+            : 'Nessuno';
+          var rew = w.researchReward || {};
+          var rewParts = [];
+          if (rew.credits > 0) rewParts.push(fmtNum(rew.credits) + ' ' + creditsIconHtml());
+          if (rew.liquids > 0) rewParts.push(fmtNum(rew.liquids) + ' ⚗️');
+          (rew.items || []).forEach(function (ri) {
+            var it = S.ITEMS && S.ITEMS[ri.id];
+            rewParts.push(fmtNum(ri.qty || 1) + '× ' + (it ? makeJump('items', 'item-' + ri.id, it.name) : esc(ri.id)));
+          });
+          (rew.unlocks || []).forEach(function (u) {
+            if (u.type === 'location' && u.flag === 'earth_compounder_unlocked') {
+              rewParts.push('Sblocca: ' + makeJump('locations', 'loc-' + (u.planetId || 'earth') + '-compounder', '🎋 Compounder'));
+            } else {
+              rewParts.push('Sblocca: ' + esc(u.label || ''));
+            }
+          });
+          searchIndex.push({
+            name: w.name,
+            sub: 'Condizione Meteo · Ricerca: ' + w.researchDifficulty + ' (' + w.researchCooldownMin + ' min)',
+            tab: 'weather',
+            id: 'weather-' + wid,
+            iconHtml: '<span class="doc-emoji-row">🏬</span>'
+          });
+          return '<tr id="weather-' + esc(wid) + '">' +
+            '<td><strong>' + esc(w.name) + '</strong></td>' +
+            '<td class="num">' + fmtNum(w.erosionValue) + ' (' + fmtNum(w.erosionChancePct) + '%)</td>' +
+            '<td class="num">+' + fmtNum(w.missChancePct) + '%</td>' +
+            '<td class="num">+' + fmtNum(w.expBonus) + ' (' + fmtNum(w.expBonusChancePct) + '%)</td>' +
+            '<td class="num">' + fmtNum(w.researchDifficulty) + ' (' + fmtNum(w.researchCooldownMin) + ' min)</td>' +
+            '<td class="col-weather-banned">' + banHtml + '</td>' +
+            '<td class="col-weather-reward">' + (rewParts.length ? ('<ul class="doc-cell-list">' + rewParts.map(function (pt) { return '<li>' + pt + '</li>'; }).join('') + '</ul>') : '—') + '</td>' +
+          '</tr>';
+        }).join('');
+
+        html +=
+          '<div class="panel" id="weather-list-all">' +
+            '<h3 class="panel-title">Elenco Condizioni Meteo</h3>' +
+            '<p class="panel-sub">Parametri completi, oggetti bannati (riferiti alla Terra) e premi di ricerca depositati automaticamente nel ' + makeJump('locations', 'loc-earth-magazzino', '🏣 Magazzino') + '.</p>' +
+            '<div class="table-wrap"><table><thead><tr><th>Meteo</th><th class="num">Erosione</th><th class="num">Miss</th><th class="num">Exp Bonus</th><th class="num">Ricerca (CD)</th><th class="col-weather-banned">Oggetti Bannati</th><th class="col-weather-reward">Premio Ricerca</th></tr></thead><tbody>' + allRows + '</tbody></table></div>' +
+          '</div>';
+
+        el.innerHTML = html;
+      }
+
       function renderLocationsTab() {
         var el = document.getElementById('tab-locations');
         var planets = S.PLANETS || {};
         var html =
           '<div class="panel">' +
             '<h2 class="panel-title">📍 Location Planetarie</h2>' +
-            '<p class="panel-sub">Elenco delle location esplorabili su ogni corpo celeste, con costi in ' + ddIconHtml() + ' degli Stivali, servizi disponibili, condizioni meteo e ricette.</p>' +
+            '<p class="panel-sub">Elenco delle location esplorabili su ogni corpo celeste, con costi in ' + ddIconHtml() + ' degli Stivali, servizi disponibili e ricette.</p>' +
           '</div>';
 
         Object.keys(planets).forEach(function (pid) {
           var p = planets[pid];
           var locs = Array.isArray(p.locations) ? p.locations : [];
-          var quickNavHtml = locs.map(function (loc) {
-            var pillIcon = loc.iconPath
-              ? '<img class="doc-icon-inline" src="' + esc(ASSET_PREFIX + loc.iconPath) + '" alt=""> '
-              : (loc.icon ? esc(loc.icon) + ' ' : '');
-            return '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'loc-' + esc(pid) + '-' + esc(loc.id) + '\')">' + pillIcon + esc(loc.name) + '</button>';
+          var summaryRows = locs.map(function (loc) {
+            var cDd = loc.enterCostDd !== undefined ? Number(loc.enterCostDd) : 5;
+            var iconEl = loc.iconPath
+              ? '<img class="doc-icon-row" src="' + esc(ASSET_PREFIX + loc.iconPath) + '" alt="' + esc(loc.name) + '"> '
+              : (loc.icon ? '<span class="doc-emoji-row">' + esc(loc.icon) + '</span> ' : '');
+            var cText = cDd === 0 ? 'N/A ' + ddIconHtml() : fmtNum(cDd) + ' ' + ddIconHtml();
+            return '<tr>' +
+              '<td>' + iconEl + makeJump('locations', 'loc-' + pid + '-' + loc.id, loc.name) + '</td>' +
+              '<td>' + esc(loc.tag || '—') + '</td>' +
+              '<td class="num"><strong>' + cText + '</strong></td>' +
+            '</tr>';
           }).join('');
 
           html +=
             '<div class="panel">' +
               '<h2 class="panel-title">🌍 ' + esc(p.name) + ' <span class="badge">' + esc(p.subtitle) + '</span></h2>' +
               '<p class="panel-sub">' + esc(p.description) + '</p>' +
-              '<div class="quick-nav">' + quickNavHtml + '</div>' +
+              '<div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Location</th><th>Tipologia</th><th class="num">Costo Stivali</th></tr></thead><tbody>' + summaryRows + '</tbody></table></div>' +
             '</div>';
 
           locs.forEach(function (loc) {
@@ -1695,57 +1817,12 @@
             var extraHtml = '';
 
             if (loc.id === 'centro_ricerca_meteo') {
-              var wOrder = Array.isArray(S.WEATHER_ORDER) ? S.WEATHER_ORDER : Object.keys(S.WEATHERS || {});
-              var wRows = wOrder.map(function (wid) {
-                var w = S.WEATHERS && S.WEATHERS[wid];
-                if (!w) return '';
-                var banIds = (w.bannedItemsByPlanet && w.bannedItemsByPlanet[pid]) || [];
-                var banHtml = banIds.length
-                  ? '<ul class="doc-cell-list">' + banIds.map(function (id) {
-                      var it = S.ITEMS && S.ITEMS[id];
-                      return '<li>' + (it ? makeJump('items', 'item-' + id, it.name) : esc(id)) + '</li>';
-                    }).join('') + '</ul>'
-                  : 'Nessuno';
-                var rew = w.researchReward || {};
-                var rewParts = [];
-                if (rew.credits > 0) rewParts.push(fmtNum(rew.credits) + ' ' + creditsIconHtml());
-                if (rew.liquids > 0) rewParts.push(fmtNum(rew.liquids) + ' ⚗️');
-                (rew.items || []).forEach(function (ri) {
-                  var it = S.ITEMS && S.ITEMS[ri.id];
-                  rewParts.push(fmtNum(ri.qty || 1) + '× ' + (it ? makeJump('items', 'item-' + ri.id, it.name) : esc(ri.id)));
-                });
-                (rew.unlocks || []).forEach(function (u) {
-                  if (u.type === 'location' && u.flag === 'earth_compounder_unlocked') {
-                    rewParts.push('Sblocca: ' + makeJump('locations', 'loc-' + (u.planetId || pid) + '-compounder', '🎋 Compounder'));
-                  } else {
-                    rewParts.push('Sblocca: ' + esc(u.label || ''));
-                  }
-                });
-                searchIndex.push({
-                  name: w.name,
-                  sub: 'Meteo (' + p.name + ') · Ricerca: ' + w.researchDifficulty + ' (' + w.researchCooldownMin + ' min)',
-                  tab: 'locations',
-                  id: 'weather-' + wid,
-                  iconHtml: '<span class="doc-emoji-row">🏬</span>'
-                });
-                return '<tr id="weather-' + esc(wid) + '">' +
-                  '<td><strong>' + esc(w.name) + '</strong></td>' +
-                  '<td class="num">' + fmtNum(w.erosionValue) + ' (' + fmtNum(w.erosionChancePct) + '%)</td>' +
-                  '<td class="num">+' + fmtNum(w.missChancePct) + '%</td>' +
-                  '<td class="num">+' + fmtNum(w.expBonus) + ' (' + fmtNum(w.expBonusChancePct) + '%)</td>' +
-                  '<td class="num">' + fmtNum(w.researchDifficulty) + ' (' + fmtNum(w.researchCooldownMin) + ' min)</td>' +
-                  '<td class="col-weather-banned">' + banHtml + '</td>' +
-                  '<td class="col-weather-reward">' + (rewParts.length ? ('<ul class="doc-cell-list">' + rewParts.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul>') : '—') + '</td>' +
-                '</tr>';
-              }).join('');
-
               extraHtml =
-                '<div class="intro-box" style="margin-top:10px;">' +
-                  'Una condizione meteo diventa ricercabile dopo averla analizzata almeno 1 volta in missione con il ' + makeJump('items', 'item-pallone_sonda_aerostatico', 'Pallone Sonda Aerostatico') + '. ' +
-                  'Completando tutte le ricerche si sbloccano parametri completi, oggetti bannati e il <strong>Premio Ricerca</strong>. Tutti i premi ricerca vengono depositati automaticamente nel ' + makeJump('locations', 'loc-' + pid + '-magazzino', '🏣 Magazzino') + ' del corpo celeste in cui ci si trova (anche in overflow).' +
-                '</div>' +
-                '<div class="sub-heading">Condizioni Meteo (' + esc(p.name) + ')</div>' +
-                '<div class="table-wrap"><table><thead><tr><th>Meteo</th><th class="num">Erosione</th><th class="num">Miss</th><th class="num">Exp Bonus</th><th class="num">Ricerca (CD)</th><th class="col-weather-banned">Oggetti Bannati</th><th class="col-weather-reward">Premio Ricerca</th></tr></thead><tbody>' + wRows + '</tbody></table></div>';
+                '<div class="intro-box" style="margin-top:10px;margin-bottom:0;">' +
+                  'Una condizione meteo si sblocca come nome dopo averla incontrata almeno 1 volta in missione (vinta, persa o fuggita); diventa ricercabile dopo averla analizzata con il ' + makeJump('items', 'item-pallone_sonda_aerostatico', 'Pallone Sonda Aerostatico') + '. ' +
+                  'Completando tutte le ricerche e riscattando il premio si svelano tutti i parametri completi. Tutti i premi ricerca vengono depositati automaticamente nel ' + makeJump('locations', 'loc-' + pid + '-magazzino', '🏣 Magazzino') + ' del corpo celeste in cui ci si trova (anche in overflow).' +
+                  '<div style="margin-top:6px;">Consulta probabilità, combinazioni e premi nella scheda ' + makeJump('weather', 'weather-planet-' + pid, 'Condizioni Meteo') + '.</div>' +
+                '</div>';
             } else if (loc.id === 'magazzino') {
               var whCap = Number(p.warehouseMaxWeight || 500);
               extraHtml =
@@ -1776,7 +1853,7 @@
               }).join('');
               extraHtml =
                 '<div class="intro-box" style="margin-top:10px;">' +
-                  '<strong>Sblocco:</strong> si sblocca riscattando il premio ricerca di <strong>Pioggia Acida</strong> dal ' + makeJump('locations', 'weather-pioggia_acida', '🏬 Centro di Ricerca Meteo') + '. ' +
+                  '<strong>Sblocco:</strong> si sblocca riscattando il premio ricerca di ' + makeJump('weather', 'weather-pioggia_acida', 'Pioggia Acida') + ' dal ' + makeJump('locations', 'loc-' + pid + '-centro_ricerca_meteo', '🏬 Centro di Ricerca Meteo') + '. ' +
                   '<strong>Accesso al servizio:</strong> Richiede 1 🫆 per accedere al servizio. (Le sintesi successive nella stessa visita non richiedono ulteriori 🫆.)' +
                 '</div>' +
                 '<div class="sub-heading">Ricette disponibili</div>' +
@@ -1808,7 +1885,7 @@
         var planets = S.PLANETS || {};
         var html =
           '<div class="panel">' +
-            '<h2 class="panel-title">🗺️ Missioni &amp; Drop Table</h2>' +
+            '<h2 class="panel-title">🗺️ Missioni</h2>' +
             '<p class="panel-sub">Clicca su qualsiasi oggetto, pezza o equipaggiamento per saltare subito alla sua scheda evidenziata. Ordine drop fisso: <strong>oggetti normali → Pezza → Riparatore Pezza → Applicatore Sorfilatura → Equipaggiamento → Libro</strong>.</p>' +
           '</div>';
 
@@ -1820,7 +1897,8 @@
               '<p class="panel-sub">' + esc(p.description) + '</p>' +
               '<div class="intro-box" style="margin-top:8px;margin-bottom:0;">' +
                 'Consulta tutte le location di <strong>' + esc(p.name) + '</strong> nella scheda ' + makeJump('locations', 'loc-' + pid + '-centro_ricerca_meteo', '📍 Location') +
-                ' e le condizioni meteo nel ' + makeJump('locations', 'loc-' + pid + '-centro_ricerca_meteo', '🏬 Centro di Ricerca Meteo') + '.' +
+                ', le probabilità e combinazioni meteo in ' + makeJump('weather', 'weather-planet-' + pid, 'Condizioni Meteo') +
+                ' e gli studi nel ' + makeJump('locations', 'loc-' + pid + '-centro_ricerca_meteo', '🏬 Centro di Ricerca Meteo') + '.' +
               '</div>' +
             '</div>';
 
@@ -2057,6 +2135,7 @@
         renderStatusesTab();
         renderItemsTab();
         renderEquipTab();
+        renderWeatherTab();
         renderLocationsTab();
         renderMissionsTab();
         setupSearch();

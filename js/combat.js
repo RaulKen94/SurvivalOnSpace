@@ -26,6 +26,11 @@
       ? missionCfg.aliensMin
       : S.randomInt(missionCfg.aliensMin, missionCfg.aliensMax);
 
+    var rolledWeather = typeof S.rollMissionWeather === 'function' ? S.rollMissionWeather(planet.id, diff) : null;
+    if (rolledWeather && rolledWeather.id && typeof S.markWeatherDiscovered === 'function') {
+      S.markWeatherDiscovered(rolledWeather.id);
+    }
+
     S.state.mission = {
       active: true,
       selectedDifficulty: diff,
@@ -39,7 +44,7 @@
       damageTaken: 0,
       levelsGained: 0,
       statuses: [],
-      weather: typeof S.rollMissionWeather === 'function' ? S.rollMissionWeather(planet.id, diff) : null,
+      weather: rolledWeather,
       turnMissBonusPermille: 0,
       statusBonusDrops: [],
       lastShot: null

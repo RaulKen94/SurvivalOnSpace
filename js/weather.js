@@ -65,6 +65,31 @@
     return Array.isArray(list) ? list.slice() : [];
   }
 
+  function isWeatherDiscovered(weatherId) {
+    if (!weatherId || !S.state) {
+      return false;
+    }
+    var disc = Array.isArray(S.state.discoveredWeathers) ? S.state.discoveredWeathers : [];
+    if (disc.indexOf(weatherId) !== -1) {
+      return true;
+    }
+    return isWeatherAnalyzed(weatherId);
+  }
+
+  function markWeatherDiscovered(weatherId) {
+    if (!weatherId || !S.state || !getWeatherDef(weatherId)) {
+      return false;
+    }
+    if (!Array.isArray(S.state.discoveredWeathers)) {
+      S.state.discoveredWeathers = [];
+    }
+    if (S.state.discoveredWeathers.indexOf(weatherId) === -1) {
+      S.state.discoveredWeathers.push(weatherId);
+      return true;
+    }
+    return false;
+  }
+
   function isWeatherAnalyzed(weatherId) {
     var list = (S.state && S.state.analyzedWeathers) || [];
     return Boolean(weatherId && list.indexOf(weatherId) !== -1);
@@ -79,13 +104,17 @@
     var nextReadyAt = Math.max(0, S.toInt(rec.nextReadyAt, 0));
     var now = Date.now();
     var remainingSec = nextReadyAt > now ? Math.ceil((nextReadyAt - now) / 1000) : 0;
+    var completed = count >= target;
+    var rewardClaimed = Boolean(rec.rewardClaimed);
     return {
       weatherId: weatherId,
+      discovered: isWeatherDiscovered(weatherId),
       analyzed: isWeatherAnalyzed(weatherId),
       count: Math.min(count, target),
       target: target,
-      completed: count >= target,
-      rewardClaimed: Boolean(rec.rewardClaimed),
+      completed: completed,
+      rewardClaimed: rewardClaimed,
+      fullyUnlocked: completed && rewardClaimed,
       nextReadyAt: nextReadyAt,
       remainingSec: remainingSec
     };
@@ -578,6 +607,8 @@
   S.getAllWeathers = getAllWeathers;
   S.rollMissionWeather = rollMissionWeather;
   S.getWeatherBannedItems = getWeatherBannedItems;
+  S.isWeatherDiscovered = isWeatherDiscovered;
+  S.markWeatherDiscovered = markWeatherDiscovered;
   S.isWeatherAnalyzed = isWeatherAnalyzed;
   S.getWeatherResearchState = getWeatherResearchState;
   S.isWeatherResearchComplete = isWeatherResearchComplete;

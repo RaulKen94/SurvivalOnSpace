@@ -3741,6 +3741,30 @@ body.is-pointer-dragging * {
   padding: 12px 14px;
 }
 
+.weather-center-card .section-subtitle {
+  color: var(--text-dark-muted);
+}
+
+.weather-report-list {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 0.82rem;
+}
+
+.weather-bullet-list {
+  margin: 3px 0 0;
+  padding-left: 18px;
+}
+
+.weather-bullet-list li {
+  margin-bottom: 2px;
+}
+
+.weather-bullet-list li:last-child {
+  margin-bottom: 0;
+}
+
 .weather-center-head {
   display: flex;
   align-items: center;

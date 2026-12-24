@@ -820,8 +820,8 @@
           icon: '🏬',
           name: 'Centro di Ricerca Meteo',
           tag: 'Analisi Ambientale',
-          enterCostDd: 5,
-          description: 'Archivio scientifico per consultare i rilevamenti del Pallone Sonda, eseguire ricerche meteo e riscattare i premi.'
+          enterCostDd: 1,
+          description: 'Centro di studio dei fenomeni Meteorologici.'
         },
         {
           id: 'magazzino',

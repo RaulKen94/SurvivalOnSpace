@@ -384,6 +384,18 @@
         }
       }
     }
+    var seenDiscWeather = {};
+    base.discoveredWeathers = [];
+    if (Array.isArray(data.discoveredWeathers)) {
+      var dwIdx, dwId;
+      for (dwIdx = 0; dwIdx < data.discoveredWeathers.length; dwIdx += 1) {
+        dwId = data.discoveredWeathers[dwIdx];
+        if (typeof dwId === 'string' && dwId && !seenDiscWeather[dwId]) {
+          seenDiscWeather[dwId] = true;
+          base.discoveredWeathers.push(dwId);
+        }
+      }
+    }
     if (Array.isArray(data.analyzedWeathers)) {
       var seenWeather = {};
       base.analyzedWeathers = [];
@@ -393,6 +405,10 @@
         if (typeof awId === 'string' && awId && !seenWeather[awId]) {
           seenWeather[awId] = true;
           base.analyzedWeathers.push(awId);
+          if (!seenDiscWeather[awId]) {
+            seenDiscWeather[awId] = true;
+            base.discoveredWeathers.push(awId);
+          }
         }
       }
     }
@@ -407,6 +423,10 @@
               nextReadyAt: Math.max(0, S.toInt(wrRaw.nextReadyAt, 0)),
               rewardClaimed: Boolean(wrRaw.rewardClaimed)
             };
+            if (!seenDiscWeather[wrKey]) {
+              seenDiscWeather[wrKey] = true;
+              base.discoveredWeathers.push(wrKey);
+            }
           }
         }
       }
@@ -687,6 +707,7 @@
       booksOpened: stateObj.booksOpened,
       statuses: stateObj.statuses,
       discoveredStatuses: stateObj.discoveredStatuses,
+      discoveredWeathers: stateObj.discoveredWeathers,
       analyzedWeathers: stateObj.analyzedWeathers,
       weatherResearch: stateObj.weatherResearch,
       weatherReports: stateObj.weatherReports,

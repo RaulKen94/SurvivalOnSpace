@@ -290,6 +290,9 @@
       var wSummary = meta.weatherSummary || 'Rilevamento completato. Consulta il Centro di Ricerca Meteo per approfondire le ricerche.';
       var wName = meta.weatherName || 'Nessuna condizione meteorologica rilevata';
       if (weatherId) {
+        if (typeof S.markWeatherDiscovered === 'function') {
+          S.markWeatherDiscovered(weatherId);
+        }
         if (!Array.isArray(S.state.analyzedWeathers)) {
           S.state.analyzedWeathers = [];
         }

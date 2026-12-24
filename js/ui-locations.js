@@ -44,30 +44,68 @@
 
   // --- Tooltip Meteo Unificato ---
 
+  function renderWeatherReportParamsHtml(weatherId, planetId, isFullUnlocked) {
+    var def = typeof S.getWeatherDef === 'function' ? S.getWeatherDef(weatherId) : null;
+    if (!def) {
+      return '';
+    }
+    var pid = planetId || (S.state && S.state.player && S.state.player.planetId) || 'earth';
+    var planet = typeof S.getPlanet === 'function' ? S.getPlanet(pid) : null;
+    var banned = typeof S.getWeatherBannedItems === 'function' ? S.getWeatherBannedItems(weatherId, pid) : [];
+    var banHtml = '';
+    if (banned.length === 0) {
+      banHtml = '<strong>Nessuno</strong>';
+    } else {
+      var bItems = banned.map(function (id) {
+        return '<li>' + U.escapeHtml((S.ITEMS[id] && S.ITEMS[id].name) || id) + '</li>';
+      }).join('');
+      banHtml = '<ul class="weather-bullet-list">' + bItems + '</ul>';
+    }
+
+    var statusHtml = '<strong>???</strong>';
+    if (isFullUnlocked) {
+      var statusDiffLines = [];
+      var d;
+      for (d = 1; d <= 4; d += 1) {
+        var rules = planet && planet.weatherByDifficulty && planet.weatherByDifficulty[d] && planet.weatherByDifficulty[d].statusMatrix && planet.weatherByDifficulty[d].statusMatrix[def.id];
+        if (rules && rules.length > 0) {
+          statusDiffLines.push('<li>Diff. ' + d + ': <strong>' + U.escapeHtml(formatStatusComboList(rules)) + '</strong></li>');
+        }
+      }
+      statusHtml = statusDiffLines.length > 0
+        ? '<ul class="weather-bullet-list">' + statusDiffLines.join('') + '</ul>'
+        : '<strong>Nessuno</strong>';
+    }
+
+    return (
+      '<div class="weather-report-list">' +
+        '<div>Valore Erosione: <strong>' + S.formatNumber(def.erosionValue) + '</strong></div>' +
+        '<div>% Erosione: <strong>' + (isFullUnlocked ? (S.formatNumber(def.erosionChancePct) + '%') : '???') + '</strong></div>' +
+        '<div>% Miss: <strong>+' + S.formatNumber(def.missChancePct) + '%</strong></div>' +
+        '<div>Exp Bonus: <strong>' + (isFullUnlocked ? ('+' + S.formatNumber(def.expBonus)) : '???') + '</strong></div>' +
+        '<div>% Exp Bonus: <strong>' + (isFullUnlocked ? (S.formatNumber(def.expBonusChancePct) + '%') : '???') + '</strong></div>' +
+        '<div>Oggetti Bannati: ' + banHtml + '</div>' +
+        '<div>Status associati: ' + statusHtml + '</div>' +
+      '</div>'
+    );
+  }
+
   function renderWeatherHoverHtml(weatherId, opts) {
     var def = typeof S.getWeatherDef === 'function' ? S.getWeatherDef(weatherId) : null;
     if (!def) {
       return '';
     }
     var planetId = (opts && opts.planet) || (S.state && S.state.mission && S.state.mission.planetId) || (S.state && S.state.player && S.state.player.planetId) || 'earth';
-    var st = typeof S.getWeatherResearchState === 'function' ? S.getWeatherResearchState(weatherId) : { analyzed: false, completed: false, count: 0, target: 1 };
+    var st = typeof S.getWeatherResearchState === 'function' ? S.getWeatherResearchState(weatherId) : { analyzed: false, completed: false, fullyUnlocked: false, count: 0, target: 1 };
 
     var body = '';
-    if (st.completed) {
-      var banned = typeof S.getWeatherBannedItems === 'function' ? S.getWeatherBannedItems(weatherId, planetId) : [];
-      var banText = banned.length === 0
-        ? 'Nessuno'
-        : banned.map(function (id) { return (S.ITEMS[id] && S.ITEMS[id].name) || id; }).join(', ');
-      body = (
-        '<div class="entity-tt-status-meta">' +
-          '<div>Erosione Casco: <strong>' + S.formatNumber(def.erosionValue) + '</strong> (' + S.formatNumber(def.erosionChancePct) + '% / turno)</div>' +
-          '<div>Probabilità miss extra: <strong>+' + S.formatNumber(def.missChancePct) + '%</strong></div>' +
-          '<div>Exp Bonus: <strong>+' + S.formatNumber(def.expBonus) + '</strong> (' + S.formatNumber(def.expBonusChancePct) + '% fine missione)</div>' +
-        '</div>' +
-        '<div class="entity-tt-desc">Oggetti bannati: <strong>' + U.escapeHtml(banText) + '</strong></div>'
-      );
+    if (st.fullyUnlocked) {
+      body = '<div class="entity-tt-status-meta">' + renderWeatherReportParamsHtml(weatherId, planetId, true) + '</div>';
     } else if (st.analyzed) {
-      body = '<div class="entity-tt-desc">Ricerche completate nel Centro Meteo: <strong>' + S.formatNumber(st.count) + ' / ' + S.formatNumber(st.target) + '</strong>. Completa la ricerca per svelare tutti i parametri.</div>';
+      body = (
+        '<div class="entity-tt-status-meta">' + renderWeatherReportParamsHtml(weatherId, planetId, false) + '</div>' +
+        '<div class="entity-tt-desc">Ricerche: <strong>' + S.formatNumber(st.count) + ' / ' + S.formatNumber(st.target) + '</strong></div>'
+      );
     } else {
       body = '<div class="entity-tt-desc">Condizione non ancora analizzata. Usa un <strong>' + U.icon('items', 'pallone_sonda_aerostatico') + ' Pallone Sonda Aerostatico</strong> durante una missione con questo meteo.</div>';
     }
@@ -129,10 +167,9 @@
 
   function renderWeatherCenterModalBody() {
     var planetId = (S.state.player && S.state.player.planetId) || 'earth';
-    var planet = typeof S.getPlanet === 'function' ? S.getPlanet(planetId) : null;
     var weathers = typeof S.getAllWeathers === 'function' ? S.getAllWeathers() : [];
     var cards = '';
-    var i, def, st, cdBtnHtml, reportHtml, detailsHtml, actionRow;
+    var i, def, st, cdBtnHtml, reportHtml, detailsHtml, actionRow, cardTitle, badgeClass, badgeLabel;
 
     for (i = 0; i < weathers.length; i += 1) {
       def = weathers[i];
@@ -140,58 +177,52 @@
       reportHtml = '';
       detailsHtml = '';
       actionRow = '';
+      cardTitle = '???';
+      badgeClass = '';
+      badgeLabel = 'Bloccato';
 
-      if (!st.analyzed) {
-        detailsHtml = '<p class="section-subtitle" style="margin:6px 0 0;">Non ancora rilevato — utilizza un <strong>' + U.icon('items', 'pallone_sonda_aerostatico') + ' Pallone Sonda Aerostatico</strong> durante una missione con questo meteo per sbloccare la ricerca.</p>';
+      if (!st.discovered && !st.analyzed) {
+        cardTitle = '???';
+        badgeLabel = 'Bloccato';
+      } else if (st.discovered && !st.analyzed) {
+        cardTitle = U.escapeHtml(def.name);
+        badgeLabel = 'Non analizzato';
       } else {
+        cardTitle = U.escapeHtml(def.name);
         if (weatherCenterState.expandedReportId === def.id) {
-          var rep = S.getSavedWeatherReport(planetId, def.id);
           reportHtml = (
             '<div class="weather-report-box">' +
-              '<strong>Rilevamento ' + U.icon('items', 'pallone_sonda_aerostatico') + ' Pallone Sonda:</strong> ' +
-              (rep
-                ? U.escapeHtml(rep.weatherSummary || ('Condizione rilevata: ' + rep.weatherName))
-                : ('Condizione rilevata: ' + U.escapeHtml(def.name) + ' su ' + U.escapeHtml(planet ? planet.name : 'Terra') + '.')) +
+              '<strong>Rilevamento ' + U.icon('items', 'pallone_sonda_aerostatico') + ' Pallone Sonda:</strong>' +
+              renderWeatherReportParamsHtml(def.id, planetId, Boolean(st.fullyUnlocked)) +
             '</div>'
           );
         }
 
-        if (st.completed) {
-          var banned = S.getWeatherBannedItems(def.id, planetId);
-          var banText = banned.length === 0
-            ? 'Nessuno'
-            : banned.map(function (id) { return (S.ITEMS[id] && S.ITEMS[id].name) || id; }).join(', ');
-          var statusDiffLines = [];
-          var d;
-          for (d = 1; d <= 4; d += 1) {
-            var rules = planet && planet.weatherByDifficulty && planet.weatherByDifficulty[d] && planet.weatherByDifficulty[d].statusMatrix && planet.weatherByDifficulty[d].statusMatrix[def.id];
-            if (rules && rules.length > 0) {
-              statusDiffLines.push('<div>Diff. ' + d + ': <strong>' + U.escapeHtml(formatStatusComboList(rules)) + '</strong></div>');
-            }
-          }
-          detailsHtml = (
-            '<div class="weather-params-grid">' +
-              '<div>Erosione Casco: <strong>' + S.formatNumber(def.erosionValue) + '</strong> (' + S.formatNumber(def.erosionChancePct) + '%)</div>' +
-              '<div>Miss extra: <strong>+' + S.formatNumber(def.missChancePct) + '%</strong></div>' +
-              '<div>Exp Bonus: <strong>+' + S.formatNumber(def.expBonus) + '</strong> (' + S.formatNumber(def.expBonusChancePct) + '%)</div>' +
-              '<div>Oggetti bannati: <strong>' + U.escapeHtml(banText) + '</strong></div>' +
-              (statusDiffLines.length > 0 ? '<div class="weather-status-matrix">' + statusDiffLines.join('') + '</div>' : '') +
-              '<div class="weather-reward-line">Premio Ricerca: <strong>' + renderWeatherRewardSummaryHtml(def) + '</strong></div>' +
-            '</div>'
-          );
+        if (st.fullyUnlocked) {
+          badgeClass = 'badge-ok';
+          badgeLabel = 'Completata';
+          detailsHtml = '<div class="weather-params-grid">' + renderWeatherReportParamsHtml(def.id, planetId, true) + '</div>';
           actionRow = (
             '<button type="button" class="btn btn-ghost btn-sm" data-wc-toggle-report="' + U.escapeHtml(def.id) + '">' + U.icon('items', 'pallone_sonda_aerostatico') + ' Consulta Rilevamento</button>' +
-            (st.rewardClaimed
-              ? '<span class="badge badge-ok">Premio riscattato</span>'
-              : '<button type="button" class="btn btn-primary btn-sm" data-wc-claim-reward="' + U.escapeHtml(def.id) + '">Riscatta Premio Ricerca</button>')
+            '<span class="badge badge-ok">Premio riscattato</span>'
+          );
+        } else if (st.completed) {
+          badgeClass = 'badge-ok';
+          badgeLabel = 'Completata';
+          detailsHtml = '<p class="section-subtitle" style="margin:6px 0 0;">Ricerche completate! Riscatta il premio ricerca per svelare tutti i parametri completi.</p>';
+          actionRow = (
+            '<button type="button" class="btn btn-ghost btn-sm" data-wc-toggle-report="' + U.escapeHtml(def.id) + '">' + U.icon('items', 'pallone_sonda_aerostatico') + ' Consulta Rilevamento</button>' +
+            '<button type="button" class="btn btn-primary btn-sm" data-wc-claim-reward="' + U.escapeHtml(def.id) + '">Riscatta Premio Ricerca</button>'
           );
         } else {
+          badgeClass = 'badge-cyan';
+          badgeLabel = S.formatNumber(st.count) + ' / ' + S.formatNumber(st.target);
           if (st.remainingSec > 0) {
             cdBtnHtml = '<button type="button" class="btn btn-sm btn-ghost" data-weather-cd-btn="' + U.escapeHtml(def.id) + '" disabled>In ricarica: ' + S.formatDuration(st.remainingSec) + '</button>';
           } else {
             cdBtnHtml = '<button type="button" class="btn btn-primary btn-sm" data-weather-cd-btn="' + U.escapeHtml(def.id) + '" data-wc-research="' + U.escapeHtml(def.id) + '">Esegui Ricerca (' + S.formatNumber(def.researchCooldownMin) + ' min)</button>';
           }
-          detailsHtml = '<p class="section-subtitle" style="margin:6px 0 0;">Completa le ' + S.formatNumber(st.target) + ' ricerche per svelare tutti i parametri, gli oggetti bannati e sbloccare il premio ricerca.</p>';
+          detailsHtml = '<p class="section-subtitle" style="margin:6px 0 0;">Completa le ' + S.formatNumber(st.target) + ' ricerche per svelare tutti i parametri e sbloccare il premio ricerca.</p>';
           actionRow = (
             '<button type="button" class="btn btn-ghost btn-sm" data-wc-toggle-report="' + U.escapeHtml(def.id) + '">' + U.icon('items', 'pallone_sonda_aerostatico') + ' Consulta Rilevamento</button>' +
             cdBtnHtml
@@ -202,10 +233,8 @@
       cards += (
         '<div class="weather-center-card">' +
           '<div class="weather-center-head">' +
-            '<strong class="weather-center-name">' + U.escapeHtml(def.name) + '</strong>' +
-            '<span class="badge ' + (st.completed ? 'badge-ok' : (st.analyzed ? 'badge-cyan' : '')) + '">' +
-              (st.completed ? 'Completata' : (st.analyzed ? (S.formatNumber(st.count) + ' / ' + S.formatNumber(st.target)) : 'Non analizzato')) +
-            '</span>' +
+            '<strong class="weather-center-name">' + cardTitle + '</strong>' +
+            '<span class="badge' + (badgeClass ? ' ' + badgeClass : '') + '">' + badgeLabel + '</span>' +
           '</div>' +
           detailsHtml +
           reportHtml +
@@ -217,7 +246,7 @@
     var locDesc = getLocationDescription(planetId, 'centro_ricerca_meteo');
     return (
       (locDesc ? '<p class="section-subtitle" style="margin:0 0 8px;">' + U.renderRichTextHtml(locDesc) + '</p>' : '') +
-      '<p class="section-subtitle" style="margin-bottom:12px;">Ricerche effettuate: <strong class="mono">' + S.formatNumber((S.state.stats && S.state.stats.weatherResearches) || 0) + '</strong> · Tutti i premi ricerca vengono depositati automaticamente nel <strong>' + U.icon('modules', 'warehouse') + ' Magazzino</strong> del corpo celeste in cui ci si trova (anche in overflow).</p>' +
+      '<p class="section-subtitle" style="margin-bottom:12px;">Ricerche effettuate: <strong class="mono">' + S.formatNumber((S.state.stats && S.state.stats.weatherResearches) || 0) + '</strong></p>' +
       '<div class="weather-center-list">' + cards + '</div>'
     );
   }
@@ -843,6 +872,7 @@
     return false;
   }
 
+  U.renderWeatherReportParamsHtml = renderWeatherReportParamsHtml;
   U.renderWeatherHoverHtml = renderWeatherHoverHtml;
   U.openWeatherCenterModal = openWeatherCenterModal;
   U.refreshWeatherCenterModal = refreshWeatherCenterModal;
