@@ -27,13 +27,9 @@
 
     var titleHtml = '';
     var hoverAttrs = '';
-    if (e.kind === 'patch') {
-      var pzIcon = U.itemIconHtml(S.ITEMS.pezza || { iconPath: 'assets/items/pezza.png', name: 'Pezza' }, 'row-item-icon');
-      titleHtml = '<strong>' + (pzIcon ? pzIcon + ' ' : '') + 'Pezza ' + U.escapeHtml(e.uid || '') + ' · Liv. ' + S.toInt(e.level, 1) + '</strong> <span class="badge badge-step">' + U.ddIconHtml() + ' ' + S.toInt(e.dd, 3) + '/' + S.toInt(e.maxDd, 3) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(totalW) + ' pt.</span>';
-      hoverAttrs = e.origin === 'drop'
-        ? ' data-hover-entity="item" data-hover-id="pezza" data-hover-qty="1"'
-        : ' data-hover-entity="patch" data-hover-id="' + U.escapeHtml(e.uid || '') + '"';
-    } else if (e.kind === 'equip') {
+    var qtyBadgeHtml = '';
+    var hasQtyCorner = false;
+    if (e.kind === 'equip') {
       titleHtml = '<span class="equip-text-' + U.escapeHtml(e.slot) + '"><strong>' + U.escapeHtml(labelIcon + e.name) + '</strong></span> <span class="badge badge-step">' + U.escapeHtml(e.uid) + '</span>';
       hoverAttrs = ' data-hover-entity="equip" data-hover-id="' + U.escapeHtml(e.id) + '" data-hover-dd="' + S.toInt(e.maxDd, 0) + '"';
     } else if (e.kind === 'book') {
@@ -42,12 +38,16 @@
     } else if (e.kind === 'ammo') {
       var ammoCargo = (e.list === 4 || (e.list === 2 && e.dest === 'cargo'));
       var ammoWeightDisp = S.formatWeight(totalW) + ' pt.';
-      titleHtml = '<strong>' + U.ammoIconHtml(null, 'row-item-icon') + ' Munizioni</strong> <span class="item-qty">×' + S.formatNumber(e.qty) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + ammoWeightDisp + '</span>' + (e.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '');
+      titleHtml = '<strong>' + U.ammoIconHtml(null, 'row-item-icon') + ' Munizioni</strong> · <span class="weight-text">' + U.weightIconHtml() + ' ' + ammoWeightDisp + '</span>' + (e.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '');
       hoverAttrs = ' data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + S.toInt(e.qty, 1) + '"' + (ammoCargo ? ' data-hover-cargo="1"' : '');
+      qtyBadgeHtml = '<span class="qty-corner-badge">' + S.formatNumber(e.qty) + '×</span>';
+      hasQtyCorner = true;
     } else {
       var lootItemIcon = U.itemIconHtml(S.ITEMS[e.id] || { icon: e.icon, name: e.name }, 'row-item-icon');
-      titleHtml = '<strong>' + (lootItemIcon ? lootItemIcon + ' ' : '') + U.escapeHtml(e.name) + '</strong> <span class="item-qty">×' + S.formatNumber(e.qty) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(totalW) + ' pt.</span>' + (e.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '');
+      titleHtml = '<strong>' + (lootItemIcon ? lootItemIcon + ' ' : '') + U.escapeHtml(e.name) + '</strong> · <span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(totalW) + ' pt.</span>' + (e.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '');
       hoverAttrs = ' data-hover-entity="item" data-hover-id="' + U.escapeHtml(e.id) + '" data-hover-qty="' + S.toInt(e.qty, 1) + '"';
+      qtyBadgeHtml = '<span class="qty-corner-badge">' + S.formatNumber(e.qty) + '×</span>';
+      hasQtyCorner = true;
     }
 
     var subHtml = '';
@@ -79,6 +79,12 @@
       }
     }
 
+    if (hasQtyCorner) {
+      rowClasses += ' has-qty-corner';
+    }
+    if (splitBtn) {
+      rowClasses += ' has-loot-split';
+    }
     return (
       '<div class="' + rowClasses + '" data-loot-entry="' + U.escapeHtml(e.entryId) + '"' + hoverAttrs + actionAttrs + '>' +
         '<div class="loot-item-main">' +
@@ -86,6 +92,7 @@
           (subHtml ? '<div>' + subHtml + '</div>' : '') +
         '</div>' +
         (splitBtn ? '<div class="loot-item-side">' + splitBtn + '</div>' : '') +
+        qtyBadgeHtml +
       '</div>'
     );
   }
@@ -202,16 +209,7 @@
     var i, d, eqSlot, itemDef, dIcon;
     for (i = 0; i < recap.drops.length; i += 1) {
       d = recap.drops[i];
-      if (d.kind === 'patch') {
-        var pzDefRo = S.ITEMS.pezza || { iconPath: 'assets/items/pezza.png', name: 'Pezza' };
-        var pzIconRo = U.itemIconHtml(pzDefRo, 'row-item-icon');
-        dropsHtml += (
-          '<div class="drop-row" data-hover-entity="item" data-hover-id="pezza" data-hover-qty="1">' +
-            '<div class="drop-row-left"><strong>' + (pzIconRo ? pzIconRo + ' ' : '') + 'Pezza ' + U.escapeHtml(d.uid || '') + ' · Liv. ' + S.toInt(d.level, 1) + '</strong></div>' +
-            '<div class="drop-row-right"><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(d.weight || 0.1) + ' pt.</span><span class="badge badge-cyan">' + U.escapeHtml(d.destination) + '</span></div>' +
-          '</div>'
-        );
-      } else if (d.kind === 'equip') {
+      if (d.kind === 'equip') {
         eqSlot = S.EQUIP_SLOTS[d.slot];
         dIcon = eqSlot && eqSlot.icon ? eqSlot.icon + ' ' : '';
         dropsHtml += (
@@ -231,9 +229,10 @@
         var dropAmmoTotalW = S.fromWeightTenths(S.toWeightTenths(d.weight) * S.toInt(d.qty, 1));
         var dropAmmoCargo = d.destination === 'Stiva';
         dropsHtml += (
-          '<div class="drop-row" data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + S.toInt(d.qty, 1) + '"' + (dropAmmoCargo ? ' data-hover-cargo="1"' : '') + '>' +
-            '<div class="drop-row-left"><strong>' + U.ammoIconHtml(null, 'row-item-icon') + ' Munizioni <span class="item-qty">×' + S.formatNumber(d.qty) + '</span></strong>' + (d.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '') + '</div>' +
+          '<div class="drop-row has-qty-corner" data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + S.toInt(d.qty, 1) + '"' + (dropAmmoCargo ? ' data-hover-cargo="1"' : '') + '>' +
+            '<div class="drop-row-left"><strong>' + U.ammoIconHtml(null, 'row-item-icon') + ' Munizioni</strong>' + (d.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '') + '</div>' +
             '<div class="drop-row-right"><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(dropAmmoTotalW) + ' pt.</span><span class="badge badge-cyan">' + U.escapeHtml(d.destination) + '</span></div>' +
+            '<span class="qty-corner-badge">' + S.formatNumber(d.qty) + '×</span>' +
           '</div>'
         );
       } else {
@@ -241,9 +240,10 @@
         dIcon = U.itemIconHtml(itemDef || { icon: d.icon, name: d.name }, 'row-item-icon');
         var dropRowTotalW = S.fromWeightTenths(S.toWeightTenths(d.weight) * S.toInt(d.qty, 1));
         dropsHtml += (
-          '<div class="drop-row" data-hover-entity="item" data-hover-id="' + U.escapeHtml(d.id) + '" data-hover-qty="' + S.toInt(d.qty, 1) + '">' +
-            '<div class="drop-row-left"><strong>' + (dIcon ? dIcon + ' ' : '') + U.escapeHtml(d.name) + ' <span class="item-qty">×' + S.formatNumber(d.qty) + '</span></strong>' + (d.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '') + '</div>' +
+          '<div class="drop-row has-qty-corner" data-hover-entity="item" data-hover-id="' + U.escapeHtml(d.id) + '" data-hover-qty="' + S.toInt(d.qty, 1) + '">' +
+            '<div class="drop-row-left"><strong>' + (dIcon ? dIcon + ' ' : '') + U.escapeHtml(d.name) + '</strong>' + (d.fromStatus ? ' <span class="badge badge-step">da ' + U.icon('modules', 'status') + '</span>' : '') + '</div>' +
             '<div class="drop-row-right"><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(dropRowTotalW) + ' pt.</span><span class="badge badge-cyan">' + U.escapeHtml(d.destination) + '</span></div>' +
+            '<span class="qty-corner-badge">' + S.formatNumber(d.qty) + '×</span>' +
           '</div>'
         );
       }
@@ -269,13 +269,17 @@
     return (
       '<p class="section-subtitle" style="margin-bottom:6px;"><strong>' + U.icon('stats', 'planet') + ' ' + U.escapeHtml(recap.planetName) + ' — Difficoltà ' + recap.difficulty + ': ' + U.escapeHtml(recap.missionName) + '</strong></p>' +
       '<div class="recap-summary-grid">' +
-        '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'turns') + ' Turni impiegati</span><span class="stat-row-val">' + U.formatRecapValue(recap.turns) + '</span></div>' +
-        '<div class="stat-row"><span class="stat-row-label">Alieni uccisi</span><span class="stat-row-val">' + U.formatRecapValue(recap.aliensKilled) + '</span></div>' +
-        '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'exp') + ' EXP ottenuta</span><span class="stat-row-val">' + U.formatRecapValue(recap.expGained, '+') + (recap.weatherBonusExp > 0 ? ' <span class="badge badge-step">(+' + S.formatNumber(recap.weatherBonusExp) + ' Meteo)</span>' : '') + (recap.patchBonusExp > 0 ? ' <span class="badge badge-step">(+' + S.formatNumber(recap.patchBonusExp) + ' Pezze)</span>' : '') + '</span></div>' +
-        '<div class="stat-row"><span class="stat-row-label">' + U.creditsIconHtml() + ' Crediti missione</span><span class="stat-row-val val-credits">' + U.formatRecapValue(recap.creditsEarned, '+') + (recap.patchBonusCredits > 0 ? ' <span class="badge badge-step">(+' + S.formatNumber(recap.patchBonusCredits) + ' Pezze)</span>' : '') + '</span></div>' +
-        '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'clues') + ' Punti Indizio</span><span class="stat-row-val val-clues">' + U.formatRecapValue(recap.cluesEarned, '+') + '</span></div>' +
-        '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'hp') + ' Danni subiti</span><span class="stat-row-val">' + U.formatRecapValue(recap.damageTaken) + '</span></div>' +
-        '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'exp') + ' Livelli ottenuti</span><span class="stat-row-val">' + U.formatRecapValue(recap.levelsGained, '+') + '</span></div>' +
+        '<div class="recap-summary-col">' +
+          '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'turns') + ' Turni impiegati</span><span class="stat-row-val">' + U.formatRecapValue(recap.turns) + '</span></div>' +
+          '<div class="stat-row"><span class="stat-row-label">👽 Alieni eliminati</span><span class="stat-row-val">' + U.formatRecapValue(recap.aliensKilled) + '</span></div>' +
+          '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'exp') + ' EXP ottenuta</span><span class="stat-row-val">' + U.formatRecapValue(recap.expGained, '+') + (recap.weatherBonusExp > 0 ? ' <span class="badge badge-step">(+' + S.formatNumber(recap.weatherBonusExp) + ' Meteo)</span>' : '') + '</span></div>' +
+          '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'exp') + ' Livelli ottenuti</span><span class="stat-row-val">' + U.formatRecapValue(recap.levelsGained, '+') + '</span></div>' +
+        '</div>' +
+        '<div class="recap-summary-col">' +
+          '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'hp') + ' Danni subiti</span><span class="stat-row-val">' + U.formatRecapValue(recap.damageTaken) + '</span></div>' +
+          '<div class="stat-row"><span class="stat-row-label">' + U.creditsIconHtml() + ' Crediti</span><span class="stat-row-val val-credits">' + U.formatRecapValue(recap.creditsEarned, '+') + '</span></div>' +
+          '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'clues') + ' Punti Indizio</span><span class="stat-row-val val-clues">' + U.formatRecapValue(recap.cluesEarned, '+') + '</span></div>' +
+        '</div>' +
       '</div>' +
       gsHtml +
       '<div class="panel-title" style="font-size:0.9rem; margin-bottom:6px;"><span>Oggetti droppati</span></div>' +

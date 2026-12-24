@@ -119,7 +119,7 @@
         '</div>' +
         '<div class="panel">' +
           '<div class="panel-title"><span>' + U.icon('modules', 'recap') + ' Statistiche di Gioco &amp; Roadmap</span></div>' +
-          '<p class="section-subtitle" style="margin-bottom:10px;">Alieni uccisi: <strong class="mono">' + S.formatNumber(stats.aliensKilled) + '</strong> · Colpi sparati: <strong class="mono">' + S.formatNumber(stats.shotsFired) + '</strong> · Morti: <strong class="mono">' + S.formatNumber(stats.deaths) + '</strong></p>' +
+          '<p class="section-subtitle" style="margin-bottom:10px;">👽 Alieni eliminati: <strong class="mono">' + S.formatNumber(stats.aliensKilled) + '</strong> · Nr. di spari: <strong class="mono">' + S.formatNumber(stats.shotsFired) + '</strong> · Morti: <strong class="mono">' + S.formatNumber(stats.deaths) + '</strong></p>' +
           '<div class="btn-row">' +
             '<button type="button" class="btn" id="btn-open-stats">' + U.icon('modules', 'recap') + ' Consulta Statistiche Complete</button>' +
           '</div>' +
@@ -228,8 +228,9 @@
       ? S.getAnalyzedWeatherCount()
       : ((S.state.analyzedWeathers && S.state.analyzedWeathers.length) || 0);
 
+    var locVisits = (st && st.locationVisits) || {};
     var rawRows = [
-      { sortText: 'Alieni uccisi', label: 'Alieni uccisi', val: S.formatNumber(st.aliensKilled) },
+      { sortText: 'Alieni eliminati', label: '👽 Alieni eliminati', val: S.formatNumber(st.aliensKilled) },
       { sortText: 'Camera di Rigenerazione usata', label: U.icon('modules', 'regen') + ' Camera di Rigenerazione usata', val: S.formatNumber(st.regenUsed) },
       { sortText: 'Capsule Rifornimenti aperte', label: U.icon('modules', 'supply') + ' Capsule Rifornimenti aperte', val: S.formatNumber(st.suppliesClaimed) },
       { sortText: 'Condizioni climatiche diverse analizzate', label: 'Condizioni climatiche diverse analizzate', val: S.formatNumber(analyzedWeathersCount) },
@@ -242,12 +243,17 @@
       { sortText: 'Missioni a Difficoltà 2 vinte', label: 'Missioni a Difficoltà 2 vinte', val: S.formatNumber(st.missionsWon[2]) },
       { sortText: 'Missioni a Difficoltà 3 vinte', label: 'Missioni a Difficoltà 3 vinte', val: S.formatNumber(st.missionsWon[3]) },
       { sortText: 'Missioni a Difficoltà 4 vinte', label: 'Missioni a Difficoltà 4 vinte', val: S.formatNumber(st.missionsWon[4]) },
-      { sortText: 'Morti subite', label: 'Morti subite', val: S.formatNumber(st.deaths) },
+      { sortText: 'Morti', label: 'Morti', val: S.formatNumber(st.deaths) },
+      { sortText: 'Nr. di Location visitate', label: 'Nr. di Location visitate', val: S.formatNumber(st.locationsVisitedTotal || 0) },
       { sortText: 'Nr. di Ricerche Meteo', label: U.icon('modules', 'weatherCenter') + ' Nr. di Ricerche Meteo', val: S.formatNumber(st.weatherResearches || 0) },
+      { sortText: 'Nr. di spari', label: 'Nr. di spari', val: S.formatNumber(st.shotsFired) },
       { sortText: 'Nr. di Status ottenuti', label: U.icon('modules', 'status') + ' Nr. di Status ottenuti', val: S.formatNumber(st.statusesObtained || 0) },
-      { sortText: 'Punti EXP totali accumulati con le Pezze', label: U.icon('stats', 'exp') + ' Punti EXP totali accumulati con le Pezze', val: S.formatNumber(st.patchExpTotal || 0) },
-      { sortText: 'Punti Indizio ottenuti', label: U.icon('stats', 'clues') + ' Punti Indizio ottenuti', val: S.formatNumber(st.cluesEarned) },
-      { sortText: 'Spari effettuati', label: 'Spari effettuati', val: S.formatNumber(st.shotsFired) }
+      { sortText: 'Nr. di volte che hai visitato il Centro Meteorologico', label: '🏬 Nr. di volte che hai visitato il Centro Meteorologico', val: S.formatNumber(locVisits.centro_ricerca_meteo || 0) },
+      { sortText: 'Nr. di volte che hai visitato il Compounder', label: '🎋 Nr. di volte che hai visitato il Compounder', val: S.formatNumber(locVisits.compounder || 0) },
+      { sortText: 'Nr. di volte che hai visitato il Lustrascarpe', labelHtml: '<img class="inline-ui-icon" src="assets/ui/lustrascarpe.png" alt="Lustrascarpe"> Nr. di volte che hai visitato il Lustrascarpe', val: S.formatNumber(locVisits.lustrascarpe || 0) },
+      { sortText: 'Nr. di volte che hai visitato il Magazzino', label: '🏣 Nr. di volte che hai visitato il Magazzino', val: S.formatNumber(locVisits.magazzino || 0) },
+      { sortText: 'Nr. di volte che hai visitato il Meccanico Spaziale', label: '👨‍🔧 Nr. di volte che hai visitato il Meccanico Spaziale', val: S.formatNumber(locVisits.meccanico_spaziale || 0) },
+      { sortText: 'Punti Indizio ottenuti', label: U.icon('stats', 'clues') + ' Punti Indizio ottenuti', val: S.formatNumber(st.cluesEarned) }
     ];
 
     var alphaRows = [];
@@ -258,7 +264,7 @@
         sortText: r.sortText,
         html: (
           '<div class="stat-row">' +
-            '<span class="stat-row-label">' + U.renderRichTextHtml(r.label) + '</span>' +
+            '<span class="stat-row-label">' + (r.labelHtml ? r.labelHtml : U.renderRichTextHtml(r.label)) + '</span>' +
             '<span class="stat-row-val">' + U.escapeHtml(r.val) + '</span>' +
           '</div>'
         )

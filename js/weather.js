@@ -176,7 +176,7 @@
     return { blocked: false };
   }
 
-  // --- Centro di Ricerca Meteo ---
+  // --- Centro Meteorologico ---
 
   function performWeatherResearch(weatherId) {
     if (S.state.mission && S.state.mission.active) {
@@ -317,8 +317,7 @@
     var pid = planetId || (S.state && S.state.player && S.state.player.planetId) || 'earth';
     var wh = ensureWarehouse(pid);
     var itemsTenths = S.toWeightTenths(typeof S.getItemsWeight === 'function' ? S.getItemsWeight(wh.items) : 0);
-    var patchesTenths = typeof S.getPatchesWeightTenths === 'function' ? S.getPatchesWeightTenths('warehouse', pid) : 0;
-    return S.fromWeightTenths(itemsTenths + patchesTenths);
+    return S.fromWeightTenths(itemsTenths);
   }
 
   function getWarehouseAmmoWeight(planetId) {
@@ -398,23 +397,6 @@
     return true;
   }
 
-  function canTransferZonePatch(uid, fromZone, toZone, planetId) {
-    if (!fromZone || !toZone || fromZone === toZone) {
-      return false;
-    }
-    if (S.state.mission && S.state.mission.active) {
-      return false;
-    }
-    var p = typeof S.getPatchByUid === 'function' ? S.getPatchByUid(uid) : null;
-    if (!p || p.location !== fromZone) {
-      return false;
-    }
-    if (toZone === 'warehouse' && isWarehouseOverflow(planetId)) {
-      return false;
-    }
-    return getZoneFreeTenths(toZone, planetId) >= S.toWeightTenths(S.PATCH_WEIGHT || 0.1);
-  }
-
   function transferItemBetweenZones(itemId, fromZone, toZone, qty, planetId) {
     if (!fromZone || !toZone || fromZone === toZone) {
       return { ok: false, message: 'Spostamento non valido.' };
@@ -445,9 +427,6 @@
     }
     S.removeItemFromMap(src.items, itemId, actual);
     S.addItemToMap(dst.items, itemId, actual);
-    if ((fromZone === 'backpack' || toZone === 'backpack') && typeof S.syncPocketAssignments === 'function') {
-      S.syncPocketAssignments();
-    }
     S.notifyUI();
     return { ok: true, qty: actual };
   }
@@ -482,22 +461,6 @@
     dst.ammo += actual;
     S.notifyUI();
     return { ok: true, qty: actual };
-  }
-
-  function transferPatchBetweenZones(uid, fromZone, toZone, planetId) {
-    if (!canTransferZonePatch(uid, fromZone, toZone, planetId)) {
-      if (toZone === 'warehouse' && isWarehouseOverflow(planetId)) {
-        return { ok: false, message: 'Magazzino in overflow: puoi solo ritirare.' };
-      }
-      return { ok: false, message: 'Impossibile spostare questa pezza.' };
-    }
-    var p = S.getPatchByUid(uid);
-    p.location = toZone;
-    p.pocketId = null;
-    p.slotIndex = null;
-    p.warehousePlanetId = toZone === 'warehouse' ? (planetId || S.state.player.planetId || 'earth') : null;
-    S.notifyUI();
-    return { ok: true };
   }
 
   // --- Compounder ---
@@ -596,14 +559,8 @@
     for (k in fromZoneCount.cargo) {
       S.removeItemFromMap(S.state.cargo.items, k, fromZoneCount.cargo[k]);
     }
-    if (typeof S.syncPocketAssignments === 'function') {
-      S.syncPocketAssignments();
-    }
     var targetZone = canBp ? 'backpack' : 'cargo';
     S.addItemToMap(targetZone === 'backpack' ? S.state.backpack.items : S.state.cargo.items, rec.outputItemId, rec.outputQty);
-    if (targetZone === 'backpack' && typeof S.syncPocketAssignments === 'function') {
-      S.syncPocketAssignments();
-    }
     S.notifyUI();
     if (typeof S.cloudAutoSave === 'function') {
       S.cloudAutoSave('compounder_craft');
@@ -637,10 +594,8 @@
   S.isWarehouseOverflow = isWarehouseOverflow;
   S.canTransferZoneItem = canTransferZoneItem;
   S.canTransferZoneAmmo = canTransferZoneAmmo;
-  S.canTransferZonePatch = canTransferZonePatch;
   S.transferItemBetweenZones = transferItemBetweenZones;
   S.transferAmmoBetweenZones = transferAmmoBetweenZones;
-  S.transferPatchBetweenZones = transferPatchBetweenZones;
   S.getUnlockedRecipesForPlanet = getUnlockedRecipesForPlanet;
   S.craftCompounderRecipe = craftCompounderRecipe;
 })();

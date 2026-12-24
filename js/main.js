@@ -46,9 +46,6 @@
     if (U.handleInventoryAreaClick(e)) {
       return;
     }
-    if (typeof U.handlePocketAreaClick === 'function' && U.handlePocketAreaClick(e)) {
-      return;
-    }
     if (U.handleShipClick(e)) {
       return;
     }
@@ -65,12 +62,6 @@
       return;
     }
     if (U.handleInventoryAreaClick(e)) {
-      return;
-    }
-    if (typeof U.handlePocketAreaClick === 'function' && U.handlePocketAreaClick(e)) {
-      return;
-    }
-    if (typeof U.handlePocketModalClick === 'function' && U.handlePocketModalClick(e)) {
       return;
     }
     if (typeof U.handleLocationModalClick === 'function' && U.handleLocationModalClick(e)) {
@@ -114,7 +105,7 @@
     var pickBtn = e.target.closest('[data-repair-pick]');
     if (pickBtn) {
       var parts = pickBtn.getAttribute('data-repair-pick').split('|');
-      var repRes = S.useItem(parts[0], parts[1], parts[2], parts[3] ? { pocketId: parts[3] } : undefined);
+      var repRes = S.useItem(parts[0], parts[1], parts[2]);
       U.closeModal();
       U.showToast(repRes.message, repRes.ok ? 'ok' : 'err');
       return;
@@ -130,18 +121,12 @@
   }
 
   function handleContentPointerDown(e) {
-    if (typeof U.handlePocketGridPointerDown === 'function' && U.handlePocketGridPointerDown(e)) {
-      return;
-    }
     if (typeof U.handleInventoryPointerDown === 'function') {
       U.handleInventoryPointerDown(e);
     }
   }
 
   function handleModalPointerDownRouter(e) {
-    if (typeof U.handlePocketGridPointerDown === 'function' && U.handlePocketGridPointerDown(e)) {
-      return;
-    }
     if (typeof U.handleLocationsModalPointerDown === 'function' && U.handleLocationsModalPointerDown(e)) {
       return;
     }

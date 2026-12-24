@@ -206,24 +206,8 @@
         showItemWeights: false,
         combatDefaultShowAmmo: false,
         combatDefaultShowWeights: false,
-        postMissionTab: 'mission',
-        hideEmptyPockets: false,
-        splitBackpackByPockets: true
+        postMissionTab: 'mission'
       },
-      pockets: typeof S.createInitialPocketsState === 'function'
-        ? S.createInitialPocketsState()
-        : {
-            nextId: 3,
-            defaultPocketId: 'P-1',
-            items: [
-              { id: 'P-1', letter: 'Z', isDefault: true, shape: 'rect_h', color: '#0891b2', row: 4, col: 1, unlockedPatchSlots: 0, patchSlots: [null, null] },
-              { id: 'P-2', letter: 'A', isDefault: false, shape: 'rect_h', color: '#334155', row: 3, col: 1, unlockedPatchSlots: 0, patchSlots: [null, null] }
-            ],
-            assignments: {}
-          },
-      patches: typeof S.createInitialPatchesState === 'function'
-        ? S.createInitialPatchesState()
-        : { nextUid: 1, items: [] },
       booksUnlocked: [],
       booksOpened: [],
       statuses: createEmptyStatusSlots(),
@@ -255,8 +239,15 @@
         liquidsEarned: 0,
         cluesEarned: 0,
         statusesObtained: 0,
-        patchExpTotal: 0,
         weatherResearches: 0,
+        locationsVisitedTotal: 0,
+        locationVisits: {
+          centro_ricerca_meteo: 0,
+          magazzino: 0,
+          meccanico_spaziale: 0,
+          lustrascarpe: 0,
+          compounder: 0
+        },
         missionsWon: {
           1: 0,
           2: 0,
@@ -435,7 +426,7 @@
     var i, entry;
     for (i = 0; i < mission.dropTable.length; i += 1) {
       entry = mission.dropTable[i];
-      if (entry && (entry.kind === 'item' || entry.kind === 'patch') && toInt(entry.clueCost, 0) > 0) {
+      if (entry && entry.kind === 'item' && toInt(entry.clueCost, 0) > 0) {
         if (!isDropDiscovered(planetId, difficulty, entry)) {
           return false;
         }
@@ -502,9 +493,7 @@
         showItemWeights: false,
         combatDefaultShowAmmo: false,
         combatDefaultShowWeights: false,
-        postMissionTab: 'mission',
-        hideEmptyPockets: false,
-        splitBackpackByPockets: true
+        postMissionTab: 'mission'
       };
     }
     return S.state.preferences;
@@ -565,19 +554,16 @@
     return { ok: true, changed: true, postMissionTab: tabId };
   }
 
-  function toggleHideEmptyPockets() {
-    var prefs = ensurePreferences();
-    prefs.hideEmptyPockets = !Boolean(prefs.hideEmptyPockets);
+  function recordLocationVisit(locId) {
+    if (!locId || !S.state || !S.state.stats) {
+      return;
+    }
+    S.state.stats.locationsVisitedTotal = Math.max(0, toInt(S.state.stats.locationsVisitedTotal, 0)) + 1;
+    if (!S.state.stats.locationVisits || typeof S.state.stats.locationVisits !== 'object') {
+      S.state.stats.locationVisits = {};
+    }
+    S.state.stats.locationVisits[locId] = Math.max(0, toInt(S.state.stats.locationVisits[locId], 0)) + 1;
     notifyUI();
-    return { ok: true, hideEmptyPockets: prefs.hideEmptyPockets };
-  }
-
-  function toggleSplitBackpackByPockets() {
-    var prefs = ensurePreferences();
-    var current = prefs.splitBackpackByPockets !== false;
-    prefs.splitBackpackByPockets = !current;
-    notifyUI();
-    return { ok: true, splitBackpackByPockets: prefs.splitBackpackByPockets };
   }
 
   function getLocalDateKey(tsMs) {
@@ -715,8 +701,7 @@
   S.toggleCombatDefaultShowAmmo = toggleCombatDefaultShowAmmo;
   S.toggleCombatDefaultShowWeights = toggleCombatDefaultShowWeights;
   S.setPostMissionTabPreference = setPostMissionTabPreference;
-  S.toggleHideEmptyPockets = toggleHideEmptyPockets;
-  S.toggleSplitBackpackByPockets = toggleSplitBackpackByPockets;
+  S.recordLocationVisit = recordLocationVisit;
   S.getLocalDateKey = getLocalDateKey;
   S.applyDailyLoginBonus = applyDailyLoginBonus;
   S.buyLustrascarpeService = buyLustrascarpeService;

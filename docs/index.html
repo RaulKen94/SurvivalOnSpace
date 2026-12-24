@@ -372,8 +372,6 @@
 
     .badge-ok { background: #7ec850; color: #0f2912; }
     .badge-warn { background: #92400e; color: #fef3c7; }
-    .badge-scope-pocket { background: #0369a1; color: #e0f2fe; }
-    .badge-scope-global { background: #6b21a8; color: #f3e8ff; }
 
     .jump-link {
       color: var(--link-blue);
@@ -969,8 +967,7 @@
           Object.keys(p.missions || {}).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (dKey) {
             var m = p.missions[dKey];
             (m.dropTable || []).forEach(function (entry) {
-              var isMatch = (entry.kind === 'item' && entry.id === itemId) ||
-                (itemId === 'pezza' && entry.kind === 'patch');
+              var isMatch = (entry.kind === 'item' && entry.id === itemId);
               if (!isMatch) return;
               sources.push(
                 '🗺️ ' + makeJump('missions', 'mission-' + pid + '-' + m.difficulty, p.name + ' · Diff. ' + m.difficulty + ' — ' + m.name) +
@@ -995,14 +992,14 @@
           sources.push('🚀 <strong>Dotazione iniziale</strong> — ' + esc(STARTING_ITEMS[itemId]));
         }
 
-        // Premi Ricerca Meteo (Centro di Ricerca Meteo -> Magazzino)
+        // Premi Ricerca Meteo (Centro Meteorologico -> Magazzino)
         var weathersMap = S.WEATHERS || {};
         Object.keys(weathersMap).forEach(function (wid) {
           var w = weathersMap[wid];
           var rewItems = (w.researchReward && Array.isArray(w.researchReward.items)) ? w.researchReward.items : [];
           rewItems.forEach(function (ri) {
             if (ri && ri.id === itemId) {
-              sources.push(makeJump('weather', 'weather-' + wid, '🏬 Centro di Ricerca Meteo — ' + w.name) + ' — ' + fmtNum(ri.qty || 1) + '×');
+              sources.push(makeJump('weather', 'weather-' + wid, '🏬 Centro Meteorologico — ' + w.name) + ' — ' + fmtNum(ri.qty || 1) + '×');
             }
           });
         });
@@ -1168,10 +1165,10 @@
               '<div class="phase-card phase-5">' +
                 '<div class="phase-head"><span class="phase-title">Fase 5 — Risoluzione del Colpo &amp; Decremento Passivi</span></div>' +
                 '<ul>' +
-                  '<li><strong>1. Calcolo Miss:</strong> <code>8,3%</code> base + <code>% Miss Meteo</code> + malus Status − bonus precisione globale delle Pezze applicate.</li>' +
+                  '<li><strong>1. Calcolo Miss:</strong> <code>8,3%</code> base + <code>% Miss Meteo</code> + malus Status.</li>' +
                   '<li><strong>2. Decremento Status Passivi:</strong> scorre gli slot <code>#1 → #10</code> e decrementa di <strong>1</strong> la durata dei soli Status <strong>🈂️ Passivi</strong> (cleanse a 0).</li>' +
                   '<li><strong>3. Check JustTanked:</strong> se Vita ≤ 0, scatta subito la <strong>Sconfitta</strong> (cleanse totale).</li>' +
-                  '<li><strong>4. Outcome Mancato / A segno:</strong> se a segno, -1 alieno, +1 uccisione, +1 ⭐ EXP al giocatore e +1 EXP a ogni Pezza applicata non al cap. A 0 alieni si attiva <strong>Completa Missione</strong>.</li>' +
+                  '<li><strong>4. Outcome Mancato / A segno:</strong> se a segno, -1 alieno, +1 uccisione e +1 ⭐ EXP al giocatore. A 0 alieni si attiva <strong>Completa Missione</strong>.</li>' +
                 '</ul>' +
               '</div>' +
             '</div>' +
@@ -1184,7 +1181,7 @@
                 '<tr><td><strong>Uso oggetto dallo Zaino</strong></td><td>Durante la missione</td><td>Applica subito l\'effetto (<strong>non fa avanzare il turno</strong>).</td><td>Solo se l\'oggetto cleansa/applica Status</td></tr>' +
                 '<tr><td><strong>Fuga</strong></td><td>Solo con 0 munizioni e non pronta al completamento</td><td>Tira <code>1d20</code>: se <strong>≥ ' + fmtNum(rules.escapeRollTarget || 18) + '</strong>, fuga riuscita (-' + escapeLossPct + '% EXP attuale, ritorno alla Nave); altrimenti esegue la pipeline completa di turno (Fasi 1→5).</td><td>Cleanse totale se riuscita</td></tr>' +
                 '<tr><td><strong>Sconfitta</strong></td><td>Vita ≤ 0 al Check JustTanked</td><td>-' + deathLossPct + '% EXP attuale, -' + deathCreditsPct + '% Crediti attuali, respawn con ' + respawnHp + ' ❤️ / ' + respawnShield + ' 🛡️, ritorno alla Nave.</td><td>Cleanse totale</td></tr>' +
-                '<tr><td><strong>Completamento Missione</strong></td><td>0 alieni rimanenti</td><td>Crediti, 🔍 Punti Indizio, bonus Pezze, Global Score e bottino missione (inclusi eventuali drop <code>da ⛩️</code>).</td><td>Cleanse totale</td></tr>' +
+                '<tr><td><strong>Completamento Missione</strong></td><td>0 alieni rimanenti</td><td>Crediti, 🔍 Punti Indizio, Global Score e bottino missione (inclusi eventuali drop <code>da ⛩️</code>).</td><td>Cleanse totale</td></tr>' +
               '</tbody>' +
             '</table></div>' +
           '</div>';
@@ -1244,12 +1241,6 @@
             '</tr>';
         });
 
-        // Tasche Zaino
-        var unlockCost = S.POCKET_UNLOCK_COST || { liquids: 1000, clues: 10000 };
-        var maxPockets = Number(S.MAX_POCKETS || 10);
-        var rowsGrid = Number(S.POCKET_GRID_ROWS || 5);
-        var colsGrid = Number(S.POCKET_GRID_COLS || 4);
-
         searchIndex.push(
           {
             name: 'Camera di Rigenerazione',
@@ -1266,8 +1257,8 @@
             iconHtml: '<span class="doc-emoji-row">🪂</span>'
           },
           {
-            name: 'Potenziamenti Nave (Stiva & Tasche)',
-            sub: 'Nave Spaziale · ' + costs.length + ' livelli Stiva + sblocco Tasche',
+            name: 'Potenziamenti Nave (Stiva)',
+            sub: 'Nave Spaziale · ' + costs.length + ' livelli Stiva',
             tab: 'ship',
             id: 'ship-upgrades',
             iconHtml: '<span class="doc-emoji-row">🔬</span>'
@@ -1277,7 +1268,7 @@
         el.innerHTML =
           '<div class="panel">' +
             '<h2 class="panel-title">🚀 Nave Spaziale — Moduli e Potenziamenti</h2>' +
-            '<p class="panel-sub">Cooldown, pool della Capsula Rifornimenti, costi di espansione Stiva e sblocco delle Tasche Zaino.</p>' +
+            '<p class="panel-sub">Cooldown, pool della Capsula Rifornimenti e costi di espansione Stiva.</p>' +
             '<div class="quick-nav">' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'ship-regen\')">🧬 Camera di Rigenerazione</button>' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'ship-supply\')">🪂 Capsula Rifornimenti</button>' +
@@ -1334,14 +1325,6 @@
               '<thead><tr><th>Livello</th><th class="num">Capienza Stiva</th><th class="num">Incremento</th><th class="num">Costo Upgrade</th><th class="num">Costo Cumulativo</th></tr></thead>' +
               '<tbody>' + upgradeRows + '</tbody>' +
             '</table></div>' +
-            '<div class="sub-heading" style="margin-top:18px;">Tasche dello Zaino (Pocket-System)</div>' +
-            '<div class="intro-box" style="margin-bottom:0;">' +
-              '<ul>' +
-                '<li>Griglia fantasma <strong>' + rowsGrid + '×' + colsGrid + '</strong> con <strong>2 tasche iniziali</strong> (<code>Z ★</code> default + <code>A</code>), espandibile fino a <strong>' + maxPockets + ' tasche</strong> (max 8 sblocchi).</li>' +
-                '<li>Costo per ogni nuova tasca sbloccata: <strong>' + fmtNum(unlockCost.liquids) + '× ⚗️ Liquidi Plusvalenti</strong> + <strong>' + fmtNum(unlockCost.clues) + '× 🔍 Punti Indizio</strong>.</li>' +
-                '<li>Le nuove tasche partono come <strong>Quadrato</strong> nero (<code>#111827</code>); modifica forma (quadrato, rettangolo H/V, cerchio), colore (30 colori) e lettera (A–Z univoca) sono <strong>gratuiti</strong> sulla Nave Spaziale.</li>' +
-              '</ul>' +
-            '</div>' +
           '</div>';
       }
 
@@ -1393,7 +1376,7 @@
             } else if (st.id === 'effervescenza') {
               srcHtml = itemLinkWithIcon('sette_clapp_350ml');
             } else if (src === 'Meteo') {
-              srcHtml = makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro di Ricerca Meteo');
+              srcHtml = makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro Meteorologico');
             }
             var paramsNote = st.planetParams && st.planetParams.earth
               ? '<div class="mono muted" style="margin-top:4px;">Terra: ' + esc(JSON.stringify(st.planetParams.earth)) + '</div>'
@@ -1476,9 +1459,8 @@
         var ammoItems = pickList(['caricatore']);
         var containers = [];
         var cleanseItems = pickList(['bombola_decontaminante', 'sciroppo_500ml']);
-        var patchItems = pickList(['pezza', 'riparatore_pezza', 'applicatore_sorfilatura']);
 
-        // Riparatori equipaggiamento (tutti tranne riparatore_pezza)
+        // Riparatori equipaggiamento
         var repairOrder = ['helmet', 'suit', 'boots', 'rifle', 'any'];
         var clsOrder = ['c', 'b', 'a', 's'];
         var repairItems = [];
@@ -1508,8 +1490,7 @@
           [ammoItems, 'Munizioni'],
           [repairItems, 'Riparatore'],
           [cleanseItems, 'Cleanse'],
-          [miscItems, 'Miscellanei'],
-          [patchItems, 'Patch-System']
+          [miscItems, 'Miscellanei']
         ];
         catMap.forEach(function (pair) {
           pair[0].forEach(function (def) {
@@ -1536,28 +1517,6 @@
         });
         ammoGridHtml += '</div>';
 
-        // Tabella 9 potenziamenti Pezze
-        var buffsHtml = '<div class="table-wrap"><table><thead><tr><th>#</th><th>Ambito</th><th>ID</th><th class="num">Base (Liv. 1–4)</th><th class="num">Migliorato (Liv. 5)</th><th>Effetto</th></tr></thead><tbody>';
-        (S.PATCH_EFFECTS || []).forEach(function (eff, idx) {
-          var isPct = eff.template.indexOf('{v}%') !== -1;
-          var baseLabel = (eff.base >= 0 ? '+' : '') + eff.base + (isPct ? '%' : '');
-          var upLabel = (eff.upgraded >= 0 ? '+' : '') + eff.upgraded + (isPct ? '%' : '');
-          var scopeBadge = eff.scope === 'global'
-            ? '<span class="badge badge-scope-global">Globale</span>'
-            : '<span class="badge badge-scope-pocket">Tasca</span>';
-          buffsHtml +=
-            '<tr>' +
-              '<td class="num">' + (idx + 1) + '</td>' +
-              '<td>' + scopeBadge + '</td>' +
-              '<td class="mono">' + esc(eff.id) + '</td>' +
-              '<td class="num"><strong>' + esc(baseLabel) + '</strong></td>' +
-              '<td class="num"><strong>' + esc(upLabel) + '</strong></td>' +
-              '<td>' + richText(eff.template.replace('{v}', 'X')) + '</td>' +
-            '</tr>';
-        });
-        buffsHtml += '</tbody></table></div>';
-
-        var expLv = S.PATCH_LEVEL_EXP || {};
         el.innerHTML =
           '<div class="panel">' +
             '<h2 class="panel-title">🎒 Anagrafica Oggetti</h2>' +
@@ -1570,7 +1529,6 @@
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-repairs\')">🔧 Riparatori</button>' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-cleanse\')">🧯 Cleanse</button>' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-misc\')">🪪 Miscellanei</button>' +
-              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-patch\')">🧩 Patch-System</button>' +
             '</div>' +
           '</div>' +
 
@@ -1602,7 +1560,6 @@
 
           '<div class="panel" id="sec-repairs">' +
             '<h3 class="panel-title">5. Riparatori (Equipaggiamento)</h3>' +
-            '<p class="panel-sub">Il <em>Riparatore Pezza</em> è elencato nella sezione <strong>8. Patch-System</strong>.</p>' +
             renderItemRows(repairItems) +
           '</div>' +
 
@@ -1614,22 +1571,6 @@
           '<div class="panel" id="sec-misc">' +
             '<h3 class="panel-title">7. Miscellanei</h3>' +
             renderItemRows(miscItems) +
-          '</div>' +
-
-          '<div class="panel" id="sec-patch">' +
-            '<h3 class="panel-title">8. Patch-System</h3>' +
-            '<div class="intro-box">' +
-              '<ul>' +
-                '<li>Ogni <strong>Pezza</strong> (<code>PZ-000X</code>) è un\'istanza distinta con <strong>' + ddIconHtml() + ' ' + (S.PATCH_DEFAULT_DD || 3) + '</strong> di default, <strong>Liv. 1–5</strong>, EXP e lista di potenziamenti (ripetibili, su righe separate).</li>' +
-                '<li>Peso: <span class="weight-val">' + fmtWeight(S.PATCH_WEIGHT || 0.1) + '</span> libera / <strong>0 pt.</strong> quando applicata a una tasca dello Zaino. Attaccare o staccare consuma <strong>1 ' + ddIconHtml() + '</strong>.</li>' +
-                '<li><strong>Soglie EXP:</strong> Liv. 1→2: <code>' + fmtNum(expLv[1]) + '</code> · 2→3: <code>' + fmtNum(expLv[2]) + '</code> · 3→4: <code>' + fmtNum(expLv[3]) + '</code> · 4→5: <code>' + fmtNum(expLv[4]) + '</code> · Liv. 5: <code>∞</code> (+1 EXP per alieno ucciso).</li>' +
-                '<li>Al raggiungimento del cap puoi usare <strong>Potenzia</strong> scegliendo 1 effetto preferito (<strong>+5%</strong> nello spin stile roulette): Liv. 2–4 nuovo buff, Liv. 5 miglioramento di un buff esistente.</li>' +
-              '</ul>' +
-            '</div>' +
-            '<div class="sub-heading">Oggetti del Patch-System</div>' +
-            renderItemRows(patchItems) +
-            '<div class="sub-heading" style="margin-top:18px;">Potenziamenti possibili delle Pezze (' + ((S.PATCH_EFFECTS || []).length) + ' effetti)</div>' +
-            buffsHtml +
           '</div>';
       }
 
@@ -1699,7 +1640,7 @@
         var html =
           '<div class="panel">' +
             '<h2 class="panel-title">Condizioni Meteo</h2>' +
-            '<p class="panel-sub">Probabilità di comparsa e combinazioni di Status per corpo celeste e difficoltà, seguite dall\'elenco completo delle condizioni meteo esistenti. Per sbloccarle e studiarle in gioco usa il ' + makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro di Ricerca Meteo') + '.</p>' +
+            '<p class="panel-sub">Probabilità di comparsa e combinazioni di Status per corpo celeste e difficoltà, seguite dall\'elenco completo delle condizioni meteo esistenti. Per sbloccarle e studiarle in gioco usa il ' + makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro Meteorologico') + '.</p>' +
           '</div>';
 
         // Parte 1 — Probabilità e combinazioni per Corpo Celeste & Difficoltà
@@ -1879,8 +1820,8 @@
                   '<ul>' +
                     '<li><strong>Capienza su ' + esc(p.name) + ':</strong> <span class="weight-val">' + fmtWeight(whCap) + '</span>.</li>' +
                     '<li><strong>Accesso al servizio:</strong> Richiede 1 🫆 per accedere al servizio.</li>' +
-                    '<li><strong>Overflow:</strong> i premi riscattati dal ' + makeJump('locations', 'loc-' + pid + '-centro_ricerca_meteo', '🏬 Centro di Ricerca Meteo') + ' vengono depositati qui anche oltre il limite massimo; mentre è in overflow è consentito solo ritirare.</li>' +
-                    '<li><strong>Vista a 3 colonne:</strong> permette di spostare oggetti, munizioni e pezze tra <strong>Magazzino</strong>, <strong>Zaino</strong> (compatto senza gestione tasche) e <strong>Stiva</strong>.</li>' +
+                    '<li><strong>Overflow:</strong> i premi riscattati dal ' + makeJump('locations', 'loc-' + pid + '-centro_ricerca_meteo', '🏬 Centro Meteorologico') + ' vengono depositati qui anche oltre il limite massimo; mentre è in overflow è consentito solo ritirare.</li>' +
+                    '<li><strong>Vista a 3 colonne:</strong> permette di spostare oggetti e munizioni tra <strong>Magazzino</strong>, <strong>Zaino</strong> e <strong>Stiva</strong>.</li>' +
                   '</ul>' +
                 '</div>';
             } else if (loc.id === 'compounder') {
@@ -1901,7 +1842,7 @@
               }).join('');
               extraHtml =
                 '<div class="intro-box" style="margin-top:10px;">' +
-                  '<strong>Sblocco:</strong> si sblocca riscattando il premio ricerca di ' + makeJump('weather', 'weather-pioggia_acida', 'Pioggia Acida') + ' dal ' + makeJump('locations', 'loc-' + pid + '-centro_ricerca_meteo', '🏬 Centro di Ricerca Meteo') + '. ' +
+                  '<strong>Sblocco:</strong> si sblocca riscattando il premio ricerca di ' + makeJump('weather', 'weather-pioggia_acida', 'Pioggia Acida') + ' dal ' + makeJump('locations', 'loc-' + pid + '-centro_ricerca_meteo', '🏬 Centro Meteorologico') + '. ' +
                   '<strong>Accesso al servizio:</strong> Richiede 1 🫆 per accedere al servizio. (Le sintesi successive nella stessa visita non richiedono ulteriori 🫆.)' +
                 '</div>' +
                 '<div class="sub-heading">Ricette disponibili</div>' +
@@ -1934,7 +1875,7 @@
         var html =
           '<div class="panel">' +
             '<h2 class="panel-title">🗺️ Missioni</h2>' +
-            '<p class="panel-sub">Clicca su qualsiasi oggetto, pezza o equipaggiamento per saltare subito alla sua scheda evidenziata. Ordine drop fisso: <strong>oggetti normali → Pezza → Riparatore Pezza → Applicatore Sorfilatura → Equipaggiamento → Libro</strong>.</p>' +
+            '<p class="panel-sub">Clicca su qualsiasi oggetto o equipaggiamento per saltare subito alla sua scheda evidenziata. Ordine drop fisso: <strong>oggetti normali → Equipaggiamento → Libro</strong>.</p>' +
           '</div>';
 
         Object.keys(planets).forEach(function (pid) {
@@ -1946,7 +1887,7 @@
               '<div class="intro-box" style="margin-top:8px;margin-bottom:0;">' +
                 'Consulta tutte le location di <strong>' + esc(p.name) + '</strong> nella scheda ' + makeJump('locations', 'loc-' + pid + '-centro_ricerca_meteo', '📍 Location') +
                 ', le probabilità e combinazioni meteo in ' + makeJump('weather', 'weather-planet-' + pid, 'Condizioni Meteo') +
-                ' e gli studi nel ' + makeJump('locations', 'loc-' + pid + '-centro_ricerca_meteo', '🏬 Centro di Ricerca Meteo') + '.' +
+                ' e gli studi nel ' + makeJump('locations', 'loc-' + pid + '-centro_ricerca_meteo', '🏬 Centro Meteorologico') + '.' +
               '</div>' +
             '</div>';
 
@@ -1989,11 +1930,7 @@
               var noteHtml = '—';
               var clueHtml = entry.clueCost ? '<span class="badge badge-warn">' + fmtNum(entry.clueCost) + '× 🔍</span>' : '<span class="badge badge-ok">N/A</span>';
 
-              if (entry.kind === 'patch') {
-                var pz = (S.ITEMS && S.ITEMS.pezza) || { id: 'pezza', name: 'Pezza' };
-                nameHtml = itemIconHtml(pz) + ' ' + makeJump('items', 'item-pezza', 'Pezza');
-                tipoLabel = 'Pezza';
-              } else if (entry.kind === 'equip') {
+              if (entry.kind === 'equip') {
                 var eq = S.EQUIP_MODELS && S.EQUIP_MODELS[entry.id];
                 var sl = eq && S.EQUIP_SLOTS && S.EQUIP_SLOTS[eq.slot];
                 var eqIcon = sl ? '<span class="doc-emoji-row">' + esc(sl.icon) + '</span> ' : '';

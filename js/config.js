@@ -58,123 +58,6 @@
 
   window.Survival.MAX_STATUS_SLOTS = 10;
 
-  window.Survival.POCKET_GRID_ROWS = 5;
-  window.Survival.POCKET_GRID_COLS = 4;
-  window.Survival.MAX_POCKETS = 10;
-  window.Survival.POCKET_UNLOCK_COST = { liquids: 1000, clues: 10000 };
-  window.Survival.POCKET_SHAPES = {
-    square: { id: 'square', label: 'Quadrato', w: 1, h: 1 },
-    rect_h: { id: 'rect_h', label: 'Rettangolo Orizzontale', w: 2, h: 1 },
-    rect_v: { id: 'rect_v', label: 'Rettangolo Verticale', w: 1, h: 2 },
-    circle: { id: 'circle', label: 'Cerchio', w: 1, h: 1 }
-  };
-  window.Survival.POCKET_COLORS = [
-    // Pagina 1 (1-10)
-    { id: 'black',      name: 'Nero',         hex: '#111827', textColor: '#f8fafc' },
-    { id: 'slate',      name: 'Ardesia',      hex: '#334155', textColor: '#f8fafc' },
-    { id: 'grey',       name: 'Grigio',       hex: '#64748b', textColor: '#f8fafc' },
-    { id: 'silver',     name: 'Argento',      hex: '#cbd5e1', textColor: '#0f172a' },
-    { id: 'white',      name: 'Bianco',       hex: '#f8fafc', textColor: '#0f172a' },
-    { id: 'red',        name: 'Rosso',        hex: '#dc2626', textColor: '#f8fafc' },
-    { id: 'crimson',    name: 'Cremisi',      hex: '#991b1b', textColor: '#f8fafc' },
-    { id: 'coral',      name: 'Corallo',      hex: '#f97316', textColor: '#0f172a' },
-    { id: 'amber',      name: 'Ambra',        hex: '#d97706', textColor: '#f8fafc' },
-    { id: 'yellow',     name: 'Giallo',       hex: '#eab308', textColor: '#0f172a' },
-    // Pagina 2 (11-20)
-    { id: 'lime',       name: 'Lime',         hex: '#84cc16', textColor: '#0f172a' },
-    { id: 'green',      name: 'Verde',        hex: '#16a34a', textColor: '#f8fafc' },
-    { id: 'forest',     name: 'Foresta',      hex: '#166534', textColor: '#f8fafc' },
-    { id: 'emerald',    name: 'Smeraldo',     hex: '#10b981', textColor: '#0f172a' },
-    { id: 'teal',       name: 'Verde Acqua',  hex: '#0d9488', textColor: '#f8fafc' },
-    { id: 'cyan',       name: 'Ciano',        hex: '#0891b2', textColor: '#f8fafc' },
-    { id: 'sky',        name: 'Azzurro',      hex: '#0ea5e9', textColor: '#0f172a' },
-    { id: 'blue',       name: 'Blu',          hex: '#2563eb', textColor: '#f8fafc' },
-    { id: 'navy',       name: 'Blu Notte',    hex: '#1e3a8a', textColor: '#f8fafc' },
-    { id: 'indigo',     name: 'Indaco',       hex: '#4f46e5', textColor: '#f8fafc' },
-    // Pagina 3 (21-30)
-    { id: 'violet',     name: 'Violetto',     hex: '#7c3aed', textColor: '#f8fafc' },
-    { id: 'purple',     name: 'Viola',        hex: '#9333ea', textColor: '#f8fafc' },
-    { id: 'plum',       name: 'Prugna',       hex: '#581c87', textColor: '#f8fafc' },
-    { id: 'fuchsia',    name: 'Fucsia',       hex: '#d946ef', textColor: '#0f172a' },
-    { id: 'magenta',    name: 'Magenta',      hex: '#be185d', textColor: '#f8fafc' },
-    { id: 'pink',       name: 'Rosa',         hex: '#ec4899', textColor: '#f8fafc' },
-    { id: 'rose',       name: 'Rosa Pallido', hex: '#fda4af', textColor: '#0f172a' },
-    { id: 'peach',      name: 'Pesca',        hex: '#fdba74', textColor: '#0f172a' },
-    { id: 'brown',      name: 'Marrone',      hex: '#78350f', textColor: '#f8fafc' },
-    { id: 'gold',       name: 'Oro',          hex: '#ca8a04', textColor: '#f8fafc' }
-  ];
-
-  window.Survival.PATCH_DEFAULT_DD = 3;
-  window.Survival.PATCH_WEIGHT = 0.1;
-  window.Survival.PATCH_LEVEL_EXP = { 1: 300, 2: 500, 3: 1500, 4: 5000, 5: null };
-  window.Survival.PATCH_EFFECTS = [
-    {
-      id: 'heal_bonus_on_heal',
-      scope: 'pocket',
-      base: 2,
-      upgraded: 3,
-      template: '+{v} punti ❤️ extra usando oggetti che ripristinano la vita.'
-    },
-    {
-      id: 'shield_bonus_on_shield',
-      scope: 'pocket',
-      base: 2,
-      upgraded: 3,
-      template: '+{v} punti 🛡️ extra usando oggetti che ripristinano lo scudo.'
-    },
-    {
-      id: 'dd_bonus_on_repair',
-      scope: 'pocket',
-      base: 5,
-      upgraded: 10,
-      template: '+{v} {{dd}} extra usando riparatori di equipaggiamento.'
-    },
-    {
-      id: 'ammo_bonus_on_mag',
-      scope: 'pocket',
-      base: 2,
-      upgraded: 4,
-      template: '+{v} {{ammo}} extra ottenute usando un caricatore.'
-    },
-    {
-      id: 'heal_bonus_on_shield',
-      scope: 'pocket',
-      base: 2,
-      upgraded: 3,
-      template: '+{v} punti ❤️ extra usando oggetti che ripristinano lo scudo.'
-    },
-    {
-      id: 'shield_bonus_on_heal',
-      scope: 'pocket',
-      base: 2,
-      upgraded: 3,
-      template: '+{v} punti 🛡️ extra usando oggetti che ripristinano la vita.'
-    },
-    {
-      id: 'hit_chance_bonus',
-      scope: 'global',
-      base: 7,
-      upgraded: 10,
-      template: '+{v}% probabilità di mandare a segno un colpo.'
-    },
-    {
-      id: 'mission_exp_bonus',
-      scope: 'global',
-      base: 10,
-      upgraded: 25,
-      bonusPct: 25,
-      template: '+{v}% di probabilità di guadagnare il 25% della ⭐ ottenuta alla fine di una missione.'
-    },
-    {
-      id: 'mission_credits_bonus',
-      scope: 'global',
-      base: 25,
-      upgraded: 50,
-      bonusPct: 30,
-      template: '+{v}% di probabilità di guadagnare il 30% della {{credits}} ottenuti alla fine di una missione.'
-    }
-  ];
-
   window.Survival.STATUS_TYPES = {
     expiry: { id: 'expiry', icon: '🈯', label: 'Scadenza' },
     trigger: { id: 'trigger', icon: '🈷️', label: 'Trigger' },
@@ -487,34 +370,6 @@
       description: 'Applica lo status Pallone Sonda Aerostatico (20 turni). Alla scadenza fornisce il Riepilogo Meteo della zona.',
       effect: { type: 'apply_status', statusId: 'pallone_sonda_aerostatico' }
     },
-    pezza: {
-      id: 'pezza',
-      icon: '',
-      iconPath: 'assets/items/pezza.png',
-      name: 'Pezza',
-      category: 'patch',
-      weight: 0.1,
-      description: 'Applicabile ad uno slot di una tasca dello Zaino per potenziare gli oggetti contenuti o conferire bonus passivi. A 0 {{dd}} non può essere attaccata né staccata.'
-    },
-    riparatore_pezza: {
-      id: 'riparatore_pezza',
-      icon: '🔧',
-      name: 'Riparatore Pezza',
-      category: 'repair_patch',
-      weight: 2,
-      description: 'Ripristina +1 {{dd}} a una pezza a tua scelta.',
-      effect: { type: 'repair_patch', value: 1 }
-    },
-    applicatore_sorfilatura: {
-      id: 'applicatore_sorfilatura',
-      icon: '',
-      iconPath: 'assets/items/applicatore_sorfilatura.png',
-      name: 'Applicatore Sorfilatura',
-      category: 'tool',
-      weight: 5,
-      description: 'Sblocca uno slot Pezza in una tasca dello Zaino oppure esegue il Reroll di un potenziamento su una pezza non applicata (consuma 1 {{dd}}).',
-      effect: { type: 'applicatore_sorfilatura' }
-    },
     sciroppo_500ml: {
       id: 'sciroppo_500ml',
       icon: '',
@@ -821,7 +676,7 @@
         {
           id: 'centro_ricerca_meteo',
           icon: '🏬',
-          name: 'Centro di Ricerca Meteo',
+          name: 'Centro Meteorologico',
           enterCostDd: 1,
           description: 'Centro di studio dei fenomeni Meteorologici.'
         },
@@ -831,7 +686,7 @@
           name: 'Magazzino',
           enterCostDd: 2,
           serviceCostPassepartout: 1,
-          description: 'Deposito planetario (500 pt. su Terra) per stoccare oggetti, munizioni e pezze. Richiede 1 🫆 per accedere al servizio.'
+          description: 'Deposito planetario (500 pt. su Terra) per stoccare oggetti e munizioni. Richiede 1 🫆 per accedere al servizio.'
         },
         {
           id: 'compounder',
@@ -874,9 +729,6 @@
             { kind: 'item', id: 'rep_helmet_c', chance: 10, qty: 1, clueCost: 20 },
             { kind: 'item', id: 'rep_boots_c', chance: 10, qty: 1, clueCost: 20 },
             { kind: 'item', id: 'rep_rifle_c', chance: 10, qty: 1, clueCost: 20 },
-            { kind: 'patch', id: 'pezza', chance: 1, qty: 1, clueCost: 25 },
-            { kind: 'item', id: 'riparatore_pezza', chance: 1, qty: 1, clueCost: 25 },
-            { kind: 'item', id: 'applicatore_sorfilatura', chance: 1, qty: 1, clueCost: 25 },
             { kind: 'equip', id: 'suit_advanced', chance: 1, qty: 1, clueCost: 50, requiresAllItems: true },
             { kind: 'book', id: 'segreti_degli_snack_1', chance: 1, qty: 1 }
           ]
@@ -898,10 +750,7 @@
             { kind: 'item', id: 'caricatore', chance: 40, qty: 1 },
             { kind: 'item', id: 'pallone_sonda_aerostatico', chance: 20, qty: 1 },
             { kind: 'item', id: 'snack_300g', chance: 40, qty: 1, clueCost: 30 },
-            { kind: 'item', id: 'bombola_decontaminante', chance: 50, qty: 1, clueCost: 30 },
-            { kind: 'patch', id: 'pezza', chance: 1, qty: 1, clueCost: 25 },
-            { kind: 'item', id: 'riparatore_pezza', chance: 1, qty: 1, clueCost: 25 },
-            { kind: 'item', id: 'applicatore_sorfilatura', chance: 1, qty: 1, clueCost: 25 }
+            { kind: 'item', id: 'bombola_decontaminante', chance: 50, qty: 1, clueCost: 30 }
           ]
         },
         3: {
@@ -919,10 +768,7 @@
           features: ['weather', 'mutants'],
           dropTable: [
             { kind: 'item', id: 'snack_300g', chance: 50, qty: 1, clueCost: 30 },
-            { kind: 'item', id: 'spray_al_carbonio', chance: 20, qty: 2, clueCost: 100 },
-            { kind: 'patch', id: 'pezza', chance: 1, qty: 1, clueCost: 25 },
-            { kind: 'item', id: 'riparatore_pezza', chance: 1, qty: 1, clueCost: 25 },
-            { kind: 'item', id: 'applicatore_sorfilatura', chance: 1, qty: 1, clueCost: 25 }
+            { kind: 'item', id: 'spray_al_carbonio', chance: 20, qty: 2, clueCost: 100 }
           ]
         },
         4: {
@@ -938,11 +784,7 @@
           cluesMax: 120,
           globalScoreReward: { liquids: 10, credits: 1500 },
           features: ['weather', 'mutants', 'boss'],
-          dropTable: [
-            { kind: 'patch', id: 'pezza', chance: 1, qty: 1, clueCost: 25 },
-            { kind: 'item', id: 'riparatore_pezza', chance: 1, qty: 1, clueCost: 25 },
-            { kind: 'item', id: 'applicatore_sorfilatura', chance: 1, qty: 1, clueCost: 25 }
-          ]
+          dropTable: []
         }
       }
     }

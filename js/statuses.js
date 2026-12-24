@@ -287,7 +287,7 @@
       var weatherId = meta.weatherId ? String(meta.weatherId) : '';
       var wPlanetId = meta.planetId || S.state.player.planetId || 'earth';
       var wPlanetName = meta.planetName || (S.getPlanet && S.getPlanet(wPlanetId).name) || 'Terra';
-      var wSummary = meta.weatherSummary || 'Rilevamento completato. Consulta il Centro di Ricerca Meteo per approfondire le ricerche.';
+      var wSummary = meta.weatherSummary || 'Rilevamento completato. Consulta il Centro Meteorologico per approfondire le ricerche.';
       var wName = meta.weatherName || 'Nessuna condizione meteorologica rilevata';
       if (weatherId) {
         if (typeof S.markWeatherDiscovered === 'function') {

@@ -72,7 +72,6 @@
     cardEl.classList.toggle('modal-wide', size === 'wide');
     cardEl.classList.toggle('modal-xl', size === 'xl');
     cardEl.classList.toggle('modal-full', size === 'full');
-    cardEl.classList.toggle('modal-pocket-fixed', Boolean(options && options.kind === 'pocket_detail'));
   }
 
   function openModal(title, bodyHtml, options) {
@@ -105,12 +104,6 @@
     var shouldReturnToWeatherCenter = prevModalKind === 'weather_recap' && Boolean(S.uiState.returnToWeatherCenter);
     S.uiState.returnToWeatherCenter = false;
 
-    if (prevModalKind === 'pocket_detail' && typeof U.flushPocketModalChanges === 'function') {
-      U.flushPocketModalChanges();
-    }
-    if (prevModalKind === 'patch_spin' && typeof U.flushPendingSpinCommit === 'function') {
-      U.flushPendingSpinCommit();
-    }
     if ((prevModalKind === 'location_warehouse' || prevModalKind === 'location_compounder') && typeof U.resetLocationModalSession === 'function') {
       U.resetLocationModalSession();
     }
@@ -122,9 +115,6 @@
     }
     if (typeof U.abortLootPointerDrag === 'function') {
       U.abortLootPointerDrag();
-    }
-    if (typeof U.abortPocketGridPointerDrag === 'function') {
-      U.abortPocketGridPointerDrag();
     }
     S.uiState.draggingLootEntryId = null;
     S.uiState.draggingInventoryItem = null;
@@ -138,7 +128,7 @@
       U.closeDragQtyPopover();
     }
     if (cardEl) {
-      cardEl.classList.remove('modal-wide', 'modal-xl', 'modal-full', 'modal-pocket-fixed');
+      cardEl.classList.remove('modal-wide', 'modal-xl', 'modal-full');
     }
     if (root) {
       root.classList.add('hidden');
@@ -409,14 +399,7 @@
       isBoosted = Boolean(effDrop && effDrop.modified);
 
       var hoverAttrs = '';
-      if (entry.kind === 'patch') {
-        var pzDef = S.ITEMS.pezza;
-        var pzIcon = itemIconHtml(pzDef, 'row-item-icon');
-        var pzW = S.fromWeightTenths(S.toWeightTenths(S.PATCH_WEIGHT || 0.1) * effQty);
-        metaHtml = '<span><strong>' + (pzIcon ? pzIcon + ' ' : '') + 'Pezza</strong>' + (effQty > 1 ? ' <span class="item-qty">×' + S.formatNumber(effQty) + '</span>' : '') + '</span>';
-        weightHtml = '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(pzW) + ' pt.</span>';
-        hoverAttrs = ' data-hover-entity="item" data-hover-id="pezza"' + (effQty > 1 ? ' data-hover-qty="' + effQty + '"' : '');
-      } else if (entry.kind === 'equip') {
+      if (entry.kind === 'equip') {
         var eqModel = S.EQUIP_MODELS[entry.id];
         var eqSlot = eqModel ? S.EQUIP_SLOTS[eqModel.slot] : null;
         eqIcon = eqSlot && eqSlot.icon ? eqSlot.icon + ' ' : '';
@@ -728,7 +711,7 @@
     for (i = 0; i < res.targets.length; i += 1) {
       t = res.targets[i];
       html += (
-        '<button type="button" class="target-pick-btn" data-repair-pick="' + escapeHtml(res.source) + '|' + escapeHtml(res.itemId) + '|' + escapeHtml(t.uid) + '|' + escapeHtml(res.pocketId || '') + '">' +
+        '<button type="button" class="target-pick-btn" data-repair-pick="' + escapeHtml(res.source) + '|' + escapeHtml(res.itemId) + '|' + escapeHtml(t.uid) + '">' +
           '<span><strong class="equip-text-' + escapeHtml(t.slot) + '">' + escapeHtml(t.name) + '</strong> (' + escapeHtml(t.uid) + ' · ' + (t.location === 'equipped' ? 'Indossato' : 'Deposito') + ')</span>' +
           '<span class="mono">' + ddIconHtml() + ' ' + S.formatNumber(t.dd) + ' → ' + S.formatNumber(t.dd + t.repairAmount) + ' / ' + S.formatNumber(t.maxDd) + '</span>' +
         '</button>'
@@ -765,7 +748,7 @@
     openModal('Conferma Vendita Equipaggiamento', html);
   }
 
-  function handleUseItemClick(source, itemId, triggerEl, opts) {
+  function handleUseItemClick(source, itemId, triggerEl) {
     if (itemId === 'chip_identita') {
       if (S.state.mission.active) {
         triggerSoftDeny(triggerEl);
@@ -784,7 +767,7 @@
       }
       return;
     }
-    var res = S.useItem(source, itemId, null, opts);
+    var res = S.useItem(source, itemId, null);
     if (res.ok) {
       if (itemId !== 'caricatore') {
         showToast(res.message, 'ok');
@@ -792,10 +775,6 @@
       if (typeof U.flushPendingWeatherRecap === 'function') {
         U.flushPendingWeatherRecap();
       }
-    } else if (res.needsPatchRepairModal && typeof U.openPatchRepairModal === 'function') {
-      U.openPatchRepairModal(source, res.pocketId);
-    } else if (res.needsApplicatoreModal && typeof U.openApplicatoreModal === 'function') {
-      U.openApplicatoreModal(source, res.pocketId);
     } else if (res.needsTarget) {
       openRepairTargetModal(res);
     } else if (res.silentBlocked) {
@@ -914,29 +893,14 @@
       }
       var unitW = S.fromWeightTenths(S.toWeightTenths(def.weight));
       var itemIcon = itemIconHtml(def);
-      var extraPocketHtml = '';
-      if (opts && opts.pocketId && typeof U.renderPocketBonusTooltipHtml === 'function') {
-        extraPocketHtml = U.renderPocketBonusTooltipHtml(opts.pocketId);
-      } else if (opts && opts.showPockets && typeof U.renderItemPocketsLineHtml === 'function') {
-        extraPocketHtml = U.renderItemPocketsLineHtml(id);
-      }
       return (
         '<div class="entity-tt-head">' +
           '<strong class="entity-tt-name">' + (itemIcon ? itemIcon + ' ' : '') + escapeHtml(def.name) + '</strong>' +
           '<span class="entity-tt-sep">·</span>' +
           '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(unitW) + ' pt.</span>' +
         '</div>' +
-        '<div class="entity-tt-desc">' + renderRichTextHtml(def.description || '') + '</div>' +
-        extraPocketHtml
+        '<div class="entity-tt-desc">' + renderRichTextHtml(def.description || '') + '</div>'
       );
-    }
-
-    if (kind === 'patch') {
-      return typeof U.renderPatchHoverHtml === 'function' ? U.renderPatchHoverHtml(id) : '';
-    }
-
-    if (kind === 'pocket') {
-      return typeof U.renderPocketHoverHtml === 'function' ? U.renderPocketHoverHtml(id) : '';
     }
 
     if (kind === 'inv_weight') {
@@ -1078,8 +1042,6 @@
     var turnsAttr = anchorEl.getAttribute('data-hover-turns');
     var slotAttr = anchorEl.getAttribute('data-hover-slot');
     var glossaryAttr = anchorEl.getAttribute('data-hover-glossary');
-    var pocketsAttr = anchorEl.getAttribute('data-hover-pockets');
-    var pocketIdAttr = anchorEl.getAttribute('data-hover-pocket-id') || '';
     var planetAttr = anchorEl.getAttribute('data-hover-planet') || '';
     var html = renderEntityHoverHtml(kind, id, {
       qty: qtyAttr ? S.toInt(qtyAttr, 0) : 0,
@@ -1088,8 +1050,6 @@
       turns: turnsAttr ? S.toInt(turnsAttr, 0) : 0,
       slot: slotAttr ? S.toInt(slotAttr, 0) : 0,
       glossary: glossaryAttr === '1',
-      showPockets: pocketsAttr === '1',
-      pocketId: pocketIdAttr,
       planet: planetAttr
     });
     if (!html) {
@@ -1170,10 +1130,6 @@
     } else if (S.uiState.activeModalKind === 'mission_recap') {
       if (typeof U.refreshRecapModal === 'function') {
         U.refreshRecapModal();
-      }
-    } else if (S.uiState.activeModalKind === 'pocket_detail') {
-      if (typeof U.refreshPocketModal === 'function') {
-        U.refreshPocketModal();
       }
     } else if (S.uiState.activeModalKind === 'location_weather_center') {
       if (typeof U.refreshWeatherCenterModal === 'function') {

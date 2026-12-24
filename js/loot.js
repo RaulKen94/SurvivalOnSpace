@@ -50,7 +50,7 @@
     return summary;
   }
 
-  function createPendingLootDraft(rolledItems, rolledEquips, rolledBooks, rolledPatches) {
+  function createPendingLootDraft(rolledItems, rolledEquips, rolledBooks) {
     var startBpWeight = S.getBackpackTotalWeight();
     var ammoWeight = S.getBackpackAmmoWeight();
     var bpMax = S.state.backpack.maxWeight;
@@ -103,30 +103,6 @@
           });
         }
       }
-    }
-
-    // Aggiungi pezze non attaccate già presenti nello Zaino e nella Stiva
-    var existingPatches = typeof S.getUnattachedPatches === 'function' ? S.getUnattachedPatches() : [];
-    var epIdx, ep;
-    for (epIdx = 0; epIdx < existingPatches.length; epIdx += 1) {
-      ep = existingPatches[epIdx];
-      entries.push({
-        entryId: 'L-' + (nextId++),
-        kind: 'patch',
-        id: 'pezza',
-        uid: ep.uid,
-        name: 'Pezza',
-        dd: ep.dd,
-        maxDd: ep.maxDd,
-        level: ep.level,
-        exp: ep.exp,
-        buffs: (ep.buffs || []).slice(),
-        weight: S.fromWeightTenths(S.toWeightTenths(S.PATCH_WEIGHT || 0.1)),
-        qty: 1,
-        origin: ep.location === 'cargo' ? 'cargo' : 'backpack',
-        list: ep.location === 'cargo' ? 4 : 3,
-        dest: null
-      });
     }
 
     // Ordina gli oggetti droppati dal peso unitario minore al maggiore
@@ -203,70 +179,6 @@
           qty: groundQty,
           origin: 'drop',
           fromStatus: Boolean(item.fromStatus),
-          list: 1,
-          dest: null
-        });
-      }
-    }
-
-    var pzList = rolledPatches || [];
-    var pz, pzTenths;
-    for (i = 0; i < pzList.length; i += 1) {
-      pz = pzList[i];
-      pzTenths = S.toWeightTenths(pz.weight);
-      if (pzTenths <= remBpTenths) {
-        remBpTenths -= pzTenths;
-        entries.push({
-          entryId: 'L-' + (nextId++),
-          kind: 'patch',
-          id: 'pezza',
-          uid: pz.uid,
-          name: 'Pezza',
-          dd: pz.dd,
-          maxDd: pz.maxDd,
-          level: pz.level,
-          exp: pz.exp,
-          buffs: [],
-          weight: S.fromWeightTenths(pzTenths),
-          qty: 1,
-          origin: 'drop',
-          list: 2,
-          dest: 'backpack'
-        });
-      } else if (pzTenths <= remCargoTenths) {
-        remCargoTenths -= pzTenths;
-        entries.push({
-          entryId: 'L-' + (nextId++),
-          kind: 'patch',
-          id: 'pezza',
-          uid: pz.uid,
-          name: 'Pezza',
-          dd: pz.dd,
-          maxDd: pz.maxDd,
-          level: pz.level,
-          exp: pz.exp,
-          buffs: [],
-          weight: S.fromWeightTenths(pzTenths),
-          qty: 1,
-          origin: 'drop',
-          list: 2,
-          dest: 'cargo'
-        });
-      } else {
-        entries.push({
-          entryId: 'L-' + (nextId++),
-          kind: 'patch',
-          id: 'pezza',
-          uid: pz.uid,
-          name: 'Pezza',
-          dd: pz.dd,
-          maxDd: pz.maxDd,
-          level: pz.level,
-          exp: pz.exp,
-          buffs: [],
-          weight: S.fromWeightTenths(pzTenths),
-          qty: 1,
-          origin: 'drop',
           list: 1,
           dest: null
         });
@@ -529,7 +441,7 @@
       return { ok: false, message: 'Oggetto non trovato.' };
     }
     var e = found.entry;
-    if (e.list !== 2 || (e.kind !== 'item' && e.kind !== 'ammo' && e.kind !== 'patch')) {
+    if (e.list !== 2 || (e.kind !== 'item' && e.kind !== 'ammo')) {
       return { ok: false, message: 'Solo gli oggetti raccolti possono cambiare destinazione.' };
     }
     var stats = getPendingLootStats();
@@ -609,41 +521,11 @@
     }
     var nextBp = {};
     var nextCargo = {};
-    var keptPatches = [];
-    var existingAllPatches = typeof S.getAllPatches === 'function' ? S.getAllPatches() : [];
-    var apIdx;
-    for (apIdx = 0; apIdx < existingAllPatches.length; apIdx += 1) {
-      if (existingAllPatches[apIdx].location === 'pocket') {
-        keptPatches.push(existingAllPatches[apIdx]);
-      }
-    }
-    var i, e, eqModel, inst, pzInst;
+    var i, e, eqModel, inst;
 
     for (i = 0; i < draft.entries.length; i += 1) {
       e = draft.entries[i];
-      if (e.kind === 'patch') {
-        if ((e.list === 3 || (e.list === 2 && e.dest === 'backpack')) && typeof S.makePatchInstance === 'function') {
-          pzInst = S.makePatchInstance(e.uid, {
-            dd: e.dd,
-            maxDd: e.maxDd,
-            level: e.level,
-            exp: e.exp,
-            buffs: e.buffs,
-            location: 'backpack'
-          });
-          if (pzInst) { keptPatches.push(pzInst); }
-        } else if ((e.list === 4 || (e.list === 2 && e.dest === 'cargo')) && typeof S.makePatchInstance === 'function') {
-          pzInst = S.makePatchInstance(e.uid, {
-            dd: e.dd,
-            maxDd: e.maxDd,
-            level: e.level,
-            exp: e.exp,
-            buffs: e.buffs,
-            location: 'cargo'
-          });
-          if (pzInst) { keptPatches.push(pzInst); }
-        }
-      } else if (e.kind === 'equip') {
+      if (e.kind === 'equip') {
         if (e.list === 2) {
           eqModel = S.EQUIP_MODELS[e.id];
           if (eqModel) {
@@ -680,12 +562,6 @@
 
     S.state.backpack.items = nextBp;
     S.state.cargo.items = nextCargo;
-    if (S.state.patches) {
-      S.state.patches.items = keptPatches;
-    }
-    if (typeof S.syncPocketAssignments === 'function') {
-      S.syncPocketAssignments();
-    }
 
     if (S.state.lastMissionRecap) {
       S.state.lastMissionRecap.drops = buildDropsSummaryFromDraft(draft);

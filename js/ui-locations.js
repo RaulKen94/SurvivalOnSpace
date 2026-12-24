@@ -1,4 +1,4 @@
-// js/ui-locations.js — UI Centro di Ricerca Meteo, Magazzino Planetario (3 colonne) e Compounder
+// js/ui-locations.js — UI Centro Meteorologico, Magazzino Planetario (3 colonne) e Compounder
 (function () {
   'use strict';
 
@@ -141,7 +141,7 @@
     );
   }
 
-  // --- Centro di Ricerca Meteo ---
+  // --- Centro Meteorologico ---
 
   function formatStatusComboList(rules) {
     if (!Array.isArray(rules) || rules.length === 0) {
@@ -260,7 +260,7 @@
 
   function openWeatherCenterModal() {
     weatherCenterState.expandedReportId = null;
-    U.openModal(U.icon('modules', 'weatherCenter') + ' Centro di Ricerca Meteo', renderWeatherCenterModalBody(), {
+    U.openModal(U.icon('modules', 'weatherCenter') + ' Centro Meteorologico', renderWeatherCenterModalBody(), {
       kind: 'location_weather_center',
       size: 'xl'
     });
@@ -300,7 +300,7 @@
     );
   }
 
-  function renderLocZoneItemsHtml(zoneKey, container, showWeights, showAmmoFlag, dragAttrName, planetId, includePatches) {
+  function renderLocZoneItemsHtml(zoneKey, container, showWeights, showAmmoFlag, dragAttrName) {
     var itemsMap = (container && container.items) || {};
     var keys = Object.keys(itemsMap);
     var html = '';
@@ -310,12 +310,12 @@
         var ammoW = S.fromWeightTenths(ammoQty * S.toWeightTenths(S.AMMO_WEIGHT));
         html += (
           '<div class="inv-ammo-subsection">' +
-            '<div class="inv-item-card inv-ammo-card inv-item-draggable" data-loc-source="' + zoneKey + '" data-loc-kind="ammo" data-loc-item="ammo" data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + ammoQty + '"' + (zoneKey !== 'backpack' ? ' data-hover-cargo="1"' : '') + '>' +
+            '<div class="inv-item-card inv-ammo-card inv-item-draggable has-qty-corner" data-loc-source="' + zoneKey + '" data-loc-kind="ammo" data-loc-item="ammo" data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + ammoQty + '"' + (zoneKey !== 'backpack' ? ' data-hover-cargo="1"' : '') + '>' +
               '<div class="inv-item-row"><div class="inv-item-info"><span class="inv-item-title-line">' +
-                '<span class="inv-item-qty-left">×' + S.formatNumber(ammoQty) + '</span>' +
                 '<strong class="inv-item-name">' + U.ammoIconHtml(null, 'row-item-icon') + ' Munizioni</strong>' +
                 (showWeights ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(ammoW) + ' pt.</span>' : '') +
               '</span></div></div>' +
+              '<span class="qty-corner-badge">' + S.formatNumber(ammoQty) + '×</span>' +
             '</div>' +
           '</div>'
         );
@@ -336,31 +336,14 @@
       lineW = S.fromWeightTenths(S.toWeightTenths(def.weight) * qty);
       iconHtml = U.itemIconHtml(def, 'row-item-icon');
       rows += (
-        '<div class="inv-item-card inv-item-draggable" data-loc-source="' + zoneKey + '" data-loc-kind="item" data-loc-item="' + U.escapeHtml(id) + '" data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '">' +
+        '<div class="inv-item-card inv-item-draggable has-qty-corner" data-loc-source="' + zoneKey + '" data-loc-kind="item" data-loc-item="' + U.escapeHtml(id) + '" data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '">' +
           '<div class="inv-item-row"><div class="inv-item-info"><span class="inv-item-title-line">' +
-            '<span class="inv-item-qty-left">×' + S.formatNumber(qty) + '</span>' +
             '<strong class="inv-item-name">' + (iconHtml ? iconHtml + ' ' : '') + U.escapeHtml(def.name) + '</strong>' +
             (showWeights ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(lineW) + ' pt.</span>' : '') +
           '</span></div></div>' +
+          '<span class="qty-corner-badge">' + S.formatNumber(qty) + '×</span>' +
         '</div>'
       );
-    }
-
-    if (includePatches && typeof S.getUnattachedPatches === 'function') {
-      var pList = S.getUnattachedPatches(zoneKey, planetId);
-      var pzIcon = U.itemIconHtml(S.ITEMS.pezza || { iconPath: 'assets/items/pezza.png', name: 'Pezza' }, 'row-item-icon');
-      var pj, pz;
-      for (pj = 0; pj < pList.length; pj += 1) {
-        pz = pList[pj];
-        rows += (
-          '<div class="inv-item-card inv-item-draggable" data-loc-source="' + zoneKey + '" data-loc-kind="patch" data-loc-item="' + U.escapeHtml(pz.uid) + '" data-hover-entity="patch" data-hover-id="' + U.escapeHtml(pz.uid) + '">' +
-            '<div class="inv-item-row"><div class="inv-item-info"><span class="inv-item-title-line">' +
-              '<strong class="inv-item-name">' + (pzIcon ? pzIcon + ' ' : '') + 'Pezza ' + U.escapeHtml(pz.uid) + ' · Liv. ' + S.toInt(pz.level, 1) + '</strong>' +
-              (showWeights ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(S.PATCH_WEIGHT || 0.1) + ' pt.</span>' : '') +
-            '</span></div></div>' +
-          '</div>'
-        );
-      }
     }
 
     if (!rows) {
@@ -381,7 +364,7 @@
     if (!warehouseSession.unlocked) {
       return (
         '<div class="lustrascarpe-modal-box">' +
-          '<p class="section-subtitle" style="margin:0 0 10px;">' + U.renderRichTextHtml(locDesc || 'Deposito planetario per stoccare oggetti, munizioni e pezze. Richiede 1 🫆 per accedere al servizio.') + '</p>' +
+          '<p class="section-subtitle" style="margin:0 0 10px;">' + U.renderRichTextHtml(locDesc || 'Deposito planetario per stoccare oggetti e munizioni. Richiede 1 🫆 per accedere al servizio.') + '</p>' +
           (overflow ? '<p class="feedback-line feedback-err" style="margin-bottom:10px;">Magazzino in overflow (' + S.formatWeight(whUsed) + ' / ' + S.formatWeight(whMax) + ' pt.): puoi solo ritirare finché il peso non rientra nel limite.</p>' : '') +
           '<div class="lustrascarpe-status-row">' +
             '<span>Capienza: <span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(whUsed) + ' / ' + S.formatWeight(whMax) + ' pt.</span></span>' +
@@ -406,17 +389,17 @@
         '<div class="panel inv-drop-zone" data-wh-zone="warehouse">' +
           '<div class="panel-title"><span>' + U.icon('modules', 'warehouse') + ' Magazzino</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(whUsed) + ' / ' + S.formatWeight(whMax) + ' pt.</span></div>' +
           renderLocZoneControls('warehouse', prefs.warehouseDragMode || 'all') +
-          renderLocZoneItemsHtml('warehouse', wh, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone', pid, true) +
+          renderLocZoneItemsHtml('warehouse', wh, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone') +
         '</div>' +
         '<div class="panel inv-drop-zone" data-wh-zone="backpack">' +
           '<div class="panel-title"><span>' + U.icon('modules', 'backpack') + ' Zaino</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(bpUsed) + ' / ' + S.formatWeight(S.state.backpack.maxWeight) + ' pt.</span></div>' +
           renderLocZoneControls('backpack', prefs.backpackDragMode || 'all') +
-          renderLocZoneItemsHtml('backpack', S.state.backpack, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone', pid, true) +
+          renderLocZoneItemsHtml('backpack', S.state.backpack, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone') +
         '</div>' +
         '<div class="panel inv-drop-zone" data-wh-zone="cargo">' +
           '<div class="panel-title"><span>' + U.icon('modules', 'cargo') + ' Stiva</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(cgUsed) + ' / ' + S.formatWeight(cgMax) + ' pt.</span></div>' +
           renderLocZoneControls('cargo', prefs.cargoDragMode || 'slider') +
-          renderLocZoneItemsHtml('cargo', S.state.cargo, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone', pid, true) +
+          renderLocZoneItemsHtml('cargo', S.state.cargo, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone') +
         '</div>' +
       '</div>'
     );
@@ -542,7 +525,7 @@
         allReady = false;
       }
       slotsHtml += (
-        '<button type="button" class="compounder-slot' + (done ? ' is-filled' : '') + '" data-cmp-unstage="' + U.escapeHtml(ing.itemId) + '" title="Clicca per rimuovere 1 unità">' +
+        '<button type="button" class="compounder-slot' + (done ? ' is-filled' : '') + '" data-cmp-unstage="' + U.escapeHtml(ing.itemId) + '" data-hover-entity="item" data-hover-id="' + U.escapeHtml(ing.itemId) + '" title="Clicca per rimuovere 1 unità">' +
           '<span>' + U.itemIconHtml(ingDef, 'row-item-icon') + ' ' + U.escapeHtml(ingDef ? ingDef.name : ing.itemId) + '</span>' +
           '<strong class="mono">' + S.formatNumber(cur) + ' / ' + S.formatNumber(ing.qty) + '</strong>' +
         '</button>'
@@ -572,11 +555,11 @@
       '<div class="grid-2">' +
         '<div class="panel">' +
           '<div class="panel-title"><span>' + U.icon('modules', 'backpack') + ' Zaino</span></div>' +
-          renderLocZoneItemsHtml('backpack', S.state.backpack, savedShowW, false, 'data-cmp-src', pid, false) +
+          renderLocZoneItemsHtml('backpack', S.state.backpack, savedShowW, false, 'data-cmp-src') +
         '</div>' +
         '<div class="panel">' +
           '<div class="panel-title"><span>' + U.icon('modules', 'cargo') + ' Stiva</span></div>' +
-          renderLocZoneItemsHtml('cargo', S.state.cargo, savedShowW, false, 'data-cmp-src', pid, false) +
+          renderLocZoneItemsHtml('cargo', S.state.cargo, savedShowW, false, 'data-cmp-src') +
         '</div>' +
       '</div>'
     );
@@ -612,15 +595,6 @@
     }
     var prefs = S.state.preferences || {};
     var mode = source === 'warehouse' ? (prefs.warehouseDragMode || 'all') : (source === 'cargo' ? (prefs.cargoDragMode || 'slider') : (prefs.backpackDragMode || 'all'));
-
-    if (kind === 'patch') {
-      var pzRes = S.transferPatchBetweenZones(itemId, source, targetZone, pid);
-      if (!pzRes.ok) {
-        if (typeof U.triggerSoftDeny === 'function') { U.triggerSoftDeny(zoneEl); }
-        if (pzRes.message) { U.showToast(pzRes.message, 'err'); }
-      }
-      return;
-    }
 
     if (kind === 'ammo') {
       if (!S.canTransferZoneAmmo(source, targetZone, pid)) {
