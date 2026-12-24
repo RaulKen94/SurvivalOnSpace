@@ -77,9 +77,16 @@
         : '<strong>Nessuno</strong>';
     }
 
+    var er = typeof S.getEffectiveWeatherErosion === 'function'
+      ? S.getEffectiveWeatherErosion(weatherId, pid)
+      : { weather: Math.max(0, S.toInt(def.erosionValue, 0)), planet: 0, total: Math.max(0, S.toInt(def.erosionValue, 0)) };
+    var erosionLine = er.planet > 0
+      ? ('<strong>' + S.formatNumber(er.total) + '</strong> (' + S.formatNumber(er.weather) + ' + <span class="erosion-planet-val">' + S.formatNumber(er.planet) + '</span>)')
+      : ('<strong>' + S.formatNumber(er.total) + '</strong>');
+
     return (
       '<div class="weather-report-list">' +
-        '<div>Valore Erosione: <strong>' + S.formatNumber(def.erosionValue) + '</strong></div>' +
+        '<div>Valore Erosione: ' + erosionLine + '</div>' +
         '<div>% Erosione: <strong>' + (isFullUnlocked ? (S.formatNumber(def.erosionChancePct) + '%') : '???') + '</strong></div>' +
         '<div>% Miss: <strong>+' + S.formatNumber(def.missChancePct) + '%</strong></div>' +
         '<div>Exp Bonus: <strong>' + (isFullUnlocked ? ('+' + S.formatNumber(def.expBonus)) : '???') + '</strong></div>' +

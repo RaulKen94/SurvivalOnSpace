@@ -3765,6 +3765,16 @@ body.is-pointer-dragging * {
   margin-bottom: 0;
 }
 
+.erosion-planet-val {
+  color: #059669;
+  font-weight: 800;
+}
+
+.entity-tooltip .erosion-planet-val,
+.panel .erosion-planet-val {
+  color: #34d399;
+}
+
 .weather-center-head {
   display: flex;
   align-items: center;

@@ -293,7 +293,10 @@
       return { applied: false, damage: 0 };
     }
     var pureDmgDealt = 0;
-    var erosionVal = Math.max(0, S.toInt(wDef.erosionValue, 0));
+    var erosionInfo = typeof S.getEffectiveWeatherErosion === 'function'
+      ? S.getEffectiveWeatherErosion(wDef.id, planet ? planet.id : null)
+      : { weather: Math.max(0, S.toInt(wDef.erosionValue, 0)), planet: 0, total: Math.max(0, S.toInt(wDef.erosionValue, 0)) };
+    var erosionVal = erosionInfo.total;
     var erosionChance = Math.max(0, S.toInt(wDef.erosionChancePct, 0));
     if (erosionVal > 0 && erosionChance > 0 && S.randomInt(1, 100) <= erosionChance) {
       var helmet = S.state.equipment && S.state.equipment.equipped && S.state.equipment.equipped.helmet;

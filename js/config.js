@@ -645,7 +645,7 @@
     pulsazioni_radio_intermittenti: {
       id: 'pulsazioni_radio_intermittenti',
       name: 'Pulsazioni Radio Intermittenti',
-      erosionValue: 8,
+      erosionValue: 4,
       erosionChancePct: 18,
       missChancePct: 10,
       expBonus: 10,
@@ -668,7 +668,7 @@
     pioggia_acida: {
       id: 'pioggia_acida',
       name: 'Pioggia Acida',
-      erosionValue: 8,
+      erosionValue: 4,
       erosionChancePct: 18,
       missChancePct: 5,
       expBonus: 10,
@@ -697,7 +697,7 @@
     tempesta_geomagnetica: {
       id: 'tempesta_geomagnetica',
       name: 'Tempesta Geomagnetica',
-      erosionValue: 8,
+      erosionValue: 4,
       erosionChancePct: 18,
       missChancePct: 12,
       expBonus: 10,
@@ -741,6 +741,7 @@
       subtitle: 'Settore Orbitale Alpha-01',
       description: 'Pianeta madre contaminato da frammenti alieni. Punto di partenza della spedizione.',
       warehouseMaxWeight: 500,
+      erosionBonus: 1,
       weatherByDifficulty: {
         1: {
           weights: [{ id: 'cielo_limpido', chance: 100 }],

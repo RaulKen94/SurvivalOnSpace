@@ -755,6 +755,23 @@
       width: 32%;
     }
 
+    .erosion-planet-val {
+      color: #059669;
+      font-weight: 800;
+    }
+
+    .panel-sub .erosion-planet-val,
+    .intro-box .erosion-planet-val,
+    .phase-card .erosion-planet-val {
+      color: #34d399;
+    }
+
+    .erosion-sub {
+      font-size: 0.76rem;
+      color: var(--text-dark-muted);
+      margin-top: 2px;
+    }
+
     .src-expandable-row {
       cursor: pointer;
     }
@@ -1118,7 +1135,7 @@
               '<div class="phase-card phase-2">' +
                 '<div class="phase-head"><span class="phase-title">Fase 2 — Risoluzione Meteo</span></div>' +
                 '<ul>' +
-                  '<li>Tiro <strong>Erosione Casco</strong> (<code>% Erosione</code>): applica <code>Erosione - V Casco</code> al Casco; l\'eventuale eccedenza (o assenza Casco / ' + ddIconHtml() + ' 0) diventa danno <span class="pure-dmg">puro</span>.</li>' +
+                  '<li>Tiro <strong>Erosione Casco</strong> (<code>% Erosione</code>): per i meteo con erosione &gt; 0, il valore totale è <code>Erosione Meteo + Erosione Pianeta</code> (su Terra: <code>4 + <span class="erosion-planet-val">1</span> = 5</code>); applica <code>Erosione Totale - V Casco</code> al Casco e l\'eventuale eccedenza (o assenza Casco / ' + ddIconHtml() + ' 0) diventa danno <span class="pure-dmg">puro</span>.</li>' +
                   '<li>Esegue i tiri separati della matrice <strong>Corpo Celeste + Difficoltà + Meteo</strong> per applicare nuovi Status (singoli o combinati contemporaneamente).</li>' +
                 '</ul>' +
               '</div>' +
@@ -1720,6 +1737,7 @@
           html +=
             '<div class="panel" id="weather-planet-' + esc(pid) + '">' +
               '<h3 class="panel-title">🌍 ' + esc(p.name) + ' — Probabilità e Combinazioni per Difficoltà</h3>' +
+              '<p class="panel-sub">Erosione ambientale ' + esc(p.name) + ': <span class="erosion-planet-val">+' + fmtNum(p.erosionBonus || 0) + '</span> (sommata all\'erosione base di ogni condizione meteo con erosione &gt; 0).</p>' +
               '<div class="table-wrap"><table><thead><tr><th>Difficoltà</th><th>Probabilità Meteo</th><th>Status associati</th></tr></thead><tbody>' + diffRows + '</tbody></table></div>' +
             '</div>';
         });
@@ -1757,9 +1775,15 @@
             id: 'weather-' + wid,
             iconHtml: '<span class="doc-emoji-row">🏬</span>'
           });
+          var wEr = Math.max(0, Number(w.erosionValue || 0));
+          var pEr = wEr > 0 ? Math.max(0, Number((S.PLANETS && S.PLANETS.earth && S.PLANETS.earth.erosionBonus) || 0)) : 0;
+          var totEr = wEr + pEr;
+          var erosionCell = pEr > 0
+            ? ('<td class="num"><strong>' + fmtNum(totEr) + '</strong> (' + fmtNum(w.erosionChancePct) + '%)<div class="erosion-sub">' + fmtNum(wEr) + ' + <span class="erosion-planet-val">' + fmtNum(pEr) + '</span></div></td>')
+            : ('<td class="num">' + fmtNum(totEr) + ' (' + fmtNum(w.erosionChancePct) + '%)</td>');
           return '<tr id="weather-' + esc(wid) + '">' +
             '<td><strong>' + esc(w.name) + '</strong></td>' +
-            '<td class="num">' + fmtNum(w.erosionValue) + ' (' + fmtNum(w.erosionChancePct) + '%)</td>' +
+            erosionCell +
             '<td class="num">+' + fmtNum(w.missChancePct) + '%</td>' +
             '<td class="num">+' + fmtNum(w.expBonus) + ' (' + fmtNum(w.expBonusChancePct) + '%)</td>' +
             '<td class="num">' + fmtNum(w.researchDifficulty) + ' (' + fmtNum(w.researchCooldownMin) + ' min)</td>' +
@@ -1771,7 +1795,7 @@
         html +=
           '<div class="panel" id="weather-list-all">' +
             '<h3 class="panel-title">Elenco Condizioni Meteo</h3>' +
-            '<p class="panel-sub">Parametri completi, oggetti bannati (riferiti alla Terra) e premi di ricerca depositati automaticamente nel ' + makeJump('locations', 'loc-earth-magazzino', '🏣 Magazzino') + '.</p>' +
+            '<p class="panel-sub">Parametri completi su Terra (<code>Erosione = Meteo + <span class="erosion-planet-val">Pianeta</span></code>), oggetti bannati e premi di ricerca depositati automaticamente nel ' + makeJump('locations', 'loc-earth-magazzino', '🏣 Magazzino') + '.</p>' +
             '<div class="table-wrap"><table><thead><tr><th>Meteo</th><th class="num">Erosione</th><th class="num">Miss</th><th class="num">Exp Bonus</th><th class="num">Ricerca (CD)</th><th class="col-weather-banned">Oggetti Bannati</th><th class="col-weather-reward">Premio Ricerca</th></tr></thead><tbody>' + allRows + '</tbody></table></div>' +
           '</div>';
 

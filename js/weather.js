@@ -65,6 +65,18 @@
     return Array.isArray(list) ? list.slice() : [];
   }
 
+  function getEffectiveWeatherErosion(weatherId, planetId) {
+    var wDef = getWeatherDef(weatherId);
+    var baseVal = wDef ? Math.max(0, S.toInt(wDef.erosionValue, 0)) : 0;
+    if (baseVal <= 0) {
+      return { weather: 0, planet: 0, total: 0 };
+    }
+    var pid = planetId || (S.state && S.state.player && S.state.player.planetId) || 'earth';
+    var planet = typeof S.getPlanet === 'function' ? S.getPlanet(pid) : null;
+    var planetVal = planet ? Math.max(0, S.toInt(planet.erosionBonus, 0)) : 0;
+    return { weather: baseVal, planet: planetVal, total: baseVal + planetVal };
+  }
+
   function isWeatherDiscovered(weatherId) {
     if (!weatherId || !S.state) {
       return false;
@@ -607,6 +619,7 @@
   S.getAllWeathers = getAllWeathers;
   S.rollMissionWeather = rollMissionWeather;
   S.getWeatherBannedItems = getWeatherBannedItems;
+  S.getEffectiveWeatherErosion = getEffectiveWeatherErosion;
   S.isWeatherDiscovered = isWeatherDiscovered;
   S.markWeatherDiscovered = markWeatherDiscovered;
   S.isWeatherAnalyzed = isWeatherAnalyzed;
