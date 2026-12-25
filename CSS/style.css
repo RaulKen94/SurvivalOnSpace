@@ -2212,7 +2212,7 @@ body.is-pointer-dragging * {
 .recap-summary-grid {
   gap: 6px;
   margin-bottom: 8px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .recap-summary-col {
@@ -2334,7 +2334,149 @@ body.is-pointer-dragging * {
 
 .recap-gs-panel {
   padding: 7px 12px;
-  margin-bottom: 8px;
+  margin-bottom: 0;
+}
+
+/* Drop-zone "Trascina qui un oggetto per usarlo" nel Resoconto */
+.recap-use-drop-zone {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 70px;
+  padding: 10px 14px;
+  border: 2px dashed rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  background: rgba(4, 34, 46, 0.55);
+  color: var(--text-light);
+  text-align: center;
+  cursor: help;
+  transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.recap-use-drop-zone:hover {
+  border-color: rgba(255, 255, 255, 0.58);
+  background: rgba(4, 44, 58, 0.72);
+}
+
+.recap-use-drop-zone.drop-allowed {
+  border-color: #f59e0b;
+  background: rgba(43, 25, 6, 0.45);
+}
+
+.recap-use-drop-zone.drop-over {
+  border-color: #fbbf24;
+  background: rgba(43, 25, 6, 0.72);
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), 0 0 12px rgba(217, 119, 6, 0.35);
+}
+
+.recap-use-drop-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.recap-use-picker-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--cream);
+}
+
+.recap-use-picker-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Badge icona salto resoconto nelle missioni disponibili */
+.mission-option-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.badge-skip-recap {
+  background: #111827;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
+/* Modale macro-tabella Salto Resoconto Missione */
+.skip-recap-legend {
+  margin: 0 0 14px 18px;
+  padding: 0;
+  font-size: 0.86rem;
+  color: var(--text-light);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.skip-recap-planet-block {
+  margin-bottom: 14px;
+}
+
+.skip-recap-planet-block:last-child {
+  margin-bottom: 0;
+}
+
+.skip-recap-planet-title {
+  margin: 0 0 8px;
+  font-size: 0.98rem;
+  color: var(--text-light);
+}
+
+.skip-recap-table-wrap {
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid var(--border-light);
+}
+
+.skip-recap-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--cream);
+  color: var(--text-dark);
+  font-size: 0.88rem;
+}
+
+.skip-recap-table th,
+.skip-recap-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid rgba(4, 45, 59, 0.14);
+  text-align: left;
+}
+
+.skip-recap-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.skip-recap-table thead th {
+  background: rgba(4, 45, 59, 0.09);
+  font-weight: 800;
+  color: var(--bg-hud-deep);
+}
+
+.skip-recap-check-col {
+  text-align: center !important;
+  white-space: nowrap;
+  width: 130px;
+}
+
+.skip-recap-check {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: #063d50;
 }
 
 .recap-gs-title {

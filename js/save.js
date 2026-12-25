@@ -245,6 +245,30 @@
       if (validPostTabs.indexOf(data.preferences.postMissionTab) !== -1) {
         base.preferences.postMissionTab = data.preferences.postMissionTab;
       }
+      if (data.preferences.skipRecapRules && typeof data.preferences.skipRecapRules === 'object' && !Array.isArray(data.preferences.skipRecapRules)) {
+        var srPlanet, srDiff, srRaw, srAlways, srSkip;
+        base.preferences.skipRecapRules = {};
+        for (srPlanet in data.preferences.skipRecapRules) {
+          if (Object.prototype.hasOwnProperty.call(data.preferences.skipRecapRules, srPlanet) && S.PLANETS && S.PLANETS[srPlanet]) {
+            var pRaw = data.preferences.skipRecapRules[srPlanet];
+            if (pRaw && typeof pRaw === 'object' && !Array.isArray(pRaw)) {
+              base.preferences.skipRecapRules[srPlanet] = {};
+              for (srDiff = 1; srDiff <= 4; srDiff += 1) {
+                srRaw = pRaw[String(srDiff)];
+                if (srRaw && typeof srRaw === 'object') {
+                  srAlways = Boolean(srRaw.skipAlways);
+                  srSkip = Boolean(srRaw.skipIfFull || srAlways);
+                  base.preferences.skipRecapRules[srPlanet][String(srDiff)] = {
+                    skipIfFull: srSkip,
+                    skipAlways: srAlways,
+                    showIcon: Boolean(srRaw.showIcon)
+                  };
+                }
+              }
+            }
+          }
+        }
+      }
     }
 
     if (data.backpack && typeof data.backpack === 'object') {
@@ -515,7 +539,8 @@
         'cluesEarned',
         'statusesObtained',
         'weatherResearches',
-        'locationsVisitedTotal'
+        'locationsVisitedTotal',
+        'itemsLeftOnGround'
       ];
       var fIdx, field;
       for (fIdx = 0; fIdx < statFields.length; fIdx += 1) {

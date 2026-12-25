@@ -916,7 +916,8 @@
         return;
       }
       zoneEl.classList.add('inv-zone-over');
-      if (!isAmmo) {
+      var targetZoneLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(targetZone);
+      if (!isAmmo && !targetZoneLocked) {
         var overCard = hit.closest('.inv-item-card[data-inv-item]:not([data-inv-kind="ammo"])');
         if (overCard && zoneEl.contains(overCard)) {
           var overId = overCard.getAttribute('data-inv-item');
@@ -1051,7 +1052,8 @@
     }
     zoneEl.classList.add('inv-zone-over');
 
-    if (!isAmmo) {
+    var targetZoneLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(targetZone);
+    if (!isAmmo && !targetZoneLocked) {
       var overCard = e.target.closest('.inv-item-card[data-inv-item]:not([data-inv-kind="ammo"])');
       if (overCard && zoneEl.contains(overCard)) {
         var overId = overCard.getAttribute('data-inv-item');

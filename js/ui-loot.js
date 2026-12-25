@@ -252,6 +252,40 @@
     return dropsHtml;
   }
 
+  function renderRecapUseDropZoneHtml() {
+    if (!S.state.pendingLoot) {
+      return '';
+    }
+    var picker = S.uiState && S.uiState.recapRepairPicker;
+    if (picker && Array.isArray(picker.targets) && picker.targets.length > 0) {
+      var btns = '';
+      var i, t, slotMeta;
+      for (i = 0; i < picker.targets.length; i += 1) {
+        t = picker.targets[i];
+        slotMeta = S.EQUIP_SLOTS && S.EQUIP_SLOTS[t.slot];
+        btns += (
+          '<button type="button" class="btn btn-sm btn-primary" data-recap-repair-pick="' + U.escapeHtml(picker.entryId) + '|' + U.escapeHtml(t.uid) + '">' +
+            U.escapeHtml((slotMeta && slotMeta.icon ? slotMeta.icon + ' ' : '') + t.name + ' (' + t.dd + '/' + t.maxDd + ')') +
+          '</button>'
+        );
+      }
+      return (
+        '<div class="recap-use-drop-zone is-picking" data-loot-use-zone="1" data-hover-entity="recap_player_status" data-hover-id="player">' +
+          '<span class="recap-use-picker-title">Scegli cosa riparare:</span>' +
+          '<div class="recap-use-picker-btns">' +
+            btns +
+            '<button type="button" class="btn btn-sm btn-ghost" data-recap-repair-cancel="1">Annulla</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+    return (
+      '<div class="recap-use-drop-zone" data-loot-use-zone="1" data-hover-entity="recap_player_status" data-hover-id="player">' +
+        '<span class="recap-use-drop-label">Trascina qui un oggetto per usarlo</span>' +
+      '</div>'
+    );
+  }
+
   function renderRecapModalBody(recap) {
     var dropsSectionHtml = S.state.pendingLoot
       ? renderLootCarouselHtml()
@@ -274,14 +308,15 @@
           '<div class="stat-row"><span class="stat-row-label">👽 Alieni eliminati</span><span class="stat-row-val">' + U.formatRecapValue(recap.aliensKilled) + '</span></div>' +
           '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'exp') + ' EXP ottenuta</span><span class="stat-row-val">' + U.formatRecapValue(recap.expGained, '+') + (recap.weatherBonusExp > 0 ? ' <span class="badge badge-step">(+' + S.formatNumber(recap.weatherBonusExp) + ' Meteo)</span>' : '') + '</span></div>' +
           '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'exp') + ' Livelli ottenuti</span><span class="stat-row-val">' + U.formatRecapValue(recap.levelsGained, '+') + '</span></div>' +
+          gsHtml +
         '</div>' +
         '<div class="recap-summary-col">' +
           '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'hp') + ' Danni subiti</span><span class="stat-row-val">' + U.formatRecapValue(recap.damageTaken) + '</span></div>' +
           '<div class="stat-row"><span class="stat-row-label">' + U.creditsIconHtml() + ' Crediti</span><span class="stat-row-val val-credits">' + U.formatRecapValue(recap.creditsEarned, '+') + '</span></div>' +
           '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'clues') + ' Punti Indizio</span><span class="stat-row-val val-clues">' + U.formatRecapValue(recap.cluesEarned, '+') + '</span></div>' +
+          renderRecapUseDropZoneHtml() +
         '</div>' +
       '</div>' +
-      gsHtml +
       '<div class="panel-title" style="font-size:0.9rem; margin-bottom:6px;"><span>Oggetti droppati</span></div>' +
       dropsSectionHtml
     );
@@ -326,7 +361,52 @@
     }
   }
 
+  function handleLootUseEntry(entryId, zoneEl) {
+    if (typeof S.useLootEntry !== 'function') {
+      return;
+    }
+    var res = S.useLootEntry(entryId, null);
+    if (res && res.ok) {
+      S.uiState.recapRepairPicker = null;
+      U.showToast(res.message, 'ok');
+    } else if (res && res.needsTarget) {
+      S.uiState.recapRepairPicker = {
+        entryId: res.lootEntryId,
+        itemId: res.itemId,
+        targets: res.targets
+      };
+      refreshRecapModal();
+    } else {
+      if (zoneEl && typeof U.triggerSoftDeny === 'function') {
+        U.triggerSoftDeny(zoneEl);
+      }
+      if (res && res.message) {
+        U.showToast(res.message, 'err');
+      }
+    }
+  }
+
   function handleLootModalClick(e) {
+    var repPickBtn = e.target.closest('[data-recap-repair-pick]');
+    if (repPickBtn) {
+      var rpParts = repPickBtn.getAttribute('data-recap-repair-pick').split('|');
+      if (rpParts.length === 2 && typeof S.useLootEntry === 'function') {
+        var rpRes = S.useLootEntry(rpParts[0], rpParts[1]);
+        S.uiState.recapRepairPicker = null;
+        if (rpRes && rpRes.message) {
+          U.showToast(rpRes.message, rpRes.ok ? 'ok' : 'err');
+        }
+        refreshRecapModal();
+      }
+      return true;
+    }
+
+    if (e.target.closest('[data-recap-repair-cancel]')) {
+      S.uiState.recapRepairPicker = null;
+      refreshRecapModal();
+      return true;
+    }
+
     var splitBtn = e.target.closest('[data-loot-split]');
     if (splitBtn) {
       var splitRes = S.splitLootEntry(splitBtn.getAttribute('data-loot-split'));
@@ -382,7 +462,7 @@
   }
 
   function clearDragHighlights() {
-    var cols = document.querySelectorAll('#modal-body [data-loot-col]');
+    var cols = document.querySelectorAll('#modal-body [data-loot-col], #modal-body [data-loot-use-zone]');
     var i;
     for (i = 0; i < cols.length; i += 1) {
       cols[i].classList.remove('drop-allowed', 'drop-over');
@@ -408,10 +488,27 @@
         cols[i].classList.add('drop-allowed');
       }
     }
+    var useZoneEl = document.querySelector('#modal-body [data-loot-use-zone]');
+    if (useZoneEl && typeof S.canUseLootEntry === 'function' && S.canUseLootEntry(S.uiState.draggingLootEntryId)) {
+      useZoneEl.classList.add('drop-allowed');
+    }
   }
 
   function handleModalDragOver(e) {
     if (!S.uiState.draggingLootEntryId || !S.state.pendingLoot) {
+      return;
+    }
+    var useZoneEl = e.target.closest('[data-loot-use-zone]');
+    if (useZoneEl) {
+      if (typeof S.canUseLootEntry === 'function' && S.canUseLootEntry(S.uiState.draggingLootEntryId)) {
+        e.preventDefault();
+        if (e.dataTransfer) {
+          e.dataTransfer.dropEffect = 'move';
+        }
+        useZoneEl.classList.add('drop-over');
+      } else if (e.dataTransfer) {
+        e.dataTransfer.dropEffect = 'none';
+      }
       return;
     }
     var colEl = e.target.closest('[data-loot-col]');
@@ -431,7 +528,7 @@
   }
 
   function handleModalDragLeave(e) {
-    var colEl = e.target.closest('[data-loot-col]');
+    var colEl = e.target.closest('[data-loot-col], [data-loot-use-zone]');
     if (colEl && (!e.relatedTarget || !colEl.contains(e.relatedTarget))) {
       colEl.classList.remove('drop-over');
     }
@@ -439,6 +536,17 @@
 
   function handleModalDrop(e) {
     if (!S.uiState.draggingLootEntryId || !S.state.pendingLoot) {
+      return;
+    }
+    var useZoneEl = e.target.closest('[data-loot-use-zone]');
+    if (useZoneEl) {
+      var useEntryId = S.uiState.draggingLootEntryId;
+      clearDragHighlights();
+      S.uiState.draggingLootEntryId = null;
+      if (typeof S.canUseLootEntry === 'function' && S.canUseLootEntry(useEntryId)) {
+        e.preventDefault();
+        handleLootUseEntry(useEntryId, useZoneEl);
+      }
       return;
     }
     var colEl = e.target.closest('[data-loot-col]');
@@ -556,6 +664,10 @@
             cols[i].classList.add('drop-allowed');
           }
         }
+        var useZoneEl = document.querySelector('#modal-body [data-loot-use-zone]');
+        if (useZoneEl && typeof S.canUseLootEntry === 'function' && S.canUseLootEntry(entryId)) {
+          useZoneEl.classList.add('drop-allowed');
+        }
         ghost = document.createElement('div');
         ghost.className = 'drag-ghost-pill';
         ghost.innerHTML = ghostContent;
@@ -568,12 +680,19 @@
         ghost.style.top = Math.round(ev.clientY + 12) + 'px';
       }
 
-      var allCols = document.querySelectorAll('#modal-body [data-loot-col]');
+      var allCols = document.querySelectorAll('#modal-body [data-loot-col], #modal-body [data-loot-use-zone]');
       var j;
       for (j = 0; j < allCols.length; j += 1) {
         allCols[j].classList.remove('drop-over');
       }
       var hit = document.elementFromPoint(ev.clientX, ev.clientY);
+      var hitUseZone = hit && hit.closest ? hit.closest('[data-loot-use-zone]') : null;
+      if (hitUseZone) {
+        if (typeof S.canUseLootEntry === 'function' && S.canUseLootEntry(entryId)) {
+          hitUseZone.classList.add('drop-over');
+        }
+        return;
+      }
       var colEl = hit && hit.closest ? hit.closest('[data-loot-col]') : null;
       if (colEl) {
         var targetList = S.toInt(colEl.getAttribute('data-loot-col'), 0);
@@ -592,6 +711,7 @@
         return;
       }
       var hit = document.elementFromPoint(ev.clientX, ev.clientY);
+      var hitUseZone = hit && hit.closest ? hit.closest('[data-loot-use-zone]') : null;
       var colEl = hit && hit.closest ? hit.closest('[data-loot-col]') : null;
       var targetList = colEl ? S.toInt(colEl.getAttribute('data-loot-col'), 0) : 0;
       cleanup();
@@ -599,6 +719,10 @@
       window.setTimeout(function () {
         document.removeEventListener('click', suppressNextClick, true);
       }, 0);
+      if (hitUseZone && typeof S.canUseLootEntry === 'function' && S.canUseLootEntry(entryId)) {
+        handleLootUseEntry(entryId, hitUseZone);
+        return;
+      }
       if (colEl && S.canMoveLootEntry(entryId, targetList)) {
         var res = S.moveLootEntry(entryId, targetList, 1);
         if (!res.ok && typeof U.triggerSoftDeny === 'function') {
@@ -629,6 +753,7 @@
 
   U.openRecapModal = openRecapModal;
   U.refreshRecapModal = refreshRecapModal;
+  U.handleLootUseEntry = handleLootUseEntry;
   U.handleLootModalClick = handleLootModalClick;
   U.handleLootPointerDown = handleLootPointerDown;
   U.abortLootPointerDrag = abortLootPointerDrag;

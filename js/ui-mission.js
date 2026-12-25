@@ -27,6 +27,23 @@
       }
       lockInfo = S.isMissionUnlocked(planet.id, d);
       isSelected = selected === d;
+      var skipRule = typeof S.getSkipRecapRule === 'function'
+        ? S.getSkipRecapRule(planet.id, d)
+        : { skipIfFull: false, skipAlways: false, showIcon: false };
+      var skipBadgeHtml = '';
+      if (skipRule.showIcon && (skipRule.skipAlways || skipRule.skipIfFull)) {
+        skipBadgeHtml = skipRule.skipAlways
+          ? '<span class="badge badge-skip-recap" title="Salta sempre il resoconto">⏭️</span>'
+          : '<span class="badge badge-skip-recap" title="Salta resoconto se entra tutto">⏩</span>';
+      }
+      var rightBadgesHtml = '';
+      if (skipBadgeHtml || !lockInfo.unlocked) {
+        rightBadgesHtml =
+          '<span class="mission-option-badges">' +
+            skipBadgeHtml +
+            (lockInfo.unlocked ? '' : '<span class="badge badge-danger">' + U.escapeHtml(lockInfo.reason) + '</span>') +
+          '</span>';
+      }
       listHtml += (
         '<button type="button" class="mission-option' +
           (isSelected ? ' selected' : '') +
@@ -34,9 +51,7 @@
         '" data-select-diff="' + d + '"' + (!lockInfo.unlocked ? ' disabled' : '') + '>' +
           '<div class="mission-option-top">' +
             '<span class="mission-option-name">' + U.icon('tabs', 'mission') + ' Difficoltà ' + d + ' — ' + U.escapeHtml(m.name) + '</span>' +
-            (lockInfo.unlocked
-              ? ''
-              : '<span class="badge badge-danger">' + U.escapeHtml(lockInfo.reason) + '</span>') +
+            rightBadgesHtml +
           '</div>' +
           '<div class="mission-option-meta">' +
             '<span>Alieni: <strong>' + U.formatAliensRange(m) + '</strong></span>' +
@@ -650,7 +665,7 @@
       var compRes = S.completeMission();
       if (!compRes.ok) {
         U.showToast(compRes.message, 'err');
-      } else {
+      } else if (!compRes.skippedRecap) {
         U.openRecapModal(compRes.recap);
       }
       return true;

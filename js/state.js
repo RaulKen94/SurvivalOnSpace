@@ -209,7 +209,8 @@
         lockReorderWarehouse: false,
         combatDefaultShowAmmo: false,
         combatDefaultShowWeights: false,
-        postMissionTab: 'mission'
+        postMissionTab: 'mission',
+        skipRecapRules: {}
       },
       booksUnlocked: [],
       booksOpened: [],
@@ -244,6 +245,7 @@
         statusesObtained: 0,
         weatherResearches: 0,
         locationsVisitedTotal: 0,
+        itemsLeftOnGround: 0,
         locationVisits: {
           centro_ricerca_meteo: 0,
           magazzino: 0,
@@ -499,10 +501,91 @@
         lockReorderWarehouse: false,
         combatDefaultShowAmmo: false,
         combatDefaultShowWeights: false,
-        postMissionTab: 'mission'
+        postMissionTab: 'mission',
+        skipRecapRules: {}
       };
     }
     return S.state.preferences;
+  }
+
+  function getDiscoveredPlanets() {
+    var planets = S.PLANETS || {};
+    var keys = Object.keys(planets);
+    var discoveredList = Array.isArray(S.state && S.state.discoveredPlanets) ? S.state.discoveredPlanets : [];
+    var out = [];
+    var i, pid, p;
+    for (i = 0; i < keys.length; i += 1) {
+      pid = keys[i];
+      p = planets[pid];
+      if (!p) {
+        continue;
+      }
+      if (pid === 'earth' || p.discoveredByDefault || discoveredList.indexOf(pid) !== -1 || (S.state.player && S.state.player.planetId === pid)) {
+        out.push(p);
+      }
+    }
+    return out;
+  }
+
+  function getSkipRecapRule(planetId, difficulty) {
+    var prefs = ensurePreferences();
+    var rules = prefs.skipRecapRules && typeof prefs.skipRecapRules === 'object' ? prefs.skipRecapRules : {};
+    var diffKey = String(clampInt(difficulty, 1, 4, 1));
+    var pRules = rules[planetId];
+    var raw = pRules && typeof pRules === 'object' ? pRules[diffKey] : null;
+    var skipAlways = Boolean(raw && raw.skipAlways);
+    var skipIfFull = Boolean((raw && raw.skipIfFull) || skipAlways);
+    var showIcon = Boolean(raw && raw.showIcon);
+    return {
+      skipIfFull: skipIfFull,
+      skipAlways: skipAlways,
+      showIcon: showIcon
+    };
+  }
+
+  function setSkipRecapFlag(planetId, difficulty, flagName, value) {
+    if (!S.PLANETS || !S.PLANETS[planetId]) {
+      return { ok: false };
+    }
+    var diff = toInt(difficulty, 0);
+    if (diff < 1 || diff > 4) {
+      return { ok: false };
+    }
+    if (flagName !== 'skipIfFull' && flagName !== 'skipAlways' && flagName !== 'showIcon') {
+      return { ok: false };
+    }
+    var prefs = ensurePreferences();
+    if (!prefs.skipRecapRules || typeof prefs.skipRecapRules !== 'object' || Array.isArray(prefs.skipRecapRules)) {
+      prefs.skipRecapRules = {};
+    }
+    if (!prefs.skipRecapRules[planetId] || typeof prefs.skipRecapRules[planetId] !== 'object') {
+      prefs.skipRecapRules[planetId] = {};
+    }
+    var diffKey = String(diff);
+    var cur = getSkipRecapRule(planetId, diff);
+    var nextVal = Boolean(value);
+
+    if (flagName === 'skipAlways') {
+      cur.skipAlways = nextVal;
+      if (nextVal) {
+        cur.skipIfFull = true;
+      }
+    } else if (flagName === 'skipIfFull') {
+      cur.skipIfFull = nextVal;
+      if (!nextVal) {
+        cur.skipAlways = false;
+      }
+    } else if (flagName === 'showIcon') {
+      cur.showIcon = nextVal;
+    }
+
+    prefs.skipRecapRules[planetId][diffKey] = {
+      skipIfFull: cur.skipIfFull,
+      skipAlways: cur.skipAlways,
+      showIcon: cur.showIcon
+    };
+    notifyUI();
+    return { ok: true, rule: cur };
   }
 
   function getLockReorderPrefKey(zone) {
@@ -742,6 +825,9 @@
   S.toggleCombatDefaultShowAmmo = toggleCombatDefaultShowAmmo;
   S.toggleCombatDefaultShowWeights = toggleCombatDefaultShowWeights;
   S.setPostMissionTabPreference = setPostMissionTabPreference;
+  S.getDiscoveredPlanets = getDiscoveredPlanets;
+  S.getSkipRecapRule = getSkipRecapRule;
+  S.setSkipRecapFlag = setSkipRecapFlag;
   S.recordLocationVisit = recordLocationVisit;
   S.getLocalDateKey = getLocalDateKey;
   S.applyDailyLoginBonus = applyDailyLoginBonus;

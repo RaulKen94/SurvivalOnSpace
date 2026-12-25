@@ -140,6 +140,10 @@
             '<button type="button" class="btn btn-sm ' + (postTab === 'ship' ? 'btn-primary' : 'btn-ghost') + '" data-set-post-mission-tab="ship">' + U.icon('tabs', 'ship') + ' Nave Spaziale</button>' +
           '</div>' +
         '</div>' +
+        '<div class="controls-row controls-row-sep">' +
+          '<span class="section-subtitle" style="margin:0;">⏩ Salto Resoconto Missione</span>' +
+          '<button type="button" class="btn btn-sm" id="btn-open-skip-recap">Configura</button>' +
+        '</div>' +
       '</div>' +
       '<div class="panel collapsible-panel">' +
         '<button type="button" class="collapsible-toggle-btn" id="btn-toggle-manual-save" aria-expanded="' + (manualOpen ? 'true' : 'false') + '">' +
@@ -309,6 +313,7 @@
       { sortText: 'Missioni a Difficoltà 4 vinte', label: 'Missioni a Difficoltà 4 vinte', val: S.formatNumber(st.missionsWon[4]) },
       { sortText: 'Morti', label: 'Morti', val: S.formatNumber(st.deaths) },
       { sortText: 'Nr. di Location visitate', label: 'Nr. di Location visitate', val: S.formatNumber(st.locationsVisitedTotal || 0) },
+      { sortText: 'Nr. di oggetti lasciati a terra', label: 'Nr. di oggetti lasciati a terra', val: S.formatNumber(st.itemsLeftOnGround || 0) },
       { sortText: 'Nr. di Ricerche Meteo', label: U.icon('modules', 'weatherCenter') + ' Nr. di Ricerche Meteo', val: S.formatNumber(st.weatherResearches || 0) },
       { sortText: 'Nr. di spari', label: 'Nr. di spari', val: S.formatNumber(st.shotsFired) },
       { sortText: 'Nr. di Status ottenuti', label: U.icon('modules', 'status') + ' Nr. di Status ottenuti', val: S.formatNumber(st.statusesObtained || 0) },
@@ -470,6 +475,11 @@
       return true;
     }
 
+    if (e.target.closest('#btn-open-skip-recap')) {
+      openSkipRecapModal();
+      return true;
+    }
+
     var lootPrefBtn = e.target.closest('[data-set-loot-cols]');
     if (lootPrefBtn) {
       var colsPref = S.toInt(lootPrefBtn.getAttribute('data-set-loot-cols'), 4);
@@ -503,10 +513,101 @@
     return false;
   }
 
+  function renderSkipRecapModalHtml() {
+    var planets = typeof S.getDiscoveredPlanets === 'function' ? S.getDiscoveredPlanets() : [S.getPlanet()];
+    var html =
+      '<p class="section-subtitle" style="margin-bottom:6px;">Scegli per quali missioni saltare il riepilogo finale e raccogliere automaticamente il bottino. Il resoconto resta sempre consultabile dalla Nave Spaziale.</p>' +
+      '<p class="section-subtitle" style="margin-bottom:4px;">Le opzioni sono:</p>' +
+      '<ul class="skip-recap-legend">' +
+        '<li>⏩ Salta (se c\'è spazio per tutto, altrimenti mostra riepilogo)</li>' +
+        '<li>⏭️ Salta sempre (ignora oggetti rimasti a terra)</li>' +
+        '<li>⏩ / ⏭️ Mostra icona (nell\'elenco missioni disponibili)</li>' +
+      '</ul>';
+
+    var i, p, d, m, rule;
+    for (i = 0; i < planets.length; i += 1) {
+      p = planets[i];
+      if (!p || !p.missions) {
+        continue;
+      }
+      html +=
+        '<div class="skip-recap-planet-block">' +
+          '<h3 class="skip-recap-planet-title">' + U.icon('stats', 'planet') + ' ' + U.escapeHtml(p.name) + '</h3>' +
+          '<div class="skip-recap-table-wrap">' +
+            '<table class="skip-recap-table">' +
+              '<thead>' +
+                '<tr>' +
+                  '<th>Difficoltà</th>' +
+                  '<th class="skip-recap-check-col">⏩ Salta</th>' +
+                  '<th class="skip-recap-check-col">⏭️ Salta sempre</th>' +
+                  '<th class="skip-recap-check-col">⏩ / ⏭️ Mostra icona</th>' +
+                '</tr>' +
+              '</thead>' +
+              '<tbody>';
+      for (d = 1; d <= 4; d += 1) {
+        m = p.missions[d];
+        if (!m) {
+          continue;
+        }
+        rule = typeof S.getSkipRecapRule === 'function'
+          ? S.getSkipRecapRule(p.id, d)
+          : { skipIfFull: false, skipAlways: false, showIcon: false };
+        html +=
+          '<tr>' +
+            '<td><strong>Diff. ' + d + '</strong> — ' + U.escapeHtml(m.name) + '</td>' +
+            '<td class="skip-recap-check-col"><input type="checkbox" class="skip-recap-check" data-skip-recap-flag="' + U.escapeHtml(p.id) + '|' + d + '|skipIfFull"' + (rule.skipIfFull ? ' checked' : '') + ' aria-label="Salta ' + U.escapeHtml(p.name) + ' Difficoltà ' + d + '"></td>' +
+            '<td class="skip-recap-check-col"><input type="checkbox" class="skip-recap-check" data-skip-recap-flag="' + U.escapeHtml(p.id) + '|' + d + '|skipAlways"' + (rule.skipAlways ? ' checked' : '') + ' aria-label="Salta sempre ' + U.escapeHtml(p.name) + ' Difficoltà ' + d + '"></td>' +
+            '<td class="skip-recap-check-col"><input type="checkbox" class="skip-recap-check" data-skip-recap-flag="' + U.escapeHtml(p.id) + '|' + d + '|showIcon"' + (rule.showIcon ? ' checked' : '') + ' aria-label="Mostra icona ' + U.escapeHtml(p.name) + ' Difficoltà ' + d + '"></td>' +
+          '</tr>';
+      }
+      html +=
+              '</tbody>' +
+            '</table>' +
+          '</div>' +
+        '</div>';
+    }
+    return html;
+  }
+
+  function openSkipRecapModal() {
+    U.openModal('⏩ Salto Resoconto Missione', renderSkipRecapModalHtml(), {
+      kind: 'skip_recap_config',
+      wide: true
+    });
+  }
+
+  function refreshSkipRecapModal() {
+    if (!S.uiState || S.uiState.activeModalKind !== 'skip_recap_config') {
+      return;
+    }
+    var bodyEl = document.getElementById('modal-body');
+    if (bodyEl) {
+      bodyEl.innerHTML = renderSkipRecapModalHtml();
+    }
+  }
+
+  function handleSkipRecapModalClick(e) {
+    if (!S.uiState || S.uiState.activeModalKind !== 'skip_recap_config') {
+      return false;
+    }
+    var chk = e.target.closest('[data-skip-recap-flag]');
+    if (!chk) {
+      return false;
+    }
+    var parts = chk.getAttribute('data-skip-recap-flag').split('|');
+    if (parts.length === 3 && typeof S.setSkipRecapFlag === 'function') {
+      S.setSkipRecapFlag(parts[0], S.toInt(parts[1], 0), parts[2], chk.checked);
+    }
+    return true;
+  }
+
   U.renderOptionsTab = renderOptionsTab;
   U.renderStatsModalHtml = renderStatsModalHtml;
   U.openRenameNicknameModal = openRenameNicknameModal;
   U.refreshRenameNicknameModal = refreshRenameNicknameModal;
   U.handleRenameModalClick = handleRenameModalClick;
+  U.openSkipRecapModal = openSkipRecapModal;
+  U.refreshSkipRecapModal = refreshSkipRecapModal;
+  U.handleSkipRecapModalClick = handleSkipRecapModalClick;
   U.handleOptionsClick = handleOptionsClick;
 })();

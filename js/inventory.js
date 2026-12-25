@@ -438,7 +438,9 @@
 
     S.removeItemFromMap(srcMap, itemId, actual);
     S.addItemToMap(dstMap, itemId, actual);
-    if (insertOptions && insertOptions.targetItemId && insertOptions.targetItemId !== itemId) {
+    var dstZoneKey = isToBackpack ? 'backpack' : 'cargo';
+    var dstLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(dstZoneKey);
+    if (!dstLocked && insertOptions && insertOptions.targetItemId && insertOptions.targetItemId !== itemId) {
       var dstContainer = isToBackpack ? S.state.backpack : S.state.cargo;
       var reordered = rebuildMapWithItemPosition(
         dstMap,

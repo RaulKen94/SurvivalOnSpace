@@ -746,8 +746,20 @@
     S.state.lastMissionRecap = recap;
     S.state.mission = S.createEmptyMissionState();
     S.state.ui.activeTab = postTab;
+
+    var skipRule = typeof S.getSkipRecapRule === 'function'
+      ? S.getSkipRecapRule(planet.id, diff)
+      : { skipIfFull: false, skipAlways: false };
+    var hasGround = typeof S.hasGroundEntries === 'function' && S.hasGroundEntries(draft);
+    var shouldAutoSkip = Boolean(skipRule.skipAlways || (skipRule.skipIfFull && !hasGround));
+
+    if (shouldAutoSkip && typeof S.commitPendingLoot === 'function') {
+      S.commitPendingLoot();
+      return { ok: true, recap: S.state.lastMissionRecap, skippedRecap: true };
+    }
+
     S.notifyUI();
-    return { ok: true, recap: recap };
+    return { ok: true, recap: recap, skippedRecap: false };
   }
 
   S.applyPureDamageToPlayer = applyPureDamageToPlayer;

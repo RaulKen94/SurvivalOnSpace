@@ -82,6 +82,9 @@
     if (typeof U.handleRenameModalClick === 'function' && U.handleRenameModalClick(e)) {
       return;
     }
+    if (typeof U.handleSkipRecapModalClick === 'function' && U.handleSkipRecapModalClick(e)) {
+      return;
+    }
 
     var alphaBtn = e.target.closest('[data-alpha-jump]');
     if (alphaBtn) {

@@ -14,6 +14,7 @@
     draggingLootEntryId: null,
     draggingInventoryItem: null,
     dragQtyPopover: null,
+    recapRepairPicker: null,
     missionShowAmmo: false,
     missionShowWeights: false,
     manualSaveExpanded: false,
@@ -119,6 +120,7 @@
     S.uiState.draggingLootEntryId = null;
     S.uiState.draggingInventoryItem = null;
     S.uiState.dragQtyPopover = null;
+    S.uiState.recapRepairPicker = null;
     S.uiState.bookModal = null;
     hideEntityTooltip();
     if (typeof U.clearSmartphoneSelection === 'function') {
@@ -1022,13 +1024,13 @@
       if (cBonus !== 0) {
         return (
           '<div class="entity-tt-head">' +
-            '<strong class="entity-tt-name">Probabilità di Drop: ' + S.formatNumber(cEff) + '% = ' + S.formatNumber(cBase) + '% ' + (cBonus >= 0 ? '+ ' : '- ') + S.formatNumber(Math.abs(cBonus)) + '% (' + cBookIcon + ')</strong>' +
+            '<strong class="entity-tt-name">% Drop: ' + S.formatNumber(cEff) + '% = ' + S.formatNumber(cBase) + '% ' + (cBonus >= 0 ? '+ ' : '- ') + S.formatNumber(Math.abs(cBonus)) + '% (' + cBookIcon + ')</strong>' +
           '</div>'
         );
       }
       return (
         '<div class="entity-tt-head">' +
-          '<strong class="entity-tt-name">Probabilità di Drop: ' + S.formatNumber(cEff) + '%</strong>' +
+          '<strong class="entity-tt-name">% Drop: ' + S.formatNumber(cEff) + '%</strong>' +
         '</div>'
       );
     }
@@ -1041,13 +1043,48 @@
       if (qBonus !== 0) {
         return (
           '<div class="entity-tt-head">' +
-            '<strong class="entity-tt-name">Quantità di Drop: ' + S.formatNumber(qEff) + ' = ' + S.formatNumber(qBase) + ' ' + (qBonus >= 0 ? '+ ' : '- ') + S.formatNumber(Math.abs(qBonus)) + ' (' + qBookIcon + ')</strong>' +
+            '<strong class="entity-tt-name">Drop: ' + S.formatNumber(qEff) + ' = ' + S.formatNumber(qBase) + ' ' + (qBonus >= 0 ? '+ ' : '- ') + S.formatNumber(Math.abs(qBonus)) + ' (' + qBookIcon + ')</strong>' +
           '</div>'
         );
       }
       return (
         '<div class="entity-tt-head">' +
-          '<strong class="entity-tt-name">Quantità di Drop: ' + S.formatNumber(qEff) + '</strong>' +
+          '<strong class="entity-tt-name">Drop: ' + S.formatNumber(qEff) + '</strong>' +
+        '</div>'
+      );
+    }
+
+    if (kind === 'recap_player_status') {
+      var p = S.state.player;
+      var lv = S.getLevelData(p.level);
+      var eq = (S.state.equipment && S.state.equipment.equipped) || {};
+      var ddIc = ddIconHtml();
+      function eqRowHtml(slotKey, label) {
+        var inst = eq[slotKey];
+        var ic = escapeHtml(icon('equip', slotKey));
+        if (!inst) {
+          return '<div class="entity-tt-row"><span>' + ic + ' ' + escapeHtml(label) + ':</span><span class="mono">Non equipaggiato</span></div>';
+        }
+        var mod = S.EQUIP_MODELS && S.EQUIP_MODELS[inst.modelId];
+        var maxDd = mod ? mod.maxDd : 0;
+        return '<div class="entity-tt-row"><span>' + ic + ' ' + escapeHtml(label) + ':</span><span class="mono">' + ddIc + ' ' + S.formatNumber(inst.dd) + ' / ' + S.formatNumber(maxDd) + '</span></div>';
+      }
+      var expText = lv.nextExp
+        ? (S.formatNumber(p.exp) + ' / ' + S.formatNumber(lv.nextExp))
+        : 'LIV. MAX';
+      return (
+        '<div class="entity-tt-desc entity-tt-breakdown">' +
+          '<div class="entity-tt-row"><span>' + escapeHtml(icon('stats', 'hp')) + ' Vita:</span><span class="mono">' + S.formatNumber(p.hp) + ' / ' + S.formatNumber(lv.maxHp) + '</span></div>' +
+          '<div class="entity-tt-row"><span>' + escapeHtml(icon('stats', 'shield')) + ' Scudo:</span><span class="mono">' + S.formatNumber(p.shield) + ' / ' + S.formatNumber(lv.maxShield) + '</span></div>' +
+          eqRowHtml('helmet', 'Casco') +
+          eqRowHtml('suit', 'Tuta') +
+          eqRowHtml('boots', 'Stivali') +
+          eqRowHtml('rifle', 'Fucile') +
+          '<div class="entity-tt-row"><span>' + escapeHtml(icon('stats', 'exp')) + ' EXP attuale:</span><span class="mono">' + escapeHtml(expText) + '</span></div>' +
+          '<div class="entity-tt-row"><span>' + creditsIconHtml() + ' Crediti:</span><span class="mono">' + S.formatNumber(p.credits) + '</span></div>' +
+          '<div class="entity-tt-row"><span>' + escapeHtml(icon('stats', 'liquids')) + ' Liquidi Plusvalenti:</span><span class="mono">' + S.formatNumber(p.liquids) + '</span></div>' +
+          '<div class="entity-tt-row"><span>' + escapeHtml(icon('stats', 'clues')) + ' Punti Indizio:</span><span class="mono">' + S.formatNumber(p.clues) + '</span></div>' +
+          '<div class="entity-tt-row"><span>' + escapeHtml(icon('stats', 'passepartout')) + ' Punti Passepartout:</span><span class="mono">' + S.formatNumber(p.passepartout || 0) + '</span></div>' +
         '</div>'
       );
     }
@@ -1222,6 +1259,10 @@
     } else if (S.uiState.activeModalKind === 'rename_nickname') {
       if (typeof U.refreshRenameNicknameModal === 'function') {
         U.refreshRenameNicknameModal();
+      }
+    } else if (S.uiState.activeModalKind === 'skip_recap_config') {
+      if (typeof U.refreshSkipRecapModal === 'function') {
+        U.refreshSkipRecapModal();
       }
     }
   }

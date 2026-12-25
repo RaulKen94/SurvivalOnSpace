@@ -87,7 +87,7 @@
     for (i = 0; i < rows.length; i += 1) {
       rows[i].classList.remove('tap-move-selected');
     }
-    var cols = document.querySelectorAll('#modal-body [data-loot-col]');
+    var cols = document.querySelectorAll('#modal-body [data-loot-col], #modal-body [data-loot-use-zone]');
     for (i = 0; i < cols.length; i += 1) {
       cols[i].classList.remove('drop-allowed', 'drop-over');
     }
@@ -166,6 +166,10 @@
       if (typeof S.canMoveLootEntry === 'function' && S.canMoveLootEntry(entryId, colNum)) {
         cols[i].classList.add('drop-allowed');
       }
+    }
+    var useZoneEl = document.querySelector('#modal-body [data-loot-use-zone]');
+    if (useZoneEl && typeof S.canUseLootEntry === 'function' && S.canUseLootEntry(entryId)) {
+      useZoneEl.classList.add('drop-allowed');
     }
     showTapTooltip(row);
   }
@@ -562,7 +566,25 @@
     if (S.state && S.state.pendingLoot && target.closest('#modal-body')) {
       var lootRow = target.closest('[data-loot-entry]');
       var lootCol = target.closest('[data-loot-col]');
+      var lootUseZone = target.closest('[data-loot-use-zone]');
       if (selectedLootEntryId) {
+        if (lootUseZone) {
+          if (typeof S.canUseLootEntry === 'function' && S.canUseLootEntry(selectedLootEntryId)) {
+            var useId = selectedLootEntryId;
+            clearAllSelection();
+            if (typeof U.handleLootUseEntry === 'function') {
+              U.handleLootUseEntry(useId, lootUseZone);
+            }
+          } else {
+            if (typeof U.triggerSoftDeny === 'function') {
+              U.triggerSoftDeny(lootUseZone);
+            }
+            clearAllSelection();
+          }
+          e.stopPropagation();
+          e.preventDefault();
+          return;
+        }
         if (lootRow && lootRow.getAttribute('data-loot-entry') === selectedLootEntryId) {
           if (lootRow.hasAttribute('data-loot-toggle-dest') || lootRow.hasAttribute('data-loot-restore')) {
             clearAllSelection();
