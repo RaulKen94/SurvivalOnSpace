@@ -117,8 +117,15 @@
       } else {
         locBtnHtml = '<button type="button" class="btn btn-location-visit btn-sm" disabled><span class="loc-btn-main">' + U.icon('equip', 'boots') + ' Visita</span>' + costPartHtml + '</button>';
       }
+      var wcCd = loc.id === 'centro_ricerca_meteo' && typeof S.getActiveWeatherResearchCooldown === 'function'
+        ? S.getActiveWeatherResearchCooldown()
+        : { active: false, remainingSec: 0 };
+      var wcCdBadgeHtml = wcCd.active
+        ? '<span class="loc-cd-corner-badge" data-wc-map-timer="1">' + U.icon('stats', 'turns') + ' ' + S.formatDuration(wcCd.remainingSec) + '</span>'
+        : '';
       locsHtml += (
-        '<div class="module-card">' +
+        '<div class="module-card' + (wcCd.active ? ' has-loc-cd-corner' : '') + '">' +
+          wcCdBadgeHtml +
           '<div>' +
             '<div class="module-card-head">' +
               '<h3 class="module-card-title">' + locIconHtml + U.escapeHtml(loc.name) + '</h3>' +

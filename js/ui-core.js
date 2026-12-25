@@ -863,8 +863,11 @@
       }
     }
 
+    var globalWeatherCd = typeof S.getActiveWeatherResearchCooldown === 'function'
+      ? S.getActiveWeatherResearchCooldown()
+      : { active: false, remainingSec: 0 };
     var wBtns = document.querySelectorAll('[data-weather-cd-btn]');
-    var wIdx, wBtn, wId, wSt, wDef;
+    var wIdx, wBtn, wId, wSt, wDef, wEffRem;
     for (wIdx = 0; wIdx < wBtns.length; wIdx += 1) {
       wBtn = wBtns[wIdx];
       wId = wBtn.getAttribute('data-weather-cd-btn');
@@ -873,12 +876,13 @@
       }
       wSt = S.getWeatherResearchState(wId);
       wDef = typeof S.getWeatherDef === 'function' ? S.getWeatherDef(wId) : null;
-      if (wSt.remainingSec > 0) {
+      wEffRem = Math.max(wSt.remainingSec || 0, globalWeatherCd.remainingSec || 0);
+      if (wEffRem > 0) {
         wBtn.disabled = true;
         wBtn.classList.remove('btn-primary');
         wBtn.classList.add('btn-ghost');
         wBtn.removeAttribute('data-wc-research');
-        wBtn.textContent = 'In ricarica: ' + S.formatDuration(wSt.remainingSec);
+        wBtn.textContent = 'In ricarica: ' + S.formatDuration(wEffRem);
       } else if (!wSt.completed && wSt.analyzed) {
         wBtn.disabled = false;
         wBtn.classList.remove('btn-ghost');
@@ -904,6 +908,18 @@
         }
       }
     }
+
+    var wcMapTimers = document.querySelectorAll('[data-wc-map-timer]');
+    var wcTIdx, wcTEl;
+    for (wcTIdx = 0; wcTIdx < wcMapTimers.length; wcTIdx += 1) {
+      wcTEl = wcMapTimers[wcTIdx];
+      if (globalWeatherCd.remainingSec > 0) {
+        wcTEl.textContent = icon('stats', 'turns') + ' ' + S.formatDuration(globalWeatherCd.remainingSec);
+      } else {
+        needMapRefresh = true;
+      }
+    }
+
     if (needMapRefresh) {
       renderActiveTab();
     }

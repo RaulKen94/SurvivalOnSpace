@@ -197,8 +197,18 @@ body {
 }
 
 .hud-chip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--text-light-soft);
   font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.hud-chip-label .inline-ui-icon {
+  width: 16px;
+  height: 16px;
+  vertical-align: 0;
 }
 
 .hud-chip-val {
@@ -1612,6 +1622,27 @@ body.is-pointer-dragging * {
 .module-card.location-card-locked {
   opacity: 0.72;
   cursor: not-allowed;
+}
+
+.module-card.has-loc-cd-corner {
+  position: relative;
+  overflow: hidden;
+}
+
+.loc-cd-corner-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: #111827;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.74rem;
+  line-height: 1;
+  padding: 3px 8px;
+  border-bottom-left-radius: 6px;
+  pointer-events: none;
+  z-index: 2;
 }
 
 .module-card-head {

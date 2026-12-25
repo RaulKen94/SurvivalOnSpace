@@ -735,7 +735,7 @@
           name: 'Lustrascarpe',
           enterCostDd: 0,
           serviceCostCredits: 300,
-          description: 'Lucidatura per i tuoi stivali: al costo di 300 {{credits}} farai un figurone con i tuoi stivali!'
+          description: 'Lucidatura per i tuoi stivali: per pochi crediti farai un figurone con i tuoi stivali!'
         }
       ],
       missions: {

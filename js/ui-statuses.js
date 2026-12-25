@@ -134,7 +134,11 @@
       return;
     }
     var subInfo = recapData.planetName
-      ? ('Pianeta: <strong>' + U.escapeHtml(recapData.planetName) + '</strong>' + (recapData.difficulty > 0 ? ' · Difficoltà ' + S.formatNumber(recapData.difficulty) : ''))
+      ? (
+          'Ultimo rilevamento effettuato su:<br>' +
+          'Corpo celeste: <strong>Pianeta ' + U.escapeHtml(recapData.planetName) + '</strong>' +
+          (recapData.difficulty > 0 ? ' · Difficoltà ' + S.formatNumber(recapData.difficulty) : '')
+        )
       : '';
     var bodyContent = '';
     if (recapData.weatherId && typeof U.renderWeatherReportParamsHtml === 'function') {

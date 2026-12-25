@@ -178,6 +178,31 @@
 
   // --- Centro Meteorologico ---
 
+  function getActiveWeatherResearchCooldown() {
+    var map = (S.state && S.state.weatherResearch) || {};
+    var now = Date.now();
+    var maxReadyAt = 0;
+    var activeWeatherId = null;
+    var key, rec, readyAt;
+    for (key in map) {
+      if (Object.prototype.hasOwnProperty.call(map, key)) {
+        rec = map[key];
+        readyAt = rec ? Math.max(0, S.toInt(rec.nextReadyAt, 0)) : 0;
+        if (readyAt > now && readyAt > maxReadyAt) {
+          maxReadyAt = readyAt;
+          activeWeatherId = key;
+        }
+      }
+    }
+    var remainingSec = maxReadyAt > now ? Math.ceil((maxReadyAt - now) / 1000) : 0;
+    return {
+      active: remainingSec > 0,
+      weatherId: activeWeatherId,
+      nextReadyAt: maxReadyAt,
+      remainingSec: remainingSec
+    };
+  }
+
   function performWeatherResearch(weatherId) {
     if (S.state.mission && S.state.mission.active) {
       return { ok: false, message: 'Non disponibile durante una missione.' };
@@ -193,8 +218,9 @@
     if (st.completed) {
       return { ok: false, message: 'Ricerca già completata per ' + def.name + '.' };
     }
-    if (st.remainingSec > 0) {
-      return { ok: false, message: 'Ricerca in ricarica: attendi ' + S.formatDuration(st.remainingSec) + '.' };
+    var activeCd = getActiveWeatherResearchCooldown();
+    if (activeCd.active) {
+      return { ok: false, message: 'Ricerca in ricarica: attendi ' + S.formatDuration(activeCd.remainingSec) + '.' };
     }
     if (!S.state.weatherResearch || typeof S.state.weatherResearch !== 'object') {
       S.state.weatherResearch = {};
@@ -661,6 +687,7 @@
   S.markWeatherDiscovered = markWeatherDiscovered;
   S.isWeatherAnalyzed = isWeatherAnalyzed;
   S.getWeatherResearchState = getWeatherResearchState;
+  S.getActiveWeatherResearchCooldown = getActiveWeatherResearchCooldown;
   S.isWeatherResearchComplete = isWeatherResearchComplete;
   S.getSavedWeatherReport = getSavedWeatherReport;
   S.getMissionItemBlockReason = getMissionItemBlockReason;

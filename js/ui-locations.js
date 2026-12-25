@@ -193,8 +193,11 @@
   function renderWeatherCenterModalBody() {
     var planetId = (S.state.player && S.state.player.planetId) || 'earth';
     var weathers = typeof S.getAllWeathers === 'function' ? S.getAllWeathers() : [];
+    var globalCd = typeof S.getActiveWeatherResearchCooldown === 'function'
+      ? S.getActiveWeatherResearchCooldown()
+      : { active: false, remainingSec: 0 };
     var cards = '';
-    var i, def, st, cdBtnHtml, detailsHtml, actionRow, cardTitle, badgeClass, badgeLabel;
+    var i, def, st, effRem, cdBtnHtml, detailsHtml, actionRow, cardTitle, badgeClass, badgeLabel;
 
     for (i = 0; i < weathers.length; i += 1) {
       def = weathers[i];
@@ -225,8 +228,9 @@
         } else {
           badgeClass = 'badge-cyan';
           badgeLabel = S.formatNumber(st.count) + ' / ' + S.formatNumber(st.target);
-          if (st.remainingSec > 0) {
-            cdBtnHtml = '<button type="button" class="btn btn-sm btn-ghost" data-weather-cd-btn="' + U.escapeHtml(def.id) + '" disabled>In ricarica: ' + S.formatDuration(st.remainingSec) + '</button>';
+          effRem = Math.max(st.remainingSec || 0, globalCd.remainingSec || 0);
+          if (effRem > 0) {
+            cdBtnHtml = '<button type="button" class="btn btn-sm btn-ghost" data-weather-cd-btn="' + U.escapeHtml(def.id) + '" disabled>In ricarica: ' + S.formatDuration(effRem) + '</button>';
           } else {
             cdBtnHtml = '<button type="button" class="btn btn-primary btn-sm" data-weather-cd-btn="' + U.escapeHtml(def.id) + '" data-wc-research="' + U.escapeHtml(def.id) + '">Esegui Ricerca (' + S.formatNumber(def.researchCooldownMin) + ' min)</button>';
           }
