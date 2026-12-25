@@ -1381,7 +1381,7 @@
             '<div class="panel" id="status-sec-' + tId + '">' +
               '<h3 class="panel-title">' + esc(typeTitles[tId]) + '</h3>' +
               '<div class="table-wrap"><table>' +
-                '<thead><tr><th>Icona</th><th>Nome</th><th>ID</th><th class="num">Durata</th><th>Descrizione / Effetto</th><th>Fonte</th></tr></thead>' +
+                '<thead><tr><th>Icona</th><th>Nome</th><th class="num">Durata</th><th>Descrizione / Effetto</th><th>Fonte</th></tr></thead>' +
                 '<tbody>';
           list.forEach(function (st) {
             var desc = (typeof S.getStatusDescription === 'function') ? S.getStatusDescription(st.id, 'earth') : (st.description || '');
@@ -1407,7 +1407,6 @@
               '<tr id="status-' + esc(st.id) + '">' +
                 '<td><img class="status-thumb" src="' + esc(ASSET_PREFIX + st.iconPath) + '" alt="' + esc(st.name) + '" title="Clicca per ingrandire HD" data-zoom-src="' + esc(ASSET_PREFIX + st.zoomIconPath) + '" data-zoom-title="' + esc(st.name) + '"></td>' +
                 '<td><strong>' + esc(st.name) + '</strong></td>' +
-                '<td class="mono">' + esc(st.id) + '</td>' +
                 '<td class="num">⌛ ' + fmtNum(st.duration) + '</td>' +
                 '<td>' + richStatusDesc(st.id, desc) + paramsNote + '</td>' +
                 '<td>' + srcHtml + '</td>' +
@@ -1430,7 +1429,7 @@
         if (!defs || defs.length === 0) {
           return '<div class="empty-note">Nessun oggetto attualmente presente in questa categoria.</div>';
         }
-        var html = '<div class="table-wrap"><table><thead><tr><th>Icona</th><th>Nome</th><th>ID</th><th class="num">Peso</th><th>Descrizione / Effetto</th><th class="src-cell" title="Dove si ottiene">Fonte</th></tr></thead><tbody>';
+        var html = '<div class="table-wrap"><table><thead><tr><th>Icona</th><th>Nome</th><th class="num">Peso</th><th>Descrizione / Effetto</th><th class="src-cell" title="Dove si ottiene">Fonte</th></tr></thead><tbody>';
         defs.forEach(function (def) {
           var descHtml = richText(def.description || '');
           if (def.id === 'pallone_sonda_aerostatico') {
@@ -1442,13 +1441,12 @@
             '<tr id="item-' + esc(def.id) + '" class="src-expandable-row" data-row-toggle-source="' + esc(srcRowId) + '">' +
               '<td>' + itemIconHtml(def) + '</td>' +
               '<td><strong>' + esc(def.name) + '</strong></td>' +
-              '<td class="mono">' + esc(def.id) + '</td>' +
               '<td class="num weight-val">' + fmtWeight(def.weight) + '</td>' +
               '<td>' + descHtml + '</td>' +
               '<td class="src-cell"><button type="button" class="src-toggle-btn" data-toggle-source="' + esc(srcRowId) + '" aria-expanded="false" title="Mostra dove si ottiene"><span class="src-caret">▾</span></button></td>' +
             '</tr>' +
             '<tr id="' + esc(srcRowId) + '" class="src-detail-row hidden">' +
-              '<td colspan="6">' + renderSourceDetailBox(sources) + '</td>' +
+              '<td colspan="5">' + renderSourceDetailBox(sources) + '</td>' +
             '</tr>';
         });
         html += '</tbody></table></div>';
@@ -1622,7 +1620,7 @@
             '<div class="panel" id="equip-sec-' + sk + '">' +
               '<h3 class="panel-title">' + esc(sl.icon + ' ' + sl.label) + ' <span class="badge">' + esc(sl.role) + '</span></h3>' +
               '<div class="table-wrap"><table>' +
-                '<thead><tr><th>Nome</th><th>ID</th><th>Tier</th><th class="num">V</th><th class="num">' + ddIconHtml() + ' Max</th><th class="num">Vendita</th><th>Descrizione</th><th class="src-cell" title="Dove si ottiene">Fonte</th></tr></thead>' +
+                '<thead><tr><th>Nome</th><th>Tier</th><th class="num">V</th><th class="num">' + ddIconHtml() + ' Max</th><th class="num">Vendita</th><th>Descrizione</th><th class="src-cell" title="Dove si ottiene">Fonte</th></tr></thead>' +
                 '<tbody>';
           list.forEach(function (m) {
             var sources = getEquipSources(m);
@@ -1630,7 +1628,6 @@
             html +=
               '<tr id="equip-' + esc(m.id) + '" class="src-expandable-row" data-row-toggle-source="' + esc(srcRowId) + '">' +
                 '<td><span class="equip-' + esc(sk) + '">' + esc(m.name) + '</span></td>' +
-                '<td class="mono">' + esc(m.id) + '</td>' +
                 '<td>' + esc(m.tier) + '</td>' +
                 '<td class="num"><strong>' + fmtNum(m.score) + '</strong></td>' +
                 '<td class="num">' + fmtNum(m.maxDd) + '</td>' +
@@ -1639,7 +1636,7 @@
                 '<td class="src-cell"><button type="button" class="src-toggle-btn" data-toggle-source="' + esc(srcRowId) + '" aria-expanded="false" title="Mostra dove si ottiene"><span class="src-caret">▾</span></button></td>' +
               '</tr>' +
               '<tr id="' + esc(srcRowId) + '" class="src-detail-row hidden">' +
-                '<td colspan="8">' + renderSourceDetailBox(sources) + '</td>' +
+                '<td colspan="7">' + renderSourceDetailBox(sources) + '</td>' +
               '</tr>';
             searchIndex.push({
               name: m.name,
