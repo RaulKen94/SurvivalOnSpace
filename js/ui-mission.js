@@ -68,13 +68,27 @@
 
     var locsHtml = '';
     var hasShine = typeof S.hasActiveStatus === 'function' && S.hasActiveStatus('lustrascarpe');
-    var i, loc, locIconHtml, locCostDd, costPartHtml, locBtnHtml, effCostDd, implemented, whServiceActive, whRemSec, whTimerHtml;
+    var i, loc, isLocked, locIconHtml, locCostDd, costPartHtml, locBtnHtml, effCostDd, implemented, whServiceActive, whRemSec, whTimerHtml;
     for (i = 0; i < planet.locations.length; i += 1) {
       loc = planet.locations[i];
-      if (loc.unlockFlag && !(S.state.storyFlags && S.state.storyFlags[loc.unlockFlag])) {
-        continue;
-      }
-      if (loc.unlockBookId && !(typeof S.isBookOpened === 'function' && S.isBookOpened(loc.unlockBookId))) {
+      isLocked = Boolean(
+        (loc.unlockFlag && !(S.state.storyFlags && S.state.storyFlags[loc.unlockFlag])) ||
+        (loc.unlockBookId && !(typeof S.isBookOpened === 'function' && S.isBookOpened(loc.unlockBookId)))
+      );
+      if (isLocked) {
+        locsHtml += (
+          '<div class="module-card location-card-locked">' +
+            '<div>' +
+              '<div class="module-card-head">' +
+                '<h3 class="module-card-title">' + U.escapeHtml(loc.lockedTitle || loc.name) + '</h3>' +
+              '</div>' +
+              '<p class="module-card-desc" style="margin-top:6px;">' + U.escapeHtml(loc.lockedDescription || '') + '</p>' +
+            '</div>' +
+            '<div class="btn-row">' +
+              '<button type="button" class="btn btn-location-visit btn-sm" disabled><span class="loc-btn-main">' + U.icon('equip', 'boots') + ' Visita</span></button>' +
+            '</div>' +
+          '</div>'
+        );
         continue;
       }
       locIconHtml = loc.iconPath

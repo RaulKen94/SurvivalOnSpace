@@ -1609,6 +1609,11 @@ body.is-pointer-dragging * {
   gap: 8px;
 }
 
+.module-card.location-card-locked {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
 .module-card-head {
   display: flex;
   justify-content: space-between;

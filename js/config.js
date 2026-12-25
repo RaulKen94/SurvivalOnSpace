@@ -682,6 +682,8 @@
           name: 'Pompa di Rifornimento',
           enterCostDd: 2,
           unlockFlag: 'earth_fuel_pump_unlocked',
+          lockedTitle: 'K’thar-Vex Ø-7',
+          lockedDescription: 'Vaelor seth’na quor-il, drax’un meralis keth-vorn.',
           description: 'Stazione di rifornimento planetaria.'
         },
         {
@@ -712,6 +714,8 @@
           name: 'Casa di Robert',
           enterCostDd: 3,
           unlockBookId: 'segreti_degli_snack_2',
+          lockedTitle: 'Zhor-Alin Nûm',
+          lockedDescription: 'Thal’ir ven-ocha sarum, k’vel dor-enai sul’thra.',
           description: 'Una strana casa con il tetto dalla forma a L.'
         },
         {
@@ -721,6 +725,8 @@
           enterCostDd: 3,
           serviceCostPassepartout: 1,
           unlockFlag: 'earth_compounder_unlocked',
+          lockedTitle: 'Xyr’kesh Ul-9',
+          lockedDescription: 'Nyr-eth kal’voss trina, om’esh var-khol d’rên.',
           description: 'Raccoglitore di ricette planetario. Richiede 1 🫆 per accedere al servizio.'
         },
         {
