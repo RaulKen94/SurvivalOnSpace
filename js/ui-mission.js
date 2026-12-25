@@ -80,12 +80,9 @@
           '<div class="module-card location-card-locked">' +
             '<div>' +
               '<div class="module-card-head">' +
-                '<h3 class="module-card-title">' + U.escapeHtml(loc.lockedTitle || loc.name) + '</h3>' +
+                '<h3 class="module-card-title">??</h3>' +
               '</div>' +
-              '<p class="module-card-desc" style="margin-top:6px;">' + U.escapeHtml(loc.lockedDescription || '') + '</p>' +
-            '</div>' +
-            '<div class="btn-row">' +
-              '<button type="button" class="btn btn-location-visit btn-sm" disabled><span class="loc-btn-main">' + U.icon('equip', 'boots') + ' Visita</span></button>' +
+              '<p class="module-card-desc" style="margin-top:6px;">???</p>' +
             '</div>' +
           '</div>'
         );
@@ -170,7 +167,11 @@
         '<div class="progress-track" style="height:10px; margin-bottom:8px;">' +
           '<div class="progress-fill fill-exp" style="width:' + gsPct + '%"></div>' +
         '</div>' +
-        '<p class="section-subtitle">Attivo: <strong>' + U.escapeHtml(U.formatGlobalScoreActive(gs.activeKey)) + '</strong></p>' +
+        '<p class="section-subtitle">' +
+          (S.toInt(gs.streak, 0) <= 0
+            ? 'Non attivo'
+            : ('Attivo: <strong>' + U.escapeHtml(U.formatGlobalScoreActive(gs.activeKey)) + '</strong>')) +
+        '</p>' +
       '</div>' +
       '<div class="panel">' +
         '<div class="panel-title"><span>' + U.icon('equip', 'boots') + ' Esplorazione Pianeta</span>' + bootsPillHtml + '</div>' +
