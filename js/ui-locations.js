@@ -91,7 +91,7 @@
         '<div>% Miss: <strong>+' + S.formatNumber(def.missChancePct) + '%</strong></div>' +
         '<div>Exp Bonus: <strong>' + (isFullUnlocked ? ('+' + S.formatNumber(def.expBonus)) : '???') + '</strong></div>' +
         '<div>% Exp Bonus: <strong>' + (isFullUnlocked ? (S.formatNumber(def.expBonusChancePct) + '%') : '???') + '</strong></div>' +
-        '<div>Oggetti Bannati: ' + banHtml + '</div>' +
+        '<div>Oggetti Inibiti: ' + banHtml + '</div>' +
         '<div>Status associati: ' + statusHtml + '</div>' +
       '</div>'
     );

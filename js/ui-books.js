@@ -49,12 +49,12 @@
           '<div class="book-meta-card">' +
             '<div class="book-meta-row">' +
               '<span class="book-meta-label">Firma</span>' +
-              '<div class="book-meta-text">' + U.escapeHtml(book.authorSignature || '') + '</div>' +
+              '<div class="book-meta-text book-meta-italic">' + U.escapeHtml(book.authorSignature || '') + '</div>' +
             '</div>' +
             '<div class="book-meta-spacer"></div>' +
             '<div class="book-meta-row">' +
               '<span class="book-meta-label">Note</span>' +
-              '<div class="book-meta-text">' + U.escapeHtml(book.authorNotes || '') + '</div>' +
+              '<div class="book-meta-text book-meta-italic">' + U.escapeHtml(book.authorNotes || '') + '</div>' +
             '</div>' +
           '</div>' +
           '<div class="book-actions-bar">' +
@@ -109,7 +109,6 @@
       title: (U.icon('items', 'book') || '📖') + ' ' + book.title + ' — Capitolo ' + book.chapter,
       bodyHtml: (
         '<div class="book-page-box">' +
-          '<div class="book-page-header">Pagina ' + S.formatNumber(pageIndex + 1) + ' / ' + S.formatNumber(totalPages) + '</div>' +
           '<p class="book-page-text">' + U.escapeHtml(pages[pageIndex]) + '</p>' +
         '</div>' +
         '<div class="book-pager">' +

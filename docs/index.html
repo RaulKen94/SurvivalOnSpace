@@ -814,10 +814,11 @@
         <button type="button" class="tab-btn active" data-tab="levels">⭐ Livelli</button>
         <button type="button" class="tab-btn" data-tab="turn">⌛ Sequenza Turno</button>
         <button type="button" class="tab-btn" data-tab="ship">🚀 Nave Spaziale</button>
+        <button type="button" class="tab-btn" data-tab="books">📖 Libri</button>
         <button type="button" class="tab-btn" data-tab="statuses">⛩️ Status</button>
         <button type="button" class="tab-btn" data-tab="items">🎒 Oggetti</button>
         <button type="button" class="tab-btn" data-tab="equip">👤 Equipaggiamento</button>
-        <button type="button" class="tab-btn" data-tab="weather">Condizioni Meteo</button>
+        <button type="button" class="tab-btn" data-tab="weather">🌡️ Condizioni Meteo</button>
         <button type="button" class="tab-btn" data-tab="locations">📍 Location</button>
         <button type="button" class="tab-btn" data-tab="missions">🗺️ Missioni</button>
       </nav>
@@ -828,6 +829,7 @@
     <section id="tab-levels" class="tab-section"></section>
     <section id="tab-turn" class="tab-section hidden"></section>
     <section id="tab-ship" class="tab-section hidden"></section>
+    <section id="tab-books" class="tab-section hidden"></section>
     <section id="tab-statuses" class="tab-section hidden"></section>
     <section id="tab-items" class="tab-section hidden"></section>
     <section id="tab-equip" class="tab-section hidden"></section>
@@ -1660,7 +1662,7 @@
         var wOrder = Array.isArray(S.WEATHER_ORDER) ? S.WEATHER_ORDER : Object.keys(S.WEATHERS || {});
         var html =
           '<div class="panel">' +
-            '<h2 class="panel-title">Condizioni Meteo</h2>' +
+            '<h2 class="panel-title">🌡️ Condizioni Meteo</h2>' +
             '<p class="panel-sub">Probabilità di comparsa e combinazioni di Status per corpo celeste e difficoltà, seguite dall\'elenco completo delle condizioni meteo esistenti. Per sbloccarle e studiarle in gioco usa il ' + makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro Meteorologico') + '.</p>' +
           '</div>';
 
@@ -1765,10 +1767,78 @@
 
         html +=
           '<div class="panel" id="weather-list-all">' +
-            '<h3 class="panel-title">Elenco Condizioni Meteo</h3>' +
-            '<p class="panel-sub">Parametri completi su Terra (<code>Erosione = Meteo + <span class="erosion-planet-val">Pianeta</span></code>), oggetti bannati e premi di ricerca depositati automaticamente nel ' + makeJump('locations', 'loc-earth-magazzino', '🏣 Magazzino') + '.</p>' +
-            '<div class="table-wrap"><table><thead><tr><th>Meteo</th><th class="num">Erosione</th><th class="num">Miss</th><th class="num">Exp Bonus</th><th class="num">Ricerca (CD)</th><th class="col-weather-banned">Oggetti Bannati</th><th class="col-weather-reward">Premio Ricerca</th></tr></thead><tbody>' + allRows + '</tbody></table></div>' +
+            '<h3 class="panel-title">🌡️ Elenco Condizioni Meteo</h3>' +
+            '<p class="panel-sub">Parametri completi su Terra (<code>Erosione = Meteo + <span class="erosion-planet-val">Pianeta</span></code>), oggetti inibiti e premi di ricerca depositati automaticamente nel ' + makeJump('locations', 'loc-earth-magazzino', '🏣 Magazzino') + '.</p>' +
+            '<div class="table-wrap"><table><thead><tr><th>Meteo</th><th class="num">Erosione</th><th class="num">Miss</th><th class="num">Exp Bonus</th><th class="num">Ricerca (CD)</th><th class="col-weather-banned">Oggetti Inibiti</th><th class="col-weather-reward">Premio Ricerca</th></tr></thead><tbody>' + allRows + '</tbody></table></div>' +
           '</div>';
+
+        el.innerHTML = html;
+      }
+
+      function renderBooksTab() {
+        var el = document.getElementById('tab-books');
+        var list = (typeof S.getAllBooks === 'function')
+          ? S.getAllBooks()
+          : Object.keys(S.BOOKS || {}).map(function (k) { return S.BOOKS[k]; });
+        var planets = S.PLANETS || {};
+        var dupCr = S.BOOK_DUPLICATE_CREDITS || 2000;
+
+        var html =
+          '<div class="panel">' +
+            '<h2 class="panel-title">📖 Libri</h2>' +
+            '<p class="panel-sub">Catalogo dei libri collezionabili nella <strong>Biblioteca di bordo</strong>. Tutti gli effetti e gli sblocchi si attivano permanentemente dopo aver aperto il libro almeno 1 volta (il contenuto delle pagine resta leggibile solo in gioco).</p>' +
+          '</div>';
+
+        list.forEach(function (bk) {
+          var anchorId = 'book-' + bk.id;
+          var pagesCount = Array.isArray(bk.pages) ? bk.pages.length : 0;
+          var sources = [];
+          Object.keys(planets).forEach(function (pid) {
+            var p = planets[pid];
+            Object.keys(p.missions || {}).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (dKey) {
+              var m = p.missions[dKey];
+              (m.dropTable || []).forEach(function (entry) {
+                if (entry.kind === 'book' && entry.id === bk.id) {
+                  var chanceLabel = entry.bossGrant ? 'BossGrant' : (fmtNum(entry.chance) + '%');
+                  sources.push(
+                    '<li>🗺️ ' + makeJump('missions', 'mission-' + pid + '-' + m.difficulty, p.name + ' · Diff. ' + m.difficulty + ' — ' + m.name) +
+                    ' — <strong>' + chanceLabel + '</strong></li>'
+                  );
+                }
+              });
+            });
+          });
+          var srcHtml = sources.length
+            ? '<ul class="doc-cell-list">' + sources.join('') + '</ul>'
+            : '<span class="muted">—</span>';
+
+          searchIndex.push({
+            name: bk.title + ' — Capitolo ' + bk.chapter,
+            sub: 'Libro · ' + (bk.foundPlanetLabel || ''),
+            tab: 'books',
+            id: anchorId,
+            iconHtml: '<span class="doc-emoji-row">📖</span>'
+          });
+
+          html +=
+            '<div class="panel" id="' + esc(anchorId) + '">' +
+              '<h3 class="panel-title">📖 ' + esc(bk.title) + ' — Capitolo ' + esc(bk.chapter) + '</h3>' +
+              '<div class="table-wrap"><table><tbody>' +
+                '<tr><th style="width:190px;">Dove si ottiene</th><td>' + srcHtml + '</td></tr>' +
+                '<tr><th>Effetto</th><td>' + richText(bk.effectText || '—') + '</td></tr>' +
+                '<tr><th>Firma</th><td><em>' + esc(bk.authorSignature || '—') + '</em></td></tr>' +
+                '<tr><th>Note Autore</th><td><em>' + esc(bk.authorNotes || '—') + '</em></td></tr>' +
+                '<tr><th>Dettagli</th><td>' +
+                  '<ul class="doc-cell-list">' +
+                    '<li><strong>Luogo di ritrovamento:</strong> ' + esc(bk.foundPlanetLabel || '—') + '</li>' +
+                    '<li><strong>Difficoltà missione:</strong> ' + fmtNum(bk.missionDifficulty) + '</li>' +
+                    '<li><strong>Valore:</strong> ' + fmtNum(bk.valueCredits) + '× ' + creditsIconHtml() + ' (duplicato: +' + fmtNum(dupCr) + '× ' + creditsIconHtml() + ')</li>' +
+                    '<li><strong>Pagine:</strong> ' + fmtNum(pagesCount) + (pagesCount === 1 ? ' pagina' : ' pagine') + '</li>' +
+                  '</ul>' +
+                '</td></tr>' +
+              '</tbody></table></div>' +
+            '</div>';
+        });
 
         el.innerHTML = html;
       }
@@ -1834,7 +1904,7 @@
                   'Una condizione meteo si sblocca come nome dopo averla incontrata almeno 1 volta in missione (vinta, persa o fuggita); diventa ricercabile dopo averla analizzata con il ' + makeJump('items', 'item-pallone_sonda_aerostatico', 'Pallone Sonda Aerostatico') + '. ' +
                   'Quando avvii una ricerca, il cooldown blocca temporaneamente l\'avvio di ricerche su tutte le altre condizioni meteo (timer visibile in alto a destra sulla tile in Mappa). ' +
                   'Completando tutte le ricerche si svelano tutti i parametri completi. Tutti i premi ricerca vengono depositati automaticamente nel ' + makeJump('locations', 'loc-' + pid + '-magazzino', '🏣 Magazzino') + ' del corpo celeste in cui ci si trova (anche in overflow).' +
-                  '<div style="margin-top:6px;">Consulta probabilità, combinazioni e premi nella scheda ' + makeJump('weather', 'weather-planet-' + pid, 'Condizioni Meteo') + '.</div>' +
+                  '<div style="margin-top:6px;">Consulta probabilità, combinazioni e premi nella scheda ' + makeJump('weather', 'weather-planet-' + pid, '🌡️ Condizioni Meteo') + '.</div>' +
                 '</div>';
             } else if (loc.id === 'magazzino') {
               var whCap = Number(p.warehouseMaxWeight || 500);
@@ -1920,7 +1990,7 @@
               '<p class="panel-sub">' + esc(p.description) + '</p>' +
               '<div class="intro-box" style="margin-top:8px;margin-bottom:0;">' +
                 'Consulta tutte le location di <strong>' + esc(p.name) + '</strong> nella scheda ' + makeJump('locations', 'loc-' + pid + '-centro_ricerca_meteo', '📍 Location') +
-                ', le probabilità e combinazioni meteo in ' + makeJump('weather', 'weather-planet-' + pid, 'Condizioni Meteo') +
+                ', le probabilità e combinazioni meteo in ' + makeJump('weather', 'weather-planet-' + pid, '🌡️ Condizioni Meteo') +
                 ' e gli studi nel ' + makeJump('locations', 'loc-' + pid + '-centro_ricerca_meteo', '🏬 Centro Meteorologico') + '.' +
               '</div>' +
             '</div>';
@@ -1975,7 +2045,7 @@
                 }
               } else if (entry.kind === 'book') {
                 var bk = (typeof S.getBook === 'function') ? S.getBook(entry.id) : null;
-                nameHtml = '<span class="doc-emoji-row">📖</span> <strong>' + esc(bk ? (bk.title + ' [Capitolo ' + bk.chapter + ']') : entry.id) + '</strong>';
+                nameHtml = '<span class="doc-emoji-row">📖</span> ' + makeJump('books', 'book-' + entry.id, bk ? (bk.title + ' [Capitolo ' + bk.chapter + ']') : entry.id);
                 tipoLabel = 'Libro';
                 if (bk) {
                   noteHtml = esc(bk.effectText) + ' · duplicato: +' + fmtNum(S.BOOK_DUPLICATE_CREDITS || 2000) + '× ' + creditsIconHtml();
@@ -2152,6 +2222,7 @@
         renderLevelsTab();
         renderTurnTab();
         renderShipTab();
+        renderBooksTab();
         renderStatusesTab();
         renderItemsTab();
         renderEquipTab();
