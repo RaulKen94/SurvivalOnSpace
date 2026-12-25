@@ -385,7 +385,7 @@
       ? S.areAllMissionItemDropsDiscovered(pid, diff)
       : true;
 
-    var html = '<div class="drop-list drop-list-scroll">';
+    var html = '<div class="drop-list drop-list-scroll" data-drop-scroll-key="' + escapeHtml(pid) + ':' + String(diff) + '">';
     var i, entry, name, metaHtml, weightHtml, eqIcon, itemIcon, effDrop, effChance, effQty, isBoosted, discovered, cost, canAfford;
     for (i = 0; i < mission.dropTable.length; i += 1) {
       entry = mission.dropTable[i];
@@ -814,7 +814,16 @@
     if (active === 'map') {
       U.renderMapTab(content);
     } else if (active === 'mission') {
+      var prevDropEl = content.querySelector('.drop-list-scroll');
+      var prevDropKey = prevDropEl ? prevDropEl.getAttribute('data-drop-scroll-key') : null;
+      var prevDropTop = prevDropEl ? prevDropEl.scrollTop : 0;
       U.renderMissionTab(content);
+      if (prevDropTop > 0 && prevDropKey) {
+        var nextDropEl = content.querySelector('.drop-list-scroll');
+        if (nextDropEl && nextDropEl.getAttribute('data-drop-scroll-key') === prevDropKey) {
+          nextDropEl.scrollTop = prevDropTop;
+        }
+      }
     } else if (active === 'options') {
       U.renderOptionsTab(content);
     } else {
