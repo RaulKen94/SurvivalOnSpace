@@ -16,7 +16,7 @@
     dragQtyPopover: null,
     missionShowAmmo: false,
     missionShowWeights: false,
-    highlightRenamePanel: false,
+    manualSaveExpanded: false,
     pendingWeatherRecap: null,
     bookModal: null,
     lastHudVitals: null,
@@ -256,6 +256,10 @@
       .replace(/\{\{dd\}\}/g, ddIconHtml())
       .replace(/\{\{ammo\}\}/g, ammoIconHtml())
       .replace(/\{\{credits\}\}/g, creditsIconHtml())
+      .replace(/\{\{status:([a-z0-9_]+)\}\}/g, function (_, stId) {
+        var stDef = S.STATUSES && S.STATUSES[stId];
+        return '<em>' + escapeHtml(stDef ? stDef.name : stId) + '</em>';
+      })
       .replace(/💳/g, creditsIconHtml());
   }
 
@@ -394,9 +398,12 @@
       }
 
       effDrop = typeof S.getEffectiveDropEntry === 'function' ? S.getEffectiveDropEntry(entry) : null;
-      effChance = effDrop ? effDrop.effectiveChance : S.toInt(entry.chance, 0);
-      effQty = effDrop ? effDrop.effectiveQty : Math.max(1, S.toInt(entry.qty, 1));
-      isBoosted = Boolean(effDrop && effDrop.modified);
+      var baseChance = effDrop ? S.toInt(effDrop.baseChance, S.toInt(entry.chance, 0)) : S.toInt(entry.chance, 0);
+      var chanceBonus = effDrop ? S.toInt(effDrop.chanceBonus, 0) : 0;
+      effChance = effDrop ? S.toInt(effDrop.effectiveChance, baseChance) : baseChance;
+      var baseQty = effDrop ? Math.max(1, S.toInt(effDrop.baseQty, Math.max(1, S.toInt(entry.qty, 1)))) : Math.max(1, S.toInt(entry.qty, 1));
+      var qtyBonus = effDrop ? S.toInt(effDrop.qtyBonus, 0) : 0;
+      effQty = effDrop ? Math.max(1, S.toInt(effDrop.effectiveQty, baseQty)) : baseQty;
 
       var hoverAttrs = '';
       if (entry.kind === 'equip') {
@@ -415,7 +422,7 @@
         hoverAttrs = ' data-hover-entity="book" data-hover-id="' + escapeHtml(entry.id) + '"';
       } else if (entry.kind === 'ammo') {
         var ammoTotalW = S.fromWeightTenths(S.toWeightTenths(S.AMMO_WEIGHT) * effQty);
-        metaHtml = '<span><strong>' + ammoIconHtml(null, 'row-item-icon') + ' Munizioni</strong>' + (effQty > 1 ? ' <span class="item-qty">×' + S.formatNumber(effQty) + '</span>' : '') + '</span>';
+        metaHtml = '<span><strong>' + ammoIconHtml(null, 'row-item-icon') + ' Munizioni</strong></span>';
         weightHtml = '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(ammoTotalW) + ' pt.</span>';
         hoverAttrs = ' data-hover-entity="ammo" data-hover-id="ammo" data-hover-qty="' + effQty + '"';
       } else {
@@ -423,17 +430,18 @@
         itemIcon = itemIconHtml(itemDef, 'row-item-icon');
         name = itemDef ? itemDef.name : entry.id;
         var dropItemW = itemDef ? S.fromWeightTenths(S.toWeightTenths(itemDef.weight) * effQty) : 0;
-        metaHtml = '<span><strong>' + (itemIcon ? itemIcon + ' ' : '') + escapeHtml(name) + '</strong>' + (effQty > 1 ? ' <span class="item-qty">×' + S.formatNumber(effQty) + '</span>' : '') + '</span>';
+        metaHtml = '<span><strong>' + (itemIcon ? itemIcon + ' ' : '') + escapeHtml(name) + '</strong></span>';
         weightHtml = '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(dropItemW) + ' pt.</span>';
         hoverAttrs = ' data-hover-entity="item" data-hover-id="' + escapeHtml(entry.id) + '"' + (effQty > 1 ? ' data-hover-qty="' + effQty + '"' : '');
       }
       html += (
-        '<div class="drop-row"' + hoverAttrs + '>' +
+        '<div class="drop-row has-drop-corners"' + hoverAttrs + '>' +
           '<div class="drop-row-left">' + metaHtml + '</div>' +
           '<div class="drop-row-right">' +
             weightHtml +
-            '<span class="drop-chance' + (isBoosted ? ' drop-chance-boosted' : '') + '">' + S.formatNumber(effChance) + '%</span>' +
           '</div>' +
+          '<span class="chance-corner-badge" data-hover-entity="drop_chance" data-hover-base="' + baseChance + '" data-hover-bonus="' + chanceBonus + '" data-hover-eff="' + effChance + '">' + S.formatNumber(effChance) + '%</span>' +
+          '<span class="qty-corner-badge" data-hover-entity="drop_qty" data-hover-base="' + baseQty + '" data-hover-bonus="' + qtyBonus + '" data-hover-eff="' + effQty + '">' + S.formatNumber(effQty) + '×</span>' +
         '</div>'
       );
     }
@@ -752,18 +760,12 @@
     if (itemId === 'chip_identita') {
       if (S.state.mission.active) {
         triggerSoftDeny(triggerEl);
-        showToast('Non puoi cambiare scheda mentre sei in missione.', 'err');
+        showToast('Non puoi cambiare Nickname durante una missione.', 'err');
         return;
       }
-      if (S.uiState.activeModalKind) {
-        closeModal();
-      }
-      S.uiState.highlightRenamePanel = true;
-      var navRes = S.setActiveTab('options');
-      if (!navRes.ok) {
-        S.uiState.highlightRenamePanel = false;
-        triggerSoftDeny(triggerEl);
-        showToast(navRes.message, 'err');
+      S.uiState.renameFeedback = { text: '', ok: true };
+      if (typeof U.openRenameNicknameModal === 'function') {
+        U.openRenameNicknameModal();
       }
       return;
     }
@@ -1012,6 +1014,44 @@
       return typeof U.renderBriefingWeatherHoverHtml === 'function' ? U.renderBriefingWeatherHoverHtml(id, opts) : '';
     }
 
+    if (kind === 'drop_chance') {
+      var cBase = opts && opts.base !== null && opts.base !== undefined ? S.toInt(opts.base, 0) : 0;
+      var cBonus = opts && opts.bonus !== null && opts.bonus !== undefined ? S.toInt(opts.bonus, 0) : 0;
+      var cEff = opts && opts.eff !== null && opts.eff !== undefined ? S.toInt(opts.eff, cBase) : cBase;
+      var cBookIcon = escapeHtml(icon('items', 'book') || '📖');
+      if (cBonus !== 0) {
+        return (
+          '<div class="entity-tt-head">' +
+            '<strong class="entity-tt-name">Probabilità di Drop: ' + S.formatNumber(cEff) + '% = ' + S.formatNumber(cBase) + '% ' + (cBonus >= 0 ? '+ ' : '- ') + S.formatNumber(Math.abs(cBonus)) + '% (' + cBookIcon + ')</strong>' +
+          '</div>'
+        );
+      }
+      return (
+        '<div class="entity-tt-head">' +
+          '<strong class="entity-tt-name">Probabilità di Drop: ' + S.formatNumber(cEff) + '%</strong>' +
+        '</div>'
+      );
+    }
+
+    if (kind === 'drop_qty') {
+      var qBase = opts && opts.base !== null && opts.base !== undefined ? S.toInt(opts.base, 1) : 1;
+      var qBonus = opts && opts.bonus !== null && opts.bonus !== undefined ? S.toInt(opts.bonus, 0) : 0;
+      var qEff = opts && opts.eff !== null && opts.eff !== undefined ? S.toInt(opts.eff, qBase) : qBase;
+      var qBookIcon = escapeHtml(icon('items', 'book') || '📖');
+      if (qBonus !== 0) {
+        return (
+          '<div class="entity-tt-head">' +
+            '<strong class="entity-tt-name">Quantità di Drop: ' + S.formatNumber(qEff) + ' = ' + S.formatNumber(qBase) + ' ' + (qBonus >= 0 ? '+ ' : '- ') + S.formatNumber(Math.abs(qBonus)) + ' (' + qBookIcon + ')</strong>' +
+          '</div>'
+        );
+      }
+      return (
+        '<div class="entity-tt-head">' +
+          '<strong class="entity-tt-name">Quantità di Drop: ' + S.formatNumber(qEff) + '</strong>' +
+        '</div>'
+      );
+    }
+
     return '';
   }
 
@@ -1073,6 +1113,9 @@
     var slotAttr = anchorEl.getAttribute('data-hover-slot');
     var glossaryAttr = anchorEl.getAttribute('data-hover-glossary');
     var planetAttr = anchorEl.getAttribute('data-hover-planet') || '';
+    var baseAttr = anchorEl.getAttribute('data-hover-base');
+    var bonusAttr = anchorEl.getAttribute('data-hover-bonus');
+    var effAttr = anchorEl.getAttribute('data-hover-eff');
     var html = renderEntityHoverHtml(kind, id, {
       qty: qtyAttr ? S.toInt(qtyAttr, 0) : 0,
       dd: ddAttr !== null && ddAttr !== '' ? S.toInt(ddAttr, 0) : null,
@@ -1080,7 +1123,10 @@
       turns: turnsAttr ? S.toInt(turnsAttr, 0) : 0,
       slot: slotAttr ? S.toInt(slotAttr, 0) : 0,
       glossary: glossaryAttr === '1',
-      planet: planetAttr
+      planet: planetAttr,
+      base: baseAttr !== null && baseAttr !== '' ? S.toInt(baseAttr, 0) : null,
+      bonus: bonusAttr !== null && bonusAttr !== '' ? S.toInt(bonusAttr, 0) : null,
+      eff: effAttr !== null && effAttr !== '' ? S.toInt(effAttr, 0) : null
     });
     if (!html) {
       hideEntityTooltip();
@@ -1172,6 +1218,10 @@
     } else if (S.uiState.activeModalKind === 'location_compounder') {
       if (typeof U.refreshCompounderModal === 'function') {
         U.refreshCompounderModal();
+      }
+    } else if (S.uiState.activeModalKind === 'rename_nickname') {
+      if (typeof U.refreshRenameNicknameModal === 'function') {
+        U.refreshRenameNicknameModal();
       }
     }
   }

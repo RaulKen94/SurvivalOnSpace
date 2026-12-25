@@ -138,7 +138,7 @@
       iconPath: 'assets/status/spray_ristorativo.png',
       zoomIconPath: 'assets/status/hd/spray_ristorativo.jpg',
       missBonusPermille: 20,
-      description: 'Ad ogni turno ripristina da 1 a 2 punti {{dd}} al Casco, da 1 a 2 alla Tuta e da 1 a 2 al Fucile. Aumenta la probabilità di missare un colpo del 2% per il turno in corso.'
+      description: 'Ad ogni turno ripristina da 1 a 2 {{dd}} al Casco, da 1 a 2 {{dd}} alla Tuta e da 1 a 2 {{dd}} al Fucile. Aumenta la probabilità di missare un colpo del 2% per il turno in corso.'
     }
   };
 

@@ -204,6 +204,9 @@
         warehouseDragMode: 'all',
         showAmmoSection: false,
         showItemWeights: false,
+        lockReorderBackpack: false,
+        lockReorderCargo: false,
+        lockReorderWarehouse: false,
         combatDefaultShowAmmo: false,
         combatDefaultShowWeights: false,
         postMissionTab: 'mission'
@@ -491,12 +494,48 @@
         warehouseDragMode: 'all',
         showAmmoSection: false,
         showItemWeights: false,
+        lockReorderBackpack: false,
+        lockReorderCargo: false,
+        lockReorderWarehouse: false,
         combatDefaultShowAmmo: false,
         combatDefaultShowWeights: false,
         postMissionTab: 'mission'
       };
     }
     return S.state.preferences;
+  }
+
+  function getLockReorderPrefKey(zone) {
+    if (zone === 'backpack') {
+      return 'lockReorderBackpack';
+    }
+    if (zone === 'cargo') {
+      return 'lockReorderCargo';
+    }
+    if (zone === 'warehouse') {
+      return 'lockReorderWarehouse';
+    }
+    return null;
+  }
+
+  function isZoneReorderLocked(zone) {
+    var key = getLockReorderPrefKey(zone);
+    if (!key) {
+      return false;
+    }
+    var prefs = ensurePreferences();
+    return Boolean(prefs[key]);
+  }
+
+  function toggleLockReorder(zone) {
+    var key = getLockReorderPrefKey(zone);
+    if (!key) {
+      return { ok: false };
+    }
+    var prefs = ensurePreferences();
+    prefs[key] = !Boolean(prefs[key]);
+    notifyUI();
+    return { ok: true, locked: prefs[key], zone: zone };
   }
 
   function setInventoryDragMode(zone, mode) {
@@ -698,6 +737,8 @@
   S.setInventoryDragMode = setInventoryDragMode;
   S.toggleShowItemWeights = toggleShowItemWeights;
   S.toggleShowAmmoSection = toggleShowAmmoSection;
+  S.isZoneReorderLocked = isZoneReorderLocked;
+  S.toggleLockReorder = toggleLockReorder;
   S.toggleCombatDefaultShowAmmo = toggleCombatDefaultShowAmmo;
   S.toggleCombatDefaultShowWeights = toggleCombatDefaultShowWeights;
   S.setPostMissionTabPreference = setPostMissionTabPreference;

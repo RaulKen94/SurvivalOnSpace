@@ -429,6 +429,9 @@
   }
 
   function reorderZoneItem(zoneKey, itemId, targetItemId, position, planetId) {
+    if (typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(zoneKey)) {
+      return { ok: false, changed: false, locked: true };
+    }
     if (zoneKey === 'backpack' || zoneKey === 'cargo') {
       return typeof S.reorderInventoryItem === 'function'
         ? S.reorderInventoryItem(zoneKey, itemId, targetItemId, position)

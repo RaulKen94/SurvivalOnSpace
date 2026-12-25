@@ -226,6 +226,15 @@
       if (typeof data.preferences.showItemWeights === 'boolean') {
         base.preferences.showItemWeights = data.preferences.showItemWeights;
       }
+      if (typeof data.preferences.lockReorderBackpack === 'boolean') {
+        base.preferences.lockReorderBackpack = data.preferences.lockReorderBackpack;
+      }
+      if (typeof data.preferences.lockReorderCargo === 'boolean') {
+        base.preferences.lockReorderCargo = data.preferences.lockReorderCargo;
+      }
+      if (typeof data.preferences.lockReorderWarehouse === 'boolean') {
+        base.preferences.lockReorderWarehouse = data.preferences.lockReorderWarehouse;
+      }
       if (typeof data.preferences.combatDefaultShowAmmo === 'boolean') {
         base.preferences.combatDefaultShowAmmo = data.preferences.combatDefaultShowAmmo;
       }

@@ -113,6 +113,9 @@
     if (S.state && S.state.mission && S.state.mission.active && (source !== 'backpack' || normKind !== 'item')) {
       return false;
     }
+    if (S.state && S.state.mission && S.state.mission.active && typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked('backpack')) {
+      return false;
+    }
     return true;
   }
 
@@ -127,6 +130,7 @@
     var scope = card.closest('#modal-body') || card.closest('#tab-content') || document;
     var zones = scope.querySelectorAll('[data-inv-zone]');
     var dir = source === 'backpack' ? 'toCargo' : 'toBackpack';
+    var sameZoneLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(source);
     var canCross = kind === 'ammo'
       ? (typeof S.canTransferAmmoDrag === 'function' && S.canTransferAmmoDrag(dir))
       : (typeof S.canTransferItemDrag === 'function' && S.canTransferItemDrag(itemId, dir));
@@ -134,7 +138,7 @@
     for (i = 0; i < zones.length; i += 1) {
       zName = zones[i].getAttribute('data-inv-zone');
       if (zName === source) {
-        if (kind === 'item') {
+        if (kind === 'item' && !sameZoneLocked) {
           zones[i].classList.add('inv-zone-allowed');
         }
       } else if (canCross) {
@@ -379,10 +383,25 @@
             var rSrc = selectedInv.source;
             var rItem = selectedInv.itemId;
             var rTarget = locCard.getAttribute('data-loc-item');
-            clearAllSelection();
-            if (typeof S.reorderZoneItem === 'function') {
-              S.reorderZoneItem(rSrc, rItem, rTarget, 'before', pidWh);
+            if (!(typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(rSrc))) {
+              clearAllSelection();
+              if (typeof S.reorderZoneItem === 'function') {
+                S.reorderZoneItem(rSrc, rItem, rTarget, 'before', pidWh);
+              }
+              e.stopPropagation();
+              e.preventDefault();
+              return;
             }
+            clearAllSelection();
+            selectedInv = {
+              isLoc: true,
+              source: locCard.getAttribute('data-loc-source'),
+              kind: locCard.getAttribute('data-loc-kind') || 'item',
+              itemId: locCard.getAttribute('data-loc-item'),
+              reorderOnly: locCard.getAttribute('data-loc-reorder-only') === '1'
+            };
+            locCard.classList.add('tap-move-selected');
+            showTapTooltip(locCard);
             e.stopPropagation();
             e.preventDefault();
             return;
@@ -439,8 +458,33 @@
           return;
         }
         if (locCard) {
+          var lcSource = locCard.getAttribute('data-loc-source');
+          var lcKind = locCard.getAttribute('data-loc-kind') || 'item';
+          var lcItem = locCard.getAttribute('data-loc-item');
+          if (selectedInv && selectedInv.isLoc && selectedInv.source === 'backpack' && selectedInv.kind === 'item' && lcSource === 'backpack' && lcKind === 'item') {
+            if (lcItem === selectedInv.itemId) {
+              clearAllSelection();
+              e.stopPropagation();
+              e.preventDefault();
+              return;
+            }
+            if (!(typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked('backpack'))) {
+              var cmpKeys = S.state && S.state.backpack && S.state.backpack.items ? Object.keys(S.state.backpack.items) : [];
+              var cmpSrcIdx = cmpKeys.indexOf(selectedInv.itemId);
+              var cmpDstIdx = cmpKeys.indexOf(lcItem);
+              var cmpSmartPos = (cmpSrcIdx !== -1 && cmpDstIdx !== -1 && cmpSrcIdx < cmpDstIdx) ? 'after' : 'before';
+              var cmpReorderItem = selectedInv.itemId;
+              clearAllSelection();
+              if (typeof S.reorderInventoryItem === 'function') {
+                S.reorderInventoryItem('backpack', cmpReorderItem, lcItem, cmpSmartPos);
+              }
+              e.stopPropagation();
+              e.preventDefault();
+              return;
+            }
+          }
           clearAllSelection();
-          selectedInv = { isLoc: true, source: locCard.getAttribute('data-loc-source'), kind: locCard.getAttribute('data-loc-kind') || 'item', itemId: locCard.getAttribute('data-loc-item') };
+          selectedInv = { isLoc: true, source: lcSource, kind: lcKind, itemId: lcItem };
           locCard.classList.add('tap-move-selected');
           showTapTooltip(locCard);
           e.stopPropagation();
@@ -463,7 +507,8 @@
           return;
         }
         if (cSource === sel.source) {
-          if (sel.kind === 'item' && cKind === 'item') {
+          var selZoneLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(sel.source);
+          if (sel.kind === 'item' && cKind === 'item' && !selZoneLocked) {
             clearAllSelection();
             executeInventoryMove(sel, invZone, cSource, cId, 'before', e.clientX, e.clientY);
             e.stopPropagation();

@@ -360,7 +360,7 @@
       name: 'Chip Cambio Identità',
       category: 'special',
       weight: 0,
-      description: 'Consente di modificare il nome del personaggio nelle Opzioni.',
+      description: 'Consente di modificare il nome del personaggio.',
       effect: { type: 'rename_token' }
     },
     pallone_sonda_aerostatico: {
@@ -369,7 +369,7 @@
       name: 'Pallone Sonda Aerostatico',
       category: 'tool',
       weight: 10,
-      description: 'Applica lo status Pallone Sonda Aerostatico (20 turni). Alla scadenza fornisce il Riepilogo Meteo della zona.',
+      description: 'Applica lo status {{status:pallone_sonda_aerostatico}}. Alla scadenza fornisce il Riepilogo Meteo della zona.',
       effect: { type: 'apply_status', statusId: 'pallone_sonda_aerostatico' }
     },
     sciroppo_500ml: {
@@ -389,7 +389,7 @@
       name: 'Spray al Carbonio',
       category: 'consumable',
       weight: 3.7,
-      description: 'Quando applicato permette di ricostituire nel tempo la {{dd}} del proprio equipaggiamento.',
+      description: 'Quando applicato permette di ricostituire nel tempo la {{dd}} del proprio equipaggiamento. Ottieni lo status {{status:spray_ristorativo}}.',
       effect: { type: 'apply_status', statusId: 'spray_ristorativo' }
     },
     passepartout_digitale: {
@@ -409,7 +409,7 @@
       category: 'consumable',
       weight: 3,
       effervescent: true,
-      description: 'Ripristina dal 10% al 15% della ❤️ massima e 1 punto 🛡️. Ottieni lo status Effervescenza. Conta come sostanza effervescente.',
+      description: 'Ripristina dal 10% al 15% della ❤️ massima e 1 punto 🛡️. Ottieni lo status {{status:effervescenza}}. Conta come sostanza effervescente.',
       effect: { type: 'heal_pct_range_and_shield', minPct: 10, maxPct: 15, shield: 1, applyStatusId: 'effervescenza' }
     }
   };

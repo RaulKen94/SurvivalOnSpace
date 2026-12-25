@@ -61,17 +61,21 @@
 
   function renderOptionsTab(container) {
     var saveCode = S.exportSaveCode();
-    var tokenCount = S.getRenameTokenCount();
-    var canRename = S.hasRenameToken();
-    var renameBusy = Boolean(S.cloudState && (S.cloudState.busy || S.cloudState.saving));
-    var signedIn = typeof S.isCloudSignedIn === 'function' && S.isCloudSignedIn();
     var stats = S.state.stats;
+    var missionsWon = stats && stats.missionsWon ? stats.missionsWon : {};
+    var totalMissionsWon =
+      S.toInt(missionsWon[1], 0) +
+      S.toInt(missionsWon[2], 0) +
+      S.toInt(missionsWon[3], 0) +
+      S.toInt(missionsWon[4], 0);
     var prefCols = (S.state.preferences && S.state.preferences.lootColumns) || 4;
     var impFb = S.uiState.importFeedback;
-    var renFb = S.uiState.renameFeedback;
-    var renameSubtitle = signedIn
-      ? 'Richiede un oggetto consumabile <strong>' + U.icon('items', 'chip_identita') + ' Chip Cambio Identità</strong> (×1 nella Stiva iniziale). Aggiorna in modo permanente sia il nome in gioco sia il tuo Nickname di accesso.'
-      : 'Richiede un oggetto consumabile <strong>' + U.icon('items', 'chip_identita') + ' Chip Cambio Identità</strong> (×1 nella Stiva iniziale). Senza chip il cambio Nickname resta bloccato.';
+    var manualOpen = Boolean(S.uiState && S.uiState.manualSaveExpanded);
+    var prefs = S.state.preferences || {};
+    var defAmmo = Boolean(prefs.combatDefaultShowAmmo);
+    var defWeights = Boolean(prefs.combatDefaultShowWeights);
+    var postTab = prefs.postMissionTab || 'mission';
+    var smartphoneOn = typeof U.isSmartphoneMode === 'function' && U.isSmartphoneMode();
 
     container.innerHTML = (
       '<div class="section-header">' +
@@ -81,48 +85,18 @@
         '</div>' +
       '</div>' +
       renderCloudAccountPanel() +
-      '<div class="grid-2">' +
-        '<div class="panel panel-highlight">' +
-          '<div class="panel-title"><span>' + U.icon('modules', 'save') + ' Esporta Codice di Salvataggio</span><span class="badge badge-ok">Manuale</span></div>' +
-          '<p class="section-subtitle" style="margin-bottom:8px;">Copia e conserva questo codice alfanumerico al sicuro. Resterà compatibile anche con tutti i futuri aggiornamenti del gioco.</p>' +
-          '<textarea id="export-code-box" class="code-box" readonly aria-label="Codice di salvataggio">' + U.escapeHtml(saveCode) + '</textarea>' +
-          '<div class="btn-row" style="margin-top:10px;">' +
-            '<button type="button" class="btn btn-primary" id="btn-copy-save">' + U.icon('modules', 'save') + ' Copia Codice</button>' +
-          '</div>' +
-        '</div>' +
-        '<div class="panel">' +
-          '<div class="panel-title"><span>' + U.icon('modules', 'save') + ' Carica Codice di Salvataggio</span></div>' +
-          '<p class="section-subtitle" style="margin-bottom:8px;">Incolla un codice salvataggio precedentemente esportato per ripristinare i tuoi progressi.</p>' +
-          '<textarea id="import-code-input" class="code-box" placeholder="Incolla qui il codice (es. ' + U.escapeHtml((S.SAVE_MAGIC || 'SOS') + (S.SAVE_SEPARATOR || '_') + S.SAVE_VERSION + (S.SAVE_SEPARATOR || '_')) + '...)"></textarea>' +
-          '<div class="btn-row" style="margin-top:10px;">' +
-            '<button type="button" class="btn" id="btn-load-save">' + U.icon('modules', 'save') + ' Carica Salvataggio</button>' +
-          '</div>' +
-          (impFb.text
-            ? '<div class="feedback-line ' + (impFb.ok ? 'feedback-ok' : 'feedback-err') + '">' + U.escapeHtml(impFb.text) + '</div>'
-            : '') +
+      '<div class="panel">' +
+        '<div class="panel-title"><span>' + U.icon('items', 'book') + ' Documentazione</span></div>' +
+        '<p class="section-subtitle" style="margin-bottom:10px;">Consulta la guida ufficiale sempre aggiornata con Livelli, Sequenza Turno, Nave Spaziale, Status, Oggetti, Equipaggiamenti e Missioni.</p>' +
+        '<div class="btn-row">' +
+          '<a class="btn btn-primary btn-sm" href="docs/" target="_blank" rel="noopener noreferrer">' + U.icon('items', 'book') + ' Apri Documentazione Ufficiale</a>' +
         '</div>' +
       '</div>' +
-      '<div class="grid-2">' +
-        '<div class="panel" id="panel-rename-nickname">' +
-          '<div class="panel-title">' +
-            '<span>' + U.icon('items', 'chip_identita') + ' Cambio Nickname</span>' +
-            '<span>Chip Cambio Identità <span class="item-qty">×' + S.formatNumber(tokenCount) + '</span> · <span class="weight-text">' + U.weightIconHtml() + ' 0 pt.</span></span>' +
-          '</div>' +
-          '<p class="section-subtitle" style="margin-bottom:10px;">' + renameSubtitle + '</p>' +
-          '<div class="btn-row">' +
-            '<input type="text" id="rename-input" class="input-field" maxlength="20" placeholder="Nuovo Nickname (3-20 caratteri)" style="flex:1; min-width:180px;"' + (!canRename ? ' disabled' : '') + '>' +
-            '<button type="button" class="btn btn-primary" id="btn-rename-player"' + (!canRename || renameBusy ? ' disabled' : '') + '>Cambia Nickname</button>' +
-          '</div>' +
-          (renFb.text
-            ? '<div class="feedback-line ' + (renFb.ok ? 'feedback-ok' : 'feedback-err') + '">' + U.escapeHtml(renFb.text) + '</div>'
-            : '') +
-        '</div>' +
-        '<div class="panel">' +
-          '<div class="panel-title"><span>' + U.icon('modules', 'recap') + ' Statistiche di Gioco &amp; Roadmap</span></div>' +
-          '<p class="section-subtitle" style="margin-bottom:10px;">👽 Alieni eliminati: <strong class="mono">' + S.formatNumber(stats.aliensKilled) + '</strong> · Nr. di spari: <strong class="mono">' + S.formatNumber(stats.shotsFired) + '</strong> · Morti: <strong class="mono">' + S.formatNumber(stats.deaths) + '</strong></p>' +
-          '<div class="btn-row">' +
-            '<button type="button" class="btn" id="btn-open-stats">' + U.icon('modules', 'recap') + ' Consulta Statistiche Complete</button>' +
-          '</div>' +
+      '<div class="panel">' +
+        '<div class="panel-title"><span>' + U.icon('modules', 'recap') + ' Statistiche di Gioco &amp; Roadmap</span></div>' +
+        '<p class="section-subtitle" style="margin-bottom:10px;">Missioni completate: <strong class="mono">' + S.formatNumber(totalMissionsWon) + '</strong> · Morti: <strong class="mono">' + S.formatNumber(stats.deaths) + '</strong></p>' +
+        '<div class="btn-row">' +
+          '<button type="button" class="btn" id="btn-open-stats">' + U.icon('modules', 'recap') + ' Consulta Statistiche Complete</button>' +
         '</div>' +
       '</div>' +
       '<div class="panel">' +
@@ -134,84 +108,174 @@
             '<button type="button" class="btn btn-sm ' + (prefCols === 4 ? 'btn-primary' : 'btn-ghost') + '" data-set-loot-cols="4">4 Liste</button>' +
           '</div>' +
         '</div>' +
-        (function () {
-          var smartphoneOn = typeof U.isSmartphoneMode === 'function' && U.isSmartphoneMode();
-          return (
-            '<div class="controls-row controls-row-sep">' +
-              '<span class="section-subtitle" style="margin:0;">📱 Modalità Smartphone</span>' +
-              '<label class="readonly-flag" aria-label="Stato Modalità Smartphone">' +
-                '<input type="checkbox" class="readonly-flag-check" disabled' + (smartphoneOn ? ' checked' : '') + '>' +
-                '<span class="readonly-flag-text ' + (smartphoneOn ? 'readonly-flag-on' : 'readonly-flag-off') + '">' + (smartphoneOn ? 'Attiva' : 'Non attiva') + '</span>' +
-              '</label>' +
-            '</div>'
-          );
-        })() +
+        '<div class="controls-row controls-row-sep">' +
+          '<span class="section-subtitle" style="margin:0;">📱 Modalità Smartphone</span>' +
+          '<label class="readonly-flag" aria-label="Stato Modalità Smartphone">' +
+            '<input type="checkbox" class="readonly-flag-check" disabled' + (smartphoneOn ? ' checked' : '') + '>' +
+            '<span class="readonly-flag-text ' + (smartphoneOn ? 'readonly-flag-on' : 'readonly-flag-off') + '">' + (smartphoneOn ? 'Attiva' : 'Non attiva') + '</span>' +
+          '</label>' +
+        '</div>' +
       '</div>' +
-      (function () {
-        var prefs = S.state.preferences || {};
-        var defAmmo = Boolean(prefs.combatDefaultShowAmmo);
-        var defWeights = Boolean(prefs.combatDefaultShowWeights);
-        var postTab = prefs.postMissionTab || 'mission';
-        return (
-          '<div class="panel">' +
-            '<div class="panel-title"><span>' + U.icon('equip', 'rifle') + ' Combattimento</span></div>' +
-            '<div class="controls-row">' +
-              '<span class="section-subtitle" style="margin:0;">Mostra Munizioni all\'avvio missione</span>' +
-              '<label class="option-toggle-flag">' +
-                '<input type="checkbox" class="option-toggle-check" data-toggle-combat-default-ammo="1"' + (defAmmo ? ' checked' : '') + '>' +
-                '<span class="option-toggle-text ' + (defAmmo ? 'readonly-flag-on' : 'readonly-flag-off') + '">' + (defAmmo ? 'Attiva' : 'Spenta') + '</span>' +
-              '</label>' +
-            '</div>' +
-            '<div class="controls-row controls-row-sep">' +
-              '<span class="section-subtitle" style="margin:0;">Mostra Pesi all\'avvio missione</span>' +
-              '<label class="option-toggle-flag">' +
-                '<input type="checkbox" class="option-toggle-check" data-toggle-combat-default-weights="1"' + (defWeights ? ' checked' : '') + '>' +
-                '<span class="option-toggle-text ' + (defWeights ? 'readonly-flag-on' : 'readonly-flag-off') + '">' + (defWeights ? 'Attiva' : 'Spenta') + '</span>' +
-              '</label>' +
-            '</div>' +
-            '<div class="controls-row controls-row-sep">' +
-              '<span class="section-subtitle" style="margin:0;">Sezione dopo il completamento missione</span>' +
-              '<div class="btn-row" style="gap:8px;">' +
-                '<button type="button" class="btn btn-sm ' + (postTab === 'map' ? 'btn-primary' : 'btn-ghost') + '" data-set-post-mission-tab="map">' + U.icon('tabs', 'map') + ' Mappa</button>' +
-                '<button type="button" class="btn btn-sm ' + (postTab === 'mission' ? 'btn-primary' : 'btn-ghost') + '" data-set-post-mission-tab="mission">' + U.icon('tabs', 'mission') + ' Missione</button>' +
-                '<button type="button" class="btn btn-sm ' + (postTab === 'ship' ? 'btn-primary' : 'btn-ghost') + '" data-set-post-mission-tab="ship">' + U.icon('tabs', 'ship') + ' Nave Spaziale</button>' +
-              '</div>' +
-            '</div>' +
+      '<div class="panel">' +
+        '<div class="panel-title"><span>' + U.icon('equip', 'rifle') + ' Combattimento</span></div>' +
+        '<div class="controls-row">' +
+          '<span class="section-subtitle" style="margin:0;">Mostra Munizioni all\'avvio missione</span>' +
+          '<label class="option-toggle-flag">' +
+            '<input type="checkbox" class="option-toggle-check" data-toggle-combat-default-ammo="1"' + (defAmmo ? ' checked' : '') + '>' +
+            '<span class="option-toggle-text ' + (defAmmo ? 'readonly-flag-on' : 'readonly-flag-off') + '">' + (defAmmo ? 'Attiva' : 'Spenta') + '</span>' +
+          '</label>' +
+        '</div>' +
+        '<div class="controls-row controls-row-sep">' +
+          '<span class="section-subtitle" style="margin:0;">Mostra Pesi all\'avvio missione</span>' +
+          '<label class="option-toggle-flag">' +
+            '<input type="checkbox" class="option-toggle-check" data-toggle-combat-default-weights="1"' + (defWeights ? ' checked' : '') + '>' +
+            '<span class="option-toggle-text ' + (defWeights ? 'readonly-flag-on' : 'readonly-flag-off') + '">' + (defWeights ? 'Attiva' : 'Spenta') + '</span>' +
+          '</label>' +
+        '</div>' +
+        '<div class="controls-row controls-row-sep">' +
+          '<span class="section-subtitle" style="margin:0;">Sezione dopo il completamento missione</span>' +
+          '<div class="btn-row" style="gap:8px;">' +
+            '<button type="button" class="btn btn-sm ' + (postTab === 'map' ? 'btn-primary' : 'btn-ghost') + '" data-set-post-mission-tab="map">' + U.icon('tabs', 'map') + ' Mappa</button>' +
+            '<button type="button" class="btn btn-sm ' + (postTab === 'mission' ? 'btn-primary' : 'btn-ghost') + '" data-set-post-mission-tab="mission">' + U.icon('tabs', 'mission') + ' Missione</button>' +
+            '<button type="button" class="btn btn-sm ' + (postTab === 'ship' ? 'btn-primary' : 'btn-ghost') + '" data-set-post-mission-tab="ship">' + U.icon('tabs', 'ship') + ' Nave Spaziale</button>' +
           '</div>' +
-          '<div class="panel">' +
-            '<div class="panel-title"><span>' + U.icon('items', 'book') + ' Documentazione</span></div>' +
-            '<p class="section-subtitle" style="margin-bottom:10px;">Consulta la guida ufficiale sempre aggiornata con Livelli, Sequenza Turno, Nave Spaziale, Status, Oggetti, Equipaggiamenti e Missioni.</p>' +
-            '<div class="btn-row">' +
-              '<a class="btn btn-primary btn-sm" href="docs/" target="_blank" rel="noopener noreferrer">' + U.icon('items', 'book') + ' Apri Documentazione Ufficiale</a>' +
-            '</div>' +
-          '</div>'
-        );
-      })()
+        '</div>' +
+      '</div>' +
+      '<div class="panel collapsible-panel">' +
+        '<button type="button" class="collapsible-toggle-btn" id="btn-toggle-manual-save" aria-expanded="' + (manualOpen ? 'true' : 'false') + '">' +
+          '<span>' + U.icon('modules', 'save') + ' Salvataggio e Caricamento Manuali</span>' +
+          '<span class="collapsible-caret">' + (manualOpen ? '▴' : '▾') + '</span>' +
+        '</button>' +
+        (manualOpen
+          ? (
+              '<div class="grid-2" style="margin-top:12px;">' +
+                '<div class="panel panel-highlight" style="margin-bottom:0;">' +
+                  '<div class="panel-title"><span>' + U.icon('modules', 'save') + ' Esporta Codice di Salvataggio</span><span class="badge badge-ok">Manuale</span></div>' +
+                  '<p class="section-subtitle" style="margin-bottom:8px;">Copia e conserva questo codice alfanumerico al sicuro. Resterà compatibile anche con tutti i futuri aggiornamenti del gioco.</p>' +
+                  '<textarea id="export-code-box" class="code-box" readonly aria-label="Codice di salvataggio">' + U.escapeHtml(saveCode) + '</textarea>' +
+                  '<div class="btn-row" style="margin-top:10px;">' +
+                    '<button type="button" class="btn btn-primary" id="btn-copy-save">' + U.icon('modules', 'save') + ' Copia Codice</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="panel" style="margin-bottom:0;">' +
+                  '<div class="panel-title"><span>' + U.icon('modules', 'save') + ' Carica Codice di Salvataggio</span></div>' +
+                  '<p class="section-subtitle" style="margin-bottom:8px;">Incolla un codice salvataggio precedentemente esportato per ripristinare i tuoi progressi.</p>' +
+                  '<textarea id="import-code-input" class="code-box" placeholder="Incolla qui il codice (es. ' + U.escapeHtml((S.SAVE_MAGIC || 'SOS') + (S.SAVE_SEPARATOR || '_') + S.SAVE_VERSION + (S.SAVE_SEPARATOR || '_')) + '...)"></textarea>' +
+                  '<div class="btn-row" style="margin-top:10px;">' +
+                    '<button type="button" class="btn" id="btn-load-save">' + U.icon('modules', 'save') + ' Carica Salvataggio</button>' +
+                  '</div>' +
+                  (impFb.text
+                    ? '<div class="feedback-line ' + (impFb.ok ? 'feedback-ok' : 'feedback-err') + '">' + U.escapeHtml(impFb.text) + '</div>'
+                    : '') +
+                '</div>' +
+              '</div>'
+            )
+          : '') +
+      '</div>'
     );
+  }
 
-    if (S.uiState && S.uiState.highlightRenamePanel) {
-      S.uiState.highlightRenamePanel = false;
-      var renamePanel = document.getElementById('panel-rename-nickname');
+  function renderRenameNicknameModalHtml() {
+    var tokenCount = S.getRenameTokenCount();
+    var canRename = S.hasRenameToken();
+    var renameBusy = Boolean(S.cloudState && (S.cloudState.busy || S.cloudState.saving));
+    var signedIn = typeof S.isCloudSignedIn === 'function' && S.isCloudSignedIn();
+    var renFb = S.uiState.renameFeedback || { text: '', ok: true };
+    var descText = signedIn
+      ? 'Aggiorna in modo permanente sia il nome in gioco sia il tuo Nickname di accesso. L\'operazione consuma 1× Chip Cambio Identità.'
+      : 'Aggiorna il nome del tuo personaggio. L\'operazione consuma 1× Chip Cambio Identità.';
+
+    return (
+      '<p class="section-subtitle" style="margin-bottom:8px;">Chip Cambio Identità disponibili: <strong class="mono">' + S.formatNumber(tokenCount) + '×</strong></p>' +
+      '<p class="section-subtitle" style="margin-bottom:12px;">' + U.escapeHtml(descText) + '</p>' +
+      '<div class="btn-row">' +
+        '<input type="text" id="rename-input" class="input-field" maxlength="20" placeholder="Nuovo Nickname (3-20 caratteri)" style="flex:1; min-width:180px;"' + (!canRename ? ' disabled' : '') + '>' +
+        '<button type="button" class="btn btn-primary" id="btn-rename-player"' + (!canRename || renameBusy ? ' disabled' : '') + '>Cambia Nickname</button>' +
+      '</div>' +
+      (renFb.text
+        ? '<div class="feedback-line ' + (renFb.ok ? 'feedback-ok' : 'feedback-err') + '">' + U.escapeHtml(renFb.text) + '</div>'
+        : '')
+    );
+  }
+
+  function openRenameNicknameModal() {
+    U.openModal(U.icon('items', 'chip_identita') + ' Cambio Nickname', renderRenameNicknameModalHtml(), {
+      kind: 'rename_nickname'
+    });
+    window.setTimeout(function () {
       var renameInput = document.getElementById('rename-input');
-      if (renamePanel) {
-        renamePanel.classList.add('panel-spotlight-pulse');
-        if (typeof renamePanel.scrollIntoView === 'function') {
-          renamePanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-        window.setTimeout(function () {
-          if (renamePanel) {
-            renamePanel.classList.remove('panel-spotlight-pulse');
-          }
-        }, 2600);
+      if (renameInput && !renameInput.disabled && document.body.contains(renameInput)) {
+        renameInput.focus();
       }
-      if (renameInput && !renameInput.disabled) {
-        window.setTimeout(function () {
-          if (renameInput && document.body.contains(renameInput)) {
-            renameInput.focus();
+    }, 60);
+  }
+
+  function refreshRenameNicknameModal() {
+    if (!S.uiState || S.uiState.activeModalKind !== 'rename_nickname') {
+      return;
+    }
+    var bodyEl = document.getElementById('modal-body');
+    if (bodyEl) {
+      bodyEl.innerHTML = renderRenameNicknameModalHtml();
+    }
+  }
+
+  function handleRenameModalClick(e) {
+    if (!S.uiState || S.uiState.activeModalKind !== 'rename_nickname') {
+      return false;
+    }
+    var renameBtn = e.target.closest('#btn-rename-player');
+    if (!renameBtn) {
+      return false;
+    }
+    var nameInput = document.getElementById('rename-input');
+    var proposed = nameInput ? nameInput.value : '';
+
+    if (typeof S.isCloudSignedIn === 'function' && S.isCloudSignedIn() && typeof S.cloudRenameAccount === 'function') {
+      if (renameBtn.disabled) {
+        return true;
+      }
+      renameBtn.disabled = true;
+      S.cloudRenameAccount(proposed).then(function (renRes) {
+        if (renRes && renRes.ok) {
+          S.uiState.renameFeedback = { text: renRes.message, ok: true };
+          U.showToast(renRes.message, 'ok');
+          U.closeModal();
+        } else {
+          var errMsg = renRes ? renRes.message : 'Errore durante il cambio Nickname.';
+          S.uiState.renameFeedback = { text: errMsg, ok: false };
+          U.showToast(errMsg, 'err');
+          refreshRenameNicknameModal();
+          var newNameEl = document.getElementById('rename-input');
+          if (newNameEl) {
+            newNameEl.value = proposed;
+            if (!newNameEl.disabled) {
+              newNameEl.focus();
+            }
           }
-        }, 250);
+        }
+      });
+      return true;
+    }
+
+    var renRes = S.renamePlayer(proposed);
+    if (renRes.ok) {
+      S.uiState.renameFeedback = { text: renRes.message, ok: true };
+      U.showToast(renRes.message, 'ok');
+      U.closeModal();
+    } else {
+      S.uiState.renameFeedback = { text: renRes.message, ok: false };
+      U.showToast(renRes.message, 'err');
+      refreshRenameNicknameModal();
+      var newNameElGuest = document.getElementById('rename-input');
+      if (newNameElGuest) {
+        newNameElGuest.value = proposed;
+        if (!newNameElGuest.disabled) {
+          newNameElGuest.focus();
+        }
       }
     }
+    return true;
   }
 
   function renderStatsModalHtml() {
@@ -395,49 +459,9 @@
       return true;
     }
 
-    var renameBtn = e.target.closest('#btn-rename-player');
-    if (renameBtn) {
-      var nameInput = document.getElementById('rename-input');
-      var proposed = nameInput ? nameInput.value : '';
-
-      if (typeof S.isCloudSignedIn === 'function' && S.isCloudSignedIn() && typeof S.cloudRenameAccount === 'function') {
-        if (renameBtn.disabled) {
-          return true;
-        }
-        renameBtn.disabled = true;
-        S.cloudRenameAccount(proposed).then(function (renRes) {
-          if (renRes && renRes.ok) {
-            S.uiState.renameFeedback = { text: renRes.message, ok: true };
-            U.showToast(renRes.message, 'ok');
-            U.renderActiveTab();
-          } else {
-            var errMsg = renRes ? renRes.message : 'Errore durante il cambio Nickname.';
-            S.uiState.renameFeedback = { text: errMsg, ok: false };
-            U.showToast(errMsg, 'err');
-            U.renderActiveTab();
-            var newNameEl = document.getElementById('rename-input');
-            if (newNameEl) {
-              newNameEl.value = proposed;
-            }
-          }
-        });
-        return true;
-      }
-
-      var renRes = S.renamePlayer(proposed);
-      if (renRes.ok) {
-        S.uiState.renameFeedback = { text: renRes.message, ok: true };
-        U.showToast(renRes.message, 'ok');
-        U.renderActiveTab();
-      } else {
-        S.uiState.renameFeedback = { text: renRes.message, ok: false };
-        U.showToast(renRes.message, 'err');
-        U.renderActiveTab();
-        var newNameElGuest = document.getElementById('rename-input');
-        if (newNameElGuest) {
-          newNameElGuest.value = proposed;
-        }
-      }
+    if (e.target.closest('#btn-toggle-manual-save')) {
+      S.uiState.manualSaveExpanded = !Boolean(S.uiState.manualSaveExpanded);
+      U.renderActiveTab();
       return true;
     }
 
@@ -481,5 +505,8 @@
 
   U.renderOptionsTab = renderOptionsTab;
   U.renderStatsModalHtml = renderStatsModalHtml;
+  U.openRenameNicknameModal = openRenameNicknameModal;
+  U.refreshRenameNicknameModal = refreshRenameNicknameModal;
+  U.handleRenameModalClick = handleRenameModalClick;
   U.handleOptionsClick = handleOptionsClick;
 })();

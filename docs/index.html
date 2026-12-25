@@ -948,6 +948,10 @@
           .replace(/\{\{dd\}\}/g, ddIconHtml())
           .replace(/\{\{ammo\}\}/g, ammoIconHtml())
           .replace(/\{\{credits\}\}/g, creditsIconHtml())
+          .replace(/\{\{status:([a-z0-9_]+)\}\}/g, function (_, stId) {
+            var stDef = S.STATUSES && S.STATUSES[stId];
+            return '<em>' + makeJump('statuses', 'status-' + stId, stDef ? stDef.name : stId) + '</em>';
+          })
           .replace(/💳/g, creditsIconHtml());
       }
 
@@ -1432,9 +1436,6 @@
         var html = '<div class="table-wrap"><table><thead><tr><th>Icona</th><th>Nome</th><th class="num">Peso</th><th>Descrizione / Effetto</th><th class="src-cell" title="Dove si ottiene">Fonte</th></tr></thead><tbody>';
         defs.forEach(function (def) {
           var descHtml = richText(def.description || '');
-          if (def.id === 'pallone_sonda_aerostatico') {
-            descHtml += ' ' + makeJump('statuses', 'status-pallone_sonda_aerostatico', '→ Vedi Status');
-          }
           var sources = getItemSources(def.id);
           var srcRowId = 'src-item-' + def.id;
           html +=

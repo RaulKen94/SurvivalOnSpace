@@ -1270,7 +1270,8 @@ body.is-pointer-dragging * {
 }
 
 .inv-ammo-toggle.active,
-.inv-weight-toggle.active {
+.inv-weight-toggle.active,
+.inv-lock-toggle.active {
   background: #2b1906;
   border-color: #f59e0b;
   box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.45), 0 0 8px rgba(217, 119, 6, 0.35);
@@ -2268,6 +2269,67 @@ body.is-pointer-dragging * {
 
 .drop-row.has-qty-corner {
   padding-right: 54px;
+}
+
+/* Riquadri angolari su Probabilità Drop Missione (% alto-dx + qty basso-dx) */
+.drop-row.has-drop-corners {
+  position: relative;
+  overflow: hidden;
+  padding: 10px 64px 10px 10px;
+  min-height: 46px;
+}
+
+.chance-corner-badge {
+  position: absolute;
+  right: 0;
+  top: 0;
+  background: #063d50;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.72rem;
+  line-height: 1;
+  padding: 3px 7px;
+  border-bottom-left-radius: 6px;
+  pointer-events: auto;
+  cursor: help;
+  z-index: 2;
+}
+
+.drop-row.has-drop-corners .qty-corner-badge {
+  pointer-events: auto;
+  cursor: help;
+}
+
+/* Briefing Missione: riga Zaino con hover peso e pulsante Prepara */
+.briefing-bp-row {
+  cursor: help;
+}
+
+/* Pannello collassabile in Opzioni */
+.collapsible-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--text-light);
+  font-family: inherit;
+  font-size: 1.02rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+
+.collapsible-toggle-btn:hover {
+  opacity: 0.9;
+}
+
+.collapsible-caret {
+  font-size: 0.95rem;
+  opacity: 0.85;
 }
 
 .recap-gs-panel {

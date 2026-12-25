@@ -79,6 +79,9 @@
     if (typeof U.handleAuthModalClick === 'function' && U.handleAuthModalClick(e)) {
       return;
     }
+    if (typeof U.handleRenameModalClick === 'function' && U.handleRenameModalClick(e)) {
+      return;
+    }
 
     var alphaBtn = e.target.closest('[data-alpha-jump]');
     if (alphaBtn) {

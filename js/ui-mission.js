@@ -143,11 +143,12 @@
     var itemIcon = U.itemIconHtml(def, 'row-item-icon');
     var useAttr = 'backpack|' + U.escapeHtml(id);
     var blockInfo = typeof S.getMissionItemBlockReason === 'function' ? S.getMissionItemBlockReason(id) : { blocked: false };
+    var bpLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked('backpack');
     var actionBtnHtml = blockInfo.blocked
       ? '<button type="button" class="btn btn-sm btn-item-locked" disabled aria-label="Oggetto bloccato">🔒</button>'
       : '<button type="button" class="btn btn-sm" data-use-item="' + useAttr + '">Usa</button>';
     return (
-      '<div class="inv-item-card inv-item-draggable has-qty-corner" data-inv-source="backpack" data-inv-item="' + U.escapeHtml(id) + '"' +
+      '<div class="inv-item-card has-qty-corner' + (bpLocked ? '' : ' inv-item-draggable') + '" data-inv-source="backpack" data-inv-item="' + U.escapeHtml(id) + '"' +
         ' data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '">' +
         '<div class="inv-item-row">' +
           '<div class="inv-item-info">' +
@@ -248,6 +249,7 @@
       var bpUsed = S.getBackpackTotalWeight();
       var bpMax = S.state.backpack.maxWeight;
       var ammoLeft = S.state.backpack.ammo;
+      var bpLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked('backpack');
 
       var lastShotHtml = renderLastShotBox(ms.lastShot);
       var actionHtml = '';
@@ -296,6 +298,7 @@
               '<div class="mission-bp-controls">' +
                 '<button type="button" class="inv-icon-toggle inv-ammo-toggle' + (S.uiState && S.uiState.missionShowAmmo ? ' active' : '') + '" data-toggle-mission-ammo="1" aria-pressed="' + (S.uiState && S.uiState.missionShowAmmo ? 'true' : 'false') + '" aria-label="Mostra o nascondi munizioni">' + U.ammoIconHtml() + '</button>' +
                 '<button type="button" class="inv-icon-toggle inv-weight-toggle' + (S.uiState && S.uiState.missionShowWeights ? ' active' : '') + '" data-toggle-mission-weights="1" aria-pressed="' + (S.uiState && S.uiState.missionShowWeights ? 'true' : 'false') + '" aria-label="Mostra o nascondi peso oggetti">' + U.weightIconHtml() + '</button>' +
+                '<button type="button" class="inv-icon-toggle inv-lock-toggle' + (bpLocked ? ' active' : '') + '" data-toggle-lock-reorder="backpack" aria-pressed="' + (bpLocked ? 'true' : 'false') + '" aria-label="Blocca o sblocca riordino oggetti" title="' + (bpLocked ? 'Riordino bloccato' : 'Blocca riordino oggetti') + '">🔒</button>' +
                 '<span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(bpUsed) + ' / ' + S.formatWeight(bpMax) + ' pt.</span>' +
               '</div>' +
             '</div>' +
@@ -356,8 +359,6 @@
 
     // Briefing pre-missione
     var m = planet.missions[diff];
-    var bpTotal = S.getBackpackTotalWeight();
-    var bpCap = S.state.backpack.maxWeight;
 
     container.innerHTML = (
       '<div class="combat-banner">' +
@@ -382,7 +383,7 @@
             '<div class="inv-item-row"><span>Alieni da abbattere</span><strong class="mono">' + U.formatAliensRange(m) + '</strong></div>' +
             '<div class="inv-item-row"><span>Danno base nemico</span><strong class="mono">' + S.formatNumber(m.enemyDamage) + ' / turno</strong></div>' +
             '<div class="inv-item-row"><span>' + U.creditsIconHtml() + ' Ricompensa base</span><strong class="mono val-credits">' + S.formatNumber(m.creditsReward) + ' Crediti</strong></div>' +
-            '<button type="button" class="inv-item-row inv-item-row-clickable" id="btn-open-prep-backpack"><span>' + U.icon('modules', 'backpack') + ' Zaino</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(bpTotal) + ' / ' + S.formatWeight(bpCap) + ' pt.</span></button>' +
+            '<div class="inv-item-row briefing-bp-row" data-hover-entity="inv_weight" data-hover-id="backpack"><span>' + U.icon('modules', 'backpack') + ' Zaino</span><button type="button" class="btn btn-primary btn-sm" id="btn-open-prep-backpack">Prepara ›</button></div>' +
             '<div class="inv-item-row"><span>' + U.ammoIconHtml() + ' Munizioni pronte</span><strong class="mono val-ammo">' + S.formatNumber(S.state.backpack.ammo) + '</strong></div>' +
           '</div>' +
           '<div class="briefing-cancel-row">' +

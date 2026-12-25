@@ -377,6 +377,9 @@
   }
 
   function reorderInventoryItem(sourceKey, itemId, targetItemId, position) {
+    if (typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(sourceKey)) {
+      return { ok: false, changed: false, locked: true };
+    }
     if (S.state.mission.active && sourceKey !== 'backpack') {
       return { ok: false, message: 'Durante una missione puoi riordinare solo gli oggetti nello Zaino.' };
     }

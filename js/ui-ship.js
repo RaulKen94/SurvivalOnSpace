@@ -136,6 +136,7 @@
       { id: 'all', label: '⏩' },
       { id: 'slider', label: '🔢' }
     ];
+    var isLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(zoneKey);
     var btnsHtml = '';
     var i, m, isActive;
     for (i = 0; i < modes.length; i += 1) {
@@ -151,6 +152,7 @@
       '<div class="inv-panel-controls">' +
         '<button type="button" class="inv-icon-toggle inv-ammo-toggle' + (showAmmo ? ' active' : '') + '" data-toggle-ammo-section="1" aria-pressed="' + (showAmmo ? 'true' : 'false') + '" aria-label="Mostra o nascondi munizioni">' + U.ammoIconHtml() + '</button>' +
         '<button type="button" class="inv-icon-toggle inv-weight-toggle' + (showWeights ? ' active' : '') + '" data-toggle-item-weights="1" aria-pressed="' + (showWeights ? 'true' : 'false') + '" aria-label="Mostra o nascondi peso oggetti">' + U.weightIconHtml() + '</button>' +
+        '<button type="button" class="inv-icon-toggle inv-lock-toggle' + (isLocked ? ' active' : '') + '" data-toggle-lock-reorder="' + zoneKey + '" aria-pressed="' + (isLocked ? 'true' : 'false') + '" aria-label="Blocca o sblocca riordino oggetti" title="' + (isLocked ? 'Riordino bloccato' : 'Blocca riordino oggetti') + '">🔒</button>' +
         '<div class="inv-mode-switch" role="radiogroup" aria-label="Modalità trascinamento">' +
           btnsHtml +
         '</div>' +
@@ -415,6 +417,15 @@
     if (e.target.closest('[data-toggle-item-weights]')) {
       closeDragQtyPopover();
       S.toggleShowItemWeights();
+      return true;
+    }
+
+    var lockBtn = e.target.closest('[data-toggle-lock-reorder]');
+    if (lockBtn) {
+      closeDragQtyPopover();
+      if (typeof S.toggleLockReorder === 'function') {
+        S.toggleLockReorder(lockBtn.getAttribute('data-toggle-lock-reorder'));
+      }
       return true;
     }
 
@@ -762,6 +773,7 @@
     var scope = card.closest('#modal-body') || card.closest('#tab-content') || document;
     var zones = scope.querySelectorAll('[data-inv-zone]');
     var dir = source === 'backpack' ? 'toCargo' : 'toBackpack';
+    var sameZoneLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(source);
     var canCross = kind === 'ammo'
       ? (typeof S.canTransferAmmoDrag === 'function' && S.canTransferAmmoDrag(dir))
       : (typeof S.canTransferItemDrag === 'function' && S.canTransferItemDrag(itemId, dir));
@@ -769,7 +781,7 @@
     for (i = 0; i < zones.length; i += 1) {
       zName = zones[i].getAttribute('data-inv-zone');
       if (zName === source) {
-        if (kind === 'item') {
+        if (kind === 'item' && !sameZoneLocked) {
           zones[i].classList.add('inv-zone-allowed');
         }
       } else if (canCross) {
@@ -813,6 +825,10 @@
       return false;
     }
     if (S.state.mission.active && (source !== 'backpack' || kind !== 'item')) {
+      return false;
+    }
+    var sameZoneLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(source);
+    if (S.state.mission.active && sameZoneLocked) {
       return false;
     }
 
@@ -890,10 +906,12 @@
       var isAmmo = kind === 'ammo';
       var dir = source === 'backpack' ? 'toCargo' : 'toBackpack';
       var canDrop = S.state.mission.active
-        ? (isSameZone && source === 'backpack' && !isAmmo)
+        ? (isSameZone && source === 'backpack' && !isAmmo && !sameZoneLocked)
         : (isAmmo
             ? (!isSameZone && typeof S.canTransferAmmoDrag === 'function' && S.canTransferAmmoDrag(dir))
-            : (isSameZone || (typeof S.canTransferItemDrag === 'function' && S.canTransferItemDrag(itemId, dir))));
+            : (isSameZone
+                ? !sameZoneLocked
+                : (typeof S.canTransferItemDrag === 'function' && S.canTransferItemDrag(itemId, dir))));
       if (!canDrop) {
         return;
       }
@@ -978,6 +996,9 @@
     if (S.state.mission.active && (source !== 'backpack' || kind !== 'item')) {
       return false;
     }
+    if (S.state.mission.active && typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(source)) {
+      return false;
+    }
 
     if (typeof U.hideEntityTooltip === 'function') {
       U.hideEntityTooltip();
@@ -1007,11 +1028,14 @@
     var isSameZone = targetZone === drag.source;
     var isAmmo = drag.kind === 'ammo';
     var dir = drag.source === 'backpack' ? 'toCargo' : 'toBackpack';
+    var sameZoneLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(drag.source);
     var canDrop = S.state.mission.active
-      ? (isSameZone && drag.source === 'backpack' && !isAmmo)
+      ? (isSameZone && drag.source === 'backpack' && !isAmmo && !sameZoneLocked)
       : (isAmmo
           ? (!isSameZone && typeof S.canTransferAmmoDrag === 'function' && S.canTransferAmmoDrag(dir))
-          : (isSameZone || (typeof S.canTransferItemDrag === 'function' && S.canTransferItemDrag(drag.itemId, dir))));
+          : (isSameZone
+              ? !sameZoneLocked
+              : (typeof S.canTransferItemDrag === 'function' && S.canTransferItemDrag(drag.itemId, dir))));
 
     clearInventoryDropIndicators();
     if (!canDrop) {
