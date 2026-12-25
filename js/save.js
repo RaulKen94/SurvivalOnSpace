@@ -600,7 +600,7 @@
       discoveredDrops: stateObj.discoveredDrops,
       storyFlags: stateObj.storyFlags,
       lastMissionRecap: stateObj.lastMissionRecap,
-      lastDailyLoginDate: stateObj.lastDailyLoginDate || (typeof S.getLocalDateKey === 'function' ? S.getLocalDateKey() : ''),
+      lastDailyLoginDate: stateObj.lastDailyLoginDate || '',
       stats: stateObj.stats
     };
   }

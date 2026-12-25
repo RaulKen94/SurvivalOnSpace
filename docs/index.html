@@ -1199,6 +1199,7 @@
                 '<tr><td><strong>Sconfitta in Missione</strong></td><td>🎯 Missione</td><td>Quando la Vita scende a 0 al Check JustTanked.</td></tr>' +
                 '<tr><td><strong>Fuga riuscita</strong></td><td>🎯 Missione</td><td>Quando il tiro <code>1d20</code> per la fuga ha successo (≥ ' + fmtNum(rules.escapeRollTarget || 18) + ').</td></tr>' +
                 '<tr><td><strong>' + makeJump('ship', 'ship-regen', '🧬 Camera di Rigenerazione') + '</strong></td><td>🚀 Nave Spaziale</td><td>All\'attivazione della rigenerazione di Vita e Scudo.</td></tr>' +
+                '<tr><td><strong>📡 Rapporto Giornaliero</strong></td><td>🚀 Nave Spaziale</td><td>Al riscatto manuale del Rapporto Giornaliero.</td></tr>' +
                 '<tr><td><strong>' + makeJump('ship', 'ship-supply', '🪂 Capsula Rifornimenti') + '</strong></td><td>🚀 Nave Spaziale</td><td>Al riscatto della capsula rifornimenti.</td></tr>' +
                 '<tr><td><strong>Uso di ' + itemLinkWithIcon('passepartout_digitale') + '</strong></td><td>🎒 Zaino / Stiva</td><td>Quando viene consumato per ottenere <strong>100× 🫆 Punti Passepartout</strong>.</td></tr>' +
                 '<tr><td><strong>' + makeJumpHtml('locations', 'loc-earth-lustrascarpe', '<img class="doc-icon-inline" src="' + esc(ASSET_PREFIX + 'assets/ui/lustrascarpe.png') + '" alt=""> Lustrascarpe') + '</strong></td><td>🗺️ Mappa (Location)</td><td>All\'acquisto del servizio <em>Lucida Stivali</em> (300× ' + creditsIconHtml() + ').</td></tr>' +
@@ -1784,13 +1785,14 @@
         Object.keys(planets).forEach(function (pid) {
           var p = planets[pid];
           var locs = Array.isArray(p.locations) ? p.locations : [];
-          var summaryRows = locs.map(function (loc) {
+          var summaryRows = locs.map(function (loc, idx) {
             var cDd = loc.enterCostDd !== undefined ? Number(loc.enterCostDd) : 5;
             var iconEl = loc.iconPath
               ? '<img class="doc-icon-row" src="' + esc(ASSET_PREFIX + loc.iconPath) + '" alt="' + esc(loc.name) + '"> '
               : (loc.icon ? '<span class="doc-emoji-row">' + esc(loc.icon) + '</span> ' : '');
             var cText = cDd === 0 ? 'N/A ' + ddIconHtml() : fmtNum(cDd) + ' ' + ddIconHtml();
             return '<tr>' +
+              '<td class="num"><strong>' + (idx + 1) + '</strong></td>' +
               '<td>' + iconEl + makeJump('locations', 'loc-' + pid + '-' + loc.id, loc.name) + '</td>' +
               '<td class="num"><strong>' + cText + '</strong></td>' +
             '</tr>';
@@ -1800,7 +1802,7 @@
             '<div class="panel">' +
               '<h2 class="panel-title">🌍 ' + esc(p.name) + ' <span class="badge">' + esc(p.subtitle) + '</span></h2>' +
               '<p class="panel-sub">' + esc(p.description) + '</p>' +
-              '<div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Location</th><th class="num">Costo Stivali</th></tr></thead><tbody>' + summaryRows + '</tbody></table></div>' +
+              '<div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th class="num">#</th><th>Location</th><th class="num">Costo Stivali</th></tr></thead><tbody>' + summaryRows + '</tbody></table></div>' +
             '</div>';
 
           locs.forEach(function (loc) {
@@ -1872,6 +1874,16 @@
               extraHtml =
                 '<div class="intro-box" style="margin-top:10px;margin-bottom:0;">' +
                   'Al costo di <strong>' + fmtNum(loc.serviceCostCredits || 300) + '× ' + creditsIconHtml() + '</strong> conferisce lo Status ' + makeJump('statuses', 'status-lustrascarpe', 'Lustrascarpe') + ', che azzera il costo in ' + ddIconHtml() + ' degli Stivali al prossimo ingresso in una location a pagamento.' +
+                '</div>';
+            } else if (loc.id === 'casa_di_robert') {
+              extraHtml =
+                '<div class="intro-box" style="margin-top:10px;margin-bottom:0;">' +
+                  '<strong>Sblocco:</strong> si sblocca aprendo almeno 1 volta il libro <em>I segreti degli Snack [Capitolo II]</em>.' +
+                '</div>';
+            } else if (loc.id === 'pompa_rifornimento') {
+              extraHtml =
+                '<div class="intro-box" style="margin-top:10px;margin-bottom:0;">' +
+                  '<strong>Sblocco:</strong> si sblocca proseguendo nella storyline sulla Terra (Difficoltà 4).' +
                 '</div>';
             }
 
@@ -1976,12 +1988,13 @@
                 tipoLabel = 'Oggetto';
               }
 
+              var chanceDispHtml = entry.bossGrant ? '<strong>BossGrant</strong>' : ('<strong>' + fmtNum(entry.chance) + '%</strong>');
               html +=
                 '<tr>' +
                   '<td class="num">' + (idx + 1) + '</td>' +
                   '<td>' + nameHtml + '</td>' +
                   '<td>' + esc(tipoLabel) + '</td>' +
-                  '<td class="num"><strong>' + fmtNum(entry.chance) + '%</strong></td>' +
+                  '<td class="num">' + chanceDispHtml + '</td>' +
                   '<td class="num">×' + fmtNum(entry.qty || 1) + '</td>' +
                   '<td class="num">' + clueHtml + '</td>' +
                   '<td>' + noteHtml + '</td>' +

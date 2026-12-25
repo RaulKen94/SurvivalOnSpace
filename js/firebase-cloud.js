@@ -145,19 +145,8 @@
     if (S.uiState) {
       S.uiState.lastHudVitals = null;
     }
-    var hadStoredDate = Boolean(
-      S.state &&
-      typeof S.state.lastDailyLoginDate === 'string' &&
-      /^\d{4}-\d{2}-\d{2}$/.test(S.state.lastDailyLoginDate)
-    );
-    var dailyRes = typeof S.applyDailyLoginBonus === 'function'
-      ? S.applyDailyLoginBonus(S.cloudState.lastSavedAt)
-      : { triggered: false };
     S.notifyUI();
     notifyCloudUI(false);
-    if ((dailyRes && dailyRes.triggered) || !hadStoredDate) {
-      cloudSaveCurrentState('daily_login').catch(function () {});
-    }
     return { ok: true };
   }
 

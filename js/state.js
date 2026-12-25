@@ -230,7 +230,7 @@
       pendingLoot: null,
       passiveHealNextAt: 0,
       lastPlayedMission: null,
-      lastDailyLoginDate: getLocalDateKey(),
+      lastDailyLoginDate: '',
       stats: {
         aliensKilled: 0,
         shotsFired: 0,
@@ -247,11 +247,14 @@
         locationsVisitedTotal: 0,
         itemsLeftOnGround: 0,
         locationVisits: {
+          locanda: 0,
+          pompa_rifornimento: 0,
+          meccanico_spaziale: 0,
           centro_ricerca_meteo: 0,
           magazzino: 0,
-          meccanico_spaziale: 0,
-          lustrascarpe: 0,
-          compounder: 0
+          casa_di_robert: 0,
+          compounder: 0,
+          lustrascarpe: 0
         },
         missionsWon: {
           1: 0,
@@ -336,6 +339,9 @@
       return { unlocked: false, reason: 'Missione non disponibile' };
     }
     var rule = mission.unlock || { type: 'always', label: 'Sempre disponibile' };
+    if (rule.type === 'unavailable') {
+      return { unlocked: false, reason: rule.label || 'Non disponibile' };
+    }
     if (rule.type === 'always') {
       return { unlocked: true, reason: rule.label || 'Sempre disponibile' };
     }
@@ -699,33 +705,53 @@
     return y + '-' + m + '-' + day;
   }
 
-  function applyDailyLoginBonus(fallbackSavedAtMs) {
-    if (!S.state) {
-      return { triggered: false, restored: 0 };
-    }
-    var todayKey = getLocalDateKey();
-    var rawPrev = S.state.lastDailyLoginDate;
-    var prevKey = (typeof rawPrev === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawPrev))
-      ? rawPrev
-      : (fallbackSavedAtMs ? getLocalDateKey(fallbackSavedAtMs) : '');
+  function applyDailyLoginBonus() {
+    return { triggered: false, restored: 0 };
+  }
 
-    if (!prevKey || prevKey >= todayKey) {
-      if (!prevKey) {
-        S.state.lastDailyLoginDate = todayKey;
-      }
-      return { triggered: false, restored: 0 };
+  function canClaimDailyBonus() {
+    if (!S.state || (S.state.mission && S.state.mission.active)) {
+      return false;
     }
+    return S.state.lastDailyLoginDate !== getLocalDateKey();
+  }
 
-    S.state.lastDailyLoginDate = todayKey;
+  function getDailyBonusRewards() {
+    var ppBonus = typeof S.getDailyBonusPassepartoutBonus === 'function'
+      ? Math.max(0, toInt(S.getDailyBonusPassepartoutBonus(), 0))
+      : 0;
+    return {
+      bootsDd: 3,
+      passepartout: ppBonus
+    };
+  }
+
+  function claimDailyBonus() {
+    if (!canClaimDailyBonus()) {
+      return { ok: false, restored: 0, passepartout: 0 };
+    }
+    var rewards = getDailyBonusRewards();
+    S.state.lastDailyLoginDate = getLocalDateKey();
+
+    var restored = 0;
     var boots = S.state.equipment && S.state.equipment.equipped && S.state.equipment.equipped.boots;
     var model = boots && S.EQUIP_MODELS ? S.EQUIP_MODELS[boots.modelId] : null;
-    if (!boots || !model) {
-      return { triggered: true, restored: 0 };
+    if (boots && model) {
+      var before = toInt(boots.dd, 0);
+      var after = Math.min(model.maxDd, before + rewards.bootsDd);
+      boots.dd = after;
+      restored = Math.max(0, after - before);
     }
-    var before = toInt(boots.dd, 0);
-    var after = Math.min(model.maxDd, before + 3);
-    boots.dd = after;
-    return { triggered: true, restored: Math.max(0, after - before) };
+
+    if (rewards.passepartout > 0 && S.state.player) {
+      S.state.player.passepartout = Math.max(0, toInt(S.state.player.passepartout, 0)) + rewards.passepartout;
+    }
+
+    notifyUI();
+    if (typeof S.cloudAutoSave === 'function') {
+      S.cloudAutoSave('daily_bonus');
+    }
+    return { ok: true, restored: restored, passepartout: rewards.passepartout };
   }
 
   function buyLustrascarpeService() {
@@ -831,6 +857,9 @@
   S.recordLocationVisit = recordLocationVisit;
   S.getLocalDateKey = getLocalDateKey;
   S.applyDailyLoginBonus = applyDailyLoginBonus;
+  S.canClaimDailyBonus = canClaimDailyBonus;
+  S.getDailyBonusRewards = getDailyBonusRewards;
+  S.claimDailyBonus = claimDailyBonus;
   S.buyLustrascarpeService = buyLustrascarpeService;
   S.consumeLocationEntryCost = consumeLocationEntryCost;
   S.onStateChange = onStateChange;

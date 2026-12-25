@@ -342,8 +342,8 @@
       name: 'Bombola ad aria decontaminante',
       category: 'consumable',
       weight: 1.4,
-      description: 'Purifica uno dei tuoi ⛩️ attuali in maniera casuale. Ripristina 1 punto ❤️.',
-      effect: { type: 'cleanse_random_and_heal', value: 1 }
+      description: 'Purifica 2 dei tuoi ⛩️ attuali in maniera casuale. Ripristina 1 punto ❤️.',
+      effect: { type: 'cleanse_random_and_heal', count: 2, value: 1 }
     },
     caricatore: {
       id: 'caricatore',
@@ -669,6 +669,22 @@
       },
       locations: [
         {
+          id: 'locanda',
+          icon: '🗣️',
+          name: 'Locanda',
+          enterCostDd: 0,
+          inaccessible: true,
+          description: 'Ci sono spesso persone del posto con cui parlare.'
+        },
+        {
+          id: 'pompa_rifornimento',
+          icon: '⛽',
+          name: 'Pompa di Rifornimento',
+          enterCostDd: 2,
+          unlockFlag: 'earth_fuel_pump_unlocked',
+          description: 'Stazione di rifornimento planetaria.'
+        },
+        {
           id: 'meccanico_spaziale',
           icon: '👨‍🔧',
           name: 'Meccanico Spaziale',
@@ -679,22 +695,30 @@
           id: 'centro_ricerca_meteo',
           icon: '🏬',
           name: 'Centro Meteorologico',
-          enterCostDd: 1,
+          enterCostDd: 0,
           description: 'Centro di studio dei fenomeni Meteorologici.'
         },
         {
           id: 'magazzino',
           icon: '🏣',
           name: 'Magazzino',
-          enterCostDd: 2,
+          enterCostDd: 1,
           serviceCostPassepartout: 1,
           description: 'Deposito planetario (500 pt. su Terra) per stoccare oggetti e munizioni. Richiede 1 🫆 per accedere al servizio.'
+        },
+        {
+          id: 'casa_di_robert',
+          icon: '🏠',
+          name: 'Casa di Robert',
+          enterCostDd: 3,
+          unlockBookId: 'segreti_degli_snack_2',
+          description: 'Una strana casa con il tetto dalla forma a L.'
         },
         {
           id: 'compounder',
           icon: '🎋',
           name: 'Compounder',
-          enterCostDd: 5,
+          enterCostDd: 3,
           serviceCostPassepartout: 1,
           unlockFlag: 'earth_compounder_unlocked',
           description: 'Raccoglitore di ricette planetario. Richiede 1 🫆 per accedere al servizio.'
@@ -724,8 +748,8 @@
           features: [],
           dropTable: [
             { kind: 'item', id: 'snack_70g', chance: 60, qty: 1 },
-            { kind: 'item', id: 'caricatore', chance: 40, qty: 1 },
-            { kind: 'item', id: 'fluido_energizzante', chance: 25, qty: 1 },
+            { kind: 'item', id: 'caricatore', chance: 35, qty: 1 },
+            { kind: 'item', id: 'fluido_energizzante', chance: 15, qty: 1 },
             { kind: 'item', id: 'medikit', chance: 10, qty: 1, clueCost: 20 },
             { kind: 'item', id: 'rep_helmet_c', chance: 10, qty: 1, clueCost: 20 },
             { kind: 'item', id: 'rep_suit_c', chance: 15, qty: 1, clueCost: 15 },
@@ -744,33 +768,41 @@
           aliensMax: 25,
           enemyDamage: 3,
           creditsReward: 75,
-          cluesMin: 10,
+          cluesMin: 5,
           cluesMax: 20,
           globalScoreReward: { liquids: 2, credits: 250 },
           features: ['weather'],
           dropTable: [
-            { kind: 'item', id: 'caricatore', chance: 40, qty: 1 },
-            { kind: 'item', id: 'pallone_sonda_aerostatico', chance: 20, qty: 1 },
-            { kind: 'item', id: 'snack_300g', chance: 40, qty: 1, clueCost: 30 },
-            { kind: 'item', id: 'bombola_decontaminante', chance: 50, qty: 1, clueCost: 30 }
+            { kind: 'item', id: 'snack_70g', chance: 60, qty: 2 },
+            { kind: 'item', id: 'snack_300g', chance: 25, qty: 1 },
+            { kind: 'item', id: 'caricatore', chance: 35, qty: 1 },
+            { kind: 'item', id: 'fluido_energizzante', chance: 20, qty: 1, clueCost: 30 },
+            { kind: 'item', id: 'sette_clapp_350ml', chance: 7, qty: 1, clueCost: 30 },
+            { kind: 'item', id: 'pallone_sonda_aerostatico', chance: 15, qty: 1, clueCost: 30 },
+            { kind: 'item', id: 'bombola_decontaminante', chance: 25, qty: 1, clueCost: 30 },
+            { kind: 'item', id: 'rep_helmet_c', chance: 10, qty: 1, clueCost: 30 },
+            { kind: 'item', id: 'rep_suit_c', chance: 15, qty: 1, clueCost: 30 },
+            { kind: 'equip', id: 'helmet_advanced', chance: 1, qty: 1, clueCost: 50, requiresAllItems: true },
+            { kind: 'book', id: 'segreti_degli_snack_2', chance: 1, qty: 1 }
           ]
         },
         3: {
           difficulty: 3,
           name: 'Zona Quarantena',
           description: 'Presenza confermata di Alieni Mutati sotto condizioni meteo variabili.',
-          unlock: { type: 'level', level: 5, label: 'Richiede Livello 5' },
+          unlock: { type: 'unavailable', label: 'Non disponibile' },
           aliensMin: 30,
           aliensMax: 70,
           enemyDamage: 5,
           creditsReward: 160,
-          cluesMin: 20,
-          cluesMax: 50,
+          cluesMin: 5,
+          cluesMax: 25,
           globalScoreReward: { liquids: 4, credits: 600 },
           features: ['weather', 'mutants'],
           dropTable: [
             { kind: 'item', id: 'snack_300g', chance: 50, qty: 1, clueCost: 30 },
-            { kind: 'item', id: 'spray_al_carbonio', chance: 20, qty: 2, clueCost: 100 }
+            { kind: 'item', id: 'spray_al_carbonio', chance: 20, qty: 2, clueCost: 100 },
+            { kind: 'book', id: 'meteo_1', chance: 1, qty: 1 }
           ]
         },
         4: {
@@ -782,11 +814,13 @@
           aliensMax: 180,
           enemyDamage: 8,
           creditsReward: 400,
-          cluesMin: 50,
-          cluesMax: 120,
+          cluesMin: 100,
+          cluesMax: 100,
           globalScoreReward: { liquids: 10, credits: 1500 },
           features: ['weather', 'mutants', 'boss'],
-          dropTable: []
+          dropTable: [
+            { kind: 'book', id: 'segreti_degli_snack_3', chance: 100, qty: 1, bossGrant: true }
+          ]
         }
       }
     }

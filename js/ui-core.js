@@ -94,6 +94,13 @@
       titleEl.textContent = title;
     }
     bodyEl.innerHTML = bodyHtml;
+    var closeBtn = document.getElementById('modal-close-btn');
+    if (closeBtn) {
+      var closeLabel = options && options.closeLabel ? options.closeLabel : '';
+      closeBtn.textContent = closeLabel || '✕';
+      closeBtn.classList.toggle('modal-close-labeled', Boolean(closeLabel));
+      closeBtn.setAttribute('aria-label', closeLabel || 'Chiudi finestra');
+    }
     root.classList.remove('hidden');
   }
 
@@ -131,6 +138,12 @@
     }
     if (cardEl) {
       cardEl.classList.remove('modal-wide', 'modal-xl', 'modal-full');
+    }
+    var closeBtn = document.getElementById('modal-close-btn');
+    if (closeBtn) {
+      closeBtn.textContent = '✕';
+      closeBtn.classList.remove('modal-close-labeled');
+      closeBtn.setAttribute('aria-label', 'Chiudi finestra');
     }
     if (root) {
       root.classList.add('hidden');
@@ -436,13 +449,15 @@
         weightHtml = '<span class="weight-text">' + weightIconHtml() + ' ' + S.formatWeight(dropItemW) + ' pt.</span>';
         hoverAttrs = ' data-hover-entity="item" data-hover-id="' + escapeHtml(entry.id) + '"' + (effQty > 1 ? ' data-hover-qty="' + effQty + '"' : '');
       }
+      var chanceBadgeText = entry.bossGrant ? 'BossGrant' : (S.formatNumber(effChance) + '%');
+      var chanceGrantAttr = entry.bossGrant ? ' data-hover-boss-grant="1"' : '';
       html += (
         '<div class="drop-row has-drop-corners"' + hoverAttrs + '>' +
           '<div class="drop-row-left">' + metaHtml + '</div>' +
           '<div class="drop-row-right">' +
             weightHtml +
           '</div>' +
-          '<span class="chance-corner-badge" data-hover-entity="drop_chance" data-hover-base="' + baseChance + '" data-hover-bonus="' + chanceBonus + '" data-hover-eff="' + effChance + '">' + S.formatNumber(effChance) + '%</span>' +
+          '<span class="chance-corner-badge" data-hover-entity="drop_chance" data-hover-base="' + baseChance + '" data-hover-bonus="' + chanceBonus + '" data-hover-eff="' + effChance + '"' + chanceGrantAttr + '>' + chanceBadgeText + '</span>' +
           '<span class="qty-corner-badge" data-hover-entity="drop_qty" data-hover-base="' + baseQty + '" data-hover-bonus="' + qtyBonus + '" data-hover-eff="' + effQty + '">' + S.formatNumber(effQty) + '×</span>' +
         '</div>'
       );
@@ -1017,6 +1032,13 @@
     }
 
     if (kind === 'drop_chance') {
+      if (opts && opts.bossGrant) {
+        return (
+          '<div class="entity-tt-head">' +
+            '<strong class="entity-tt-name">% Drop: BossGrant</strong>' +
+          '</div>'
+        );
+      }
       var cBase = opts && opts.base !== null && opts.base !== undefined ? S.toInt(opts.base, 0) : 0;
       var cBonus = opts && opts.bonus !== null && opts.bonus !== undefined ? S.toInt(opts.bonus, 0) : 0;
       var cEff = opts && opts.eff !== null && opts.eff !== undefined ? S.toInt(opts.eff, cBase) : cBase;
@@ -1089,6 +1111,20 @@
       );
     }
 
+    if (kind === 'daily_bonus') {
+      var rewards = typeof S.getDailyBonusRewards === 'function' ? S.getDailyBonusRewards() : { bootsDd: 3, passepartout: 0 };
+      var liHtml = '<li>+' + S.formatNumber(rewards.bootsDd) + ' ' + ddIconHtml() + ' agli Stivali</li>';
+      if (rewards.passepartout > 0) {
+        liHtml += '<li>+' + S.formatNumber(rewards.passepartout) + ' ' + escapeHtml(icon('stats', 'passepartout')) + ' Punti Passepartout</li>';
+      }
+      return (
+        '<div class="entity-tt-head">' +
+          '<strong class="entity-tt-name">Ricompense:</strong>' +
+        '</div>' +
+        '<ul class="entity-tt-bullet-list">' + liHtml + '</ul>'
+      );
+    }
+
     return '';
   }
 
@@ -1153,6 +1189,7 @@
     var baseAttr = anchorEl.getAttribute('data-hover-base');
     var bonusAttr = anchorEl.getAttribute('data-hover-bonus');
     var effAttr = anchorEl.getAttribute('data-hover-eff');
+    var bossGrantAttr = anchorEl.getAttribute('data-hover-boss-grant');
     var html = renderEntityHoverHtml(kind, id, {
       qty: qtyAttr ? S.toInt(qtyAttr, 0) : 0,
       dd: ddAttr !== null && ddAttr !== '' ? S.toInt(ddAttr, 0) : null,
@@ -1163,7 +1200,8 @@
       planet: planetAttr,
       base: baseAttr !== null && baseAttr !== '' ? S.toInt(baseAttr, 0) : null,
       bonus: bonusAttr !== null && bonusAttr !== '' ? S.toInt(bonusAttr, 0) : null,
-      eff: effAttr !== null && effAttr !== '' ? S.toInt(effAttr, 0) : null
+      eff: effAttr !== null && effAttr !== '' ? S.toInt(effAttr, 0) : null,
+      bossGrant: bossGrantAttr === '1'
     });
     if (!html) {
       hideEntityTooltip();

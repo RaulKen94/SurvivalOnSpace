@@ -59,7 +59,6 @@
           '</div>' +
           '<div class="book-actions-bar">' +
             '<button type="button" class="btn btn-ghost btn-sm" data-book-view="read">◀ Torna al Libro</button>' +
-            '<button type="button" class="btn btn-primary btn-sm" data-book-close="1">Chiudi Libro</button>' +
           '</div>'
         )
       };
@@ -101,7 +100,6 @@
           '</div>' +
           '<div class="book-actions-bar">' +
             '<button type="button" class="btn btn-ghost btn-sm" data-book-view="read">◀ Torna al Libro</button>' +
-            '<button type="button" class="btn btn-primary btn-sm" data-book-close="1">Chiudi Libro</button>' +
           '</div>'
         )
       };
@@ -122,7 +120,6 @@
         '<div class="book-actions-bar">' +
           '<button type="button" class="btn btn-ghost btn-sm" data-book-view="notes">🖋️ Note Autore</button>' +
           '<button type="button" class="btn btn-ghost btn-sm" data-book-view="details">🔍 Dettagli Libro</button>' +
-          '<button type="button" class="btn btn-primary btn-sm" data-book-close="1">Chiudi Libro</button>' +
         '</div>'
       )
     };
@@ -164,7 +161,8 @@
     var content = renderBookModalContent(book, S.uiState.bookModal);
     U.openModal(content.title, content.bodyHtml, {
       kind: 'book_reader',
-      size: 'wide'
+      size: 'wide',
+      closeLabel: 'Chiudi Libro'
     });
   }
 

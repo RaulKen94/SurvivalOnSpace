@@ -592,7 +592,11 @@
     var activeWeather = S.state.mission.weather;
     var activeWDef = activeWeather && activeWeather.id && typeof S.getWeatherDef === 'function' ? S.getWeatherDef(activeWeather.id) : null;
     if (activeWDef && S.toInt(activeWDef.expBonus, 0) > 0 && S.toInt(activeWDef.expBonusChancePct, 0) > 0) {
-      if (S.randomInt(1, 100) <= S.toInt(activeWDef.expBonusChancePct, 0)) {
+      var bookWeatherExpChance = (activeWeather.id !== 'cielo_limpido' && typeof S.getWeatherExpBonusChanceBonus === 'function')
+        ? S.getWeatherExpBonusChanceBonus()
+        : 0;
+      var effExpBonusChance = Math.min(100, S.toInt(activeWDef.expBonusChancePct, 0) + bookWeatherExpChance);
+      if (S.randomInt(1, 100) <= effExpBonusChance) {
         var wExpRes = S.addExp(S.toInt(activeWDef.expBonus, 0));
         weatherBonusExp = wExpRes.expAdded;
         S.state.mission.expGained += wExpRes.expAdded;

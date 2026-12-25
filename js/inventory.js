@@ -631,14 +631,20 @@
         return { ok: false, message: 'Nessuno Status attivo da purificare e Vita già al massimo.' };
       }
       consumeOneUsed();
-      var cleansedName = '';
-      if (occSlots.length > 0 && typeof S.cleanseStatusSlot === 'function') {
-        var pickIdx = occSlots[S.randomInt(0, occSlots.length - 1)];
-        var allSlots = S.getStatusSlots();
-        var pickedEntry = allSlots[pickIdx];
-        var pickedDef = (pickedEntry && typeof S.getStatusDef === 'function') ? S.getStatusDef(pickedEntry.id) : null;
-        cleansedName = pickedDef ? pickedDef.name : (pickedEntry ? pickedEntry.id : 'Status');
-        S.cleanseStatusSlot(pickIdx, { reason: 'item_cleanse', silent: true });
+      var cleansedNames = [];
+      var cleanseTargetCount = Math.max(1, S.toInt(eff.count, 1));
+      var poolSlots = occSlots.slice();
+      var ci, poolPick, pickIdx, allSlots, pickedEntry, pickedDef;
+      for (ci = 0; ci < cleanseTargetCount && poolSlots.length > 0; ci += 1) {
+        poolPick = S.randomInt(0, poolSlots.length - 1);
+        pickIdx = poolSlots.splice(poolPick, 1)[0];
+        if (typeof S.cleanseStatusSlot === 'function') {
+          allSlots = S.getStatusSlots();
+          pickedEntry = allSlots[pickIdx];
+          pickedDef = (pickedEntry && typeof S.getStatusDef === 'function') ? S.getStatusDef(pickedEntry.id) : null;
+          cleansedNames.push(pickedDef ? pickedDef.name : (pickedEntry ? pickedEntry.id : 'Status'));
+          S.cleanseStatusSlot(pickIdx, { reason: 'item_cleanse', silent: true });
+        }
       }
       var bombHealed = 0;
       if (S.state.player.hp < lv.maxHp) {
@@ -649,7 +655,7 @@
         bombHealed = S.state.player.hp - prevBombHp;
       }
       var bombParts = [];
-      if (cleansedName) { bombParts.push('purificato ' + cleansedName); }
+      if (cleansedNames.length > 0) { bombParts.push('purificato ' + cleansedNames.join(', ')); }
       if (bombHealed > 0) { bombParts.push('+' + bombHealed + ' Vita'); }
       msg = def.name + ': ' + (bombParts.length > 0 ? bombParts.join(', ') + '.' : 'utilizzata.');
     } else if (eff.type === 'shield_flat') {

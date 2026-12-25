@@ -322,6 +322,9 @@
       { sortText: 'Nr. di volte che hai visitato il Lustrascarpe', labelHtml: '<img class="inline-ui-icon" src="assets/ui/lustrascarpe.png" alt="Lustrascarpe"> Nr. di volte che hai visitato il Lustrascarpe', val: S.formatNumber(locVisits.lustrascarpe || 0) },
       { sortText: 'Nr. di volte che hai visitato il Magazzino', label: '🏣 Nr. di volte che hai visitato il Magazzino', val: S.formatNumber(locVisits.magazzino || 0) },
       { sortText: 'Nr. di volte che hai visitato il Meccanico Spaziale', label: '👨‍🔧 Nr. di volte che hai visitato il Meccanico Spaziale', val: S.formatNumber(locVisits.meccanico_spaziale || 0) },
+      { sortText: 'Nr. di volte che hai visitato la Casa di Robert', label: '🏠 Nr. di volte che hai visitato la Casa di Robert', val: S.formatNumber(locVisits.casa_di_robert || 0) },
+      { sortText: 'Nr. di volte che hai visitato la Locanda', label: '🗣️ Nr. di volte che hai visitato la Locanda', val: S.formatNumber(locVisits.locanda || 0) },
+      { sortText: 'Nr. di volte che hai visitato la Pompa di Rifornimento', label: '⛽ Nr. di volte che hai visitato la Pompa di Rifornimento', val: S.formatNumber(locVisits.pompa_rifornimento || 0) },
       { sortText: 'Punti Indizio ottenuti', label: U.icon('stats', 'clues') + ' Punti Indizio ottenuti', val: S.formatNumber(st.cluesEarned) }
     ];
 

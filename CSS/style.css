@@ -2479,6 +2479,41 @@ body.is-pointer-dragging * {
   accent-color: #063d50;
 }
 
+/* Pulsante chiusura modale con testo (es. "Chiudi Libro") */
+.modal-close-x.modal-close-labeled {
+  width: auto;
+  min-width: 0;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Pulsazione lenta per "📡 Rapporto Giornaliero" finché non riscattato */
+@keyframes dailyBonusPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35), 0 0 8px rgba(245, 158, 11, 0.28);
+    border-color: rgba(245, 158, 11, 0.72);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.08), 0 0 16px rgba(245, 158, 11, 0.62);
+    border-color: #fbbf24;
+  }
+}
+
+.btn-daily-pulse {
+  animation: dailyBonusPulse 2.6s ease-in-out infinite;
+}
+
+/* Elenco puntato dentro tooltip unificato (es. Rapporto Giornaliero) */
+.entity-tt-bullet-list {
+  margin: 4px 0 0 16px;
+  padding: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-dark);
+}
+
 .recap-gs-title {
   margin-bottom: 0;
 }

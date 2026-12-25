@@ -74,6 +74,9 @@
       if (loc.unlockFlag && !(S.state.storyFlags && S.state.storyFlags[loc.unlockFlag])) {
         continue;
       }
+      if (loc.unlockBookId && !(typeof S.isBookOpened === 'function' && S.isBookOpened(loc.unlockBookId))) {
+        continue;
+      }
       locIconHtml = loc.iconPath
         ? '<img class="inline-ui-icon row-item-icon loc-title-icon" src="' + U.escapeHtml(loc.iconPath) + '" alt="' + U.escapeHtml(loc.name) + '"> '
         : (loc.icon ? loc.icon + ' ' : '');
@@ -84,7 +87,14 @@
         ? '<div class="wh-map-timer mono" data-wh-timer="' + U.escapeHtml(planet.id) + '">' + U.icon('stats', 'turns') + ' ' + S.formatDuration(whRemSec) + '</div>'
         : '';
       effCostDd = (locCostDd > 0 && hasShine) ? 0 : locCostDd;
-      implemented = loc.id === 'lustrascarpe' || loc.id === 'centro_ricerca_meteo' || loc.id === 'magazzino' || loc.id === 'compounder';
+      implemented = !loc.inaccessible && (
+        loc.id === 'lustrascarpe' ||
+        loc.id === 'centro_ricerca_meteo' ||
+        loc.id === 'magazzino' ||
+        loc.id === 'compounder' ||
+        loc.id === 'meccanico_spaziale' ||
+        loc.id === 'casa_di_robert'
+      );
       costPartHtml = (locCostDd > 0 && !whServiceActive)
         ? '<span class="loc-btn-sep">·</span><span class="loc-btn-cost' + (hasShine && implemented ? ' is-free' : '') + '">' + S.formatNumber(implemented ? effCostDd : locCostDd) + U.ddIconHtml() + '</span>'
         : '';
@@ -540,6 +550,18 @@
       }
       if (locId === 'lustrascarpe') {
         openLustrascarpeModal();
+      } else if (locId === 'meccanico_spaziale') {
+        U.openModal(
+          '👨‍🔧 Meccanico Spaziale',
+          '<p class="section-subtitle" style="margin:0;">Non c\'è nessuno, anche se la porta è stata lasciata stranamente aperta... meglio non entrare.</p>',
+          { kind: 'location_mechanic' }
+        );
+      } else if (locId === 'casa_di_robert') {
+        U.openModal(
+          '🏠 Casa di Robert',
+          '<p class="section-subtitle" style="margin:0;">Non c\'è nessuno al momento. Riprova magari più tardi.</p>',
+          { kind: 'location_robert_house' }
+        );
       } else if (locId === 'centro_ricerca_meteo' && typeof U.openWeatherCenterModal === 'function') {
         U.openWeatherCenterModal();
       } else if (locId === 'magazzino' && typeof U.openWarehouseModal === 'function') {

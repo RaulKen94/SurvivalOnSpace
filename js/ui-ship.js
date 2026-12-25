@@ -242,13 +242,17 @@
       }
     }
 
+    var canClaimDaily = typeof S.canClaimDailyBonus === 'function' && S.canClaimDailyBonus();
     container.innerHTML = (
       '<div class="section-header">' +
         '<div>' +
           '<h1 class="section-title">' + U.icon('tabs', 'ship') + ' Nave Spaziale — Ponte Principale</h1>' +
           '<p class="section-subtitle">Home operativa di bordo. Prepara equipaggiamento, Zaino e Stiva prima di partire.</p>' +
         '</div>' +
-        '<button type="button" class="btn btn-primary btn-sm" data-nav-tab="map">' + U.icon('tabs', 'map') + ' Scegli Missione in Mappa</button>' +
+        '<div class="btn-row">' +
+          '<button type="button" class="btn btn-sm' + (canClaimDaily ? ' btn-primary btn-daily-pulse' : '') + '" id="btn-claim-daily-bonus" data-hover-entity="daily_bonus" data-hover-id="daily"' + (canClaimDaily ? '' : ' disabled') + '>📡 Rapporto Giornaliero</button>' +
+          '<button type="button" class="btn btn-primary btn-sm" data-nav-tab="map">' + U.icon('tabs', 'map') + ' Mappa</button>' +
+        '</div>' +
       '</div>' +
       '<div class="module-grid">' +
         '<div class="module-card">' +
@@ -1121,6 +1125,13 @@
   }
 
   function handleShipClick(e) {
+    if (e.target.closest('#btn-claim-daily-bonus')) {
+      if (typeof S.claimDailyBonus === 'function') {
+        S.claimDailyBonus();
+      }
+      return true;
+    }
+
     if (e.target.closest('#btn-open-last-recap')) {
       if (S.state.lastMissionRecap) {
         U.openRecapModal(S.state.lastMissionRecap);
