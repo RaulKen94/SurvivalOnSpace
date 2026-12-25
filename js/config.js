@@ -695,7 +695,7 @@
           id: 'centro_ricerca_meteo',
           icon: '🏬',
           name: 'Centro Meteorologico',
-          enterCostDd: 0,
+          enterCostDd: 1,
           description: 'Centro di studio dei fenomeni Meteorologici.'
         },
         {

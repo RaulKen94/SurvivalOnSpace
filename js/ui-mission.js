@@ -80,9 +80,9 @@
           '<div class="module-card location-card-locked">' +
             '<div>' +
               '<div class="module-card-head">' +
-                '<h3 class="module-card-title">??</h3>' +
+                '<h3 class="module-card-title">🗺️ ?</h3>' +
               '</div>' +
-              '<p class="module-card-desc" style="margin-top:6px;">???</p>' +
+              '<p class="module-card-desc" style="margin-top:6px;">Location ancora da sbloccare</p>' +
             '</div>' +
           '</div>'
         );
