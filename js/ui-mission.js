@@ -82,7 +82,7 @@
               '<div class="module-card-head">' +
                 '<h3 class="module-card-title">🗺️ ?</h3>' +
               '</div>' +
-              '<p class="module-card-desc" style="margin-top:6px;">Location ancora da sbloccare</p>' +
+              '<p class="module-card-desc" style="margin-top:6px;">Location ancora da sbloccare.</p>' +
             '</div>' +
           '</div>'
         );
@@ -152,7 +152,7 @@
       '<div class="section-header">' +
         '<div>' +
           '<h1 class="section-title">' + U.icon('tabs', 'map') + ' Mappa Planetaria — ' + U.icon('stats', 'planet') + ' ' + U.escapeHtml(planet.name) + '</h1>' +
-          '<p class="section-subtitle">' + U.escapeHtml(planet.subtitle) + ' · ' + U.escapeHtml(planet.description) + '</p>' +
+          '<p class="section-subtitle">' + U.escapeHtml(planet.subtitle) + '</p>' +
         '</div>' +
       '</div>' +
       '<div class="panel">' +
