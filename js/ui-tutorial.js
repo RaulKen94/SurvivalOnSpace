@@ -1,4 +1,4 @@
-// js/ui-tutorial.js — Modale Tutorial Guidato (19 slide, apertura automatica nuovi giocatori + riapribile da Opzioni)
+// js/ui-tutorial.js — Finestra Tutorial Guidato interattiva on-top (19 slide, zero oscuramento, drag & resize desktop, pre-dimensionata smartphone)
 (function () {
   'use strict';
 
@@ -6,6 +6,11 @@
   var U = (S.ui = S.ui || {});
 
   var currentSlideIdx = 0;
+  var isOpen = false;
+  var isMinimized = false;
+  var initialized = false;
+  var spotlightEl = null;
+  var dragState = null;
 
   function creditsIcon() {
     return typeof U.creditsIconHtml === 'function' ? U.creditsIconHtml() : 'Crediti';
@@ -15,23 +20,36 @@
     return typeof U.ddIconHtml === 'function' ? U.ddIconHtml() : 'Dd';
   }
 
+  function findPanelOf(selector) {
+    var el = document.querySelector(selector);
+    if (!el) {
+      return null;
+    }
+    return el.closest('.panel, .module-card') || el;
+  }
+
   function getSlides() {
     return [
       {
         kicker: 'Benvenuto',
-        title: '🚀 Benvenuto in Survival On Space',
+        title: '🚀 Benvenuto in Survival On Space!',
+        targetTab: 'ship',
+        spotlight: function () { return document.getElementById('tab-bar'); },
         html:
-          '<p class="tutorial-slide-lead">Sopravvivi nello spazio esplorando pianeti ostili, affrontando alieni e gestendo al meglio le risorse della tua nave.</p>' +
+          '<p class="tutorial-slide-lead">Preparati a partire: in <strong>Survival On Space</strong> ti aspetta una <strong>miriade di cose da fare</strong> tra azione, strategia, collezione ed esplorazione!</p>' +
           '<ul class="tutorial-list">' +
-            '<li><strong>Le 4 sezioni principali</strong> sono sempre accessibili dalla barra in basso: <strong>🗺️ Mappa</strong>, <strong>🎯 Missione</strong>, <strong>🚀 Nave Spaziale</strong> e <strong>⚙️ Opzioni</strong>.</li>' +
-            '<li><strong>Il ciclo di gioco:</strong> scegli una missione dalla <strong>Mappa</strong>, prepara l\'equipaggiamento e lo <strong>Zaino</strong>, combatti gli alieni a turni, raccogli il bottino e potenzia la tua nave.</li>' +
-            '<li>Puoi scorrere liberamente queste 19 slide con <strong>◀ Indietro</strong>, <strong>Avanti ▶</strong> oppure cliccando sui pallini qui sotto.</li>' +
+            '<li><strong>Scala le difficoltà delle missioni:</strong> affronta spedizioni sempre più intense, potenzia il tuo personaggio e preparati ad <strong>abbattere il Boss</strong> di ogni pianeta!</li>' +
+            '<li><strong>Loota, colleziona e organizza:</strong> raccogli tonnellate di oggetti, libri ed equipaggiamenti, poi <strong>organizza al meglio il tuo Zaino e la tua Stiva</strong> per essere pronto a ogni evenienza!</li>' +
+            '<li><strong>Esplora nuovi corpi celesti nello spazio:</strong> viaggia tra nuovi pianeti e satelliti, scoprendo meteo unici, nemici inediti e ricompense sempre più ricche!</li>' +
+            '<li><strong>Vivi nuove storie e incontra personaggi indimenticabili:</strong> visita le Locande Intergalattiche, svela segreti, completa l\'Almanacco delle Avventure e tanto altro ancora!</li>' +
           '</ul>' +
-          '<div class="tutorial-callout">Puoi riaprire questo tutorial in qualsiasi momento da <strong>⚙️ Opzioni → 📖 Documentazione → 🎓 Apri Tutorial</strong>.</div>'
+          '<div class="tutorial-callout">Questa finestra resta <strong>sempre in primo piano senza oscurare il gioco</strong>: puoi interagire liberamente dietro di essa, <strong>trascinarla</strong> dalla barra in alto e (su PC) <strong>ridimensionarla</strong> dall\'angolo in basso a destra! Riapribile sempre da <strong>⚙️ Opzioni → 📖 Documentazione</strong>.</div>'
       },
       {
         kicker: 'Interfaccia',
         title: '📊 Barra Superiore (HUD) & Risorse',
+        targetTab: null,
+        spotlight: function () { return document.getElementById('hud-bar'); },
         html:
           '<p class="tutorial-slide-lead">La barra in alto resta sempre visibile e riassume lo stato del tuo personaggio e le valute principali:</p>' +
           '<ul class="tutorial-list">' +
@@ -47,6 +65,8 @@
       {
         kicker: 'Sezione Principale',
         title: '🗺️ Sezione Mappa',
+        targetTab: 'map',
+        spotlight: function () { return findPanelOf('.mission-option'); },
         html:
           '<p class="tutorial-slide-lead">Dalla <strong>Mappa</strong> osservi il corpo celeste attuale e scegli la prossima destinazione.</p>' +
           '<ul class="tutorial-list">' +
@@ -58,6 +78,8 @@
       {
         kicker: 'Nave Spaziale · 1 di 3',
         title: '🎒 Zaino, Stiva & Trasferimenti',
+        targetTab: 'ship',
+        spotlight: function () { return document.querySelector('[data-inv-zone="backpack"]'); },
         html:
           '<p class="tutorial-slide-lead">Nella <strong>Nave Spaziale</strong> organizzi tutto ciò che porti in missione (<strong>Zaino</strong>) e tutto ciò che conservi a bordo (<strong>Stiva</strong>).</p>' +
           '<ul class="tutorial-list">' +
@@ -70,6 +92,8 @@
       {
         kicker: 'Nave Spaziale · 2 di 3',
         title: '👤 Equipaggiamento & Durabilità',
+        targetTab: 'ship',
+        spotlight: function () { return findPanelOf('#btn-toggle-storage-equip'); },
         html:
           '<p class="tutorial-slide-lead">Il pannello <strong>Equipaggiamento</strong> gestisce i 4 slot attivi del tuo esploratore:</p>' +
           '<ul class="tutorial-list">' +
@@ -83,6 +107,8 @@
       {
         kicker: 'Nave Spaziale · 3 di 3',
         title: '🧬 Moduli, Biblioteca & Rapporto Giornaliero',
+        targetTab: 'ship',
+        spotlight: function () { return findPanelOf('#btn-regen-chamber'); },
         html:
           '<p class="tutorial-slide-lead">Sempre nella <strong>Nave Spaziale</strong> trovi i moduli di supporto e i servizi rapidi di bordo:</p>' +
           '<ul class="tutorial-list">' +
@@ -97,6 +123,8 @@
       {
         kicker: 'Guida Missione · 1 di 3',
         title: '🎯 Briefing di Periferia Contaminata (Difficoltà 1)',
+        targetTab: 'map',
+        spotlight: function () { return findPanelOf('.mission-option'); },
         html:
           '<p class="tutorial-slide-lead">Vediamo passo passo come affrontare la tua prima missione: <strong>Periferia Contaminata (Difficoltà 1)</strong> sulla Terra.</p>' +
           '<ul class="tutorial-list">' +
@@ -110,6 +138,8 @@
       {
         kicker: 'Guida Missione · 2 di 3',
         title: '🔫 Combattimento, Mini-Arena & Sparo Automatico',
+        targetTab: null,
+        spotlight: null,
         html:
           '<p class="tutorial-slide-lead">Durante <strong>Periferia Contaminata (Difficoltà 1)</strong> — e in ogni altra spedizione — lo scontro si svolge a turni nella <strong>Mini-Arena</strong> animata:</p>' +
           '<ul class="tutorial-list">' +
@@ -123,6 +153,8 @@
       {
         kicker: 'Guida Missione · 3 di 3',
         title: '📦 Completamento, Cleanse & Resoconto Missione',
+        targetTab: null,
+        spotlight: null,
         html:
           '<p class="tutorial-slide-lead">Quando elimini l\'ultimo alieno di <strong>Periferia Contaminata (Difficoltà 1)</strong> compare il tasto <strong>Completa Missione</strong>:</p>' +
           '<ul class="tutorial-list">' +
@@ -135,6 +167,8 @@
       {
         kicker: 'Progressione',
         title: '🏆 Global Score',
+        targetTab: 'map',
+        spotlight: function () { return findPanelOf('.global-score-panel') || document.querySelectorAll('#tab-content .panel')[1] || null; },
         html:
           '<p class="tutorial-slide-lead">Il <strong>Global Score</strong> premia la costanza: completare ripetutamente la stessa missione e difficoltà riempie una serie da <strong>0 / 10</strong>.</p>' +
           '<ul class="tutorial-list">' +
@@ -147,6 +181,8 @@
       {
         kicker: 'Meccaniche di Stato',
         title: '⛩️ Status',
+        targetTab: 'ship',
+        spotlight: function () { return document.querySelector('.status-slots-bar') || findPanelOf('#btn-open-status-glossary'); },
         html:
           '<p class="tutorial-slide-lead">Gli <strong>Status</strong> sono effetti temporanei positivi o negativi raccolti in una coda fino a <strong>10 slot indipendenti</strong> senza duplicati.</p>' +
           '<ul class="tutorial-list">' +
@@ -158,6 +194,8 @@
       {
         kicker: 'Ambiente',
         title: '🌡️ Meteo, Pallone Sonda & Centro Meteorologico',
+        targetTab: 'map',
+        spotlight: function () { return findPanelOf('[data-visit-location="centro_ricerca_meteo"]'); },
         html:
           '<p class="tutorial-slide-lead">Nelle missioni più impegnative (come da Difficoltà 2 in poi) le condizioni meteorologiche alterano ogni turno di combattimento.</p>' +
           '<ul class="tutorial-list">' +
@@ -170,6 +208,8 @@
       {
         kicker: 'Esplorazione Planetaria',
         title: '🗣️ Location & Locanda Intergalattica',
+        targetTab: 'map',
+        spotlight: function () { return findPanelOf('[data-visit-location="locanda"]'); },
         html:
           '<div class="tutorial-split">' +
             '<div>' +
@@ -191,6 +231,8 @@
       {
         kicker: 'Collezione & Bonus',
         title: '📖 Biblioteca di Bordo & Libri',
+        targetTab: 'ship',
+        spotlight: function () { return findPanelOf('.library-list, [data-book-open]') || null; },
         html:
           '<p class="tutorial-slide-lead">Durante le missioni puoi rinvenire dei <strong>Libri</strong> rari legati al mondo di gioco e ai suoi personaggi.</p>' +
           '<ul class="tutorial-list">' +
@@ -202,6 +244,8 @@
       {
         kicker: 'Personalizzazione',
         title: '⚙️ Sezione Opzioni & Personalizzazione',
+        targetTab: 'options',
+        spotlight: function () { return findPanelOf('#btn-open-skip-recap'); },
         html:
           '<p class="tutorial-slide-lead">La sezione <strong>Opzioni</strong> raccoglie le impostazioni del tuo account e del comfort di gioco:</p>' +
           '<ul class="tutorial-list">' +
@@ -214,6 +258,8 @@
       {
         kicker: 'Comodità',
         title: '📱 Controlli Rapidi & Modalità Smartphone',
+        targetTab: 'options',
+        spotlight: function () { return findPanelOf('[data-set-loot-cols]'); },
         html:
           '<p class="tutorial-slide-lead">Il gioco è pensato per essere comodo sia da desktop sia da dispositivo mobile:</p>' +
           '<ul class="tutorial-list">' +
@@ -225,6 +271,8 @@
       {
         kicker: 'Progressi',
         title: '📊 Statistiche Complete A–Z',
+        targetTab: 'options',
+        spotlight: function () { return findPanelOf('#btn-open-stats'); },
         html:
           '<p class="tutorial-slide-lead">Tieni sotto controllo il percorso del tuo esploratore in ogni momento.</p>' +
           '<ul class="tutorial-list">' +
@@ -237,6 +285,8 @@
       {
         kicker: 'Sicurezza Progressi',
         title: '💾 Salvataggio Automatico & Cloud',
+        targetTab: 'options',
+        spotlight: function () { return document.querySelector('.cloud-panel'); },
         html:
           '<p class="tutorial-slide-lead">Con un account <strong>Cloud</strong> i tuoi progressi sono sincronizzati in sicurezza e accessibili da qualsiasi dispositivo.</p>' +
           '<ul class="tutorial-list">' +
@@ -248,6 +298,8 @@
       {
         kicker: 'Guida Completa',
         title: '📖 Documentazione Ufficiale',
+        targetTab: 'options',
+        spotlight: function () { return findPanelOf('#btn-open-tutorial'); },
         html:
           '<p class="tutorial-slide-lead">Per approfondire numeri, probabilità, ricette e meccaniche hai sempre a disposizione la <strong>Documentazione Ufficiale</strong> generata direttamente dai dati reali del gioco.</p>' +
           '<div class="tutorial-docs-grid">' +
@@ -270,92 +322,192 @@
             '<li>Puoi aprirla in ogni momento anche da <strong>⚙️ Opzioni → 📖 Documentazione</strong>.</li>' +
           '</ul>' +
           '<div class="tutorial-cta-row">' +
-            '<a class="btn btn-primary" href="docs/" target="_blank" rel="noopener noreferrer">📖 Apri Documentazione Ufficiale</a>' +
+            '<a class="btn btn-primary btn-sm" href="docs/" target="_blank" rel="noopener noreferrer">📖 Apri Documentazione Ufficiale</a>' +
           '</div>'
       }
     ];
   }
 
-  function buildTitleHtml(idx, total) {
-    return '<span class="modal-title-main">🎓 Tutorial — Slide ' + (idx + 1) + ' / ' + total + '</span>';
+  function clearSpotlight() {
+    if (spotlightEl && spotlightEl.classList) {
+      spotlightEl.classList.remove('tutorial-spotlight-ring');
+    }
+    spotlightEl = null;
   }
 
-  function buildBodyHtml(idx) {
-    var slides = getSlides();
-    var total = slides.length;
-    var safeIdx = Math.max(0, Math.min(total - 1, S.toInt(idx, 0)));
-    var slide = slides[safeIdx];
-    var isFirst = safeIdx === 0;
-    var isLast = safeIdx === total - 1;
-    var dotsHtml = '';
-    var i;
-    for (i = 0; i < total; i += 1) {
-      dotsHtml += (
-        '<button type="button" class="tutorial-dot' + (i === safeIdx ? ' is-current' : '') + '"' +
-          ' data-tutorial-goto="' + i + '" aria-label="Vai alla slide ' + (i + 1) + '"></button>'
-      );
+  function applySpotlight(el) {
+    clearSpotlight();
+    if (!el || !el.classList) {
+      return;
     }
+    spotlightEl = el;
+    el.classList.add('tutorial-spotlight-ring');
+    if (typeof el.scrollIntoView === 'function') {
+      try {
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (err) {
+        // Ignora errori scroll on older browsers
+      }
+    }
+  }
 
-    return (
-      '<div class="tutorial-shell">' +
-        '<div class="tutorial-slide-scroll">' +
-          '<div class="tutorial-slide-kicker">' + U.escapeHtml(slide.kicker) + ' · ' + (safeIdx + 1) + ' / ' + total + '</div>' +
-          '<h3 class="tutorial-slide-heading">' + U.escapeHtml(slide.title) + '</h3>' +
-          slide.html +
-        '</div>' +
-        '<div class="tutorial-pager">' +
-          '<button type="button" class="btn btn-ghost" data-tutorial-step="-1"' + (isFirst ? ' disabled' : '') + '>◀ Indietro</button>' +
-          '<div class="tutorial-pager-center">' +
-            '<span class="tutorial-counter mono">' + (safeIdx + 1) + ' / ' + total + '</span>' +
-            '<div class="tutorial-dots" role="navigation" aria-label="Pagine tutorial">' + dotsHtml + '</div>' +
+  function syncSlideBackdrop(slide) {
+    if (!slide) {
+      clearSpotlight();
+      return;
+    }
+    var inMission = Boolean(S.state && S.state.mission && S.state.mission.active);
+    if (!inMission && slide.targetTab && S.state && S.state.ui && S.state.ui.activeTab !== slide.targetTab) {
+      if (typeof S.setActiveTab === 'function') {
+        var res = S.setActiveTab(slide.targetTab);
+        if (res && res.ok && typeof U.renderActiveTab === 'function') {
+          U.renderActiveTab();
+        }
+      }
+    }
+    if (typeof slide.spotlight === 'function' && (!inMission || slide.targetTab === null)) {
+      window.setTimeout(function () {
+        if (!isOpen) {
+          return;
+        }
+        var target = null;
+        try {
+          target = slide.spotlight();
+        } catch (err) {
+          target = null;
+        }
+        applySpotlight(target);
+      }, 40);
+    } else {
+      clearSpotlight();
+    }
+  }
+
+  function ensureCardDom() {
+    var root = document.getElementById('tutorial-root');
+    if (!root) {
+      return null;
+    }
+    var card = root.querySelector('.tutorial-float-card');
+    if (card) {
+      return card;
+    }
+    root.innerHTML = (
+      '<div class="tutorial-float-card">' +
+        '<div class="tutorial-float-header" data-tutorial-drag-handle="1">' +
+          '<div class="tutorial-float-title-wrap">' +
+            '<span class="tutorial-drag-grip" aria-hidden="true">⠿</span>' +
+            '<h2 class="tutorial-float-title" id="tutorial-float-title">🎓 Tutorial</h2>' +
           '</div>' +
-          (isLast
-            ? '<button type="button" class="btn btn-primary" data-tutorial-finish="1">🚀 Inizia a giocare</button>'
-            : '<button type="button" class="btn btn-primary" data-tutorial-step="1">Avanti ▶</button>') +
+          '<div class="tutorial-float-head-actions">' +
+            '<button type="button" class="btn btn-ghost btn-sm tutorial-min-btn" id="tutorial-min-btn" data-tutorial-toggle-min="1" title="Riduci o espandi finestra" aria-label="Riduci finestra">−</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm modal-close-labeled" id="tutorial-close-btn" data-tutorial-close="1" aria-label="Salta tutorial">Salta</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="tutorial-float-body" id="tutorial-float-body">' +
+          '<div class="tutorial-slide-scroll" id="tutorial-slide-scroll"></div>' +
+          '<div class="tutorial-pager" id="tutorial-pager"></div>' +
         '</div>' +
       '</div>'
     );
+    return root.querySelector('.tutorial-float-card');
   }
 
-  function updateCloseButtonLabel(idx, total) {
-    var closeBtn = document.getElementById('modal-close-btn');
-    if (!closeBtn) {
+  function renderSlideContent(idx) {
+    var card = ensureCardDom();
+    if (!card) {
       return;
     }
-    var label = idx >= total - 1 ? 'Chiudi' : 'Salta';
-    closeBtn.textContent = label;
-    closeBtn.classList.add('modal-close-labeled');
-    closeBtn.setAttribute('aria-label', label);
-  }
-
-  function renderSlideInPlace(idx) {
     var slides = getSlides();
     var total = slides.length;
     currentSlideIdx = Math.max(0, Math.min(total - 1, S.toInt(idx, 0)));
-    var titleEl = document.getElementById('modal-title');
-    var bodyEl = document.getElementById('modal-body');
+    var slide = slides[currentSlideIdx];
+    var isFirst = currentSlideIdx === 0;
+    var isLast = currentSlideIdx === total - 1;
+
+    card.classList.toggle('is-minimized', isMinimized);
+
+    var titleEl = card.querySelector('#tutorial-float-title');
     if (titleEl) {
-      titleEl.innerHTML = buildTitleHtml(currentSlideIdx, total);
+      titleEl.textContent = '🎓 Tutorial · ' + (currentSlideIdx + 1) + ' / ' + total;
     }
-    if (bodyEl) {
-      bodyEl.innerHTML = buildBodyHtml(currentSlideIdx);
-      var sc = bodyEl.querySelector('.tutorial-slide-scroll');
-      if (sc) {
-        sc.scrollTop = 0;
+    var minBtn = card.querySelector('#tutorial-min-btn');
+    if (minBtn) {
+      minBtn.textContent = isMinimized ? '+' : '−';
+      minBtn.setAttribute('aria-label', isMinimized ? 'Espandi finestra' : 'Riduci finestra');
+    }
+    var closeBtn = card.querySelector('#tutorial-close-btn');
+    if (closeBtn) {
+      var closeLabel = isLast ? 'Chiudi' : 'Salta';
+      closeBtn.textContent = closeLabel;
+      closeBtn.setAttribute('aria-label', closeLabel);
+    }
+
+    var scrollEl = card.querySelector('#tutorial-slide-scroll');
+    if (scrollEl) {
+      scrollEl.innerHTML = (
+        '<div class="tutorial-slide-kicker">' + U.escapeHtml(slide.kicker) + ' · ' + (currentSlideIdx + 1) + ' / ' + total + '</div>' +
+        '<h3 class="tutorial-slide-heading">' + U.escapeHtml(slide.title) + '</h3>' +
+        slide.html
+      );
+      scrollEl.scrollTop = 0;
+    }
+
+    var pagerEl = card.querySelector('#tutorial-pager');
+    if (pagerEl) {
+      var dotsHtml = '';
+      var i;
+      for (i = 0; i < total; i += 1) {
+        dotsHtml += (
+          '<button type="button" class="tutorial-dot' + (i === currentSlideIdx ? ' is-current' : '') + '"' +
+            ' data-tutorial-goto="' + i + '" aria-label="Vai alla slide ' + (i + 1) + '"></button>'
+        );
       }
+      pagerEl.innerHTML = (
+        '<button type="button" class="btn btn-ghost btn-sm" data-tutorial-step="-1"' + (isFirst ? ' disabled' : '') + '>◀ Indietro</button>' +
+        '<div class="tutorial-pager-center">' +
+          '<span class="tutorial-counter mono">' + (currentSlideIdx + 1) + ' / ' + total + '</span>' +
+          '<div class="tutorial-dots" role="navigation" aria-label="Pagine tutorial">' + dotsHtml + '</div>' +
+        '</div>' +
+        (isLast
+          ? '<button type="button" class="btn btn-primary btn-sm" data-tutorial-close="1">🚀 Inizia!</button>'
+          : '<button type="button" class="btn btn-primary btn-sm" data-tutorial-step="1">Avanti ▶</button>')
+      );
     }
-    updateCloseButtonLabel(currentSlideIdx, total);
+
+    syncSlideBackdrop(slide);
   }
 
   function openTutorialModal(startIdx) {
-    var slides = getSlides();
-    var total = slides.length;
-    currentSlideIdx = Math.max(0, Math.min(total - 1, S.toInt(startIdx, 0)));
-    U.openModal('', buildBodyHtml(currentSlideIdx), {
-      kind: 'tutorial',
-      titleHtml: buildTitleHtml(currentSlideIdx, total),
-      closeLabel: currentSlideIdx >= total - 1 ? 'Chiudi' : 'Salta'
-    });
+    var root = document.getElementById('tutorial-root');
+    if (!root) {
+      return;
+    }
+    initTutorialUI();
+    isOpen = true;
+    isMinimized = false;
+    root.classList.remove('hidden');
+    renderSlideContent(startIdx || 0);
+  }
+
+  function closeTutorialModal() {
+    var root = document.getElementById('tutorial-root');
+    if (!isOpen && (!root || root.classList.contains('hidden'))) {
+      return;
+    }
+    isOpen = false;
+    dragState = null;
+    clearSpotlight();
+    if (root) {
+      root.classList.add('hidden');
+    }
+    if (typeof S.markTutorialSeen === 'function') {
+      S.markTutorialSeen();
+    }
+  }
+
+  function isTutorialOpen() {
+    return isOpen;
   }
 
   function maybeAutoOpenTutorial() {
@@ -363,6 +515,9 @@
       return false;
     }
     if (S.cloudState && S.cloudState.overlayVisible) {
+      return false;
+    }
+    if (isOpen) {
       return false;
     }
     if (S.uiState && S.uiState.activeModalKind) {
@@ -380,28 +535,119 @@
     return true;
   }
 
-  function handleTutorialModalClick(e) {
-    if (!S.uiState || S.uiState.activeModalKind !== 'tutorial') {
-      return false;
-    }
+  function clampCardPosition(card, left, top) {
+    var rect = card.getBoundingClientRect();
+    var w = rect.width || 360;
+    var h = rect.height || 60;
+    var maxL = Math.max(4, window.innerWidth - w - 4);
+    var maxT = Math.max(4, window.innerHeight - h - 4);
+    return {
+      left: Math.max(4, Math.min(maxL, left)),
+      top: Math.max(4, Math.min(maxT, top))
+    };
+  }
+
+  function handleRootClick(e) {
     var stepBtn = e.target.closest('[data-tutorial-step]');
     if (stepBtn) {
-      renderSlideInPlace(currentSlideIdx + S.toInt(stepBtn.getAttribute('data-tutorial-step'), 0));
-      return true;
+      renderSlideContent(currentSlideIdx + S.toInt(stepBtn.getAttribute('data-tutorial-step'), 0));
+      return;
     }
     var gotoBtn = e.target.closest('[data-tutorial-goto]');
     if (gotoBtn) {
-      renderSlideInPlace(S.toInt(gotoBtn.getAttribute('data-tutorial-goto'), 0));
-      return true;
+      renderSlideContent(S.toInt(gotoBtn.getAttribute('data-tutorial-goto'), 0));
+      return;
     }
-    if (e.target.closest('[data-tutorial-finish]')) {
-      U.closeModal();
-      return true;
+    if (e.target.closest('[data-tutorial-toggle-min]')) {
+      isMinimized = !isMinimized;
+      var card = document.querySelector('#tutorial-root .tutorial-float-card');
+      if (card) {
+        card.classList.toggle('is-minimized', isMinimized);
+        var minBtn = card.querySelector('#tutorial-min-btn');
+        if (minBtn) {
+          minBtn.textContent = isMinimized ? '+' : '−';
+          minBtn.setAttribute('aria-label', isMinimized ? 'Espandi finestra' : 'Riduci finestra');
+        }
+        if (card.style.left && card.style.top) {
+          var clamped = clampCardPosition(card, parseFloat(card.style.left), parseFloat(card.style.top));
+          card.style.left = clamped.left + 'px';
+          card.style.top = clamped.top + 'px';
+        }
+      }
+      return;
     }
-    return false;
+    if (e.target.closest('[data-tutorial-close]')) {
+      closeTutorialModal();
+    }
   }
 
+  function handleDragPointerDown(e) {
+    var handle = e.target.closest('[data-tutorial-drag-handle]');
+    if (!handle || e.target.closest('button')) {
+      return;
+    }
+    if (typeof U.isSmartphoneMode === 'function' && U.isSmartphoneMode()) {
+      return;
+    }
+    if (window.innerWidth <= 680) {
+      return;
+    }
+    var card = handle.closest('.tutorial-float-card');
+    if (!card) {
+      return;
+    }
+    var rect = card.getBoundingClientRect();
+    card.style.right = 'auto';
+    card.style.bottom = 'auto';
+    card.style.left = rect.left + 'px';
+    card.style.top = rect.top + 'px';
+    handle.classList.add('is-dragging');
+    dragState = {
+      card: card,
+      handle: handle,
+      pointerId: e.pointerId,
+      offsetX: e.clientX - rect.left,
+      offsetY: e.clientY - rect.top
+    };
+    e.preventDefault();
+  }
+
+  function handleDragPointerMove(e) {
+    if (!dragState || e.pointerId !== dragState.pointerId) {
+      return;
+    }
+    var pos = clampCardPosition(dragState.card, e.clientX - dragState.offsetX, e.clientY - dragState.offsetY);
+    dragState.card.style.left = pos.left + 'px';
+    dragState.card.style.top = pos.top + 'px';
+  }
+
+  function handleDragPointerUp(e) {
+    if (!dragState || e.pointerId !== dragState.pointerId) {
+      return;
+    }
+    dragState.handle.classList.remove('is-dragging');
+    dragState = null;
+  }
+
+  function initTutorialUI() {
+    if (initialized) {
+      return;
+    }
+    var root = document.getElementById('tutorial-root');
+    if (!root) {
+      return;
+    }
+    initialized = true;
+    root.addEventListener('click', handleRootClick);
+    root.addEventListener('pointerdown', handleDragPointerDown);
+    window.addEventListener('pointermove', handleDragPointerMove);
+    window.addEventListener('pointerup', handleDragPointerUp);
+    window.addEventListener('pointercancel', handleDragPointerUp);
+  }
+
+  U.initTutorialUI = initTutorialUI;
   U.openTutorialModal = openTutorialModal;
+  U.closeTutorialModal = closeTutorialModal;
   U.maybeAutoOpenTutorial = maybeAutoOpenTutorial;
-  U.handleTutorialModalClick = handleTutorialModalClick;
+  U.isTutorialOpen = isTutorialOpen;
 })();

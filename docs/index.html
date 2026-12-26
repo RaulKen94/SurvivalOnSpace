@@ -1312,7 +1312,7 @@
             '<p class="panel-sub">Questa sezione mostra cos\'è il Global Score, come funziona la serie di completamenti consecutivi e quali ricompense extra ottieni per ogni corpo celeste e difficoltà.</p>' +
             '<div class="intro-box">' +
               '<ul>' +
-                '<li><strong>Obiettivo:</strong> completa consecutivamente la stessa missione (stesso corpo celeste e stessa difficoltà) fino a raggiungere <strong>' + fmtNum(target) + ' / ' + fmtNum(target) + '</strong>.</li>' +
+                '<li><strong>Obiettivo:</strong> completa consecutivamente la stessa missione (stesso corpo celeste e stessa difficoltà) fino a raggiungere le <strong>' + fmtNum(target) + '</strong> missioni completate.</li>' +
                 '<li><strong>Premio:</strong> al completamento del ' + fmtNum(target) + '° giro ricevi istantaneamente il bonus indicato in tabella (<strong>⚗️ Liquidi Plusvalenti</strong> e ' + creditsIconHtml() + ' <strong>Crediti</strong>), poi la serie si azzera e riparte da <code>0/' + fmtNum(target) + '</code>.</li>' +
                 '<li><strong>Reset della serie:</strong> cambiare missione o difficoltà, subire una sconfitta o fuggire riporta la serie a <code>0/' + fmtNum(target) + '</code>. Quando il progresso è a <code>0/' + fmtNum(target) + '</code>, l\'indicatore in gioco mostra <em>«Non attivo»</em>.</li>' +
               '</ul>' +
@@ -1719,7 +1719,7 @@
         var html =
           '<div class="panel">' +
             '<h2 class="panel-title">👤 Anagrafica Equipaggiamento</h2>' +
-            '<p class="panel-sub">Questa sezione mostra tutti i pezzi di equipaggiamento divisi per <strong>Slot</strong>, con durabilità e valore (<code>V</code>). Global Score target attuale: <strong>' + fmtNum(S.GLOBAL_SCORE_TARGET || 10) + '</strong>.</p>' +
+            '<p class="panel-sub">Questa sezione mostra tutti i pezzi di equipaggiamento divisi per <strong>Slot</strong>, con durabilità e valore (<code>V</code>).</p>' +
             '<div class="quick-nav">' +
               slotOrder.map(function (sk) {
                 var sl = slots[sk];
