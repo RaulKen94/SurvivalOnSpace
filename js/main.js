@@ -196,6 +196,7 @@
 
     var tabBar = document.getElementById('tab-bar');
     var content = document.getElementById('tab-content');
+    var modalTitle = document.getElementById('modal-title');
     var modalBody = document.getElementById('modal-body');
     var modalCloseBtn = document.getElementById('modal-close-btn');
 
@@ -206,6 +207,9 @@
       content.addEventListener('click', handleContentClick);
       content.addEventListener('pointerdown', handleContentPointerDown);
       content.addEventListener('change', handleContentChange);
+    }
+    if (modalTitle) {
+      modalTitle.addEventListener('click', handleModalBodyClick);
     }
     if (modalBody) {
       modalBody.addEventListener('click', handleModalBodyClick);

@@ -530,15 +530,28 @@
       }
     }
 
+    var statusDef = typeof S.getStatusDef === 'function' ? S.getStatusDef('lustrascarpe') : null;
+    var statusIconPath = (statusDef && statusDef.iconPath) || 'assets/status/lustrascarpe.png';
+    var statusDesc = typeof S.getStatusDescription === 'function'
+      ? S.getStatusDescription('lustrascarpe')
+      : ((statusDef && statusDef.description) || '');
+
     return (
       '<div class="lustrascarpe-modal-box">' +
-        (locDesc ? '<p class="section-subtitle" style="margin:0 0 8px;">' + U.renderRichTextHtml(locDesc) + '</p>' : '') +
-        '<p class="section-subtitle" style="margin:0 0 12px;">Prezzo servizio <em>Lucida Stivali</em>: <strong>' + S.formatNumber(cost) + ' ' + U.creditsIconHtml() + '</strong></p>' +
+        (locDesc ? '<p class="section-subtitle" style="margin:0 0 12px;">' + U.renderRichTextHtml(locDesc) + '</p>' : '') +
+        '<div class="lustrascarpe-effect-card">' +
+          '<img class="lustrascarpe-status-icon" src="' + U.escapeHtml(statusIconPath) + '" alt="Lustrascarpe" data-hover-entity="status" data-hover-id="lustrascarpe" data-status-zoom="lustrascarpe">' +
+          '<div class="lustrascarpe-effect-info">' +
+            '<div class="lustrascarpe-effect-title">Ottieni lo status <em>Lustrascarpe</em></div>' +
+            '<div class="lustrascarpe-effect-desc">' + U.renderRichTextHtml(statusDesc) + '</div>' +
+          '</div>' +
+        '</div>' +
         '<div class="lustrascarpe-status-row">' +
-          '<span>Stato: ' + (active ? '<span class="badge badge-ok">✨ Attivo</span>' : '<span class="badge">Inattivo</span>') + '</span>' +
+          '<span>Stato: <strong>' + (active ? '✨ Attivo' : 'Inattivo') + '</strong></span>' +
           '<span class="mono">Crediti: <strong>' + S.formatNumber(credits) + ' ' + U.creditsIconHtml() + '</strong></span>' +
         '</div>' +
-        '<div class="btn-row" style="margin-top:14px;">' +
+        '<div class="lustrascarpe-foot-row">' +
+          '<span>Prezzo: <strong>' + S.formatNumber(cost) + ' ' + U.creditsIconHtml() + '</strong></span>' +
           '<button type="button" class="btn btn-primary" id="btn-buy-lustrascarpe"' + (disabled ? ' disabled' : '') + '>Lucida Stivali</button>' +
         '</div>' +
       '</div>'

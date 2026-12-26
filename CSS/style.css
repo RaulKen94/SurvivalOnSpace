@@ -3479,6 +3479,45 @@ body.is-pointer-dragging * {
   padding: 14px;
 }
 
+.lustrascarpe-effect-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: rgba(3, 27, 36, 0.58);
+  border: 1px solid var(--border-light);
+}
+
+.lustrascarpe-status-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex: 0 0 auto;
+  border: 1.5px solid rgba(125, 211, 252, 0.55);
+  cursor: zoom-in;
+}
+
+.lustrascarpe-effect-info {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.lustrascarpe-effect-title {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--text-light);
+  margin-bottom: 3px;
+}
+
+.lustrascarpe-effect-desc {
+  font-size: 0.86rem;
+  line-height: 1.44;
+  color: var(--text-light-soft);
+}
+
 .lustrascarpe-status-row {
   display: flex;
   flex-wrap: wrap;
@@ -3487,9 +3526,18 @@ body.is-pointer-dragging * {
   gap: 10px;
   padding: 10px 12px;
   border-radius: 8px;
-  background: var(--cream);
-  color: var(--text-dark);
-  border: 1px solid var(--cream-border);
+  background: rgba(3, 27, 36, 0.58);
+  color: var(--text-light);
+  border: 1px solid var(--border-light);
+}
+
+.lustrascarpe-foot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
 }
 
 .weather-center-list {
