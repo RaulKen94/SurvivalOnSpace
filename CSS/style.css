@@ -2870,6 +2870,41 @@ body.is-pointer-dragging * {
   color: var(--bg-hud-deep);
 }
 
+/* Finestra fissa lettore libri (scroll solo sul testo interno) */
+.modal-card.modal-book-reader {
+  width: min(920px, 94vw);
+  max-width: 920px;
+  height: min(640px, 84vh);
+  max-height: 84vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-card.modal-book-reader .modal-header {
+  flex: 0 0 auto;
+}
+
+.modal-card.modal-book-reader .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-card.modal-book-reader .book-page-box,
+.modal-card.modal-book-reader .book-meta-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.modal-card.modal-book-reader .book-pager,
+.modal-card.modal-book-reader .book-actions-bar {
+  flex: 0 0 auto;
+}
+
 /* Schermata Accesso / Registrazione Firebase & Pannello Cloud */
 .auth-overlay {
   position: fixed;

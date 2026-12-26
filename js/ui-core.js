@@ -95,6 +95,9 @@
     }
     S.uiState.activeModalKind = options && options.kind ? options.kind : null;
     applyModalSizeClasses(cardEl, options);
+    if (cardEl) {
+      cardEl.classList.toggle('modal-book-reader', S.uiState.activeModalKind === 'book_reader');
+    }
     if (options && options.titleHtml) {
       titleEl.innerHTML = options.titleHtml;
     } else {
@@ -147,7 +150,7 @@
       U.closeDragQtyPopover();
     }
     if (cardEl) {
-      cardEl.classList.remove('modal-wide', 'modal-xl', 'modal-full');
+      cardEl.classList.remove('modal-wide', 'modal-xl', 'modal-full', 'modal-book-reader');
     }
     var closeBtn = document.getElementById('modal-close-btn');
     if (closeBtn) {
