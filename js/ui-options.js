@@ -74,6 +74,7 @@
     var prefs = S.state.preferences || {};
     var defAmmo = Boolean(prefs.combatDefaultShowAmmo);
     var defWeights = Boolean(prefs.combatDefaultShowWeights);
+    var animOn = prefs.combatAnimationEnabled !== false;
     var postTab = prefs.postMissionTab || 'mission';
     var clockFmt = prefs.clockFormat === '12h' ? '12h' : '24h';
     var smartphoneOn = typeof U.isSmartphoneMode === 'function' && U.isSmartphoneMode();
@@ -138,6 +139,13 @@
           '<label class="option-toggle-flag">' +
             '<input type="checkbox" class="option-toggle-check" data-toggle-combat-default-weights="1"' + (defWeights ? ' checked' : '') + '>' +
             '<span class="option-toggle-text ' + (defWeights ? 'readonly-flag-on' : 'readonly-flag-off') + '">' + (defWeights ? 'Attiva' : 'Spenta') + '</span>' +
+          '</label>' +
+        '</div>' +
+        '<div class="controls-row controls-row-sep">' +
+          '<span class="section-subtitle" style="margin:0;">🎬 Animazione combattimento</span>' +
+          '<label class="option-toggle-flag">' +
+            '<input type="checkbox" class="option-toggle-check" data-toggle-combat-anim="1"' + (animOn ? ' checked' : '') + '>' +
+            '<span class="option-toggle-text ' + (animOn ? 'readonly-flag-on' : 'readonly-flag-off') + '">' + (animOn ? 'Attiva' : 'Spenta') + '</span>' +
           '</label>' +
         '</div>' +
         '<div class="controls-row controls-row-sep">' +
@@ -519,6 +527,13 @@
     if (e.target.closest('[data-toggle-combat-default-weights]')) {
       if (typeof S.toggleCombatDefaultShowWeights === 'function') {
         S.toggleCombatDefaultShowWeights();
+      }
+      return true;
+    }
+
+    if (e.target.closest('[data-toggle-combat-anim]')) {
+      if (typeof S.toggleCombatAnimationEnabled === 'function') {
+        S.toggleCombatAnimationEnabled();
       }
       return true;
     }

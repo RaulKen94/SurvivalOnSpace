@@ -210,6 +210,7 @@
         lockReorderWarehouse: false,
         combatDefaultShowAmmo: false,
         combatDefaultShowWeights: false,
+        combatAnimationEnabled: true,
         postMissionTab: 'mission',
         clockFormat: '24h',
         skipRecapRules: {}
@@ -515,6 +516,7 @@
         lockReorderWarehouse: false,
         combatDefaultShowAmmo: false,
         combatDefaultShowWeights: false,
+        combatAnimationEnabled: true,
         postMissionTab: 'mission',
         clockFormat: '24h',
         skipRecapRules: {}
@@ -676,6 +678,13 @@
     prefs.combatDefaultShowWeights = !Boolean(prefs.combatDefaultShowWeights);
     notifyUI();
     return { ok: true, combatDefaultShowWeights: prefs.combatDefaultShowWeights };
+  }
+
+  function toggleCombatAnimationEnabled() {
+    var prefs = ensurePreferences();
+    prefs.combatAnimationEnabled = prefs.combatAnimationEnabled === false ? true : false;
+    notifyUI();
+    return { ok: true, combatAnimationEnabled: prefs.combatAnimationEnabled };
   }
 
   function setPostMissionTabPreference(tabId) {
@@ -872,6 +881,7 @@
   S.toggleLockReorder = toggleLockReorder;
   S.toggleCombatDefaultShowAmmo = toggleCombatDefaultShowAmmo;
   S.toggleCombatDefaultShowWeights = toggleCombatDefaultShowWeights;
+  S.toggleCombatAnimationEnabled = toggleCombatAnimationEnabled;
   S.setPostMissionTabPreference = setPostMissionTabPreference;
   S.setClockFormatPreference = setClockFormatPreference;
   S.getDiscoveredPlanets = getDiscoveredPlanets;

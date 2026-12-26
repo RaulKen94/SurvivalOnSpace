@@ -312,6 +312,11 @@
       var bpLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked('backpack');
 
       var lastShotHtml = renderLastShotBox(ms.lastShot);
+      var animOn = !(S.state.preferences && S.state.preferences.combatAnimationEnabled === false);
+      var arenaMountHtml = animOn ? '<div id="combat-arena-mount"></div>' : '';
+      var autoBarHtml = (!ms.completedReady && ammoLeft > 0 && typeof U.renderAutoFireBarHtml === 'function')
+        ? U.renderAutoFireBarHtml()
+        : '';
       var actionHtml = '';
       if (ms.completedReady) {
         actionHtml = (
@@ -322,6 +327,7 @@
       } else if (ammoLeft > 0) {
         actionHtml = (
           '<button type="button" class="btn btn-primary btn-combat-big" id="btn-shoot-alien">SPARA</button>' +
+          autoBarHtml +
           lastShotHtml
         );
       } else {
@@ -350,6 +356,7 @@
         '<div class="grid-2">' +
           '<div class="panel panel-highlight">' +
             '<div class="panel-title"><span>' + U.icon('modules', 'combat') + ' Azioni di Combattimento</span></div>' +
+            arenaMountHtml +
             actionHtml +
           '</div>' +
           '<div class="panel inv-drop-zone" data-inv-zone="backpack">' +
@@ -386,7 +393,16 @@
           U.renderDropPreviewList(mCfg, planet.id) +
         '</div>'
       );
+      if (animOn && typeof U.mountCombatArena === 'function') {
+        U.mountCombatArena();
+      } else if (typeof U.unmountCombatArena === 'function') {
+        U.unmountCombatArena();
+      }
       return;
+    }
+
+    if (typeof U.unmountCombatArena === 'function') {
+      U.unmountCombatArena();
     }
 
     // Stato fuori missione senza difficoltà selezionata
@@ -694,23 +710,20 @@
     }
 
     if (e.target.closest('#btn-shoot-alien')) {
-      var shootRes = S.shootAlien();
-      if (!shootRes.ok) {
-        U.showToast(shootRes.message, 'err');
-      } else if (shootRes.outcome === 'death') {
-        openDefeatModal(shootRes.summary);
-      } else {
-        if (shootRes.leveledUp) {
-          U.showToast('LEVEL UP! Raggiunto il Livello ' + shootRes.newLevel + '!', 'ok');
-        }
-        if (typeof U.flushPendingWeatherRecap === 'function') {
-          U.flushPendingWeatherRecap();
-        }
-      }
+      executeCombatShot();
+      return true;
+    }
+
+    var autoBtn = e.target.closest('[data-combat-auto]');
+    if (autoBtn && typeof U.setCombatAutoSpeed === 'function') {
+      U.setCombatAutoSpeed(S.toInt(autoBtn.getAttribute('data-combat-auto'), 0));
       return true;
     }
 
     if (e.target.closest('#btn-escape-mission')) {
+      if (typeof U.stopCombatAutoFire === 'function') {
+        U.stopCombatAutoFire(true);
+      }
       var escRes = S.attemptEscape();
       if (!escRes.ok) {
         U.showToast(escRes.message, 'err');
@@ -728,6 +741,9 @@
     }
 
     if (e.target.closest('#btn-complete-mission')) {
+      if (typeof U.stopCombatAutoFire === 'function') {
+        U.stopCombatAutoFire(true);
+      }
       var compRes = S.completeMission();
       if (!compRes.ok) {
         U.showToast(compRes.message, 'err');
@@ -748,10 +764,44 @@
     return false;
   }
 
+  function executeCombatShot() {
+    var shootRes = S.shootAlien();
+    if (!shootRes.ok) {
+      if (typeof U.stopCombatAutoFire === 'function') {
+        U.stopCombatAutoFire(false);
+      }
+      U.showToast(shootRes.message, 'err');
+      return shootRes;
+    }
+    if (shootRes.outcome === 'death') {
+      if (typeof U.stopCombatAutoFire === 'function') {
+        U.stopCombatAutoFire(true);
+      }
+      openDefeatModal(shootRes.summary);
+      return shootRes;
+    }
+    if (typeof U.playCombatShotFx === 'function') {
+      U.playCombatShotFx(shootRes);
+    }
+    if (shootRes.leveledUp) {
+      U.showToast('LEVEL UP! Raggiunto il Livello ' + shootRes.newLevel + '!', 'ok');
+    }
+    if (shootRes.outcome === 'ready_complete' || S.state.backpack.ammo <= 0) {
+      if (typeof U.stopCombatAutoFire === 'function') {
+        U.stopCombatAutoFire(true);
+      }
+    }
+    if (typeof U.flushPendingWeatherRecap === 'function') {
+      U.flushPendingWeatherRecap();
+    }
+    return shootRes;
+  }
+
   U.renderMapTab = renderMapTab;
   U.renderMissionBackpackItems = renderMissionBackpackItems;
   U.renderLastShotBox = renderLastShotBox;
   U.renderMissionTab = renderMissionTab;
+  U.executeCombatShot = executeCombatShot;
   U.openDefeatModal = openDefeatModal;
   U.openEscapeModal = openEscapeModal;
   U.openLustrascarpeModal = openLustrascarpeModal;

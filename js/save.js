@@ -242,6 +242,9 @@
       if (typeof data.preferences.combatDefaultShowWeights === 'boolean') {
         base.preferences.combatDefaultShowWeights = data.preferences.combatDefaultShowWeights;
       }
+      if (typeof data.preferences.combatAnimationEnabled === 'boolean') {
+        base.preferences.combatAnimationEnabled = data.preferences.combatAnimationEnabled;
+      }
       var validPostTabs = ['map', 'mission', 'ship'];
       if (validPostTabs.indexOf(data.preferences.postMissionTab) !== -1) {
         base.preferences.postMissionTab = data.preferences.postMissionTab;

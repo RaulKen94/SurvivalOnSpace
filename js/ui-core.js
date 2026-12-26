@@ -17,6 +17,7 @@
     recapRepairPicker: null,
     missionShowAmmo: false,
     missionShowWeights: false,
+    combatAutoSpeed: 0,
     manualSaveExpanded: false,
     pendingWeatherRecap: null,
     pendingCleanseModals: [],
@@ -88,6 +89,9 @@
     }
     if (typeof U.clearSmartphoneSelection === 'function') {
       U.clearSmartphoneSelection();
+    }
+    if (typeof U.stopCombatAutoFire === 'function') {
+      U.stopCombatAutoFire(true);
     }
     S.uiState.activeModalKind = options && options.kind ? options.kind : null;
     applyModalSizeClasses(cardEl, options);
@@ -822,6 +826,9 @@
       return;
     }
     var active = S.state.ui.activeTab;
+    if (active !== 'mission' && typeof U.unmountCombatArena === 'function') {
+      U.unmountCombatArena();
+    }
     if (active === 'map') {
       U.renderMapTab(content);
     } else if (active === 'mission') {

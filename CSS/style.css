@@ -4282,3 +4282,381 @@ body.is-pointer-dragging * {
     margin-left: 0;
   }
 }
+
+/* =========================================================
+   Mini-Arena Combattimento & Sparo Automatico (OFF / 1× / 2×)
+   ========================================================= */
+.combat-arena-stage {
+  position: relative;
+  height: 184px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background:
+    radial-gradient(circle at 22% 55%, rgba(14, 111, 140, 0.34), transparent 45%),
+    radial-gradient(circle at 78% 46%, rgba(16, 185, 129, 0.18), transparent 42%),
+    linear-gradient(180deg, #041923 0%, #062837 64%, #08394c 100%);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.4);
+  transition: background 0.35s ease;
+}
+
+.combat-arena-stage[data-weather="pioggia_acida"] {
+  background:
+    radial-gradient(circle at 50% 95%, rgba(132, 204, 22, 0.28), transparent 52%),
+    linear-gradient(180deg, #081c18 0%, #0c2b24 62%, #113b2d 100%);
+}
+
+.combat-arena-stage[data-weather="tempesta_geomagnetica"] {
+  background:
+    radial-gradient(circle at 52% 28%, rgba(168, 85, 247, 0.3), transparent 55%),
+    linear-gradient(180deg, #0f0d24 0%, #171c3a 62%, #0f2940 100%);
+}
+
+.combat-arena-stage[data-weather="pulsazioni_radio_intermittenti"] {
+  background:
+    radial-gradient(circle at 60% 42%, rgba(56, 189, 248, 0.24), transparent 52%),
+    linear-gradient(180deg, #061826 0%, #0b2a3e 62%, #133146 100%);
+}
+
+.combat-arena-weather-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.combat-arena-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36px;
+  background:
+    linear-gradient(180deg, rgba(56, 189, 248, 0.16) 0%, rgba(4, 25, 35, 0.85) 100%),
+    repeating-linear-gradient(90deg, rgba(125, 211, 252, 0.08) 0 1px, transparent 1px 28px);
+  border-top: 1px solid rgba(125, 211, 252, 0.35);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.combat-arena-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+}
+
+.combat-arena-explorer-wrap {
+  position: absolute;
+  left: 16px;
+  bottom: 8px;
+  display: flex;
+  align-items: flex-end;
+  user-select: none;
+  z-index: 5;
+}
+
+.combat-arena-explorer {
+  height: 132px;
+  width: auto;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6));
+}
+
+.combat-arena-explorer.is-idle {
+  animation: arenaExplorerIdle 2.6s ease-in-out infinite;
+}
+
+.combat-arena-explorer.is-recoil {
+  animation: arenaExplorerRecoil 140ms ease-out !important;
+}
+
+.combat-arena-shield-flash {
+  position: absolute;
+  inset: 4px 10px 4px 4px;
+  border-radius: 999px;
+  border: 2px solid #38bdf8;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.28), transparent 70%);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.combat-arena-shield-flash.is-active {
+  animation: arenaShieldHit 260ms ease-out forwards;
+}
+
+.combat-arena-alien-wrap {
+  position: absolute;
+  right: 76px;
+  bottom: 12px;
+  display: flex;
+  align-items: flex-end;
+  z-index: 4;
+}
+
+.combat-arena-alien {
+  height: 120px;
+  width: auto;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+}
+
+.combat-arena-alien-main.is-idle {
+  animation: arenaAlienIdle 2.1s ease-in-out infinite;
+}
+
+.combat-arena-alien-main.is-dying {
+  animation: arenaAlienDie var(--arena-anim-ms, 225ms) ease-out forwards !important;
+}
+
+.combat-arena-alien-main.is-dodging {
+  animation: arenaAlienDodge var(--arena-anim-ms, 225ms) ease-out !important;
+}
+
+.combat-arena-alien-main.is-entering {
+  animation: arenaAlienEnter 190ms cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+
+.combat-arena-ghost-1 {
+  position: absolute;
+  right: 50px;
+  bottom: 26px;
+  height: 98px;
+  opacity: 0.42;
+  filter: brightness(0.75);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.combat-arena-ghost-2 {
+  position: absolute;
+  right: 12px;
+  bottom: 34px;
+  height: 82px;
+  opacity: 0.22;
+  filter: brightness(0.6) hue-rotate(15deg);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.combat-arena-clear {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #86efac;
+  z-index: 6;
+}
+
+.combat-arena-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.combat-arena-muzzle {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: radial-gradient(circle, #fef08a 0%, #38bdf8 55%, transparent 72%);
+  pointer-events: none;
+  animation: arenaMuzzlePop 140ms ease-out forwards;
+}
+
+.combat-arena-beam {
+  position: absolute;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8 0%, #e0f2fe 65%, #fde047 100%);
+  box-shadow: 0 0 12px #38bdf8, 0 0 22px rgba(56, 189, 248, 0.7);
+  transform-origin: left center;
+  pointer-events: none;
+  animation: arenaBeamFire var(--arena-anim-ms, 225ms) ease-out forwards;
+}
+
+.combat-arena-beam.is-miss {
+  background: linear-gradient(90deg, #38bdf8 0%, #cbd5e1 85%, transparent 100%);
+  box-shadow: 0 0 8px rgba(148, 163, 184, 0.7);
+}
+
+.combat-arena-counter-bolt {
+  position: absolute;
+  top: 50%;
+  width: 34px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(270deg, #f87171, #fef08a);
+  box-shadow: 0 0 10px #ef4444;
+  pointer-events: none;
+  animation: arenaCounterBolt 260ms ease-in forwards;
+}
+
+.combat-arena-impact-ring {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 3px solid #fde047;
+  box-shadow: 0 0 18px rgba(253, 224, 71, 0.85);
+  pointer-events: none;
+  animation: arenaHitRing var(--arena-anim-ms, 225ms) ease-out forwards;
+}
+
+.combat-arena-float {
+  position: absolute;
+  font-weight: 800;
+  font-size: 0.82rem;
+  pointer-events: none;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  animation: arenaFloatUp 520ms ease-out forwards;
+  white-space: nowrap;
+}
+
+.combat-arena-float.is-hit {
+  color: #fde047;
+}
+
+.combat-arena-float.is-miss {
+  color: #fca5a5;
+}
+
+@keyframes arenaExplorerIdle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes arenaExplorerRecoil {
+  0% { transform: translateX(0); }
+  30% { transform: translateX(-6px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes arenaAlienIdle {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.015); }
+}
+
+@keyframes arenaAlienDie {
+  0% { transform: scale(1) translateX(0); opacity: 1; }
+  30% { transform: scale(0.96) translateX(8px); opacity: 0.9; }
+  100% { transform: scale(0.8) translateX(24px); opacity: 0; }
+}
+
+@keyframes arenaAlienDodge {
+  0% { transform: translateX(0) rotate(0deg); }
+  35% { transform: translateX(16px) translateY(-10px) rotate(6deg); }
+  100% { transform: translateX(0) rotate(0deg); }
+}
+
+@keyframes arenaAlienEnter {
+  from { transform: translateX(48px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes arenaShieldHit {
+  0% { opacity: 0; transform: scale(0.88); }
+  35% { opacity: 0.9; transform: scale(1.03); }
+  100% { opacity: 0; transform: scale(1.16); }
+}
+
+@keyframes arenaBeamFire {
+  0% { transform: scaleX(0); opacity: 1; }
+  45% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+@keyframes arenaCounterBolt {
+  0% { right: 24%; opacity: 1; transform: scaleX(1); }
+  75% { right: 72%; opacity: 1; }
+  100% { right: 76%; opacity: 0; transform: scaleX(0.4); }
+}
+
+@keyframes arenaHitRing {
+  0% { transform: translate(-50%, -50%) scale(0.25); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; }
+}
+
+@keyframes arenaMuzzlePop {
+  0% { transform: scale(0.4); opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+@keyframes arenaFloatUp {
+  0% { transform: translate(-50%, 0); opacity: 1; }
+  100% { transform: translate(-50%, -26px); opacity: 0; }
+}
+
+.combat-autofire-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(3, 27, 36, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.combat-autofire-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-light-soft);
+  margin-right: 2px;
+}
+
+.combat-auto-btn {
+  min-width: 48px;
+  padding: 3px 10px;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  background: rgba(6, 56, 73, 0.72);
+  color: var(--text-light-soft);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.combat-auto-btn.is-active {
+  background: #0ea5e9;
+  color: #ffffff;
+  border-color: #7dd3fc;
+}
+
+@media (max-width: 600px) {
+  .combat-arena-stage {
+    height: 162px;
+  }
+
+  .combat-arena-explorer {
+    height: 112px;
+  }
+
+  .combat-arena-alien {
+    height: 102px;
+  }
+
+  .combat-arena-alien-wrap {
+    right: 52px;
+  }
+
+  .combat-arena-ghost-1 {
+    right: 32px;
+    height: 82px;
+  }
+
+  .combat-arena-ghost-2 {
+    right: 6px;
+    height: 68px;
+  }
+}
