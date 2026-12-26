@@ -65,7 +65,6 @@
     }
 
     if (state.view === 'details') {
-      var pagesPhrase = 'È un libro di ' + S.formatNumber(totalPages) + (totalPages === 1 ? ' pagina.' : ' pagine.');
       return {
         title: '🔍 Dettagli Libro',
         bodyHtml: (
@@ -77,6 +76,10 @@
             '<div class="book-meta-row">' +
               '<span class="book-meta-label">Capitolo</span>' +
               '<div class="book-meta-text">' + U.escapeHtml(book.chapter) + '</div>' +
+            '</div>' +
+            '<div class="book-meta-row">' +
+              '<span class="book-meta-label">NR. DI PAGINE</span>' +
+              '<div class="book-meta-text">' + S.formatNumber(totalPages) + '</div>' +
             '</div>' +
             '<div class="book-meta-row">' +
               '<span class="book-meta-label">Effetto</span>' +
@@ -95,8 +98,6 @@
               '<span class="book-meta-label">Valore</span>' +
               '<div class="book-meta-text val-credits">' + S.formatNumber(book.valueCredits) + ' Crediti</div>' +
             '</div>' +
-            '<div class="book-meta-spacer"></div>' +
-            '<div class="book-meta-pages">' + U.escapeHtml(pagesPhrase) + '</div>' +
           '</div>' +
           '<div class="book-actions-bar">' +
             '<button type="button" class="btn btn-ghost btn-sm" data-book-view="read">◀ Torna al Libro</button>' +

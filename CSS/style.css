@@ -2223,6 +2223,13 @@ body.is-pointer-dragging * {
   gap: 12px;
 }
 
+.modal-title-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
 .wh-modal-timer {
   font-size: 0.96rem;
   font-weight: 800;

@@ -145,7 +145,7 @@
       var bootsModel = S.EQUIP_MODELS && S.EQUIP_MODELS[boots.modelId];
       var bootsDd = Math.max(0, S.toInt(boots.dd, 0));
       var bootsMaxDd = Math.max(1, S.toInt(boots.maxDd, bootsModel ? bootsModel.maxDd : 1));
-      bootsPillHtml = '<span class="boots-dd-pill' + (bootsDd <= 0 ? ' is-alert' : '') + '">Stivali: <span class="boots-dd-val">' + U.ddIconHtml() + S.formatNumber(bootsDd) + '/' + S.formatNumber(bootsMaxDd) + '</span></span>';
+      bootsPillHtml = '<span class="boots-dd-pill' + (bootsDd <= 0 ? ' is-alert' : '') + '">Stivali: <span class="boots-dd-val">' + S.formatNumber(bootsDd) + '/' + S.formatNumber(bootsMaxDd) + ' ' + U.ddIconHtml() + '</span></span>';
     }
 
     container.innerHTML = (
@@ -515,7 +515,7 @@
   }
 
   function openLustrascarpeModal() {
-    var titleHtml = '<img class="inline-ui-icon row-item-icon loc-title-icon" src="assets/ui/lustrascarpe.png" alt=""> Lustrascarpe';
+    var titleHtml = '<span class="modal-title-main"><img class="inline-ui-icon row-item-icon loc-title-icon" src="assets/ui/lustrascarpe.png" alt=""> Lustrascarpe</span>';
     U.openModal('Lustrascarpe', renderLustrascarpeModalBodyHtml(), {
       kind: 'location_lustrascarpe',
       titleHtml: titleHtml

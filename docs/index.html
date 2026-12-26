@@ -61,7 +61,7 @@
     }
 
     .header-inner {
-      max-width: 1180px;
+      max-width: 1380px;
       margin: 0 auto;
       padding: 12px 18px 0;
     }
@@ -211,7 +211,7 @@
 
     /* Main content */
     main {
-      max-width: 1180px;
+      max-width: 1380px;
       margin: 0 auto;
       padding: 20px 18px 80px;
     }
@@ -294,15 +294,19 @@
       color: #063d50;
       font-weight: 800;
       text-align: left;
-      padding: 9px 10px;
+      padding: 10px 12px;
       border-bottom: 1.5px solid var(--cream-border);
       white-space: nowrap;
     }
 
     td {
-      padding: 8px 10px;
+      padding: 9px 12px;
       border-bottom: 1px solid rgba(212, 196, 161, 0.7);
       vertical-align: middle;
+    }
+
+    .col-name {
+      white-space: nowrap;
     }
 
     tbody tr:last-child td { border-bottom: none; }
@@ -793,6 +797,7 @@
       .header-inner { padding: 10px 12px 0; }
       main { padding: 14px 12px 72px; }
       .panel { padding: 12px; }
+      .col-name { white-space: normal; }
     }
   </style>
 </head>
@@ -867,9 +872,9 @@
 
       // Dotazione iniziale fedele a js/state.js
       var STARTING_ITEMS = {
-        snack_70g: '×2 nello Zaino',
-        fluido_energizzante: '×1 nello Zaino',
-        chip_identita: '×1 in Stiva'
+        snack_70g: '2× nello Zaino',
+        fluido_energizzante: '1× nello Zaino',
+        chip_identita: '1× in Stiva'
       };
 
       // Fonti informative per gli Status (allineate a Documentation/STATUS_LIST.md)
@@ -967,6 +972,11 @@
 
       function getItemSources(itemId) {
         var sources = [];
+
+        if (STARTING_ITEMS[itemId]) {
+          sources.push('🚀 <strong>Dotazione iniziale</strong> — ' + esc(STARTING_ITEMS[itemId]));
+        }
+
         var planets = S.PLANETS || {};
         Object.keys(planets).forEach(function (pid) {
           var p = planets[pid];
@@ -977,7 +987,7 @@
               if (!isMatch) return;
               sources.push(
                 '🗺️ ' + makeJump('missions', 'mission-' + pid + '-' + m.difficulty, p.name + ' · Diff. ' + m.difficulty + ' — ' + m.name) +
-                ' — <strong>' + fmtNum(entry.chance) + '%</strong> ×' + fmtNum(entry.qty || 1)
+                ' — <strong>' + fmtNum(entry.chance) + '%</strong> ' + fmtNum(entry.qty || 1) + '×'
               );
             });
           });
@@ -994,22 +1004,6 @@
           }
         });
 
-        if (STARTING_ITEMS[itemId]) {
-          sources.push('🚀 <strong>Dotazione iniziale</strong> — ' + esc(STARTING_ITEMS[itemId]));
-        }
-
-        // Premi Ricerca Meteo (Centro Meteorologico -> Magazzino)
-        var weathersMap = S.WEATHERS || {};
-        Object.keys(weathersMap).forEach(function (wid) {
-          var w = weathersMap[wid];
-          var rewItems = (w.researchReward && Array.isArray(w.researchReward.items)) ? w.researchReward.items : [];
-          rewItems.forEach(function (ri) {
-            if (ri && ri.id === itemId) {
-              sources.push(makeJump('weather', 'weather-' + wid, '🏬 Centro Meteorologico — ' + w.name) + ' — ' + fmtNum(ri.qty || 1) + '×');
-            }
-          });
-        });
-
         // Ricette Compounder
         var recipesMap = S.COMPOUNDER_RECIPES || {};
         Object.keys(recipesMap).forEach(function (rid) {
@@ -1019,11 +1013,28 @@
           }
         });
 
+        // Premi Ricerca Meteo (sempre per ultimi)
+        var weathersMap = S.WEATHERS || {};
+        Object.keys(weathersMap).forEach(function (wid) {
+          var w = weathersMap[wid];
+          var rewItems = (w.researchReward && Array.isArray(w.researchReward.items)) ? w.researchReward.items : [];
+          rewItems.forEach(function (ri) {
+            if (ri && ri.id === itemId) {
+              sources.push(makeJump('weather', 'weather-' + wid, '🏬 Premio Ricerca - ' + w.name) + ' — ' + fmtNum(ri.qty || 1) + '×');
+            }
+          });
+        });
+
         return sources;
       }
 
       function getEquipSources(model) {
         var sources = [];
+
+        if (model.tier === 'simple') {
+          sources.push('🚀 <strong>Dotazione iniziale</strong> — equipaggiato allo start della partita');
+        }
+
         var planets = S.PLANETS || {};
         Object.keys(planets).forEach(function (pid) {
           var p = planets[pid];
@@ -1040,9 +1051,6 @@
           });
         });
 
-        if (model.tier === 'simple') {
-          sources.push('🚀 <strong>Dotazione iniziale</strong> — equipaggiato allo start della partita');
-        }
         return sources;
       }
 
@@ -1209,7 +1217,7 @@
                 '<tr><td><strong>' + makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro Meteorologico') + ' — Premio</strong></td><td>🗺️ Mappa (Location)</td><td>Al riscatto del premio ricerca (depositato nel Magazzino).</td></tr>' +
                 '<tr><td><strong>' + makeJump('locations', 'loc-earth-magazzino', '🏣 Magazzino') + ' — Sblocco Servizio</strong></td><td>🗺️ Mappa (Location)</td><td>All\'attivazione del servizio da 30 minuti (1× 🫆).</td></tr>' +
                 '<tr><td><strong>' + makeJump('locations', 'loc-earth-compounder', '🎋 Compounder') + ' — Sintesi</strong></td><td>🗺️ Mappa (Location)</td><td>Al completamento della sintesi di una ricetta.</td></tr>' +
-                '<tr><td><strong>Primo accesso giornaliero</strong></td><td>⚙️ Account / Login</td><td>Al primo login in un nuovo giorno di calendario (dopo il ripristino di +3 ' + ddIconHtml() + ' agli Stivali equipaggiati).</td></tr>' +
+                '<tr><td><strong>📡 Rapporto Giornaliero</strong></td><td>🚀 Nave Spaziale</td><td>Al riscatto manuale del Rapporto Giornaliero sulla Nave Spaziale (+3 ' + ddIconHtml() + ' agli Stivali ed eventuali bonus Libri).</td></tr>' +
                 '<tr><td><strong>Cambio Nickname</strong></td><td>⚙️ Opzioni</td><td>Al completamento del cambio Nickname con ' + itemLinkWithIcon('chip_identita') + '.</td></tr>' +
               '</tbody>' +
             '</table></div>' +
@@ -1242,7 +1250,7 @@
           poolRows +=
             '<tr>' +
               '<td>' + itemIconHtml(def) + '</td>' +
-              '<td>' + makeJump('items', 'item-' + entry.id, def ? def.name : entry.id) + '</td>' +
+              '<td class="col-name">' + makeJump('items', 'item-' + entry.id, def ? def.name : entry.id) + '</td>' +
               '<td class="num weight-val">' + (def ? fmtWeight(def.weight) : '—') + '</td>' +
               '<td>' + (def ? richText(def.description || '') : '—') + '</td>' +
               '<td class="num"><strong>' + pct + '%</strong></td>' +
@@ -1413,7 +1421,7 @@
             html +=
               '<tr id="status-' + esc(st.id) + '">' +
                 '<td><img class="status-thumb" src="' + esc(ASSET_PREFIX + st.iconPath) + '" alt="' + esc(st.name) + '" title="Clicca per ingrandire HD" data-zoom-src="' + esc(ASSET_PREFIX + st.zoomIconPath) + '" data-zoom-title="' + esc(st.name) + '"></td>' +
-                '<td><strong>' + esc(st.name) + '</strong></td>' +
+                '<td class="col-name"><strong>' + esc(st.name) + '</strong></td>' +
                 '<td class="num">⌛ ' + fmtNum(st.duration) + '</td>' +
                 '<td>' + richStatusDesc(st.id, desc) + paramsNote + '</td>' +
                 '<td>' + srcHtml + '</td>' +
@@ -1444,7 +1452,7 @@
           html +=
             '<tr id="item-' + esc(def.id) + '" class="src-expandable-row" data-row-toggle-source="' + esc(srcRowId) + '">' +
               '<td>' + itemIconHtml(def) + '</td>' +
-              '<td><strong>' + esc(def.name) + '</strong></td>' +
+              '<td class="col-name"><strong>' + esc(def.name) + '</strong></td>' +
               '<td class="num weight-val">' + fmtWeight(def.weight) + '</td>' +
               '<td>' + descHtml + '</td>' +
               '<td class="src-cell"><button type="button" class="src-toggle-btn" data-toggle-source="' + esc(srcRowId) + '" aria-expanded="false" title="Mostra dove si ottiene"><span class="src-caret">▾</span></button></td>' +
@@ -1631,7 +1639,7 @@
             var srcRowId = 'src-equip-' + m.id;
             html +=
               '<tr id="equip-' + esc(m.id) + '" class="src-expandable-row" data-row-toggle-source="' + esc(srcRowId) + '">' +
-                '<td><span class="equip-' + esc(sk) + '">' + esc(m.name) + '</span></td>' +
+                '<td class="col-name"><span class="equip-' + esc(sk) + '">' + esc(m.name) + '</span></td>' +
                 '<td>' + esc(m.tier) + '</td>' +
                 '<td class="num"><strong>' + fmtNum(m.score) + '</strong></td>' +
                 '<td class="num">' + fmtNum(m.maxDd) + '</td>' +
@@ -1703,7 +1711,7 @@
               }).join('') + '</ul>';
             }
             return '<tr>' +
-              '<td>' + diffLabel + '</td>' +
+              '<td class="col-name">' + diffLabel + '</td>' +
               '<td>' + probHtml + '</td>' +
               '<td>' + statusHtml + '</td>' +
             '</tr>';
@@ -1755,7 +1763,7 @@
             ? ('<td class="num"><strong>' + fmtNum(totEr) + '</strong> (' + fmtNum(w.erosionChancePct) + '%)<div class="erosion-sub">' + fmtNum(wEr) + ' + <span class="erosion-planet-val">' + fmtNum(pEr) + '</span></div></td>')
             : ('<td class="num">' + fmtNum(totEr) + ' (' + fmtNum(w.erosionChancePct) + '%)</td>');
           return '<tr id="weather-' + esc(wid) + '">' +
-            '<td><strong>' + esc(w.name) + '</strong></td>' +
+            '<td class="col-name"><strong>' + esc(w.name) + '</strong></td>' +
             erosionCell +
             '<td class="num">+' + fmtNum(w.missChancePct) + '%</td>' +
             '<td class="num">+' + fmtNum(w.expBonus) + ' (' + fmtNum(w.expBonusChancePct) + '%)</td>' +
@@ -1833,7 +1841,7 @@
                     '<li><strong>Luogo di ritrovamento:</strong> ' + esc(bk.foundPlanetLabel || '—') + '</li>' +
                     '<li><strong>Difficoltà missione:</strong> ' + fmtNum(bk.missionDifficulty) + '</li>' +
                     '<li><strong>Valore:</strong> ' + fmtNum(bk.valueCredits) + '× ' + creditsIconHtml() + ' (duplicato: +' + fmtNum(dupCr) + '× ' + creditsIconHtml() + ')</li>' +
-                    '<li><strong>Pagine:</strong> ' + fmtNum(pagesCount) + (pagesCount === 1 ? ' pagina' : ' pagine') + '</li>' +
+                    '<li><strong>Nr. di pagine:</strong> ' + fmtNum(pagesCount) + '</li>' +
                   '</ul>' +
                 '</td></tr>' +
               '</tbody></table></div>' +
@@ -1863,7 +1871,7 @@
             var cText = cDd === 0 ? 'N/A ' + ddIconHtml() : fmtNum(cDd) + ' ' + ddIconHtml();
             return '<tr>' +
               '<td class="num"><strong>' + (idx + 1) + '</strong></td>' +
-              '<td>' + iconEl + makeJump('locations', 'loc-' + pid + '-' + loc.id, loc.name) + '</td>' +
+              '<td class="col-name">' + iconEl + makeJump('locations', 'loc-' + pid + '-' + loc.id, loc.name) + '</td>' +
               '<td class="num"><strong>' + cText + '</strong></td>' +
             '</tr>';
           }).join('');
@@ -1929,8 +1937,8 @@
                 }).join('');
                 var ingHtml = ingItems ? '<ul class="doc-cell-list">' + ingItems + '</ul>' : '—';
                 return '<tr>' +
-                  '<td>' + itemIconHtml(outDef) + ' ' + (outDef ? makeJump('items', 'item-' + rec.outputItemId, outDef.name) : esc(rec.outputItemId)) + '</td>' +
-                  '<td class="num">×' + fmtNum(rec.outputQty || 1) + '</td>' +
+                  '<td class="col-name">' + itemIconHtml(outDef) + ' ' + (outDef ? makeJump('items', 'item-' + rec.outputItemId, outDef.name) : esc(rec.outputItemId)) + '</td>' +
+                  '<td class="num">' + fmtNum(rec.outputQty || 1) + '×</td>' +
                   '<td>' + ingHtml + '</td>' +
                 '</tr>';
               }).join('');
@@ -2063,10 +2071,10 @@
               html +=
                 '<tr>' +
                   '<td class="num">' + (idx + 1) + '</td>' +
-                  '<td>' + nameHtml + '</td>' +
+                  '<td class="col-name">' + nameHtml + '</td>' +
                   '<td>' + esc(tipoLabel) + '</td>' +
                   '<td class="num">' + chanceDispHtml + '</td>' +
-                  '<td class="num">×' + fmtNum(entry.qty || 1) + '</td>' +
+                  '<td class="num">' + fmtNum(entry.qty || 1) + '×</td>' +
                   '<td class="num">' + clueHtml + '</td>' +
                   '<td>' + noteHtml + '</td>' +
                 '</tr>';

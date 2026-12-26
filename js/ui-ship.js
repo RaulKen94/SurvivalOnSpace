@@ -32,7 +32,7 @@
           '<div class="equip-model-name">' + U.escapeHtml(model.name) + '</div>' +
           '<div class="equip-stats-row">' +
             '<span>V: ' + S.formatNumber(model.score) + '</span>' +
-            '<span>' + U.ddIconHtml() + ' ' + S.formatNumber(inst.dd) + ' / ' + S.formatNumber(model.maxDd) + '</span>' +
+            '<span>' + S.formatNumber(inst.dd) + ' / ' + S.formatNumber(model.maxDd) + ' ' + U.ddIconHtml() + '</span>' +
           '</div>' +
           '<div class="progress-track"><div class="progress-fill fill-dd" style="width:' + ddPct + '%"></div></div>' +
           '<div class="equip-card-foot">' +
