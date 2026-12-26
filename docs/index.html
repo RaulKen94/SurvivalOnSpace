@@ -774,6 +774,27 @@
       margin-top: 2px;
     }
 
+    .weather-param-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 118px;
+      white-space: nowrap;
+      font-size: 0.84rem;
+    }
+
+    .weather-param-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .weather-param-lbl {
+      color: var(--text-dark-muted);
+      font-size: 0.76rem;
+    }
+
     .src-expandable-row {
       cursor: pointer;
     }
@@ -1751,7 +1772,7 @@
           });
           searchIndex.push({
             name: w.name,
-            sub: 'Condizione Meteo · Ricerca: ' + w.researchDifficulty + ' (' + w.researchCooldownMin + ' min)',
+            sub: 'Condizione Meteo · Ricerca: ' + w.researchDifficulty + '× · ' + w.researchCooldownMin + ' min',
             tab: 'weather',
             id: 'weather-' + wid,
             iconHtml: '<span class="doc-emoji-row">🏬</span>'
@@ -1759,15 +1780,30 @@
           var wEr = Math.max(0, Number(w.erosionValue || 0));
           var pEr = wEr > 0 ? Math.max(0, Number((S.PLANETS && S.PLANETS.earth && S.PLANETS.earth.erosionBonus) || 0)) : 0;
           var totEr = wEr + pEr;
-          var erosionCell = pEr > 0
-            ? ('<td class="num"><strong>' + fmtNum(totEr) + '</strong> (' + fmtNum(w.erosionChancePct) + '%)<div class="erosion-sub">' + fmtNum(wEr) + ' + <span class="erosion-planet-val">' + fmtNum(pEr) + '</span></div></td>')
-            : ('<td class="num">' + fmtNum(totEr) + ' (' + fmtNum(w.erosionChancePct) + '%)</td>');
+          var erosionValHtml = pEr > 0
+            ? ('<strong>' + fmtNum(totEr) + '</strong> <span class="erosion-sub">(' + fmtNum(wEr) + ' + <span class="erosion-planet-val">' + fmtNum(pEr) + '</span>)</span>')
+            : ('<strong>' + fmtNum(totEr) + '</strong>');
+          var erosionCell =
+            '<td><div class="weather-param-lines">' +
+              '<div class="weather-param-row"><span class="weather-param-lbl">Valore:</span><span>' + erosionValHtml + '</span></div>' +
+              '<div class="weather-param-row"><span class="weather-param-lbl">Probabilità:</span><strong>' + fmtNum(w.erosionChancePct) + '%</strong></div>' +
+            '</div></td>';
+          var expCell =
+            '<td><div class="weather-param-lines">' +
+              '<div class="weather-param-row"><span class="weather-param-lbl">EXP:</span><strong>+' + fmtNum(w.expBonus) + ' ⭐</strong></div>' +
+              '<div class="weather-param-row"><span class="weather-param-lbl">Probabilità:</span><strong>' + fmtNum(w.expBonusChancePct) + '%</strong></div>' +
+            '</div></td>';
+          var researchCell =
+            '<td><div class="weather-param-lines">' +
+              '<div class="weather-param-row"><span class="weather-param-lbl">Ricerche:</span><strong>' + fmtNum(w.researchDifficulty) + '×</strong></div>' +
+              '<div class="weather-param-row"><span class="weather-param-lbl">Attesa:</span><strong>' + fmtNum(w.researchCooldownMin) + ' min</strong></div>' +
+            '</div></td>';
           return '<tr id="weather-' + esc(wid) + '">' +
             '<td class="col-name"><strong>' + esc(w.name) + '</strong></td>' +
             erosionCell +
-            '<td class="num">+' + fmtNum(w.missChancePct) + '%</td>' +
-            '<td class="num">+' + fmtNum(w.expBonus) + ' (' + fmtNum(w.expBonusChancePct) + '%)</td>' +
-            '<td class="num">' + fmtNum(w.researchDifficulty) + ' (' + fmtNum(w.researchCooldownMin) + ' min)</td>' +
+            '<td class="num"><strong>+' + fmtNum(w.missChancePct) + '%</strong></td>' +
+            expCell +
+            researchCell +
             '<td class="col-weather-banned">' + banHtml + '</td>' +
             '<td class="col-weather-reward">' + (rewParts.length ? ('<ul class="doc-cell-list">' + rewParts.map(function (pt) { return '<li>' + pt + '</li>'; }).join('') + '</ul>') : '—') + '</td>' +
           '</tr>';
@@ -1777,7 +1813,7 @@
           '<div class="panel" id="weather-list-all">' +
             '<h3 class="panel-title">🌡️ Elenco Condizioni Meteo</h3>' +
             '<p class="panel-sub">Parametri completi su Terra (<code>Erosione = Meteo + <span class="erosion-planet-val">Pianeta</span></code>), oggetti inibiti e premi di ricerca depositati automaticamente nel ' + makeJump('locations', 'loc-earth-magazzino', '🏣 Magazzino') + '.</p>' +
-            '<div class="table-wrap"><table><thead><tr><th>Meteo</th><th class="num">Erosione</th><th class="num">Miss</th><th class="num">Exp Bonus</th><th class="num">Ricerca (CD)</th><th class="col-weather-banned">Oggetti Inibiti</th><th class="col-weather-reward">Premio Ricerca</th></tr></thead><tbody>' + allRows + '</tbody></table></div>' +
+            '<div class="table-wrap"><table><thead><tr><th>Meteo</th><th>Erosione</th><th class="num">Miss</th><th>Bonus EXP</th><th>Ricerca Meteo</th><th class="col-weather-banned">Oggetti Inibiti</th><th class="col-weather-reward">Premio Ricerca</th></tr></thead><tbody>' + allRows + '</tbody></table></div>' +
           '</div>';
 
         el.innerHTML = html;

@@ -490,7 +490,7 @@
       expBonusChancePct: 0,
       bannedItemsByPlanet: { earth: [] },
       researchDifficulty: 15,
-      researchCooldownMin: 15,
+      researchCooldownMin: 1,
       researchReward: {
         credits: 1000,
         liquids: 0,
@@ -513,7 +513,7 @@
       expBonusChancePct: 20,
       bannedItemsByPlanet: { earth: ['fluido_energizzante', 'snack_300g'] },
       researchDifficulty: 20,
-      researchCooldownMin: 20,
+      researchCooldownMin: 3,
       researchReward: {
         credits: 1500,
         liquids: 0,
@@ -536,7 +536,7 @@
       expBonusChancePct: 20,
       bannedItemsByPlanet: { earth: ['rep_helmet_c', 'rep_boots_c', 'rep_rifle_c', 'rep_suit_c'] },
       researchDifficulty: 25,
-      researchCooldownMin: 30,
+      researchCooldownMin: 5,
       researchReward: {
         credits: 2000,
         liquids: 0,
