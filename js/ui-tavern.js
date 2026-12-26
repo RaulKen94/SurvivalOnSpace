@@ -448,15 +448,11 @@
       }
     }
     if (bodyEl) {
-      var prevSalaList = bodyEl.querySelector('.tavern-sala-list');
-      var prevSalaScroll = prevSalaList ? prevSalaList.scrollTop : 0;
-      var prevBodyScroll = bodyEl.scrollTop;
-      bodyEl.innerHTML = renderTavernBodyHtml(session);
-      var nextSalaList = bodyEl.querySelector('.tavern-sala-list');
-      if (nextSalaList) {
-        nextSalaList.scrollTop = prevSalaScroll;
+      if (typeof U.replaceHtmlPreservingScroll === 'function') {
+        U.replaceHtmlPreservingScroll(bodyEl, renderTavernBodyHtml(session));
+      } else {
+        bodyEl.innerHTML = renderTavernBodyHtml(session);
       }
-      bodyEl.scrollTop = prevBodyScroll;
     }
   }
 

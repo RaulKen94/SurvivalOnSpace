@@ -294,7 +294,7 @@
     var gs = recap.globalScore || {};
     var gsHtml =
       '<div class="panel recap-gs-panel">' +
-        '<div class="panel-title recap-gs-title"><span>' + U.icon('modules', 'recap') + ' Global Score (' + U.escapeHtml(recap.planetName) + ' — Difficoltà ' + recap.difficulty + ')</span><span class="badge badge-cyan">' + S.formatNumber(gs.streakShown || 0) + ' / ' + S.formatNumber(gs.target || 10) + '</span></div>' +
+        '<div class="panel-title recap-gs-title"><span>' + U.icon('modules', 'recap') + ' Global Score ' + S.formatNumber(gs.streakShown || 0) + '/' + S.formatNumber(gs.target || 10) + '</span></div>' +
         (gs.completed && gs.reward
           ? '<p class="feedback-line feedback-ok recap-gs-reward">STREAK 10/10 COMPLETATA! Premio ottenuto: +' + S.formatNumber(gs.reward.liquids) + ' ' + U.icon('stats', 'liquids') + ' Liquidi Plusvalenti e +' + S.formatNumber(gs.reward.credits) + ' ' + U.creditsIconHtml() + ' Crediti!</p>'
           : '') +
@@ -342,7 +342,10 @@
       S.uiState.lootCarouselStart = S.uiState.lootViewCols === 4 ? 0 : 1;
       S.uiState.draggingLootEntryId = null;
     }
-    U.openModal(U.icon('modules', 'recap') + ' Resoconto Missione Completata', renderRecapModalBody(recap), {
+    var modalTitle = S.state.pendingLoot
+      ? U.icon('modules', 'recap') + ' Resoconto Missione Completata'
+      : U.icon('modules', 'recap') + ' Resoconto ultima missione completata';
+    U.openModal(modalTitle, renderRecapModalBody(recap), {
       kind: 'mission_recap',
       size: getRecapModalSize()
     });
@@ -357,7 +360,12 @@
     var bodyEl = document.getElementById('modal-body');
     U.applyModalSizeClasses(cardEl, { size: getRecapModalSize() });
     if (bodyEl) {
-      bodyEl.innerHTML = renderRecapModalBody(S.state.lastMissionRecap);
+      var nextHtml = renderRecapModalBody(S.state.lastMissionRecap);
+      if (typeof U.replaceHtmlPreservingScroll === 'function') {
+        U.replaceHtmlPreservingScroll(bodyEl, nextHtml);
+      } else {
+        bodyEl.innerHTML = nextHtml;
+      }
     }
   }
 

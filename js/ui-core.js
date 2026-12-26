@@ -827,32 +827,148 @@
     }
   }
 
+  var lastRenderedTab = null;
+
+  function captureScrollSnapshot(rootEl) {
+    if (!rootEl || typeof rootEl.querySelectorAll !== 'function') {
+      return null;
+    }
+    var snap = {
+      rootTop: rootEl.scrollTop || 0,
+      lootCols: {},
+      dropLists: {},
+      drawerTop: 0,
+      hasDrawer: false,
+      tavernSalaTop: 0,
+      hasTavernSala: false,
+      alphaLists: {},
+      keyed: {}
+    };
+    var i, el, key;
+    var lootCols = rootEl.querySelectorAll('[data-loot-col]');
+    for (i = 0; i < lootCols.length; i += 1) {
+      el = lootCols[i].querySelector('.loot-items-stack');
+      if (el) {
+        snap.lootCols[lootCols[i].getAttribute('data-loot-col')] = el.scrollTop;
+      }
+    }
+    var dropLists = rootEl.querySelectorAll('.drop-list-scroll[data-drop-scroll-key]');
+    for (i = 0; i < dropLists.length; i += 1) {
+      key = dropLists[i].getAttribute('data-drop-scroll-key');
+      if (key) {
+        snap.dropLists[key] = dropLists[i].scrollTop;
+      }
+    }
+    var drawer = rootEl.querySelector('.storage-equip-drawer');
+    if (drawer) {
+      snap.hasDrawer = true;
+      snap.drawerTop = drawer.scrollTop;
+    }
+    var salaList = rootEl.querySelector('.tavern-sala-list');
+    if (salaList) {
+      snap.hasTavernSala = true;
+      snap.tavernSalaTop = salaList.scrollTop;
+    }
+    var alphaLists = rootEl.querySelectorAll('.alpha-list-scroll[id]');
+    for (i = 0; i < alphaLists.length; i += 1) {
+      if (alphaLists[i].id) {
+        snap.alphaLists[alphaLists[i].id] = alphaLists[i].scrollTop;
+      }
+    }
+    var keyedEls = rootEl.querySelectorAll('[data-scroll-key]');
+    for (i = 0; i < keyedEls.length; i += 1) {
+      key = keyedEls[i].getAttribute('data-scroll-key');
+      if (key) {
+        snap.keyed[key] = keyedEls[i].scrollTop;
+      }
+    }
+    return snap;
+  }
+
+  function restoreScrollSnapshot(rootEl, snap) {
+    if (!rootEl || !snap || typeof rootEl.querySelectorAll !== 'function') {
+      return;
+    }
+    var i, el, key;
+    var lootCols = rootEl.querySelectorAll('[data-loot-col]');
+    for (i = 0; i < lootCols.length; i += 1) {
+      key = lootCols[i].getAttribute('data-loot-col');
+      if (Object.prototype.hasOwnProperty.call(snap.lootCols, key)) {
+        el = lootCols[i].querySelector('.loot-items-stack');
+        if (el) {
+          el.scrollTop = snap.lootCols[key];
+        }
+      }
+    }
+    var dropLists = rootEl.querySelectorAll('.drop-list-scroll[data-drop-scroll-key]');
+    for (i = 0; i < dropLists.length; i += 1) {
+      key = dropLists[i].getAttribute('data-drop-scroll-key');
+      if (Object.prototype.hasOwnProperty.call(snap.dropLists, key)) {
+        dropLists[i].scrollTop = snap.dropLists[key];
+      }
+    }
+    if (snap.hasDrawer) {
+      var drawer = rootEl.querySelector('.storage-equip-drawer');
+      if (drawer) {
+        drawer.scrollTop = snap.drawerTop;
+      }
+    }
+    if (snap.hasTavernSala) {
+      var salaList = rootEl.querySelector('.tavern-sala-list');
+      if (salaList) {
+        salaList.scrollTop = snap.tavernSalaTop;
+      }
+    }
+    var alphaLists = rootEl.querySelectorAll('.alpha-list-scroll[id]');
+    for (i = 0; i < alphaLists.length; i += 1) {
+      if (alphaLists[i].id && Object.prototype.hasOwnProperty.call(snap.alphaLists, alphaLists[i].id)) {
+        alphaLists[i].scrollTop = snap.alphaLists[alphaLists[i].id];
+      }
+    }
+    var keyedEls = rootEl.querySelectorAll('[data-scroll-key]');
+    for (i = 0; i < keyedEls.length; i += 1) {
+      key = keyedEls[i].getAttribute('data-scroll-key');
+      if (Object.prototype.hasOwnProperty.call(snap.keyed, key)) {
+        keyedEls[i].scrollTop = snap.keyed[key];
+      }
+    }
+    rootEl.scrollTop = snap.rootTop || 0;
+  }
+
+  function replaceHtmlPreservingScroll(containerEl, nextHtml) {
+    if (!containerEl) {
+      return;
+    }
+    var snap = captureScrollSnapshot(containerEl);
+    containerEl.innerHTML = nextHtml;
+    restoreScrollSnapshot(containerEl, snap);
+  }
+
   function renderActiveTab() {
     var content = document.getElementById('tab-content');
     if (!content) {
       return;
     }
     var active = S.state.ui.activeTab;
+    var sameTab = lastRenderedTab === active;
+    var scrollSnap = sameTab ? captureScrollSnapshot(content) : null;
     if (active !== 'mission' && typeof U.unmountCombatArena === 'function') {
       U.unmountCombatArena();
     }
     if (active === 'map') {
       U.renderMapTab(content);
     } else if (active === 'mission') {
-      var prevDropEl = content.querySelector('.drop-list-scroll');
-      var prevDropKey = prevDropEl ? prevDropEl.getAttribute('data-drop-scroll-key') : null;
-      var prevDropTop = prevDropEl ? prevDropEl.scrollTop : 0;
       U.renderMissionTab(content);
-      if (prevDropTop > 0 && prevDropKey) {
-        var nextDropEl = content.querySelector('.drop-list-scroll');
-        if (nextDropEl && nextDropEl.getAttribute('data-drop-scroll-key') === prevDropKey) {
-          nextDropEl.scrollTop = prevDropTop;
-        }
-      }
     } else if (active === 'options') {
       U.renderOptionsTab(content);
     } else {
       U.renderShipTab(content);
+    }
+    lastRenderedTab = active;
+    if (sameTab && scrollSnap) {
+      restoreScrollSnapshot(content, scrollSnap);
+    } else {
+      content.scrollTop = 0;
     }
   }
 
@@ -1348,7 +1464,7 @@
     if (S.uiState.activeModalKind === 'backpack_cargo') {
       var bodyEl = document.getElementById('modal-body');
       if (bodyEl && typeof U.renderBackpackCargoSection === 'function') {
-        bodyEl.innerHTML = U.renderBackpackCargoSection();
+        replaceHtmlPreservingScroll(bodyEl, U.renderBackpackCargoSection());
       }
     } else if (S.uiState.activeModalKind === 'mission_recap') {
       if (typeof U.refreshRecapModal === 'function') {
@@ -1388,6 +1504,9 @@
   U.applyModalSizeClasses = applyModalSizeClasses;
   U.openModal = openModal;
   U.closeModal = closeModal;
+  U.captureScrollSnapshot = captureScrollSnapshot;
+  U.restoreScrollSnapshot = restoreScrollSnapshot;
+  U.replaceHtmlPreservingScroll = replaceHtmlPreservingScroll;
   U.icon = icon;
   U.weightIconHtml = weightIconHtml;
   U.ddIconHtml = ddIconHtml;

@@ -588,9 +588,6 @@
     }
     if (isBelowAutoStopHp()) {
       stopCombatAutoFire(false);
-      if (!skipImmediate && typeof U.showToast === 'function') {
-        U.showToast('Vita sotto soglia: sparo automatico disattivato.', 'err');
-      }
       return;
     }
 
@@ -616,9 +613,6 @@
       }
       if (isBelowAutoStopHp()) {
         stopCombatAutoFire(false);
-        if (typeof U.showToast === 'function') {
-          U.showToast('Vita sotto soglia: sparo automatico disattivato.', 'err');
-        }
         return;
       }
       if (typeof U.executeCombatShot === 'function') {

@@ -211,7 +211,11 @@
     }
     var bodyEl = document.getElementById('modal-body');
     if (bodyEl) {
-      bodyEl.innerHTML = renderRenameNicknameModalHtml();
+      if (typeof U.replaceHtmlPreservingScroll === 'function') {
+        U.replaceHtmlPreservingScroll(bodyEl, renderRenameNicknameModalHtml());
+      } else {
+        bodyEl.innerHTML = renderRenameNicknameModalHtml();
+      }
     }
   }
 
@@ -600,7 +604,11 @@
     }
     var bodyEl = document.getElementById('modal-body');
     if (bodyEl) {
-      bodyEl.innerHTML = renderSkipRecapModalHtml();
+      if (typeof U.replaceHtmlPreservingScroll === 'function') {
+        U.replaceHtmlPreservingScroll(bodyEl, renderSkipRecapModalHtml());
+      } else {
+        bodyEl.innerHTML = renderSkipRecapModalHtml();
+      }
     }
   }
 

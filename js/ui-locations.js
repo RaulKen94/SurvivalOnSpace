@@ -276,7 +276,11 @@
     }
     var bodyEl = document.getElementById('modal-body');
     if (bodyEl) {
-      bodyEl.innerHTML = renderWeatherCenterModalBody();
+      if (typeof U.replaceHtmlPreservingScroll === 'function') {
+        U.replaceHtmlPreservingScroll(bodyEl, renderWeatherCenterModalBody());
+      } else {
+        bodyEl.innerHTML = renderWeatherCenterModalBody();
+      }
     }
   }
 
@@ -510,7 +514,11 @@
     }
     var bodyEl = document.getElementById('modal-body');
     if (bodyEl) {
-      bodyEl.innerHTML = renderWarehouseModalBody();
+      if (typeof U.replaceHtmlPreservingScroll === 'function') {
+        U.replaceHtmlPreservingScroll(bodyEl, renderWarehouseModalBody());
+      } else {
+        bodyEl.innerHTML = renderWarehouseModalBody();
+      }
     }
   }
 
@@ -675,7 +683,11 @@
     }
     var bodyEl = document.getElementById('modal-body');
     if (bodyEl) {
-      bodyEl.innerHTML = renderCompounderModalBody();
+      if (typeof U.replaceHtmlPreservingScroll === 'function') {
+        U.replaceHtmlPreservingScroll(bodyEl, renderCompounderModalBody());
+      } else {
+        bodyEl.innerHTML = renderCompounderModalBody();
+      }
     }
   }
 

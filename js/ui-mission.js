@@ -806,7 +806,6 @@
       if (typeof U.stopCombatAutoFire === 'function') {
         U.stopCombatAutoFire(false);
       }
-      U.showToast('Vita sotto soglia: sparo automatico disattivato.', 'err');
     }
     if (typeof U.flushPendingWeatherRecap === 'function') {
       U.flushPendingWeatherRecap();

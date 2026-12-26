@@ -343,7 +343,12 @@
     if (S.uiState.activeModalKind === 'backpack_cargo') {
       var bodyEl = document.getElementById('modal-body');
       if (bodyEl) {
-        bodyEl.innerHTML = renderBackpackCargoSection();
+        var nextHtml = renderBackpackCargoSection();
+        if (typeof U.replaceHtmlPreservingScroll === 'function') {
+          U.replaceHtmlPreservingScroll(bodyEl, nextHtml);
+        } else {
+          bodyEl.innerHTML = nextHtml;
+        }
       }
     }
     U.renderActiveTab();
