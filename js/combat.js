@@ -176,7 +176,7 @@
           kind: 'ammo',
           id: 'ammo',
           name: 'Munizioni',
-          icon: (S.ICONS && S.ICONS.stats && S.ICONS.stats.ammo) || '💥',
+          icon: '',
           weight: S.AMMO_WEIGHT,
           qty: picked.qty,
           fromStatus: true
@@ -667,7 +667,7 @@
           kind: 'ammo',
           id: 'ammo',
           name: 'Munizioni',
-          icon: (S.ICONS && S.ICONS.stats && S.ICONS.stats.ammo) || '💥',
+          icon: '',
           weight: S.AMMO_WEIGHT,
           qty: qty
         });

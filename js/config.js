@@ -101,7 +101,6 @@
       credits: '💳',
       liquids: '⚗️',
       organics: '⚫',
-      ammo: '💥',
       weight: '🟢',
       clues: '🔍',
       turns: '⌛',

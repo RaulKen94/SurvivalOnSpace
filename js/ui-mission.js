@@ -186,7 +186,7 @@
             : ('Attivo: <strong>' + U.escapeHtml(U.formatGlobalScoreActive(gs.activeKey)) + '</strong>')) +
         '</p>' +
       '</div>' +
-      '<div class="panel">' +
+      '<div class="panel" data-map-section="explore">' +
         '<div class="panel-title"><span>' + U.icon('equip', 'boots') + ' Esplorazione Pianeta</span>' + bootsPillHtml + '</div>' +
         '<div class="grid-2">' + locsHtml + '</div>' +
       '</div>' +

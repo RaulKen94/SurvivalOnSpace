@@ -20,6 +20,10 @@
     return typeof U.ddIconHtml === 'function' ? U.ddIconHtml() : 'Dd';
   }
 
+  function ammoIcon() {
+    return typeof U.ammoIconHtml === 'function' ? U.ammoIconHtml() : 'Munizioni';
+  }
+
   function findPanelOf(selector) {
     var el = document.querySelector(selector);
     if (!el) {
@@ -85,7 +89,7 @@
           '<ul class="tutorial-list">' +
             '<li><strong>Gestione peso (🟢):</strong> ogni oggetto ha un peso (anche decimale). Le munizioni in Stiva non hanno limite di quantità.</li>' +
             '<li><strong>Drag &amp; Drop rapido:</strong> trascina oggetti o munizioni tra Zaino e Stiva e scegli quanti spostarne con il selettore <strong>1️⃣ (uno) / ⏩ (tutti) / 🔢 (slider)</strong>.</li>' +
-            '<li><strong>Controlli di lista:</strong> usa il toggle <strong>💥</strong> per mostrare/nascondere le Munizioni, <strong>🟢</strong> per i pesi e il lucchetto <strong>🔒</strong> per bloccare il riordino interno di ciascuna zona.</li>' +
+            '<li><strong>Controlli di lista:</strong> usa il toggle ' + ammoIcon() + ' per mostrare/nascondere le Munizioni, <strong>🟢</strong> per i pesi e il lucchetto <strong>🔒</strong> per bloccare il riordino interno di ciascuna zona.</li>' +
             '<li><strong>Hover unificato:</strong> passando il mouse su qualsiasi oggetto vedi sempre lo stesso riquadro con descrizione, effetti, peso e valore.</li>' +
           '</ul>'
       },
@@ -117,7 +121,7 @@
             '<li><strong>🔬 Potenziamenti Stiva:</strong> espande la capienza massima della Stiva spendendo ' + creditsIcon() + '.</li>' +
             '<li><strong>📖 Biblioteca di bordo:</strong> custodisce tutti i libri raccolti e leggibili.</li>' +
             '<li><strong>📡 Rapporto Giornaliero:</strong> riscatta manualmente ogni giorno il bonus (a partire da <strong>+3 ' + ddIcon() + '</strong> agli Stivali).</li>' +
-            '<li><strong>🗺️ Mappa &amp; 📋 Resoconto:</strong> comandi rapidi per scegliere la prossima spedizione o rileggere il bottino dell\'ultima missione completata.</li>' +
+            '<li><strong>🗺️ Mappa &amp; ' + U.icon('modules', 'recap') + ' Resoconto:</strong> comandi rapidi per scegliere la prossima spedizione o rileggere il bottino dell\'ultima missione completata.</li>' +
           '</ul>'
       },
       {
@@ -182,20 +186,20 @@
         kicker: 'Meccaniche di Stato',
         title: '⛩️ Status',
         targetTab: 'ship',
-        spotlight: function () { return document.querySelector('.status-slots-bar') || findPanelOf('#btn-open-status-glossary'); },
+        spotlight: function () { return findPanelOf('#btn-open-status-glossary'); },
         html:
           '<p class="tutorial-slide-lead">Gli <strong>Status</strong> sono effetti temporanei positivi o negativi raccolti in una coda fino a <strong>10 slot indipendenti</strong> senza duplicati.</p>' +
           '<ul class="tutorial-list">' +
             '<li><strong>Ordine &amp; overflow:</strong> entrano sempre da sinistra verso destra. Se riottieni uno Status già attivo, il precedente viene purificato e reinserito resettando la durata; se la coda è piena ne viene purificato uno casuale per fare spazio.</li>' +
             '<li><strong>3 tipologie:</strong> <em>Scadenza</em> (attivati al termine della durata o al cleanse), <em>Trigger</em> (attivati ad inizio turno in Fase 1) e <em>Passivi</em> (attivi continuamente finché presenti).</li>' +
-            '<li><strong>Glossario &amp; Zoom HD:</strong> clicca il titolo del pannello <strong>Status</strong> per consultare l\'elenco alfabetico degli Status scoperti, e clicca qualsiasi icona Status per ingrandirla in alta definizione!</li>' +
+            '<li><strong>Glossario &amp; Zoom HD:</strong> in fondo alla sezione <strong>Nave Spaziale</strong> trovi il pannello dedicato agli Status — vai a buttarci un occhio! Clicca sul pulsante <strong>' + U.icon('modules', 'status') + ' Glossario Status</strong> per consultare l\'anagrafica completa degli Status scoperti, e clicca qualsiasi icona Status per ingrandirla in alta definizione!</li>' +
           '</ul>'
       },
       {
         kicker: 'Ambiente',
         title: '🌡️ Meteo, Pallone Sonda & Centro Meteorologico',
         targetTab: 'map',
-        spotlight: function () { return findPanelOf('[data-visit-location="centro_ricerca_meteo"]'); },
+        spotlight: function () { return findPanelOf('[data-open-location="centro_ricerca_meteo"]'); },
         html:
           '<p class="tutorial-slide-lead">Nelle missioni più impegnative (come da Difficoltà 2 in poi) le condizioni meteorologiche alterano ogni turno di combattimento.</p>' +
           '<ul class="tutorial-list">' +
@@ -209,7 +213,7 @@
         kicker: 'Esplorazione Planetaria',
         title: '🗣️ Location & Locanda Intergalattica',
         targetTab: 'map',
-        spotlight: function () { return findPanelOf('[data-visit-location="locanda"]'); },
+        spotlight: function () { return document.querySelector('[data-map-section="explore"]'); },
         html:
           '<div class="tutorial-split">' +
             '<div>' +
@@ -217,9 +221,9 @@
               '<ul class="tutorial-list">' +
                 '<li><strong>🏬 Centro Meteorologico:</strong> studio del meteo e premi di ricerca.</li>' +
                 '<li><strong>🏣 Magazzino:</strong> deposito planetario con munizioni illimitate (servizio di 30 min attivabile con <strong>🫆</strong>, timer in tempo reale).</li>' +
-                '<li><strong>🎋 Compounder:</strong> combina ingredienti per sintetizzare nuovi oggetti.</li>' +
-                '<li><strong>Lustrascarpe:</strong> applica lo status che protegge i tuoi Stivali.</li>' +
-                '<li><strong>🗣️ Locanda Intergalattica:</strong> aperta dalle <strong>06:00 alle 00:00</strong> (orario reale). Parla con gli NPC nelle rispettive fasce orarie, sblocca segreti e storie, consulta il <strong>📒 Almanacco delle Avventure</strong> e usa i servizi (<em>Fatti un drink</em> e riparazione Tuta/Casco con ' + creditsIcon() + ' + <strong>⚫</strong>).</li>' +
+                '<li><img class="inline-ui-icon" src="assets/ui/lustrascarpe.png" alt="Lustrascarpe"> <strong>Lustrascarpe:</strong> applica lo status che protegge i tuoi Stivali.</li>' +
+                '<li><strong>🗣️ Locanda Intergalattica:</strong> aperta dalle <strong>06:00 alle 00:00</strong> (orario reale). Parla con gli NPC nelle rispettive fasce orarie, sblocca segreti e storie, consulta l\'<strong>📒 Almanacco delle Avventure</strong> e usa i diversi servizi che troverai. Molti corpi celesti hanno una propria locanda con i propri personaggi caratteristici che portano avanti la propria <em>Storyline</em>.</li>' +
+                '<li><em>Alcune location sono inizialmente nascoste e vanno sbloccate progredendo con la storia o andando avanti nel gioco.</em></li>' +
               '</ul>' +
             '</div>' +
             '<div>' +
@@ -293,7 +297,7 @@
             '<li><strong>Salvataggio automatico:</strong> si attiva sugli eventi principali, tra cui completamento missione, sconfitta/fuga, moduli nave, Rapporto Giornaliero, servizi e scelte della Locanda, ricerche/premi meteo, sblocco Magazzino, sintesi al Compounder e cambio Nickname.</li>' +
             '<li><strong>Salvataggio manuale Cloud:</strong> in <strong>⚙️ Opzioni</strong> hai sempre il pulsante <strong>☁️ Salva su Cloud</strong> per forzare una sincronizzazione immediata quando vuoi.</li>' +
           '</ul>' +
-          '<div class="tutorial-callout tutorial-callout-warn"><strong>⚠️ Attenzione:</strong> riordinare gli oggetti in <strong>Magazzino, Zaino o Stiva</strong> oppure utilizzare un normale <strong>oggetto di inventario</strong> (ad eccezione di <em>Passepartout Digitale</em> e <em>Chip Cambio Identità</em>) <strong>non</strong> attiva il salvataggio automatico. Ricorda di premere <strong>«☁️ Salva su Cloud»</strong> in <strong>Opzioni</strong> dopo queste operazioni!</div>'
+          '<div class="tutorial-callout tutorial-callout-warn"><strong>⚠️ Attenzione:</strong> riordinare gli oggetti in <strong>Magazzino, Zaino o Stiva</strong> oppure utilizzare un normale <strong>oggetto di inventario</strong> (ad eccezione di <em>Passepartout Digitale</em> e <em>Chip Cambio Identità</em>) <strong>non</strong> attiva il salvataggio automatico. Ricorda di premere <strong>«☁️ Salva su Cloud»</strong> in <strong>Opzioni</strong> dopo queste operazioni! O magari completa una missione visto che fa scattare il salvataggio automatico dei progressi.</div>'
       },
       {
         kicker: 'Guida Completa',
