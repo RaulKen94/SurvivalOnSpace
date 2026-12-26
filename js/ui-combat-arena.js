@@ -442,16 +442,6 @@
     }
     addTempFx(beam, ms + 40);
 
-    var counterBolt = document.createElement('div');
-    counterBolt.className = 'combat-arena-counter-bolt';
-    addTempFx(counterBolt, 270);
-
-    if (shieldFlashEl) {
-      shieldFlashEl.classList.remove('is-active');
-      void shieldFlashEl.offsetWidth;
-      shieldFlashEl.classList.add('is-active');
-    }
-
     if (alienResetTimer) {
       window.clearTimeout(alienResetTimer);
       alienResetTimer = null;
@@ -560,8 +550,9 @@
     }
   }
 
-  function setCombatAutoSpeed(ms) {
+  function setCombatAutoSpeed(ms, opts) {
     var nextMs = (ms === 700 || ms === 360) ? ms : 0;
+    var skipImmediate = Boolean(opts && opts.skipImmediateShot);
     stopCombatAutoFire(true);
     if (!S.uiState) {
       return;
@@ -585,7 +576,7 @@
       return;
     }
 
-    if (typeof U.executeCombatShot === 'function') {
+    if (!skipImmediate && typeof U.executeCombatShot === 'function') {
       U.executeCombatShot();
     }
     if (!S.uiState.combatAutoSpeed) {

@@ -75,6 +75,9 @@
     var defAmmo = Boolean(prefs.combatDefaultShowAmmo);
     var defWeights = Boolean(prefs.combatDefaultShowWeights);
     var animOn = prefs.combatAnimationEnabled !== false;
+    var defAutoSpeed = (S.toInt(prefs.combatDefaultAutoSpeed, 0) === 700 || S.toInt(prefs.combatDefaultAutoSpeed, 0) === 360)
+      ? S.toInt(prefs.combatDefaultAutoSpeed, 0)
+      : 0;
     var postTab = prefs.postMissionTab || 'mission';
     var clockFmt = prefs.clockFormat === '12h' ? '12h' : '24h';
     var smartphoneOn = typeof U.isSmartphoneMode === 'function' && U.isSmartphoneMode();
@@ -147,6 +150,14 @@
             '<input type="checkbox" class="option-toggle-check" data-toggle-combat-anim="1"' + (animOn ? ' checked' : '') + '>' +
             '<span class="option-toggle-text ' + (animOn ? 'readonly-flag-on' : 'readonly-flag-off') + '">' + (animOn ? 'Attiva' : 'Spenta') + '</span>' +
           '</label>' +
+        '</div>' +
+        '<div class="controls-row controls-row-sep">' +
+          '<span class="section-subtitle" style="margin:0;">Sparo automatico all\'avvio missione</span>' +
+          '<div class="btn-row" style="gap:8px;">' +
+            '<button type="button" class="btn btn-sm ' + (defAutoSpeed === 0 ? 'btn-primary' : 'btn-ghost') + '" data-set-combat-default-auto="0">OFF</button>' +
+            '<button type="button" class="btn btn-sm ' + (defAutoSpeed === 700 ? 'btn-primary' : 'btn-ghost') + '" data-set-combat-default-auto="700">1×</button>' +
+            '<button type="button" class="btn btn-sm ' + (defAutoSpeed === 360 ? 'btn-primary' : 'btn-ghost') + '" data-set-combat-default-auto="360">2×</button>' +
+          '</div>' +
         '</div>' +
         '<div class="controls-row controls-row-sep">' +
           '<span class="section-subtitle" style="margin:0;">Sezione dopo il completamento missione</span>' +
@@ -535,6 +546,12 @@
       if (typeof S.toggleCombatAnimationEnabled === 'function') {
         S.toggleCombatAnimationEnabled();
       }
+      return true;
+    }
+
+    var defAutoBtn = e.target.closest('[data-set-combat-default-auto]');
+    if (defAutoBtn && typeof S.setCombatDefaultAutoSpeed === 'function') {
+      S.setCombatDefaultAutoSpeed(S.toInt(defAutoBtn.getAttribute('data-set-combat-default-auto'), 0));
       return true;
     }
 

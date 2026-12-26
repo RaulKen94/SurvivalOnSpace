@@ -245,6 +245,10 @@
       if (typeof data.preferences.combatAnimationEnabled === 'boolean') {
         base.preferences.combatAnimationEnabled = data.preferences.combatAnimationEnabled;
       }
+      var rawDefAuto = S.toInt(data.preferences.combatDefaultAutoSpeed, 0);
+      if (rawDefAuto === 0 || rawDefAuto === 700 || rawDefAuto === 360) {
+        base.preferences.combatDefaultAutoSpeed = rawDefAuto;
+      }
       var validPostTabs = ['map', 'mission', 'ship'];
       if (validPostTabs.indexOf(data.preferences.postMissionTab) !== -1) {
         base.preferences.postMissionTab = data.preferences.postMissionTab;

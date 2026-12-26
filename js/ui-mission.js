@@ -705,11 +705,21 @@
       var startRes = S.startSelectedMission();
       if (!startRes.ok) {
         U.showToast(startRes.message, 'err');
+      } else {
+        var defAuto = (S.state.preferences && S.toInt(S.state.preferences.combatDefaultAutoSpeed, 0)) || 0;
+        if ((defAuto === 700 || defAuto === 360) && typeof U.setCombatAutoSpeed === 'function') {
+          U.setCombatAutoSpeed(defAuto, { skipImmediateShot: true });
+        } else if (typeof U.stopCombatAutoFire === 'function') {
+          U.stopCombatAutoFire(true);
+        }
       }
       return true;
     }
 
     if (e.target.closest('#btn-shoot-alien')) {
+      if (S.uiState && S.toInt(S.uiState.combatAutoSpeed, 0) > 0 && typeof U.stopCombatAutoFire === 'function') {
+        U.stopCombatAutoFire(false);
+      }
       executeCombatShot();
       return true;
     }
