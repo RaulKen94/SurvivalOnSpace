@@ -227,11 +227,7 @@
     }
     var cur = S.state.weatherResearch[weatherId] || { count: 0, nextReadyAt: 0, rewardClaimed: false };
     cur.count = Math.min(st.target, Math.max(0, S.toInt(cur.count, 0)) + 1);
-    if (cur.count < st.target) {
-      cur.nextReadyAt = Date.now() + Math.max(1, S.toInt(def.researchCooldownMin, 15)) * 60 * 1000;
-    } else {
-      cur.nextReadyAt = 0;
-    }
+    cur.nextReadyAt = Date.now() + Math.max(1, S.toInt(def.researchCooldownMin, 15)) * 60 * 1000;
     S.state.weatherResearch[weatherId] = cur;
     if (S.state.stats) {
       S.state.stats.weatherResearches = Math.max(0, S.toInt(S.state.stats.weatherResearches, 0)) + 1;

@@ -36,7 +36,7 @@
   var autoFireTimerId = null;
 
   function isAnimationEnabled() {
-    return !(S.state && S.state.preferences && S.state.preferences.combatAnimationEnabled === false);
+    return true;
   }
 
   function getExplorerSpritePath() {

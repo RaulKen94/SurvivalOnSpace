@@ -25,8 +25,8 @@
       var statusLine = cs.saving
         ? 'Sincronizzazione Cloud in corso...'
         : (timeStr
-            ? 'Ultimo salvataggio Cloud: ' + timeStr + ' · Salvataggio automatico attivo a fine missione, sconfitta/fuga, cambio Nickname e import codice.'
-            : 'Salvataggio automatico attivo a fine missione, sconfitta/fuga, cambio Nickname e import codice.');
+            ? 'Ultimo salvataggio Cloud: ' + timeStr + ' · Salvataggio automatico attivo sugli eventi principali; usa «☁️ Salva su Cloud» dopo aver riordinato gli inventari o usato oggetti.'
+            : 'Salvataggio automatico attivo sugli eventi principali; usa «☁️ Salva su Cloud» dopo aver riordinato gli inventari o usato oggetti.');
 
       return (
         '<div class="panel panel-highlight cloud-panel">' +
@@ -60,7 +60,6 @@
   }
 
   function renderOptionsTab(container) {
-    var saveCode = S.exportSaveCode();
     var stats = S.state.stats;
     var missionsWon = stats && stats.missionsWon ? stats.missionsWon : {};
     var totalMissionsWon =
@@ -69,12 +68,9 @@
       S.toInt(missionsWon[3], 0) +
       S.toInt(missionsWon[4], 0);
     var prefCols = (S.state.preferences && S.state.preferences.lootColumns) || 4;
-    var impFb = S.uiState.importFeedback;
-    var manualOpen = Boolean(S.uiState && S.uiState.manualSaveExpanded);
     var prefs = S.state.preferences || {};
     var defAmmo = Boolean(prefs.combatDefaultShowAmmo);
     var defWeights = Boolean(prefs.combatDefaultShowWeights);
-    var animOn = prefs.combatAnimationEnabled !== false;
     var defAutoSpeed = (S.toInt(prefs.combatDefaultAutoSpeed, 0) === 700 || S.toInt(prefs.combatDefaultAutoSpeed, 0) === 360)
       ? S.toInt(prefs.combatDefaultAutoSpeed, 0)
       : 0;
@@ -87,7 +83,7 @@
       '<div class="section-header">' +
         '<div>' +
           '<h1 class="section-title">' + U.icon('tabs', 'options') + ' Opzioni, Cloud &amp; Statistiche</h1>' +
-          '<p class="section-subtitle">Salvataggio Cloud legato al tuo account e codice manuale compatibile come backup offline.</p>' +
+          '<p class="section-subtitle">Account Cloud, documentazione, preferenze di gioco e statistiche.</p>' +
         '</div>' +
       '</div>' +
       renderCloudAccountPanel() +
@@ -96,6 +92,7 @@
         '<p class="section-subtitle" style="margin-bottom:10px;">Consulta la guida ufficiale sempre aggiornata con Livelli, Sequenza Turno, Nave Spaziale, Status, Oggetti, Equipaggiamenti e Missioni.</p>' +
         '<div class="btn-row">' +
           '<a class="btn btn-primary btn-sm" href="docs/" target="_blank" rel="noopener noreferrer">' + U.icon('items', 'book') + ' Apri Documentazione Ufficiale</a>' +
+          '<button type="button" class="btn btn-sm" id="btn-open-tutorial">🎓 Apri Tutorial</button>' +
         '</div>' +
       '</div>' +
       '<div class="panel">' +
@@ -146,13 +143,6 @@
           '</label>' +
         '</div>' +
         '<div class="controls-row controls-row-sep">' +
-          '<span class="section-subtitle" style="margin:0;">🎬 Animazione combattimento</span>' +
-          '<label class="option-toggle-flag">' +
-            '<input type="checkbox" class="option-toggle-check" data-toggle-combat-anim="1"' + (animOn ? ' checked' : '') + '>' +
-            '<span class="option-toggle-text ' + (animOn ? 'readonly-flag-on' : 'readonly-flag-off') + '">' + (animOn ? 'Attiva' : 'Spenta') + '</span>' +
-          '</label>' +
-        '</div>' +
-        '<div class="controls-row controls-row-sep">' +
           '<span class="section-subtitle" style="margin:0;">Sparo automatico all\'avvio missione</span>' +
           '<div class="btn-row" style="gap:8px;">' +
             '<button type="button" class="btn btn-sm ' + (defAutoSpeed === 0 ? 'btn-primary' : 'btn-ghost') + '" data-set-combat-default-auto="0">OFF</button>' +
@@ -176,37 +166,6 @@
           '<span class="section-subtitle" style="margin:0;">⏩ Salto Resoconto Missione</span>' +
           '<button type="button" class="btn btn-sm" id="btn-open-skip-recap">Configura</button>' +
         '</div>' +
-      '</div>' +
-      '<div class="panel collapsible-panel">' +
-        '<button type="button" class="collapsible-toggle-btn" id="btn-toggle-manual-save" aria-expanded="' + (manualOpen ? 'true' : 'false') + '">' +
-          '<span>' + U.icon('modules', 'save') + ' Salvataggio e Caricamento Manuali</span>' +
-          '<span class="collapsible-caret">' + (manualOpen ? '▴' : '▾') + '</span>' +
-        '</button>' +
-        (manualOpen
-          ? (
-              '<div class="grid-2" style="margin-top:12px;">' +
-                '<div class="panel panel-highlight" style="margin-bottom:0;">' +
-                  '<div class="panel-title"><span>' + U.icon('modules', 'save') + ' Esporta Codice di Salvataggio</span><span class="badge badge-ok">Manuale</span></div>' +
-                  '<p class="section-subtitle" style="margin-bottom:8px;">Copia e conserva questo codice alfanumerico al sicuro. Resterà compatibile anche con tutti i futuri aggiornamenti del gioco.</p>' +
-                  '<textarea id="export-code-box" class="code-box" readonly aria-label="Codice di salvataggio">' + U.escapeHtml(saveCode) + '</textarea>' +
-                  '<div class="btn-row" style="margin-top:10px;">' +
-                    '<button type="button" class="btn btn-primary" id="btn-copy-save">' + U.icon('modules', 'save') + ' Copia Codice</button>' +
-                  '</div>' +
-                '</div>' +
-                '<div class="panel" style="margin-bottom:0;">' +
-                  '<div class="panel-title"><span>' + U.icon('modules', 'save') + ' Carica Codice di Salvataggio</span></div>' +
-                  '<p class="section-subtitle" style="margin-bottom:8px;">Incolla un codice salvataggio precedentemente esportato per ripristinare i tuoi progressi.</p>' +
-                  '<textarea id="import-code-input" class="code-box" placeholder="Incolla qui il codice (es. ' + U.escapeHtml((S.SAVE_MAGIC || 'SOS') + (S.SAVE_SEPARATOR || '_') + S.SAVE_VERSION + (S.SAVE_SEPARATOR || '_')) + '...)"></textarea>' +
-                  '<div class="btn-row" style="margin-top:10px;">' +
-                    '<button type="button" class="btn" id="btn-load-save">' + U.icon('modules', 'save') + ' Carica Salvataggio</button>' +
-                  '</div>' +
-                  (impFb.text
-                    ? '<div class="feedback-line ' + (impFb.ok ? 'feedback-ok' : 'feedback-err') + '">' + U.escapeHtml(impFb.text) + '</div>'
-                    : '') +
-                '</div>' +
-              '</div>'
-            )
-          : '') +
       '</div>'
     );
   }
@@ -507,6 +466,13 @@
       return true;
     }
 
+    if (e.target.closest('#btn-open-tutorial')) {
+      if (typeof U.openTutorialModal === 'function') {
+        U.openTutorialModal(0);
+      }
+      return true;
+    }
+
     if (e.target.closest('#btn-open-stats')) {
       U.openModal('Statistiche di Gioco', renderStatsModalHtml());
       return true;
@@ -543,13 +509,6 @@
     if (e.target.closest('[data-toggle-combat-default-weights]')) {
       if (typeof S.toggleCombatDefaultShowWeights === 'function') {
         S.toggleCombatDefaultShowWeights();
-      }
-      return true;
-    }
-
-    if (e.target.closest('[data-toggle-combat-anim]')) {
-      if (typeof S.toggleCombatAnimationEnabled === 'function') {
-        S.toggleCombatAnimationEnabled();
       }
       return true;
     }

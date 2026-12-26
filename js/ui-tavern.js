@@ -52,7 +52,7 @@
 
     if (!prev.equipped) {
       return (
-        '<div class="tavern-service-card">' +
+        '<div class="tavern-service-card" data-tavern-repair-card="' + U.escapeHtml(slotKey) + '">' +
           '<div class="tavern-service-head">' +
             '<strong>' + U.escapeHtml(icon + ' ' + title) + '</strong>' +
             '<span class="tavern-service-sub">Non equipaggiato</span>' +
@@ -75,7 +75,7 @@
         '</span>');
 
     return (
-      '<div class="tavern-service-card">' +
+      '<div class="tavern-service-card" data-tavern-repair-card="' + U.escapeHtml(slotKey) + '">' +
         '<div class="tavern-service-head">' +
           '<strong>' + U.escapeHtml(icon + ' ' + title) + '</strong>' +
           '<span class="tavern-dd-readout mono">' +
@@ -235,8 +235,6 @@
       var lieDone = S.hasStoryFlag('earth_bernice_choice_lie');
       if (!truthDone && !lieDone && !S.hasStoryFlag('earth_alfredo_confessed')) {
         html += '<button type="button" class="btn btn-primary tavern-choice-btn" data-tavern-alfredo-confess="1">' + U.escapeHtml(npc.confessChoiceLabel) + '</button>';
-      } else if (!truthDone && !lieDone && session.dialogueMode !== 'alfredo_confess') {
-        html += '<button type="button" class="btn btn-ghost tavern-choice-btn" data-tavern-alfredo-confess="1">🔁 Riascolta la confessione</button>';
       }
       return html;
     }
@@ -279,9 +277,9 @@
       '<div class="tavern-subview-bar">' +
         '<button type="button" class="btn btn-sm btn-ghost" data-tavern-view="sala">← Torna alla Sala</button>' +
         '<span class="tavern-subview-title">🗣️ Conversazione con: <strong>' + U.escapeHtml(npc.name) + '</strong></span>' +
-        '<span class="tavern-res-item">' + U.creditsIconHtml() + ' <strong class="mono">' + S.formatNumber(p.credits) + '</strong></span>' +
+        '<span class="tavern-res-item" data-dialogue-credits="1">' + U.creditsIconHtml() + ' <strong class="mono">' + S.formatNumber(p.credits) + '</strong></span>' +
       '</div>' +
-      '<div class="tavern-dialogue-layout">' +
+      '<div class="tavern-dialogue-layout" data-dialogue-npc="' + U.escapeHtml(npc.id) + '">' +
         '<div class="tavern-portrait-frame">' +
           '<img class="tavern-dialogue-portrait" src="' + U.escapeHtml(npc.portrait) + '" alt="' + U.escapeHtml(npc.name) + '">' +
           '<div class="tavern-portrait-name">' + U.escapeHtml(npc.name) + '</div>' +
@@ -291,7 +289,7 @@
           '<div class="tavern-dialogue-box">' +
             '<p class="tavern-dialogue-text">"' + U.escapeHtml(text) + '"</p>' +
           '</div>' +
-          (buttonsHtml ? '<div class="tavern-choices-stack">' + buttonsHtml + '</div>' : '') +
+          '<div class="tavern-choices-stack">' + buttonsHtml + '</div>' +
         '</div>' +
       '</div>'
     );
@@ -415,6 +413,27 @@
     });
   }
 
+  function patchDialogueViewInPlace(session) {
+    var npc = S.getTavernNpc(session.planetId, session.activeNpcId || session.selectedNpcId);
+    var layoutEl = document.querySelector('.tavern-dialogue-layout[data-dialogue-npc]');
+    if (!npc || !layoutEl || layoutEl.getAttribute('data-dialogue-npc') !== npc.id) {
+      refreshTavernModal();
+      return;
+    }
+    var textEl = layoutEl.querySelector('.tavern-dialogue-text');
+    if (textEl) {
+      textEl.textContent = '"' + S.formatNpcText(session.dialogueText || npc.greeting) + '"';
+    }
+    var choicesEl = layoutEl.querySelector('.tavern-choices-stack');
+    if (choicesEl) {
+      choicesEl.innerHTML = renderDialogueButtonsHtml(session, npc);
+    }
+    var credEl = document.querySelector('[data-dialogue-credits]');
+    if (credEl) {
+      credEl.innerHTML = U.creditsIconHtml() + ' <strong class="mono">' + S.formatNumber(S.state.player.credits) + '</strong>';
+    }
+  }
+
   function refreshTavernModal() {
     if (!S.uiState || S.uiState.activeModalKind !== 'location_locanda') {
       return;
@@ -423,10 +442,21 @@
     var titleEl = document.getElementById('modal-title');
     var bodyEl = document.getElementById('modal-body');
     if (titleEl) {
-      titleEl.innerHTML = buildTavernTitleHtml(session);
+      var nextTitle = buildTavernTitleHtml(session);
+      if (titleEl.innerHTML !== nextTitle) {
+        titleEl.innerHTML = nextTitle;
+      }
     }
     if (bodyEl) {
+      var prevSalaList = bodyEl.querySelector('.tavern-sala-list');
+      var prevSalaScroll = prevSalaList ? prevSalaList.scrollTop : 0;
+      var prevBodyScroll = bodyEl.scrollTop;
       bodyEl.innerHTML = renderTavernBodyHtml(session);
+      var nextSalaList = bodyEl.querySelector('.tavern-sala-list');
+      if (nextSalaList) {
+        nextSalaList.scrollTop = prevSalaScroll;
+      }
+      bodyEl.scrollTop = prevBodyScroll;
     }
   }
 
@@ -453,6 +483,9 @@
         session.dialogueText = npc.postLieReply;
         session.dialogueMode = 'epilogue';
         S.unlockNpcDialogueFact('earth_alfredo_epilogue');
+      } else if (S.hasStoryFlag('earth_alfredo_confessed')) {
+        session.dialogueText = npc.confessReply;
+        session.dialogueMode = 'alfredo_confess';
       } else {
         session.dialogueText = npc.greeting;
       }
@@ -492,8 +525,13 @@
 
     var selNpcBtn = e.target.closest('[data-tavern-select-npc]');
     if (selNpcBtn) {
-      session.selectedNpcId = selNpcBtn.getAttribute('data-tavern-select-npc');
-      refreshTavernModal();
+      var nextNpcId = selNpcBtn.getAttribute('data-tavern-select-npc');
+      session.selectedNpcId = nextNpcId;
+      var salaRows = document.querySelectorAll('.tavern-npc-row[data-tavern-select-npc]');
+      var srIdx;
+      for (srIdx = 0; srIdx < salaRows.length; srIdx += 1) {
+        salaRows[srIdx].classList.toggle('is-selected', salaRows[srIdx].getAttribute('data-tavern-select-npc') === nextNpcId);
+      }
       return true;
     }
 
@@ -519,7 +557,12 @@
       if (prev && prev.maxSteps > 0) {
         session[key] = S.clampInt(session[key] + delta, 1, prev.maxSteps, 1);
       }
-      refreshTavernModal();
+      var repCardEl = document.querySelector('[data-tavern-repair-card="' + slotKey + '"]');
+      if (repCardEl) {
+        repCardEl.outerHTML = renderRepairCardHtml(session.planetId, slotKey, session[key]);
+      } else {
+        refreshTavernModal();
+      }
       return true;
     }
 
@@ -541,7 +584,7 @@
       if (locNpc) {
         session.dialogueText = locNpc.chatReply;
         session.dialogueMode = 'chat';
-        refreshTavernModal();
+        patchDialogueViewInPlace(session);
       }
       return true;
     }
@@ -564,7 +607,7 @@
       } else {
         U.showToast(sRes.message || 'Impossibile ascoltare il segreto.', 'err');
       }
-      refreshTavernModal();
+      patchDialogueViewInPlace(session);
       return true;
     }
 
@@ -574,7 +617,7 @@
         S.recordAlfredoConfession();
         session.dialogueText = alNpc.confessReply;
         session.dialogueMode = 'alfredo_confess';
-        refreshTavernModal();
+        patchDialogueViewInPlace(session);
       }
       return true;
     }
@@ -584,7 +627,7 @@
       if (beNpcDef) {
         session.dialogueText = beNpcDef.defaultReply;
         session.dialogueMode = 'replied';
-        refreshTavernModal();
+        patchDialogueViewInPlace(session);
       }
       return true;
     }
@@ -597,7 +640,7 @@
       if (bcRes.ok && beNpc) {
         session.dialogueText = choice === 'truth' ? beNpc.truthReply : beNpc.lieReply;
         session.dialogueMode = 'epilogue';
-        refreshTavernModal();
+        patchDialogueViewInPlace(session);
       } else if (bcRes.message) {
         U.showToast(bcRes.message, 'err');
       }
@@ -617,7 +660,7 @@
             }
             session.dialogueText = curNpc.choices[ci].reply;
             session.dialogueMode = 'replied';
-            refreshTavernModal();
+            patchDialogueViewInPlace(session);
             break;
           }
         }

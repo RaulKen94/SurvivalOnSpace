@@ -242,9 +242,7 @@
       if (typeof data.preferences.combatDefaultShowWeights === 'boolean') {
         base.preferences.combatDefaultShowWeights = data.preferences.combatDefaultShowWeights;
       }
-      if (typeof data.preferences.combatAnimationEnabled === 'boolean') {
-        base.preferences.combatAnimationEnabled = data.preferences.combatAnimationEnabled;
-      }
+      base.preferences.combatAnimationEnabled = true;
       var rawDefAuto = S.toInt(data.preferences.combatDefaultAutoSpeed, 0);
       if (rawDefAuto === 0 || rawDefAuto === 700 || rawDefAuto === 360) {
         base.preferences.combatDefaultAutoSpeed = rawDefAuto;
@@ -534,6 +532,9 @@
         }
       }
     }
+    if (base.storyFlags.earth_bernice_choice_truth && base.storyFlags.earth_bernice_choice_lie) {
+      base.storyFlags.earth_bernice_choice_lie = false;
+    }
 
     if (data.tavern && typeof data.tavern === 'object' && !Array.isArray(data.tavern)) {
       if (data.tavern.metNpcs && typeof data.tavern.metNpcs === 'object' && !Array.isArray(data.tavern.metNpcs)) {
@@ -599,6 +600,16 @@
     }
 
     base.saveVersion = S.SAVE_VERSION;
+    var migratedWinsTotal =
+      S.toInt(base.stats.missionsWon[1], 0) +
+      S.toInt(base.stats.missionsWon[2], 0) +
+      S.toInt(base.stats.missionsWon[3], 0) +
+      S.toInt(base.stats.missionsWon[4], 0);
+    if (typeof data.tutorialSeen === 'boolean') {
+      base.tutorialSeen = data.tutorialSeen;
+    } else {
+      base.tutorialSeen = (base.player.level > 1 || migratedWinsTotal > 0);
+    }
     base.ui.activeTab = 'ship';
     base.mission = S.createEmptyMissionState();
     base.pendingLoot = null;
@@ -614,6 +625,7 @@
   function buildSavePayload(stateObj) {
     return {
       saveVersion: S.SAVE_VERSION,
+      tutorialSeen: Boolean(stateObj.tutorialSeen),
       player: stateObj.player,
       backpack: stateObj.backpack,
       cargo: stateObj.cargo,

@@ -147,6 +147,11 @@
     }
     S.notifyUI();
     notifyCloudUI(false);
+    window.setTimeout(function () {
+      if (S.ui && typeof S.ui.maybeAutoOpenTutorial === 'function') {
+        S.ui.maybeAutoOpenTutorial();
+      }
+    }, 140);
     return { ok: true };
   }
 
@@ -171,6 +176,11 @@
     S.cloudState.guestBaselineCode = typeof S.exportSaveCode === 'function' ? S.exportSaveCode() : '';
     S.notifyUI();
     notifyCloudUI(false);
+    window.setTimeout(function () {
+      if (S.ui && typeof S.ui.maybeAutoOpenTutorial === 'function') {
+        S.ui.maybeAutoOpenTutorial();
+      }
+    }, 140);
   }
 
   function openCloudAuthOverlay(mode, fromGuest) {
@@ -371,6 +381,11 @@
               }
               S.notifyUI();
               notifyCloudUI(false);
+              window.setTimeout(function () {
+                if (S.ui && typeof S.ui.maybeAutoOpenTutorial === 'function') {
+                  S.ui.maybeAutoOpenTutorial();
+                }
+              }, 140);
               return { ok: true, message: 'Account creato! Benvenuto, ' + displayNick + '.' };
             });
           }

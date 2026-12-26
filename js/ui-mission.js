@@ -312,7 +312,7 @@
       var bpLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked('backpack');
 
       var lastShotHtml = renderLastShotBox(ms.lastShot);
-      var animOn = !(S.state.preferences && S.state.preferences.combatAnimationEnabled === false);
+      var animOn = true;
       var arenaMountHtml = animOn ? '<div id="combat-arena-mount"></div>' : '';
       var autoBarHtml = (!ms.completedReady && ammoLeft > 0 && typeof U.renderAutoFireBarHtml === 'function')
         ? U.renderAutoFireBarHtml()

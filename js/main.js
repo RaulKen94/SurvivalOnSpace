@@ -76,6 +76,9 @@
     if (typeof U.handleBookClick === 'function' && U.handleBookClick(e)) {
       return;
     }
+    if (typeof U.handleTutorialModalClick === 'function' && U.handleTutorialModalClick(e)) {
+      return;
+    }
     if (U.handleLootModalClick(e)) {
       return;
     }

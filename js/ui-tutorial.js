@@ -1,0 +1,407 @@
+// js/ui-tutorial.js — Modale Tutorial Guidato (19 slide, apertura automatica nuovi giocatori + riapribile da Opzioni)
+(function () {
+  'use strict';
+
+  var S = (window.Survival = window.Survival || {});
+  var U = (S.ui = S.ui || {});
+
+  var currentSlideIdx = 0;
+
+  function creditsIcon() {
+    return typeof U.creditsIconHtml === 'function' ? U.creditsIconHtml() : 'Crediti';
+  }
+
+  function ddIcon() {
+    return typeof U.ddIconHtml === 'function' ? U.ddIconHtml() : 'Dd';
+  }
+
+  function getSlides() {
+    return [
+      {
+        kicker: 'Benvenuto',
+        title: '🚀 Benvenuto in Survival On Space',
+        html:
+          '<p class="tutorial-slide-lead">Sopravvivi nello spazio esplorando pianeti ostili, affrontando alieni e gestendo al meglio le risorse della tua nave.</p>' +
+          '<ul class="tutorial-list">' +
+            '<li><strong>Le 4 sezioni principali</strong> sono sempre accessibili dalla barra in basso: <strong>🗺️ Mappa</strong>, <strong>🎯 Missione</strong>, <strong>🚀 Nave Spaziale</strong> e <strong>⚙️ Opzioni</strong>.</li>' +
+            '<li><strong>Il ciclo di gioco:</strong> scegli una missione dalla <strong>Mappa</strong>, prepara l\'equipaggiamento e lo <strong>Zaino</strong>, combatti gli alieni a turni, raccogli il bottino e potenzia la tua nave.</li>' +
+            '<li>Puoi scorrere liberamente queste 19 slide con <strong>◀ Indietro</strong>, <strong>Avanti ▶</strong> oppure cliccando sui pallini qui sotto.</li>' +
+          '</ul>' +
+          '<div class="tutorial-callout">Puoi riaprire questo tutorial in qualsiasi momento da <strong>⚙️ Opzioni → 📖 Documentazione → 🎓 Apri Tutorial</strong>.</div>'
+      },
+      {
+        kicker: 'Interfaccia',
+        title: '📊 Barra Superiore (HUD) & Risorse',
+        html:
+          '<p class="tutorial-slide-lead">La barra in alto resta sempre visibile e riassume lo stato del tuo personaggio e le valute principali:</p>' +
+          '<ul class="tutorial-list">' +
+            '<li><strong>❤️ Vita</strong> e <strong>🛡️ Scudo:</strong> i tuoi punti salute e la barriera che assorbe i danni per prima.</li>' +
+            '<li><strong>⭐ Livello &amp; EXP:</strong> ogni alieno sconfitto conferisce esperienza per salire di livello e aumentare Vita e Scudo massimi.</li>' +
+            '<li><strong>' + creditsIcon() + ' Crediti:</strong> valuta principale per potenziamenti, servizi e riparazioni.</li>' +
+            '<li><strong>⚗️ Liquidi Plusvalenti:</strong> risorsa rara ottenibile completando serie di <strong>Global Score</strong> e premi speciali.</li>' +
+            '<li><strong>⚫ Composto Organico:</strong> ottenuto al termine di ogni missione, utile per le riparazioni avanzate (es. alla Locanda).</li>' +
+            '<li><strong>🔍 Punti Indizio:</strong> servono per svelare i drop nascosti nel briefing delle missioni.</li>' +
+            '<li><strong>🫆 Punti Passepartout:</strong> attivano servizi speciali come l\'accesso al <strong>Magazzino Planetario</strong>.</li>' +
+          '</ul>'
+      },
+      {
+        kicker: 'Sezione Principale',
+        title: '🗺️ Sezione Mappa',
+        html:
+          '<p class="tutorial-slide-lead">Dalla <strong>Mappa</strong> osservi il corpo celeste attuale e scegli la prossima destinazione.</p>' +
+          '<ul class="tutorial-list">' +
+            '<li><strong>Missioni disponibili (Difficoltà 1–4):</strong> ognuna mostra il livello di sfida e gli eventuali indicatori attivi (es. presenza di <strong>Meteo</strong>, <strong>Alieni Mutati</strong> o icone rapide <strong>⏩ / ⏭️</strong> di salto resoconto).</li>' +
+            '<li><strong>Location Planetarie:</strong> strutture visitabili fuori missione come <strong>Locanda Intergalattica</strong>, <strong>Centro Meteorologico</strong>, <strong>Magazzino</strong>, <strong>Compounder</strong> e <strong>Lustrascarpe</strong>.</li>' +
+            '<li><strong>Costo in ' + ddIcon() + ' degli Stivali:</strong> raggiungere una location consuma durabilità agli Stivali equipaggiati (alcune location sono gratuite, altre richiedono di sbloccarle prima).</li>' +
+          '</ul>'
+      },
+      {
+        kicker: 'Nave Spaziale · 1 di 3',
+        title: '🎒 Zaino, Stiva & Trasferimenti',
+        html:
+          '<p class="tutorial-slide-lead">Nella <strong>Nave Spaziale</strong> organizzi tutto ciò che porti in missione (<strong>Zaino</strong>) e tutto ciò che conservi a bordo (<strong>Stiva</strong>).</p>' +
+          '<ul class="tutorial-list">' +
+            '<li><strong>Gestione peso (🟢):</strong> ogni oggetto ha un peso (anche decimale). Le munizioni in Stiva non hanno limite di quantità.</li>' +
+            '<li><strong>Drag &amp; Drop rapido:</strong> trascina oggetti o munizioni tra Zaino e Stiva e scegli quanti spostarne con il selettore <strong>1️⃣ (uno) / ⏩ (tutti) / 🔢 (slider)</strong>.</li>' +
+            '<li><strong>Controlli di lista:</strong> usa il toggle <strong>💥</strong> per mostrare/nascondere le Munizioni, <strong>🟢</strong> per i pesi e il lucchetto <strong>🔒</strong> per bloccare il riordino interno di ciascuna zona.</li>' +
+            '<li><strong>Hover unificato:</strong> passando il mouse su qualsiasi oggetto vedi sempre lo stesso riquadro con descrizione, effetti, peso e valore.</li>' +
+          '</ul>'
+      },
+      {
+        kicker: 'Nave Spaziale · 2 di 3',
+        title: '👤 Equipaggiamento & Durabilità',
+        html:
+          '<p class="tutorial-slide-lead">Il pannello <strong>Equipaggiamento</strong> gestisce i 4 slot attivi del tuo esploratore:</p>' +
+          '<ul class="tutorial-list">' +
+            '<li><strong>Casco:</strong> riduce l\'erosione ambientale causata dal meteo.</li>' +
+            '<li><strong>Tuta:</strong> riduce i danni fisici subiti dagli alieni (consumando 1 ' + ddIcon() + ' per turno di combattimento).</li>' +
+            '<li><strong>Stivali:</strong> permettono di spostarsi verso le Location sulla Mappa.</li>' +
+            '<li><strong>Fucile:</strong> l\'arma principale mostrata anche nella mini-arena di combattimento.</li>' +
+            '<li><strong>Armeria &amp; Riparazioni:</strong> apri il cassetto per equipaggiare, rimuovere o vendere i pezzi in eccesso; usa gli oggetti <strong>Riparatore</strong> per ripristinare la ' + ddIcon() + '.</li>' +
+          '</ul>'
+      },
+      {
+        kicker: 'Nave Spaziale · 3 di 3',
+        title: '🧬 Moduli, Biblioteca & Rapporto Giornaliero',
+        html:
+          '<p class="tutorial-slide-lead">Sempre nella <strong>Nave Spaziale</strong> trovi i moduli di supporto e i servizi rapidi di bordo:</p>' +
+          '<ul class="tutorial-list">' +
+            '<li><strong>🧬 Camera di Rigenerazione:</strong> ripristina al 100% Vita e Scudo e applica lo status <em>Riposato</em>. Fuori missione è inoltre attivo un leggero recupero passivo della Vita.</li>' +
+            '<li><strong>🪂 Capsula Rifornimenti:</strong> eroga periodicamente munizioni e un oggetto consumabile casuale.</li>' +
+            '<li><strong>🔬 Potenziamenti Stiva:</strong> espande la capienza massima della Stiva spendendo ' + creditsIcon() + '.</li>' +
+            '<li><strong>📖 Biblioteca di bordo:</strong> custodisce tutti i libri raccolti e leggibili.</li>' +
+            '<li><strong>📡 Rapporto Giornaliero:</strong> riscatta manualmente ogni giorno il bonus (a partire da <strong>+3 ' + ddIcon() + '</strong> agli Stivali).</li>' +
+            '<li><strong>🗺️ Mappa &amp; 📋 Resoconto:</strong> comandi rapidi per scegliere la prossima spedizione o rileggere il bottino dell\'ultima missione completata.</li>' +
+          '</ul>'
+      },
+      {
+        kicker: 'Guida Missione · 1 di 3',
+        title: '🎯 Briefing di Periferia Contaminata (Difficoltà 1)',
+        html:
+          '<p class="tutorial-slide-lead">Vediamo passo passo come affrontare la tua prima missione: <strong>Periferia Contaminata (Difficoltà 1)</strong> sulla Terra.</p>' +
+          '<ul class="tutorial-list">' +
+            '<li><strong>1. Seleziona la missione:</strong> apri la sezione <strong>🗺️ Mappa</strong> e seleziona <strong>Periferia Contaminata (Difficoltà 1)</strong>.</li>' +
+            '<li><strong>2. Controlla il Briefing:</strong> leggi il numero di alieni, i danni stimati e controlla gli oggetti necessari.</li>' +
+            '<li><strong>3. Prepara lo Zaino:</strong> usa il pulsante dedicato <strong>Preparazione Zaino</strong> per assicurarti di avere abbastanza <strong>Munizioni</strong>, curativi (es. Snack) e oggetti utili.</li>' +
+            '<li><strong>4. Drop della missione:</strong> ogni riquadro mostra in alto a destra la <strong>% Drop</strong> e in basso a destra la <strong>quantità</strong>. Gli slot ancora nascosti si possono svelare usando i <strong>🔍 Punti Indizio</strong>.</li>' +
+            '<li><strong>5. Avvia:</strong> premi il pulsante per entrare subito in combattimento!</li>' +
+          '</ul>'
+      },
+      {
+        kicker: 'Guida Missione · 2 di 3',
+        title: '🔫 Combattimento, Mini-Arena & Sparo Automatico',
+        html:
+          '<p class="tutorial-slide-lead">Durante <strong>Periferia Contaminata (Difficoltà 1)</strong> — e in ogni altra spedizione — lo scontro si svolge a turni nella <strong>Mini-Arena</strong> animata:</p>' +
+          '<ul class="tutorial-list">' +
+            '<li><strong>Sprite dinamici &amp; Meteo:</strong> il tuo esploratore riflette la Tuta e il Fucile equipaggiati, mentre lo sfondo mostra gli effetti meteorologici della zona.</li>' +
+            '<li><strong>Pulsante SPARA:</strong> consuma 1 munizione e fa avanzare il turno attraverso la sequenza Status → Meteo → Danni → Colpo.</li>' +
+            '<li><strong>Sparo Automatico (OFF / 1× / 2×):</strong> velocizza lo scontro; cliccare manualmente <strong>SPARA</strong> lo riporta subito su <strong>OFF</strong>. Si ferma anche automaticamente se la tua Vita scende sotto la soglia scelta in <strong>Opzioni</strong>.</li>' +
+            '<li><strong>Uso oggetti:</strong> consumare un oggetto dallo Zaino in missione ha effetto immediato e <strong>non fa avanzare il turno</strong>.</li>' +
+            '<li><strong>Fuga:</strong> se resti a 0 munizioni puoi usare un Caricatore oppure tentare la fuga con un tiro <code>1d20</code> (serve almeno 18).</li>' +
+          '</ul>'
+      },
+      {
+        kicker: 'Guida Missione · 3 di 3',
+        title: '📦 Completamento, Cleanse & Resoconto Missione',
+        html:
+          '<p class="tutorial-slide-lead">Quando elimini l\'ultimo alieno di <strong>Periferia Contaminata (Difficoltà 1)</strong> compare il tasto <strong>Completa Missione</strong>:</p>' +
+          '<ul class="tutorial-list">' +
+            '<li><strong>Cleanse prima del Resoconto:</strong> il gioco purifica tutti gli Status attivi in ordine da sinistra verso destra mostrando eventuali riepiloghi (es. <em>Riepilogo Meteo</em>).</li>' +
+            '<li><strong>Resoconto Missione:</strong> una volta chiusi i cleanse, vedi le statistiche della spedizione e il carosello del bottino diviso in <strong>Zaino</strong>, <strong>Stiva</strong>, <strong>Bottino</strong> e <strong>A Terra</strong>.</li>' +
+            '<li><strong>Fare spazio al volo:</strong> puoi trascinare qualsiasi oggetto nell\'area <strong>«Trascina qui un oggetto per usarlo»</strong> (con hover su Vita, Scudo, ' + ddIcon() + ' e risorse) per consumarlo e salvare ciò che altrimenti resterebbe a terra.</li>' +
+            '<li><strong>Salto rapido:</strong> da <strong>Opzioni → Combattimento → ⏩ Salto Resoconto Missione</strong> puoi saltare automaticamente il riepilogo per le missioni desiderate.</li>' +
+          '</ul>'
+      },
+      {
+        kicker: 'Progressione',
+        title: '🏆 Global Score',
+        html:
+          '<p class="tutorial-slide-lead">Il <strong>Global Score</strong> premia la costanza: completare ripetutamente la stessa missione e difficoltà riempie una serie da <strong>0 / 10</strong>.</p>' +
+          '<ul class="tutorial-list">' +
+            '<li><strong>Come aumenta:</strong> ogni vittoria consecutiva sulla stessa missione (stesso corpo celeste e stessa difficoltà) aggiunge <strong>+1</strong> alla serie.</li>' +
+            '<li><strong>Premio 10 / 10:</strong> raggiunti 10 completamenti di fila ottieni subito un bonus extra di <strong>⚗️ Liquidi Plusvalenti</strong> e <strong>' + creditsIcon() + ' Crediti</strong>, e la serie riparte da 0.</li>' +
+            '<li><strong>Attenzione al reset:</strong> cambiare missione o difficoltà, oppure subire una sconfitta/fuga, azzera la serie in corso.</li>' +
+            '<li>Quando la serie è a 0, il pannello mostra <em>«Non attivo»</em> finché non inizi una nuova sequenza.</li>' +
+          '</ul>'
+      },
+      {
+        kicker: 'Meccaniche di Stato',
+        title: '⛩️ Status',
+        html:
+          '<p class="tutorial-slide-lead">Gli <strong>Status</strong> sono effetti temporanei positivi o negativi raccolti in una coda fino a <strong>10 slot indipendenti</strong> senza duplicati.</p>' +
+          '<ul class="tutorial-list">' +
+            '<li><strong>Ordine &amp; overflow:</strong> entrano sempre da sinistra verso destra. Se riottieni uno Status già attivo, il precedente viene purificato e reinserito resettando la durata; se la coda è piena ne viene purificato uno casuale per fare spazio.</li>' +
+            '<li><strong>3 tipologie:</strong> <em>Scadenza</em> (attivati al termine della durata o al cleanse), <em>Trigger</em> (attivati ad inizio turno in Fase 1) e <em>Passivi</em> (attivi continuamente finché presenti).</li>' +
+            '<li><strong>Glossario &amp; Zoom HD:</strong> clicca il titolo del pannello <strong>Status</strong> per consultare l\'elenco alfabetico degli Status scoperti, e clicca qualsiasi icona Status per ingrandirla in alta definizione!</li>' +
+          '</ul>'
+      },
+      {
+        kicker: 'Ambiente',
+        title: '🌡️ Meteo, Pallone Sonda & Centro Meteorologico',
+        html:
+          '<p class="tutorial-slide-lead">Nelle missioni più impegnative (come da Difficoltà 2 in poi) le condizioni meteorologiche alterano ogni turno di combattimento.</p>' +
+          '<ul class="tutorial-list">' +
+            '<li><strong>Effetti possibili:</strong> Erosione aggiuntiva sul Casco, aumento della probabilità di mancare il bersaglio, bonus EXP e <strong>Oggetti Inibiti</strong> (temporaneamente non utilizzabili).</li>' +
+            '<li><strong>Pallone Sonda Aerostatico:</strong> usalo in missione per applicare lo status dedicato e ottenere, al termine, il <strong>Riepilogo Meteo</strong> della zona.</li>' +
+            '<li><strong>🏬 Centro Meteorologico:</strong> finanzia ricerche sulle condizioni scoperte per sbloccarne tutti i parametri e ottenere ricchi <strong>Premi Ricerca</strong> depositati direttamente nel <strong>Magazzino</strong>.</li>' +
+            '<li><strong>Cooldown condiviso:</strong> avviare una ricerca mette in ricarica anche gli altri meteo fino allo scadere del timer.</li>' +
+          '</ul>'
+      },
+      {
+        kicker: 'Esplorazione Planetaria',
+        title: '🗣️ Location & Locanda Intergalattica',
+        html:
+          '<div class="tutorial-split">' +
+            '<div>' +
+              '<p class="tutorial-slide-lead">Sulla <strong>Mappa</strong> trovi diverse strutture utili per la spedizione e la storia:</p>' +
+              '<ul class="tutorial-list">' +
+                '<li><strong>🏬 Centro Meteorologico:</strong> studio del meteo e premi di ricerca.</li>' +
+                '<li><strong>🏣 Magazzino:</strong> deposito planetario con munizioni illimitate (servizio di 30 min attivabile con <strong>🫆</strong>, timer in tempo reale).</li>' +
+                '<li><strong>🎋 Compounder:</strong> combina ingredienti per sintetizzare nuovi oggetti.</li>' +
+                '<li><strong>Lustrascarpe:</strong> applica lo status che protegge i tuoi Stivali.</li>' +
+                '<li><strong>🗣️ Locanda Intergalattica:</strong> aperta dalle <strong>06:00 alle 00:00</strong> (orario reale). Parla con gli NPC nelle rispettive fasce orarie, sblocca segreti e storie, consulta il <strong>📒 Almanacco delle Avventure</strong> e usa i servizi (<em>Fatti un drink</em> e riparazione Tuta/Casco con ' + creditsIcon() + ' + <strong>⚫</strong>).</li>' +
+              '</ul>' +
+            '</div>' +
+            '<div>' +
+              '<img class="tutorial-locanda-preview" src="assets/locations/locanda_earth.jpg" alt="Locanda Intergalattica">' +
+              '<div class="tutorial-caption">Interno della Locanda Intergalattica (Terra)</div>' +
+            '</div>' +
+          '</div>'
+      },
+      {
+        kicker: 'Collezione & Bonus',
+        title: '📖 Biblioteca di Bordo & Libri',
+        html:
+          '<p class="tutorial-slide-lead">Durante le missioni puoi rinvenire dei <strong>Libri</strong> rari legati al mondo di gioco e ai suoi personaggi.</p>' +
+          '<ul class="tutorial-list">' +
+            '<li><strong>Bonus permanenti:</strong> ogni libro offre effetti utili (es. aumento probabilità/quantità di drop, bonus giornalieri o sblocco di nuove Location).</li>' +
+            '<li><strong>Regola fondamentale:</strong> per attivare in modo permanente l\'effetto di un libro devi <strong>aprirlo e leggerlo almeno una volta</strong> dalla Biblioteca nella Nave Spaziale.</li>' +
+            '<li><strong>Duplicati:</strong> trovare un libro che possiedi già viene convertito automaticamente in <strong>' + creditsIcon() + ' Crediti</strong> al completamento della missione.</li>' +
+          '</ul>'
+      },
+      {
+        kicker: 'Personalizzazione',
+        title: '⚙️ Sezione Opzioni & Personalizzazione',
+        html:
+          '<p class="tutorial-slide-lead">La sezione <strong>Opzioni</strong> raccoglie le impostazioni del tuo account e del comfort di gioco:</p>' +
+          '<ul class="tutorial-list">' +
+            '<li><strong>☁️ Account Cloud:</strong> verifica il Nickname attivo, forza un salvataggio con <strong>Salva su Cloud</strong> oppure effettua il logout.</li>' +
+            '<li><strong>📖 Documentazione &amp; Tutorial:</strong> apri in ogni momento la guida ufficiale esterna oppure rivedi queste slide.</li>' +
+            '<li><strong>🎛️ Controlli:</strong> scegli se visualizzare <strong>3 o 4 liste</strong> nel resoconto missione e il formato dell\'orario (<strong>0–24</strong> oppure <strong>12h AM/PM</strong>).</li>' +
+            '<li><strong>🔫 Combattimento:</strong> imposta la visibilità iniziale di Munizioni e Pesi, la velocità iniziale dello Sparo Automatico, la soglia di Vita per fermarlo, la sezione da aprire a fine missione e il <strong>⏩ Salto Resoconto Missione</strong>.</li>' +
+          '</ul>'
+      },
+      {
+        kicker: 'Comodità',
+        title: '📱 Controlli Rapidi & Modalità Smartphone',
+        html:
+          '<p class="tutorial-slide-lead">Il gioco è pensato per essere comodo sia da desktop sia da dispositivo mobile:</p>' +
+          '<ul class="tutorial-list">' +
+            '<li><strong>Drag &amp; Drop veloce:</strong> su PC trascina oggetti e munizioni liberamente tra Zaino, Stiva, Magazzino, Compounder e Resoconto Missione.</li>' +
+            '<li><strong>Blocco riordino (🔒):</strong> attiva il lucchetto su Zaino, Stiva o Magazzino per evitare spostamenti accidentali dell\'ordine interno.</li>' +
+            '<li><strong>Modalità Smartphone automatica:</strong> sugli schermi touch si attiva in automatico (visibile come flag di sola lettura in <strong>Opzioni</strong>). Un <em>tap</em> apre il tooltip informativo e un secondo <em>tap</em> seleziona/sposta l\'oggetto o ingrandisce l\'icona Status.</li>' +
+          '</ul>'
+      },
+      {
+        kicker: 'Progressi',
+        title: '📊 Statistiche Complete A–Z',
+        html:
+          '<p class="tutorial-slide-lead">Tieni sotto controllo il percorso del tuo esploratore in ogni momento.</p>' +
+          '<ul class="tutorial-list">' +
+            '<li><strong>Riepilogo rapido:</strong> nella scheda <strong>⚙️ Opzioni</strong> vedi subito gli indicatori essenziali (missioni completate e morti).</li>' +
+            '<li><strong>Elenco completo A–Z:</strong> cliccando su <strong>Consulta Statistiche Complete</strong> si apre una finestra in ordine alfabetico con indice laterale rapido.</li>' +
+            '<li><strong>Dati di base tracciati:</strong> vittorie per difficoltà, alieni eliminati, visite alle location, risorse raccolte o spese, ricerche effettuate e altre metriche essenziali.</li>' +
+          '</ul>' +
+          '<div class="tutorial-callout">La lista delle statistiche non è statica: <strong>viene ampliata di continuo con ogni nuovo aggiornamento</strong> del gioco man mano che vengono introdotte nuove meccaniche e contenuti.</div>'
+      },
+      {
+        kicker: 'Sicurezza Progressi',
+        title: '💾 Salvataggio Automatico & Cloud',
+        html:
+          '<p class="tutorial-slide-lead">Con un account <strong>Cloud</strong> i tuoi progressi sono sincronizzati in sicurezza e accessibili da qualsiasi dispositivo.</p>' +
+          '<ul class="tutorial-list">' +
+            '<li><strong>Salvataggio automatico:</strong> si attiva sugli eventi principali, tra cui completamento missione, sconfitta/fuga, moduli nave, Rapporto Giornaliero, servizi e scelte della Locanda, ricerche/premi meteo, sblocco Magazzino, sintesi al Compounder e cambio Nickname.</li>' +
+            '<li><strong>Salvataggio manuale Cloud:</strong> in <strong>⚙️ Opzioni</strong> hai sempre il pulsante <strong>☁️ Salva su Cloud</strong> per forzare una sincronizzazione immediata quando vuoi.</li>' +
+          '</ul>' +
+          '<div class="tutorial-callout tutorial-callout-warn"><strong>⚠️ Attenzione:</strong> riordinare gli oggetti in <strong>Magazzino, Zaino o Stiva</strong> oppure utilizzare un normale <strong>oggetto di inventario</strong> (ad eccezione di <em>Passepartout Digitale</em> e <em>Chip Cambio Identità</em>) <strong>non</strong> attiva il salvataggio automatico. Ricorda di premere <strong>«☁️ Salva su Cloud»</strong> in <strong>Opzioni</strong> dopo queste operazioni!</div>'
+      },
+      {
+        kicker: 'Guida Completa',
+        title: '📖 Documentazione Ufficiale',
+        html:
+          '<p class="tutorial-slide-lead">Per approfondire numeri, probabilità, ricette e meccaniche hai sempre a disposizione la <strong>Documentazione Ufficiale</strong> generata direttamente dai dati reali del gioco.</p>' +
+          '<div class="tutorial-docs-grid">' +
+            '<div class="tutorial-docs-tile">⭐ Livelli</div>' +
+            '<div class="tutorial-docs-tile">⌛ Sequenza Turno</div>' +
+            '<div class="tutorial-docs-tile">🚀 Nave Spaziale</div>' +
+            '<div class="tutorial-docs-tile">📖 Libri</div>' +
+            '<div class="tutorial-docs-tile">⛩️ Status</div>' +
+            '<div class="tutorial-docs-tile">🎒 Oggetti</div>' +
+            '<div class="tutorial-docs-tile">👤 Equipaggiamento</div>' +
+            '<div class="tutorial-docs-tile">🌡️ Condizioni Meteo</div>' +
+            '<div class="tutorial-docs-tile">📍 Location</div>' +
+            '<div class="tutorial-docs-tile">🗺️ Missioni</div>' +
+            '<div class="tutorial-docs-tile">💾 Salvataggi</div>' +
+            '<div class="tutorial-docs-tile">🏆 Global Score</div>' +
+          '</div>' +
+          '<ul class="tutorial-list">' +
+            '<li><strong>Ricerca globale:</strong> la barra in alto trova al volo qualsiasi Status, oggetto, libro, meteo, location o missione.</li>' +
+            '<li><strong>Link incrociati &amp; fonti espandibili:</strong> clicca sui nomi sottolineati per saltare subito alla scheda collegata (con il pulsante <strong>← Torna indietro</strong> per rientrare), apri le frecce <strong>▾</strong> per vedere tutte le fonti e clicca le icone Status per lo zoom HD.</li>' +
+            '<li>Puoi aprirla in ogni momento anche da <strong>⚙️ Opzioni → 📖 Documentazione</strong>.</li>' +
+          '</ul>' +
+          '<div class="tutorial-cta-row">' +
+            '<a class="btn btn-primary" href="docs/" target="_blank" rel="noopener noreferrer">📖 Apri Documentazione Ufficiale</a>' +
+          '</div>'
+      }
+    ];
+  }
+
+  function buildTitleHtml(idx, total) {
+    return '<span class="modal-title-main">🎓 Tutorial — Slide ' + (idx + 1) + ' / ' + total + '</span>';
+  }
+
+  function buildBodyHtml(idx) {
+    var slides = getSlides();
+    var total = slides.length;
+    var safeIdx = Math.max(0, Math.min(total - 1, S.toInt(idx, 0)));
+    var slide = slides[safeIdx];
+    var isFirst = safeIdx === 0;
+    var isLast = safeIdx === total - 1;
+    var dotsHtml = '';
+    var i;
+    for (i = 0; i < total; i += 1) {
+      dotsHtml += (
+        '<button type="button" class="tutorial-dot' + (i === safeIdx ? ' is-current' : '') + '"' +
+          ' data-tutorial-goto="' + i + '" aria-label="Vai alla slide ' + (i + 1) + '"></button>'
+      );
+    }
+
+    return (
+      '<div class="tutorial-shell">' +
+        '<div class="tutorial-slide-scroll">' +
+          '<div class="tutorial-slide-kicker">' + U.escapeHtml(slide.kicker) + ' · ' + (safeIdx + 1) + ' / ' + total + '</div>' +
+          '<h3 class="tutorial-slide-heading">' + U.escapeHtml(slide.title) + '</h3>' +
+          slide.html +
+        '</div>' +
+        '<div class="tutorial-pager">' +
+          '<button type="button" class="btn btn-ghost" data-tutorial-step="-1"' + (isFirst ? ' disabled' : '') + '>◀ Indietro</button>' +
+          '<div class="tutorial-pager-center">' +
+            '<span class="tutorial-counter mono">' + (safeIdx + 1) + ' / ' + total + '</span>' +
+            '<div class="tutorial-dots" role="navigation" aria-label="Pagine tutorial">' + dotsHtml + '</div>' +
+          '</div>' +
+          (isLast
+            ? '<button type="button" class="btn btn-primary" data-tutorial-finish="1">🚀 Inizia a giocare</button>'
+            : '<button type="button" class="btn btn-primary" data-tutorial-step="1">Avanti ▶</button>') +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function updateCloseButtonLabel(idx, total) {
+    var closeBtn = document.getElementById('modal-close-btn');
+    if (!closeBtn) {
+      return;
+    }
+    var label = idx >= total - 1 ? 'Chiudi' : 'Salta';
+    closeBtn.textContent = label;
+    closeBtn.classList.add('modal-close-labeled');
+    closeBtn.setAttribute('aria-label', label);
+  }
+
+  function renderSlideInPlace(idx) {
+    var slides = getSlides();
+    var total = slides.length;
+    currentSlideIdx = Math.max(0, Math.min(total - 1, S.toInt(idx, 0)));
+    var titleEl = document.getElementById('modal-title');
+    var bodyEl = document.getElementById('modal-body');
+    if (titleEl) {
+      titleEl.innerHTML = buildTitleHtml(currentSlideIdx, total);
+    }
+    if (bodyEl) {
+      bodyEl.innerHTML = buildBodyHtml(currentSlideIdx);
+      var sc = bodyEl.querySelector('.tutorial-slide-scroll');
+      if (sc) {
+        sc.scrollTop = 0;
+      }
+    }
+    updateCloseButtonLabel(currentSlideIdx, total);
+  }
+
+  function openTutorialModal(startIdx) {
+    var slides = getSlides();
+    var total = slides.length;
+    currentSlideIdx = Math.max(0, Math.min(total - 1, S.toInt(startIdx, 0)));
+    U.openModal('', buildBodyHtml(currentSlideIdx), {
+      kind: 'tutorial',
+      titleHtml: buildTitleHtml(currentSlideIdx, total),
+      closeLabel: currentSlideIdx >= total - 1 ? 'Chiudi' : 'Salta'
+    });
+  }
+
+  function maybeAutoOpenTutorial() {
+    if (!S.state || S.state.tutorialSeen === true) {
+      return false;
+    }
+    if (S.cloudState && S.cloudState.overlayVisible) {
+      return false;
+    }
+    if (S.uiState && S.uiState.activeModalKind) {
+      return false;
+    }
+    if (S.state.mission && S.state.mission.active) {
+      return false;
+    }
+    var mw = (S.state.stats && S.state.stats.missionsWon) || {};
+    var totalWins = S.toInt(mw[1], 0) + S.toInt(mw[2], 0) + S.toInt(mw[3], 0) + S.toInt(mw[4], 0);
+    if (S.toInt(S.state.player && S.state.player.level, 1) > 1 || totalWins > 0) {
+      return false;
+    }
+    openTutorialModal(0);
+    return true;
+  }
+
+  function handleTutorialModalClick(e) {
+    if (!S.uiState || S.uiState.activeModalKind !== 'tutorial') {
+      return false;
+    }
+    var stepBtn = e.target.closest('[data-tutorial-step]');
+    if (stepBtn) {
+      renderSlideInPlace(currentSlideIdx + S.toInt(stepBtn.getAttribute('data-tutorial-step'), 0));
+      return true;
+    }
+    var gotoBtn = e.target.closest('[data-tutorial-goto]');
+    if (gotoBtn) {
+      renderSlideInPlace(S.toInt(gotoBtn.getAttribute('data-tutorial-goto'), 0));
+      return true;
+    }
+    if (e.target.closest('[data-tutorial-finish]')) {
+      U.closeModal();
+      return true;
+    }
+    return false;
+  }
+
+  U.openTutorialModal = openTutorialModal;
+  U.maybeAutoOpenTutorial = maybeAutoOpenTutorial;
+  U.handleTutorialModalClick = handleTutorialModalClick;
+})();

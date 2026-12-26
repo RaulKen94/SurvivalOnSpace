@@ -3719,7 +3719,7 @@ body.is-pointer-dragging * {
 }
 
 .tavern-view-stage {
-  animation: tavernSlideFade 0.22s ease;
+  /* Zero animation on clicks to avoid modal flash */
 }
 
 .tavern-resource-bar {
@@ -4701,5 +4701,222 @@ body.is-pointer-dragging * {
   .combat-arena-ghost-2 {
     right: 6px;
     height: 68px;
+  }
+}
+
+/* Tutorial Guidato (19 slide) — dimensione fissa stile Lettore Libri */
+.modal-card.modal-tutorial {
+  width: min(920px, 94vw);
+  height: min(640px, 84vh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-card.modal-tutorial .modal-header {
+  flex: 0 0 auto;
+}
+
+.modal-card.modal-tutorial .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 16px 20px 14px;
+}
+
+.tutorial-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: 12px;
+}
+
+.tutorial-slide-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--cream);
+  color: var(--text-dark);
+  border: 1.5px solid var(--cream-border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.tutorial-slide-kicker {
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #0b5d76;
+  margin-bottom: 4px;
+}
+
+.tutorial-slide-heading {
+  margin: 0 0 10px;
+  font-size: 1.24rem;
+  font-weight: 800;
+  color: #063d50;
+}
+
+.tutorial-slide-lead {
+  margin: 0 0 12px;
+  font-size: 0.94rem;
+  line-height: 1.52;
+  color: #1c3142;
+}
+
+.tutorial-list {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  font-size: 0.91rem;
+  line-height: 1.55;
+  color: #132533;
+}
+
+.tutorial-list li {
+  margin-bottom: 6px;
+}
+
+.tutorial-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(200px, 0.9fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.tutorial-locanda-preview {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 9px;
+  border: 1.5px solid #0b5d76;
+  box-shadow: 0 6px 16px rgba(6, 56, 73, 0.28);
+  display: block;
+}
+
+.tutorial-caption {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: center;
+  font-style: italic;
+}
+
+.tutorial-callout {
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  background: rgba(19, 127, 158, 0.12);
+  border-left: 4px solid #0c5d87;
+  color: #0b3a50;
+  font-size: 0.89rem;
+  line-height: 1.48;
+}
+
+.tutorial-callout-warn {
+  background: rgba(217, 119, 6, 0.14);
+  border-left-color: #b45309;
+  color: #5a2c04;
+}
+
+.tutorial-docs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 7px;
+  margin: 10px 0 12px;
+}
+
+.tutorial-docs-tile {
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: rgba(6, 61, 80, 0.08);
+  border: 1px solid rgba(6, 61, 80, 0.2);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #063d50;
+}
+
+.tutorial-cta-row {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.tutorial-pager {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tutorial-pager-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.tutorial-counter {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text-light);
+}
+
+.tutorial-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.tutorial-dot {
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  background: rgba(6, 56, 73, 0.65);
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+.tutorial-dot:hover {
+  background: rgba(125, 211, 252, 0.6);
+  transform: scale(1.15);
+}
+
+.tutorial-dot.is-current {
+  background: #fde047;
+  border-color: #ffffff;
+  transform: scale(1.2);
+}
+
+@media (max-width: 680px) {
+  .modal-card.modal-tutorial {
+    width: 96vw;
+    height: min(680px, 90vh);
+  }
+
+  .tutorial-split {
+    grid-template-columns: 1fr;
+  }
+
+  .tutorial-pager {
+    flex-wrap: wrap;
+  }
+
+  .tutorial-pager-center {
+    order: -1;
+    width: 100%;
+    flex: 1 0 100%;
   }
 }

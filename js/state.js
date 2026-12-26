@@ -145,6 +145,7 @@
     var lv1 = getLevelData(1);
     return {
       saveVersion: S.SAVE_VERSION,
+      tutorialSeen: false,
       player: {
         name: 'Esploratore',
         level: 1,
@@ -686,9 +687,21 @@
 
   function toggleCombatAnimationEnabled() {
     var prefs = ensurePreferences();
-    prefs.combatAnimationEnabled = prefs.combatAnimationEnabled === false ? true : false;
+    prefs.combatAnimationEnabled = true;
     notifyUI();
-    return { ok: true, combatAnimationEnabled: prefs.combatAnimationEnabled };
+    return { ok: true, combatAnimationEnabled: true };
+  }
+
+  function markTutorialSeen() {
+    if (!S.state || S.state.tutorialSeen === true) {
+      return { ok: true, changed: false };
+    }
+    S.state.tutorialSeen = true;
+    notifyUI();
+    if (typeof S.cloudAutoSave === 'function') {
+      S.cloudAutoSave('tutorial_seen');
+    }
+    return { ok: true, changed: true };
   }
 
   function setCombatDefaultAutoSpeed(ms) {
@@ -908,6 +921,7 @@
   S.toggleCombatDefaultShowAmmo = toggleCombatDefaultShowAmmo;
   S.toggleCombatDefaultShowWeights = toggleCombatDefaultShowWeights;
   S.toggleCombatAnimationEnabled = toggleCombatAnimationEnabled;
+  S.markTutorialSeen = markTutorialSeen;
   S.setCombatDefaultAutoSpeed = setCombatDefaultAutoSpeed;
   S.setCombatAutoStopHp = setCombatAutoStopHp;
   S.setPostMissionTabPreference = setPostMissionTabPreference;

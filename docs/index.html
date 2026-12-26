@@ -853,6 +853,8 @@
         <button type="button" class="tab-btn" data-tab="weather">🌡️ Condizioni Meteo</button>
         <button type="button" class="tab-btn" data-tab="locations">📍 Location</button>
         <button type="button" class="tab-btn" data-tab="missions">🗺️ Missioni</button>
+        <button type="button" class="tab-btn" data-tab="saves">💾 Salvataggi</button>
+        <button type="button" class="tab-btn" data-tab="globalscore">🏆 Global Score</button>
       </nav>
     </div>
   </header>
@@ -868,6 +870,8 @@
     <section id="tab-weather" class="tab-section hidden"></section>
     <section id="tab-locations" class="tab-section hidden"></section>
     <section id="tab-missions" class="tab-section hidden"></section>
+    <section id="tab-saves" class="tab-section hidden"></section>
+    <section id="tab-globalscore" class="tab-section hidden"></section>
   </main>
 
   <button id="back-fab" class="back-fab hidden" type="button">← Torna indietro</button>
@@ -1138,7 +1142,7 @@
         el.innerHTML =
           '<div class="panel">' +
             '<h2 class="panel-title">⭐ Progressione Livelli</h2>' +
-            '<p class="panel-sub">Riepilogo della progressione di livello, esperienza richiesta, Vita massima e Scudo massimo.</p>' +
+            '<p class="panel-sub">Questa sezione mostra la progressione di livello del personaggio, l\'esperienza richiesta per avanzare, la Vita massima e lo Scudo massimo raggiungibili ad ogni livello.</p>' +
             '<div class="levels-summary">' +
               '<div class="meta-box"><div class="meta-label">Livello Max</div><div class="meta-val">Liv. ' + fmtNum(last.level) + '</div></div>' +
               '<div class="meta-box"><div class="meta-label">❤️ Vita Max</div><div class="meta-val">' + fmtNum(first.maxHp) + ' → ' + fmtNum(last.maxHp) + '</div></div>' +
@@ -1163,7 +1167,7 @@
         el.innerHTML =
           '<div class="panel">' +
             '<h2 class="panel-title">⌛ Sequenza del Turno in Missione</h2>' +
-            '<p class="panel-sub">Ordine esatto delle fasi eseguite ad ogni turno durante una missione.</p>' +
+            '<p class="panel-sub">Questa sezione mostra l\'ordine esatto delle fasi eseguite ad ogni turno durante una missione, oltre agli esiti e alle azioni extra-turno.</p>' +
             '<div class="phase-grid">' +
               '<div class="phase-card phase-pre">' +
                 '<div class="phase-head"><span class="phase-title">Pre-turno — Azione Spara</span></div>' +
@@ -1225,10 +1229,26 @@
                 '<tr><td><strong>Completamento Missione</strong></td><td>0 alieni rimanenti</td><td>Crediti, 🔍 Punti Indizio, Global Score e bottino missione (inclusi eventuali drop <code>da ⛩️</code>).</td><td>Cleanse totale</td></tr>' +
               '</tbody>' +
             '</table></div>' +
-          '</div>' +
-          '<div class="panel">' +
-            '<h3 class="panel-title">Salvataggio Automatico (Cloud)</h3>' +
-            '<p class="panel-sub">Eventi che salvano automaticamente i progressi sul Cloud quando sei autenticato con un account (in modalità Ospite il salvataggio resta manuale da Opzioni).</p>' +
+          '</div>';
+      }
+
+      function renderSavesTab() {
+        var el = document.getElementById('tab-saves');
+        var rules = S.COMBAT_RULES || {};
+        searchIndex.push({
+          name: 'Salvataggi Automatici & Cloud',
+          sub: 'Salvataggi · Eventi auto-save e avvisi inventario',
+          tab: 'saves',
+          id: 'saves-panel',
+          iconHtml: '<span class="doc-emoji-row">💾</span>'
+        });
+        el.innerHTML =
+          '<div class="panel" id="saves-panel">' +
+            '<h2 class="panel-title">💾 Salvataggi Automatici &amp; Cloud</h2>' +
+            '<p class="panel-sub">Questa sezione mostra come funziona il salvataggio Cloud del gioco e l\'elenco completo degli eventi che attivano automaticamente la sincronizzazione dei progressi.</p>' +
+            '<div class="intro-box" style="border-left:4px solid #f59e0b; background:rgba(245, 158, 11, 0.14);">' +
+              '<strong>⚠️ Importante — Operazioni non salvate in automatico:</strong> riordinare gli oggetti in <strong>Magazzino, Zaino o Stiva</strong> oppure utilizzare un normale <strong>oggetto di inventario</strong> (ad eccezione di ' + itemLinkWithIcon('passepartout_digitale') + ' e ' + itemLinkWithIcon('chip_identita') + ') <strong>non</strong> attiva il salvataggio automatico. Dopo queste operazioni è necessario salvare manualmente premendo <strong>«☁️ Salva su Cloud»</strong> nella scheda <strong>⚙️ Opzioni</strong>.' +
+            '</div>' +
             '<div class="table-wrap"><table>' +
               '<thead><tr><th>Evento</th><th>Area</th><th>Quando scatta</th></tr></thead>' +
               '<tbody>' +
@@ -1247,6 +1267,59 @@
                 '<tr><td><strong>' + makeJump('locations', 'loc-earth-compounder', '🎋 Compounder') + ' — Sintesi</strong></td><td>🗺️ Mappa (Location)</td><td>Al completamento della sintesi di una ricetta.</td></tr>' +
                 '<tr><td><strong>Cambio Nickname</strong></td><td>⚙️ Opzioni</td><td>Al completamento del cambio Nickname con ' + itemLinkWithIcon('chip_identita') + '.</td></tr>' +
               '</tbody>' +
+            '</table></div>' +
+          '</div>';
+      }
+
+      function renderGlobalScoreTab() {
+        var el = document.getElementById('tab-globalscore');
+        var target = Number(S.GLOBAL_SCORE_TARGET || 10);
+        var planets = S.PLANETS || {};
+        var rowsHtml = '';
+        Object.keys(planets).forEach(function (pid) {
+          var p = planets[pid];
+          Object.keys(p.missions || {}).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (dKey) {
+            var m = p.missions[dKey];
+            var rew = m.globalScoreReward || {};
+            var rewardParts = [];
+            if (rew.liquids > 0) {
+              rewardParts.push('<li><strong>' + fmtNum(rew.liquids) + '×</strong> ⚗️ Liquidi Plusvalenti</li>');
+            }
+            if (rew.credits > 0) {
+              rewardParts.push('<li><strong>' + fmtNum(rew.credits) + '×</strong> ' + creditsIconHtml() + ' Crediti</li>');
+            }
+            rowsHtml +=
+              '<tr>' +
+                '<td class="col-name"><strong>' + esc(p.name) + '</strong></td>' +
+                '<td class="col-name">' + makeJump('missions', 'mission-' + pid + '-' + dKey, 'Diff. ' + dKey + ' — ' + m.name) + '</td>' +
+                '<td class="num"><strong>' + fmtNum(target) + ' / ' + fmtNum(target) + '</strong></td>' +
+                '<td><ul class="doc-cell-list">' + (rewardParts.join('') || '<li>—</li>') + '</ul></td>' +
+              '</tr>';
+          });
+        });
+
+        searchIndex.push({
+          name: 'Global Score',
+          sub: 'Progressione · Serie ' + target + '/' + target + ' e ricompense',
+          tab: 'globalscore',
+          id: 'globalscore-panel',
+          iconHtml: '<span class="doc-emoji-row">🏆</span>'
+        });
+
+        el.innerHTML =
+          '<div class="panel" id="globalscore-panel">' +
+            '<h2 class="panel-title">🏆 Global Score</h2>' +
+            '<p class="panel-sub">Questa sezione mostra cos\'è il Global Score, come funziona la serie di completamenti consecutivi e quali ricompense extra ottieni per ogni corpo celeste e difficoltà.</p>' +
+            '<div class="intro-box">' +
+              '<ul>' +
+                '<li><strong>Obiettivo:</strong> completa consecutivamente la stessa missione (stesso corpo celeste e stessa difficoltà) fino a raggiungere <strong>' + fmtNum(target) + ' / ' + fmtNum(target) + '</strong>.</li>' +
+                '<li><strong>Premio:</strong> al completamento del ' + fmtNum(target) + '° giro ricevi istantaneamente il bonus indicato in tabella (<strong>⚗️ Liquidi Plusvalenti</strong> e ' + creditsIconHtml() + ' <strong>Crediti</strong>), poi la serie si azzera e riparte da <code>0/' + fmtNum(target) + '</code>.</li>' +
+                '<li><strong>Reset della serie:</strong> cambiare missione o difficoltà, subire una sconfitta o fuggire riporta la serie a <code>0/' + fmtNum(target) + '</code>. Quando il progresso è a <code>0/' + fmtNum(target) + '</code>, l\'indicatore in gioco mostra <em>«Non attivo»</em>.</li>' +
+              '</ul>' +
+            '</div>' +
+            '<div class="table-wrap"><table>' +
+              '<thead><tr><th>Corpo Celeste</th><th>Missione</th><th class="num">Serie Target</th><th>Premio Global Score</th></tr></thead>' +
+              '<tbody>' + rowsHtml + '</tbody>' +
             '</table></div>' +
           '</div>';
       }
@@ -1332,7 +1405,7 @@
         el.innerHTML =
           '<div class="panel">' +
             '<h2 class="panel-title">🚀 Nave Spaziale — Moduli e Potenziamenti</h2>' +
-            '<p class="panel-sub">Cooldown, pool della Capsula Rifornimenti e costi di espansione Stiva.</p>' +
+            '<p class="panel-sub">Questa sezione mostra i moduli disponibili a bordo della Nave Spaziale, i rispettivi tempi di ricarica, il pool della Capsula Rifornimenti e i costi di espansione della Stiva.</p>' +
             '<div class="quick-nav">' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'ship-regen\')">🧬 Camera di Rigenerazione</button>' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'ship-supply\')">🪂 Capsula Rifornimenti</button>' +
@@ -1406,8 +1479,12 @@
           '<div class="panel">' +
             '<h2 class="panel-title">⛩️ Anagrafica Status</h2>' +
             '<div class="intro-box">' +
-              '<strong>Regole generali:</strong> max <strong>' + (S.MAX_STATUS_SLOTS || 10) + ' slot indipendenti</strong> (<code>#1 → #10</code>), rapporto <strong>1:1</strong> (nessun duplicato attivo), inserimento da sinistra a destra. ' +
-              'Se già attivo viene prima cleansato e poi reinserito; su overflow (10/10) viene cleansato 1 slot casuale. Cleanse = Scadenza (durata 0 in Fase 4, morte, fuga, completamento o oggetti dedicati).' +
+              '<p style="margin:0 0 6px;">Questa sezione mostra l\'elenco degli Status disponibili in gioco. Possono essere attivi contemporaneamente fino a 10 Status indipendenti e senza duplicati nella coda degli Status. Gli Status vengono sempre ottenuti da sinistra verso destra in questa coda. Se uno Status che già abbiamo attivo sta per essere riottenuto allora il precedente viene purificato (cleanse) e poi reinserito, resettando la sua durata. Se invece la coda è piena a quel punto ne viene purificato uno casuale per fare spazio al nuovo. Gli Status si dividono in 3 tipologie:</p>' +
+              '<ul>' +
+                '<li><strong>Scadenza:</strong> si attivano solo quando termina la loro durata o vengono purificati;</li>' +
+                '<li><strong>Trigger:</strong> si attivano ad inizio del turno della missione in fase 1;</li>' +
+                '<li><strong>Passivi:</strong> si attiva un effetto passivo a partire dalla fase 1 del turno in cui lo status è ancora attivo.</li>' +
+              '</ul>' +
             '</div>' +
             '<div class="quick-nav">' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'status-sec-expiry\')">🈯 Scadenza</button>' +
@@ -1579,7 +1656,7 @@
         el.innerHTML =
           '<div class="panel">' +
             '<h2 class="panel-title">🎒 Anagrafica Oggetti</h2>' +
-            '<p class="panel-sub">Ogni oggetto compare <strong>una sola volta</strong> nella sua sezione di riferimento.</p>' +
+            '<p class="panel-sub">Questa sezione mostra tutti gli oggetti consumabili, munizioni, riparatori e miscellanei presenti in gioco. Ogni oggetto compare <strong>una sola volta</strong> nella sua sezione di riferimento.</p>' +
             '<div class="quick-nav">' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-heal\')">💗 Curativi</button>' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-dmg\')">💣 Granate</button>' +
@@ -1642,7 +1719,7 @@
         var html =
           '<div class="panel">' +
             '<h2 class="panel-title">👤 Anagrafica Equipaggiamento</h2>' +
-            '<p class="panel-sub">Divisa per <strong>Slot</strong>. Global Score target attuale: <strong>' + fmtNum(S.GLOBAL_SCORE_TARGET || 10) + '</strong> (<code>V</code> = valore equipaggiamento).</p>' +
+            '<p class="panel-sub">Questa sezione mostra tutti i pezzi di equipaggiamento divisi per <strong>Slot</strong>, con durabilità e valore (<code>V</code>). Global Score target attuale: <strong>' + fmtNum(S.GLOBAL_SCORE_TARGET || 10) + '</strong>.</p>' +
             '<div class="quick-nav">' +
               slotOrder.map(function (sk) {
                 var sl = slots[sk];
@@ -1698,7 +1775,7 @@
         var html =
           '<div class="panel">' +
             '<h2 class="panel-title">🌡️ Condizioni Meteo</h2>' +
-            '<p class="panel-sub">Probabilità di comparsa e combinazioni di Status per corpo celeste e difficoltà, seguite dall\'elenco completo delle condizioni meteo esistenti. Per sbloccarle e studiarle in gioco usa il ' + makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro Meteorologico') + '.</p>' +
+            '<p class="panel-sub">Questa sezione mostra le probabilità di comparsa e combinazioni di Status per corpo celeste e difficoltà, seguite dall\'elenco completo delle condizioni meteo esistenti. Per sbloccarle e studiarle in gioco usa il ' + makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro Meteorologico') + '.</p>' +
           '</div>';
 
         // Parte 1 — Probabilità e combinazioni per Corpo Celeste & Difficoltà
@@ -1836,7 +1913,7 @@
         var html =
           '<div class="panel">' +
             '<h2 class="panel-title">📖 Libri</h2>' +
-            '<p class="panel-sub">Catalogo dei libri collezionabili nella <strong>Biblioteca di bordo</strong>. Tutti gli effetti e gli sblocchi si attivano permanentemente dopo aver aperto il libro almeno 1 volta (il contenuto delle pagine resta leggibile solo in gioco).</p>' +
+            '<p class="panel-sub">Questa sezione mostra il catalogo dei libri collezionabili nella <strong>Biblioteca di bordo</strong>. Tutti gli effetti e gli sblocchi si attivano permanentemente dopo aver aperto il libro almeno 1 volta (il contenuto delle pagine resta leggibile solo in gioco).</p>' +
           '</div>';
 
         list.forEach(function (bk) {
@@ -1899,7 +1976,7 @@
         var html =
           '<div class="panel">' +
             '<h2 class="panel-title">📍 Location Planetarie</h2>' +
-            '<p class="panel-sub">Elenco delle location esplorabili su ogni corpo celeste, con costi in ' + ddIconHtml() + ' degli Stivali, servizi disponibili e ricette.</p>' +
+            '<p class="panel-sub">Questa sezione mostra l\'elenco delle location esplorabili su ogni corpo celeste, con costi in ' + ddIconHtml() + ' degli Stivali, servizi disponibili e ricette.</p>' +
           '</div>';
 
         Object.keys(planets).forEach(function (pid) {
@@ -2045,7 +2122,7 @@
         var html =
           '<div class="panel">' +
             '<h2 class="panel-title">🗺️ Missioni</h2>' +
-            '<p class="panel-sub">Clicca su qualsiasi oggetto o equipaggiamento per saltare subito alla sua scheda evidenziata. Ordine drop fisso: <strong>oggetti normali → Equipaggiamento → Libro</strong>.</p>' +
+            '<p class="panel-sub">Questa sezione mostra tutte le missioni disponibili divise per corpo celeste e difficoltà, con parametri nemici e tabelle drop complete. Clicca su qualsiasi oggetto o equipaggiamento per saltare subito alla sua scheda evidenziata. Ordine drop fisso: <strong>oggetti normali → Equipaggiamento → Libro</strong>.</p>' +
           '</div>';
 
         Object.keys(planets).forEach(function (pid) {
@@ -2296,6 +2373,8 @@
         renderWeatherTab();
         renderLocationsTab();
         renderMissionsTab();
+        renderSavesTab();
+        renderGlobalScoreTab();
         setupSearch();
 
         document.getElementById('tab-nav').addEventListener('click', function (ev) {
