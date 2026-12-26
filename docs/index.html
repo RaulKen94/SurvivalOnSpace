@@ -749,12 +749,16 @@
     }
 
     .col-weather-banned {
-      min-width: 175px;
+      min-width: 235px;
     }
 
     .col-weather-reward {
-      min-width: 270px;
-      width: 32%;
+      min-width: 260px;
+    }
+
+    .col-weather-banned .doc-cell-list li,
+    .col-weather-reward .doc-cell-list li {
+      white-space: nowrap;
     }
 
     .erosion-planet-val {
@@ -778,7 +782,7 @@
       display: flex;
       flex-direction: column;
       gap: 3px;
-      min-width: 118px;
+      min-width: 104px;
       white-space: nowrap;
       font-size: 0.84rem;
     }
@@ -819,6 +823,8 @@
       main { padding: 14px 12px 72px; }
       .panel { padding: 12px; }
       .col-name { white-space: normal; }
+      .col-weather-banned .doc-cell-list li,
+      .col-weather-reward .doc-cell-list li { white-space: normal; }
     }
   </style>
 </head>
