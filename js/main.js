@@ -70,6 +70,9 @@
     if (typeof U.handleLocationsModalClick === 'function' && U.handleLocationsModalClick(e)) {
       return;
     }
+    if (typeof U.handleTavernModalClick === 'function' && U.handleTavernModalClick(e)) {
+      return;
+    }
     if (typeof U.handleBookClick === 'function' && U.handleBookClick(e)) {
       return;
     }
@@ -229,6 +232,13 @@
     }
     initUI();
     S.notifyUI();
+    if (typeof S.syncServerClock === 'function') {
+      S.syncServerClock().then(function (ok) {
+        if (ok && typeof U.refreshCooldownElements === 'function') {
+          U.refreshCooldownElements();
+        }
+      });
+    }
     if (typeof S.initCloud === 'function') {
       S.initCloud();
     }

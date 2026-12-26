@@ -587,6 +587,12 @@
     S.state.player.clues = Math.max(0, S.toInt(S.state.player.clues, 0) + cluesEarned);
     S.state.stats.cluesEarned = S.toInt(S.state.stats.cluesEarned, 0) + cluesEarned;
 
+    var orgMin = Math.max(0, S.toInt(missionCfg.organicsMin, 0));
+    var orgMax = Math.max(orgMin, S.toInt(missionCfg.organicsMax, orgMin));
+    var organicsEarned = orgMax > 0 ? S.randomInt(orgMin, orgMax) : 0;
+    S.state.player.organics = Math.max(0, S.toInt(S.state.player.organics, 0) + organicsEarned);
+    S.state.stats.organicsEarned = S.toInt(S.state.stats.organicsEarned, 0) + organicsEarned;
+
     // Bonus EXP meteo a fine missione
     var weatherBonusExp = 0;
     var activeWeather = S.state.mission.weather;
@@ -730,6 +736,7 @@
       levelsGained: S.state.mission.levelsGained,
       damageTaken: S.state.mission.damageTaken,
       creditsEarned: creditsEarned,
+      organicsEarned: organicsEarned,
       cluesEarned: cluesEarned,
       interactiveLoot: true,
       drops: S.buildDropsSummaryFromDraft(draft),

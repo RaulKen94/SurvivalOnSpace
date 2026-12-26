@@ -19,6 +19,9 @@
     missionShowWeights: false,
     manualSaveExpanded: false,
     pendingWeatherRecap: null,
+    pendingCleanseModals: [],
+    pendingPostCleanseRecap: null,
+    tavernModal: null,
     bookModal: null,
     lastHudVitals: null,
     vitalFloatSeq: 0,
@@ -114,6 +117,9 @@
 
     if ((prevModalKind === 'location_warehouse' || prevModalKind === 'location_compounder') && typeof U.resetLocationModalSession === 'function') {
       U.resetLocationModalSession();
+    }
+    if (prevModalKind === 'location_locanda') {
+      S.uiState.tavernModal = null;
     }
 
     S.uiState.activeModalKind = null;
@@ -601,6 +607,7 @@
         '<div class="hud-currencies">' +
           '<div class="hud-chip"><span class="hud-chip-label">' + creditsIconHtml() + ' Crediti</span><span class="hud-chip-val val-credits" data-hud-credits></span></div>' +
           '<div class="hud-chip"><span class="hud-chip-label">' + icon('stats', 'liquids') + ' Liquidi Plusvalenti</span><span class="hud-chip-val val-liquids" data-hud-liquids></span></div>' +
+          '<div class="hud-chip"><span class="hud-chip-label">' + icon('stats', 'organics') + ' Composto Organico</span><span class="hud-chip-val val-organics" data-hud-organics></span></div>' +
           '<div class="hud-chip"><span class="hud-chip-label">' + icon('stats', 'clues') + ' Punti Indizio</span><span class="hud-chip-val val-clues" data-hud-clues></span></div>' +
           '<div class="hud-chip"><span class="hud-chip-label">' + icon('stats', 'passepartout') + ' Punti Passepartout</span><span class="hud-chip-val" data-hud-passepartout></span></div>' +
         '</div>' +
@@ -664,6 +671,10 @@
     var liquidsEl = hud.querySelector('[data-hud-liquids]');
     if (liquidsEl) {
       liquidsEl.textContent = S.formatNumber(p.liquids);
+    }
+    var organicsEl = hud.querySelector('[data-hud-organics]');
+    if (organicsEl) {
+      organicsEl.textContent = S.formatNumber(p.organics || 0);
     }
     var cluesEl = hud.querySelector('[data-hud-clues]');
     if (cluesEl) {
@@ -929,6 +940,27 @@
       }
     }
 
+    if (typeof S.getTavernTimeStatus === 'function') {
+      var curTavernStatus = S.getTavernTimeStatus((S.state.player && S.state.player.planetId) || 'earth');
+      var tavKey = curTavernStatus.period + '|' + (curTavernStatus.isClosingSoon ? '1' : '0') + '|' + (curTavernStatus.isClosed ? '1' : '0');
+      if (S.uiState && S.uiState.lastTavernTimeKey && S.uiState.lastTavernTimeKey !== tavKey) {
+        if (S.state.ui && S.state.ui.activeTab === 'map') {
+          needMapRefresh = true;
+        }
+        if (S.uiState.activeModalKind === 'location_locanda' && typeof U.refreshTavernModal === 'function') {
+          U.refreshTavernModal();
+        }
+      }
+      if (S.uiState) {
+        S.uiState.lastTavernTimeKey = tavKey;
+      }
+      var clockEls = document.querySelectorAll('[data-tavern-clock]');
+      var cIdx;
+      for (cIdx = 0; cIdx < clockEls.length; cIdx += 1) {
+        clockEls[cIdx].textContent = '🕐 ' + curTavernStatus.clockText;
+      }
+    }
+
     if (needMapRefresh) {
       renderActiveTab();
     }
@@ -1130,6 +1162,7 @@
           '<div class="entity-tt-row"><span>' + escapeHtml(icon('stats', 'exp')) + ' EXP attuale:</span><span class="mono">' + escapeHtml(expText) + '</span></div>' +
           '<div class="entity-tt-row"><span>' + creditsIconHtml() + ' Crediti:</span><span class="mono">' + S.formatNumber(p.credits) + '</span></div>' +
           '<div class="entity-tt-row"><span>' + escapeHtml(icon('stats', 'liquids')) + ' Liquidi Plusvalenti:</span><span class="mono">' + S.formatNumber(p.liquids) + '</span></div>' +
+          '<div class="entity-tt-row"><span>' + escapeHtml(icon('stats', 'organics')) + ' Composto Organico:</span><span class="mono">' + S.formatNumber(p.organics || 0) + '</span></div>' +
           '<div class="entity-tt-row"><span>' + escapeHtml(icon('stats', 'clues')) + ' Punti Indizio:</span><span class="mono">' + S.formatNumber(p.clues) + '</span></div>' +
           '<div class="entity-tt-row"><span>' + escapeHtml(icon('stats', 'passepartout')) + ' Punti Passepartout:</span><span class="mono">' + S.formatNumber(p.passepartout || 0) + '</span></div>' +
         '</div>'
@@ -1318,6 +1351,10 @@
     } else if (S.uiState.activeModalKind === 'location_compounder') {
       if (typeof U.refreshCompounderModal === 'function') {
         U.refreshCompounderModal();
+      }
+    } else if (S.uiState.activeModalKind === 'location_locanda') {
+      if (typeof U.refreshTavernModal === 'function') {
+        U.refreshTavernModal();
       }
     } else if (S.uiState.activeModalKind === 'rename_nickname') {
       if (typeof U.refreshRenameNicknameModal === 'function') {

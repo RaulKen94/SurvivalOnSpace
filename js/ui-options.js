@@ -75,6 +75,7 @@
     var defAmmo = Boolean(prefs.combatDefaultShowAmmo);
     var defWeights = Boolean(prefs.combatDefaultShowWeights);
     var postTab = prefs.postMissionTab || 'mission';
+    var clockFmt = prefs.clockFormat === '12h' ? '12h' : '24h';
     var smartphoneOn = typeof U.isSmartphoneMode === 'function' && U.isSmartphoneMode();
 
     container.innerHTML = (
@@ -106,6 +107,13 @@
           '<div class="btn-row" style="gap:8px;">' +
             '<button type="button" class="btn btn-sm ' + (prefCols === 3 ? 'btn-primary' : 'btn-ghost') + '" data-set-loot-cols="3">3 Liste</button>' +
             '<button type="button" class="btn btn-sm ' + (prefCols === 4 ? 'btn-primary' : 'btn-ghost') + '" data-set-loot-cols="4">4 Liste</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="controls-row controls-row-sep">' +
+          '<span class="section-subtitle" style="margin:0;">🕐 Formato orario</span>' +
+          '<div class="btn-row" style="gap:8px;">' +
+            '<button type="button" class="btn btn-sm ' + (clockFmt === '24h' ? 'btn-primary' : 'btn-ghost') + '" data-set-clock-format="24h">0–24</button>' +
+            '<button type="button" class="btn btn-sm ' + (clockFmt === '12h' ? 'btn-primary' : 'btn-ghost') + '" data-set-clock-format="12h">12h AM/PM</button>' +
           '</div>' +
         '</div>' +
         '<div class="controls-row controls-row-sep">' +
@@ -301,6 +309,8 @@
       { sortText: 'Alieni eliminati', label: '👽 Alieni eliminati', val: S.formatNumber(st.aliensKilled) },
       { sortText: 'Camera di Rigenerazione usata', label: U.icon('modules', 'regen') + ' Camera di Rigenerazione usata', val: S.formatNumber(st.regenUsed) },
       { sortText: 'Capsule Rifornimenti aperte', label: U.icon('modules', 'supply') + ' Capsule Rifornimenti aperte', val: S.formatNumber(st.suppliesClaimed) },
+      { sortText: 'Composto Organico guadagnato', label: U.icon('stats', 'organics') + ' Composto Organico guadagnato', val: S.formatNumber(st.organicsEarned || 0) },
+      { sortText: 'Composto Organico speso', label: U.icon('stats', 'organics') + ' Composto Organico speso', val: S.formatNumber(st.organicsSpent || 0) },
       { sortText: 'Condizioni climatiche diverse analizzate', label: 'Condizioni climatiche diverse analizzate', val: S.formatNumber(analyzedWeathersCount) },
       { sortText: 'Crediti spesi', label: U.icon('stats', 'credits') + ' Crediti spesi', val: S.formatNumber(st.creditsSpent || 0) },
       { sortText: 'Crediti totali guadagnati', label: U.icon('stats', 'credits') + ' Crediti totali guadagnati', val: S.formatNumber(st.creditsEarned) },
@@ -323,7 +333,7 @@
       { sortText: 'Nr. di volte che hai visitato il Magazzino', label: '🏣 Nr. di volte che hai visitato il Magazzino', val: S.formatNumber(locVisits.magazzino || 0) },
       { sortText: 'Nr. di volte che hai visitato il Meccanico Spaziale', label: '👨‍🔧 Nr. di volte che hai visitato il Meccanico Spaziale', val: S.formatNumber(locVisits.meccanico_spaziale || 0) },
       { sortText: 'Nr. di volte che hai visitato la Casa di Robert', label: '🏠 Nr. di volte che hai visitato la Casa di Robert', val: S.formatNumber(locVisits.casa_di_robert || 0) },
-      { sortText: 'Nr. di volte che hai visitato la Locanda', label: '🗣️ Nr. di volte che hai visitato la Locanda', val: S.formatNumber(locVisits.locanda || 0) },
+      { sortText: 'Nr. di volte che hai visitato la Locanda Intergalattica', label: '🗣️ Nr. di volte che hai visitato la Locanda Intergalattica', val: S.formatNumber(locVisits.locanda || 0) },
       { sortText: 'Nr. di volte che hai visitato la Pompa di Rifornimento', label: '⛽ Nr. di volte che hai visitato la Pompa di Rifornimento', val: S.formatNumber(locVisits.pompa_rifornimento || 0) },
       { sortText: 'Punti Indizio ottenuti', label: U.icon('stats', 'clues') + ' Punti Indizio ottenuti', val: S.formatNumber(st.cluesEarned) }
     ];
@@ -487,6 +497,15 @@
     if (lootPrefBtn) {
       var colsPref = S.toInt(lootPrefBtn.getAttribute('data-set-loot-cols'), 4);
       S.setLootColumnsPreference(colsPref);
+      return true;
+    }
+
+    var clockPrefBtn = e.target.closest('[data-set-clock-format]');
+    if (clockPrefBtn) {
+      var nextFmt = clockPrefBtn.getAttribute('data-set-clock-format');
+      if (typeof S.setClockFormatPreference === 'function') {
+        S.setClockFormatPreference(nextFmt);
+      }
       return true;
     }
 

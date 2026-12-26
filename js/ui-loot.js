@@ -307,13 +307,13 @@
           '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'turns') + ' Turni impiegati</span><span class="stat-row-val">' + U.formatRecapValue(recap.turns) + '</span></div>' +
           '<div class="stat-row"><span class="stat-row-label">👽 Alieni eliminati</span><span class="stat-row-val">' + U.formatRecapValue(recap.aliensKilled) + '</span></div>' +
           '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'exp') + ' EXP ottenuta</span><span class="stat-row-val">' + U.formatRecapValue(recap.expGained, '+') + (recap.weatherBonusExp > 0 ? ' <span class="badge badge-step">(+' + S.formatNumber(recap.weatherBonusExp) + ' Meteo)</span>' : '') + '</span></div>' +
-          '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'exp') + ' Livelli ottenuti</span><span class="stat-row-val">' + U.formatRecapValue(recap.levelsGained, '+') + '</span></div>' +
+          '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'clues') + ' Punti Indizio</span><span class="stat-row-val val-clues">' + U.formatRecapValue(recap.cluesEarned, '+') + '</span></div>' +
           gsHtml +
         '</div>' +
         '<div class="recap-summary-col">' +
           '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'hp') + ' Danni subiti</span><span class="stat-row-val">' + U.formatRecapValue(recap.damageTaken) + '</span></div>' +
           '<div class="stat-row"><span class="stat-row-label">' + U.creditsIconHtml() + ' Crediti</span><span class="stat-row-val val-credits">' + U.formatRecapValue(recap.creditsEarned, '+') + '</span></div>' +
-          '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'clues') + ' Punti Indizio</span><span class="stat-row-val val-clues">' + U.formatRecapValue(recap.cluesEarned, '+') + '</span></div>' +
+          '<div class="stat-row"><span class="stat-row-label">' + U.icon('stats', 'organics') + ' Composto Organico</span><span class="stat-row-val val-organics">' + U.formatRecapValue(recap.organicsEarned, '+') + '</span></div>' +
           renderRecapUseDropZoneHtml() +
         '</div>' +
       '</div>' +

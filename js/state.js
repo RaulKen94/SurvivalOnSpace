@@ -153,6 +153,7 @@
         shield: lv1.maxShield,
         credits: 100,
         liquids: 0,
+        organics: 0,
         clues: 0,
         passepartout: 0,
         planetId: 'earth'
@@ -210,6 +211,7 @@
         combatDefaultShowAmmo: false,
         combatDefaultShowWeights: false,
         postMissionTab: 'mission',
+        clockFormat: '24h',
         skipRecapRules: {}
       },
       booksUnlocked: [],
@@ -226,6 +228,10 @@
       unlockedRecipes: [],
       discoveredDrops: {},
       storyFlags: {},
+      tavern: {
+        metNpcs: {},
+        facts: {}
+      },
       lastMissionRecap: null,
       pendingLoot: null,
       passiveHealNextAt: 0,
@@ -241,6 +247,8 @@
         creditsEarned: 0,
         creditsSpent: 0,
         liquidsEarned: 0,
+        organicsEarned: 0,
+        organicsSpent: 0,
         cluesEarned: 0,
         statusesObtained: 0,
         weatherResearches: 0,
@@ -508,6 +516,7 @@
         combatDefaultShowAmmo: false,
         combatDefaultShowWeights: false,
         postMissionTab: 'mission',
+        clockFormat: '24h',
         skipRecapRules: {}
       };
     }
@@ -682,6 +691,19 @@
     return { ok: true, changed: true, postMissionTab: tabId };
   }
 
+  function setClockFormatPreference(fmt) {
+    if (fmt !== '24h' && fmt !== '12h') {
+      return { ok: false };
+    }
+    var prefs = ensurePreferences();
+    if (prefs.clockFormat === fmt) {
+      return { ok: true, changed: false, clockFormat: fmt };
+    }
+    prefs.clockFormat = fmt;
+    notifyUI();
+    return { ok: true, changed: true, clockFormat: fmt };
+  }
+
   function recordLocationVisit(locId) {
     if (!locId || !S.state || !S.state.stats) {
       return;
@@ -851,6 +873,7 @@
   S.toggleCombatDefaultShowAmmo = toggleCombatDefaultShowAmmo;
   S.toggleCombatDefaultShowWeights = toggleCombatDefaultShowWeights;
   S.setPostMissionTabPreference = setPostMissionTabPreference;
+  S.setClockFormatPreference = setClockFormatPreference;
   S.getDiscoveredPlanets = getDiscoveredPlanets;
   S.getSkipRecapRule = getSkipRecapRule;
   S.setSkipRecapFlag = setSkipRecapFlag;

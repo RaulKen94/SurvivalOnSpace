@@ -1213,11 +1213,11 @@
                 '<tr><td><strong>' + makeJump('ship', 'ship-supply', '🪂 Capsula Rifornimenti') + '</strong></td><td>🚀 Nave Spaziale</td><td>Al riscatto della capsula rifornimenti.</td></tr>' +
                 '<tr><td><strong>Uso di ' + itemLinkWithIcon('passepartout_digitale') + '</strong></td><td>🎒 Zaino / Stiva</td><td>Quando viene consumato per ottenere <strong>100× 🫆 Punti Passepartout</strong>.</td></tr>' +
                 '<tr><td><strong>' + makeJumpHtml('locations', 'loc-earth-lustrascarpe', '<img class="doc-icon-inline" src="' + esc(ASSET_PREFIX + 'assets/ui/lustrascarpe.png') + '" alt=""> Lustrascarpe') + '</strong></td><td>🗺️ Mappa (Location)</td><td>All\'acquisto del servizio <em>Lucida Stivali</em> (300× ' + creditsIconHtml() + ').</td></tr>' +
+                '<tr><td><strong>' + makeJump('locations', 'loc-earth-locanda', '🗣️ Locanda Intergalattica') + '</strong></td><td>🗺️ Mappa (Location)</td><td>All\'uso dei servizi (<em>Fatti un drink</em>, riparazioni), ai nuovi incontri, ai segreti del Locandiere e alle scelte narrative.</td></tr>' +
                 '<tr><td><strong>' + makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro Meteorologico') + ' — Ricerca</strong></td><td>🗺️ Mappa (Location)</td><td>Ogni volta che completi una ricerca meteorologica.</td></tr>' +
                 '<tr><td><strong>' + makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro Meteorologico') + ' — Premio</strong></td><td>🗺️ Mappa (Location)</td><td>Al riscatto del premio ricerca (depositato nel Magazzino).</td></tr>' +
                 '<tr><td><strong>' + makeJump('locations', 'loc-earth-magazzino', '🏣 Magazzino') + ' — Sblocco Servizio</strong></td><td>🗺️ Mappa (Location)</td><td>All\'attivazione del servizio da 30 minuti (1× 🫆).</td></tr>' +
                 '<tr><td><strong>' + makeJump('locations', 'loc-earth-compounder', '🎋 Compounder') + ' — Sintesi</strong></td><td>🗺️ Mappa (Location)</td><td>Al completamento della sintesi di una ricetta.</td></tr>' +
-                '<tr><td><strong>📡 Rapporto Giornaliero</strong></td><td>🚀 Nave Spaziale</td><td>Al riscatto manuale del Rapporto Giornaliero sulla Nave Spaziale (+3 ' + ddIconHtml() + ' agli Stivali ed eventuali bonus Libri).</td></tr>' +
                 '<tr><td><strong>Cambio Nickname</strong></td><td>⚙️ Opzioni</td><td>Al completamento del cambio Nickname con ' + itemLinkWithIcon('chip_identita') + '.</td></tr>' +
               '</tbody>' +
             '</table></div>' +
@@ -1405,13 +1405,13 @@
             if (st.id === 'pallone_sonda_aerostatico') {
               srcHtml = itemLinkWithIcon('pallone_sonda_aerostatico');
             } else if (st.id === 'riposato') {
-              srcHtml = makeJump('ship', 'ship-regen', '🧬 Camera di Rigenerazione');
+              srcHtml = '<ul class="doc-cell-list"><li>' + makeJump('ship', 'ship-regen', '🧬 Camera di Rigenerazione') + '</li><li>' + makeJump('locations', 'loc-earth-locanda', '🗣️ Locanda Intergalattica') + '</li></ul>';
             } else if (st.id === 'lustrascarpe') {
               srcHtml = makeJumpHtml('locations', 'loc-earth-lustrascarpe', '<img class="doc-icon-inline" src="' + esc(ASSET_PREFIX + 'assets/ui/lustrascarpe.png') + '" alt=""> Lustrascarpe');
             } else if (st.id === 'spray_ristorativo') {
               srcHtml = itemLinkWithIcon('spray_al_carbonio');
             } else if (st.id === 'effervescenza') {
-              srcHtml = itemLinkWithIcon('sette_clapp_350ml');
+              srcHtml = '<ul class="doc-cell-list"><li>' + itemLinkWithIcon('sette_clapp_350ml') + '</li><li>' + makeJump('locations', 'loc-earth-locanda', '🗣️ Locanda Intergalattica') + '</li></ul>';
             } else if (src === 'Meteo') {
               srcHtml = makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro Meteorologico');
             }
@@ -1906,7 +1906,23 @@
 
             var extraHtml = '';
 
-            if (loc.id === 'centro_ricerca_meteo') {
+            if (loc.id === 'locanda') {
+              extraHtml =
+                '<div class="intro-box" style="margin-top:10px;margin-bottom:0;">' +
+                  '<ul>' +
+                    '<li><strong>Orari di apertura:</strong> <strong>06:00 – 00:00</strong> (orario sincronizzato con il server nel fuso locale del dispositivo; formato configurabile in <em>Opzioni → Controlli</em>). Chiusa dalle <strong>00:01 alle 05:59</strong>; nell\'ultima ora (<strong>23:00 – 00:00</strong>) compare la segnalazione <em>In chiusura</em> in Mappa.</li>' +
+                    '<li><strong>Sala &amp; Almanacco:</strong> su ' + esc(p.name) + ' trovi <strong>8 personaggi</strong> in fasce orarie diverse (<em>Locandiere</em> sempre presente per primo) e il pulsante <strong>📒 Almanacco</strong> per consultare le informazioni scoperte (percentuale di completamento per corpo celeste).</li>' +
+                    '<li><strong>🍸 Fatti un drink:</strong> <strong>150× ' + creditsIconHtml() + '</strong> — ripristina il 100% della ❤️ Vita e conferisce ' + makeJump('statuses', 'status-riposato', 'Riposato') + ' ed ' + makeJump('statuses', 'status-effervescenza', 'Effervescenza') + ' (bloccato mentre <em>Effervescenza</em> è attiva). Dopo il primo incontro con <em>Jimmy Jr.</em>, il primo drink sulla Terra è <em>offerto da Jimmy</em>.</li>' +
+                    '<li><strong>Riparazione Equipaggiamento (multipli di +5 ' + ddIconHtml() + '):</strong>' +
+                      '<ul class="doc-cell-list" style="margin-top:3px;">' +
+                        '<li>🥋 <strong>Tuta Spaziale:</strong> 20× ' + creditsIconHtml() + ' + 5× ⚫ Composto Organico per +5 ' + ddIconHtml() + '</li>' +
+                        '<li>👩‍🚀 <strong>Casco Spaziale:</strong> 25× ' + creditsIconHtml() + ' + 5× ⚫ Composto Organico per +5 ' + ddIconHtml() + '</li>' +
+                      '</ul>' +
+                    '</li>' +
+                    '<li><strong>Segreti del Locandiere:</strong> 100× ' + creditsIconHtml() + ' / 500× ' + creditsIconHtml() + ' / 2.000× ' + creditsIconHtml() + ' (il 3° segreto sblocca la missione ' + makeJump('missions', 'mission-' + pid + '-4', 'Nido del Leviatano (Diff. 4)') + ').</li>' +
+                  '</ul>' +
+                '</div>';
+            } else if (loc.id === 'centro_ricerca_meteo') {
               extraHtml =
                 '<div class="intro-box" style="margin-top:10px;margin-bottom:0;">' +
                   'Una condizione meteo si sblocca come nome dopo averla incontrata almeno 1 volta in missione (vinta, persa o fuggita); diventa ricercabile dopo averla analizzata con il ' + makeJump('items', 'item-pallone_sonda_aerostatico', 'Pallone Sonda Aerostatico') + '. ' +
@@ -2028,6 +2044,7 @@
                   '<div class="meta-box"><div class="meta-label">Danno base</div><div class="meta-val">' + fmtNum(m.enemyDamage) + ' / turno</div></div>' +
                   '<div class="meta-box"><div class="meta-label">EXP base</div><div class="meta-val">' + fmtNum((S.COMBAT_RULES && S.COMBAT_RULES.expPerAlien) || 1) + ' ⭐ / alieno</div></div>' +
                   '<div class="meta-box"><div class="meta-label">Crediti</div><div class="meta-val">' + fmtNum(m.creditsReward) + '× ' + creditsIconHtml() + '</div></div>' +
+                  '<div class="meta-box"><div class="meta-label">Composto Organico</div><div class="meta-val">⚫ ' + fmtNum(m.organicsMin || 0) + ' – ' + fmtNum(m.organicsMax || 0) + '</div></div>' +
                   '<div class="meta-box"><div class="meta-label">Punti Indizio</div><div class="meta-val">🔍 ' + fmtNum(m.cluesMin) + ' – ' + fmtNum(m.cluesMax) + '</div></div>' +
                   '<div class="meta-box"><div class="meta-label">Global Score</div><div class="meta-val">' + fmtNum(gs.liquids) + '× ⚗️ + ' + fmtNum(gs.credits) + '× ' + creditsIconHtml() + '</div></div>' +
                   '<div class="meta-box"><div class="meta-label">Feature</div><div class="meta-val">' + esc(feats) + '</div></div>' +

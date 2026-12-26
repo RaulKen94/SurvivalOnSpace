@@ -313,14 +313,20 @@
         };
       }
       if (S.uiState) {
-        S.uiState.pendingWeatherRecap = {
-          planetId: wPlanetId,
-          planetName: wPlanetName,
-          difficulty: S.toInt(meta.difficulty, 0),
-          weatherId: weatherId || null,
-          weatherName: wName,
-          weatherSummary: wSummary
-        };
+        if (!Array.isArray(S.uiState.pendingCleanseModals)) {
+          S.uiState.pendingCleanseModals = [];
+        }
+        S.uiState.pendingCleanseModals.push({
+          kind: 'weather_recap',
+          data: {
+            planetId: wPlanetId,
+            planetName: wPlanetName,
+            difficulty: S.toInt(meta.difficulty, 0),
+            weatherId: weatherId || null,
+            weatherName: wName,
+            weatherSummary: wSummary
+          }
+        });
       }
     }
   }

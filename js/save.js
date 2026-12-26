@@ -197,6 +197,7 @@
       base.player.shield = S.clampInt(data.player.shield, 0, lvData.maxShield, lvData.maxShield);
       base.player.credits = Math.max(0, S.toInt(data.player.credits, base.player.credits));
       base.player.liquids = Math.max(0, S.toInt(data.player.liquids, base.player.liquids));
+      base.player.organics = Math.max(0, S.toInt(data.player.organics, 0));
       base.player.clues = Math.max(0, S.toInt(data.player.clues, 0));
       base.player.passepartout = Math.max(0, S.toInt(data.player.passepartout, 0));
       base.player.planetId = S.PLANETS[data.player.planetId] ? data.player.planetId : 'earth';
@@ -244,6 +245,9 @@
       var validPostTabs = ['map', 'mission', 'ship'];
       if (validPostTabs.indexOf(data.preferences.postMissionTab) !== -1) {
         base.preferences.postMissionTab = data.preferences.postMissionTab;
+      }
+      if (data.preferences.clockFormat === '12h' || data.preferences.clockFormat === '24h') {
+        base.preferences.clockFormat = data.preferences.clockFormat;
       }
       if (data.preferences.skipRecapRules && typeof data.preferences.skipRecapRules === 'object' && !Array.isArray(data.preferences.skipRecapRules)) {
         var srPlanet, srDiff, srRaw, srAlways, srSkip;
@@ -521,6 +525,25 @@
       }
     }
 
+    if (data.tavern && typeof data.tavern === 'object' && !Array.isArray(data.tavern)) {
+      if (data.tavern.metNpcs && typeof data.tavern.metNpcs === 'object' && !Array.isArray(data.tavern.metNpcs)) {
+        var mnKey;
+        for (mnKey in data.tavern.metNpcs) {
+          if (Object.prototype.hasOwnProperty.call(data.tavern.metNpcs, mnKey) && data.tavern.metNpcs[mnKey]) {
+            base.tavern.metNpcs[mnKey] = true;
+          }
+        }
+      }
+      if (data.tavern.facts && typeof data.tavern.facts === 'object' && !Array.isArray(data.tavern.facts)) {
+        var tfKey;
+        for (tfKey in data.tavern.facts) {
+          if (Object.prototype.hasOwnProperty.call(data.tavern.facts, tfKey) && data.tavern.facts[tfKey]) {
+            base.tavern.facts[tfKey] = true;
+          }
+        }
+      }
+    }
+
     if (data.lastMissionRecap && typeof data.lastMissionRecap === 'object' && !Array.isArray(data.lastMissionRecap)) {
       base.lastMissionRecap = data.lastMissionRecap;
     }
@@ -536,6 +559,8 @@
         'creditsEarned',
         'creditsSpent',
         'liquidsEarned',
+        'organicsEarned',
+        'organicsSpent',
         'cluesEarned',
         'statusesObtained',
         'weatherResearches',
@@ -599,6 +624,7 @@
       unlockedRecipes: stateObj.unlockedRecipes,
       discoveredDrops: stateObj.discoveredDrops,
       storyFlags: stateObj.storyFlags,
+      tavern: stateObj.tavern,
       lastMissionRecap: stateObj.lastMissionRecap,
       lastDailyLoginDate: stateObj.lastDailyLoginDate || '',
       stats: stateObj.stats

@@ -99,6 +99,7 @@
         : '';
       effCostDd = (locCostDd > 0 && hasShine) ? 0 : locCostDd;
       implemented = !loc.inaccessible && (
+        loc.id === 'locanda' ||
         loc.id === 'lustrascarpe' ||
         loc.id === 'centro_ricerca_meteo' ||
         loc.id === 'magazzino' ||
@@ -106,10 +107,15 @@
         loc.id === 'meccanico_spaziale' ||
         loc.id === 'casa_di_robert'
       );
+      var tavernStatus = loc.id === 'locanda' && typeof S.getTavernTimeStatus === 'function'
+        ? S.getTavernTimeStatus(planet.id)
+        : null;
+      var tavernClosed = Boolean(tavernStatus && tavernStatus.isClosed);
+      var tavernClosingSoon = Boolean(tavernStatus && tavernStatus.isClosingSoon);
       costPartHtml = (locCostDd > 0 && !whServiceActive)
         ? '<span class="loc-btn-sep">·</span><span class="loc-btn-cost' + (hasShine && implemented ? ' is-free' : '') + '">' + S.formatNumber(implemented ? effCostDd : locCostDd) + U.ddIconHtml() + '</span>'
         : '';
-      if (implemented) {
+      if (implemented && !tavernClosed) {
         locBtnHtml = '<button type="button" class="btn btn-location-visit btn-sm" data-open-location="' + U.escapeHtml(loc.id) + '"' + (S.state.mission.active ? ' disabled' : '') + '><span class="loc-btn-main">' + U.icon('equip', 'boots') + ' Visita</span>' + costPartHtml + '</button>';
       } else {
         locBtnHtml = '<button type="button" class="btn btn-location-visit btn-sm" disabled><span class="loc-btn-main">' + U.icon('equip', 'boots') + ' Visita</span>' + costPartHtml + '</button>';
@@ -117,17 +123,24 @@
       var wcCd = loc.id === 'centro_ricerca_meteo' && typeof S.getActiveWeatherResearchCooldown === 'function'
         ? S.getActiveWeatherResearchCooldown()
         : { active: false, remainingSec: 0 };
-      var wcCdBadgeHtml = wcCd.active
-        ? '<span class="loc-cd-corner-badge" data-wc-map-timer="1">' + U.icon('stats', 'turns') + ' ' + S.formatDuration(wcCd.remainingSec) + '</span>'
+      var cornerBadgeHtml = '';
+      if (tavernClosingSoon) {
+        cornerBadgeHtml = '<span class="loc-cd-corner-badge" data-tavern-closing-badge="1">In chiusura</span>';
+      } else if (wcCd.active) {
+        cornerBadgeHtml = '<span class="loc-cd-corner-badge" data-wc-map-timer="1">' + U.icon('stats', 'turns') + ' ' + S.formatDuration(wcCd.remainingSec) + '</span>';
+      }
+      var closedNoteHtml = tavernClosed
+        ? '<p class="loc-closed-note">Chiusa (06:00–00:00)</p>'
         : '';
       locsHtml += (
-        '<div class="module-card' + (wcCd.active ? ' has-loc-cd-corner' : '') + '">' +
-          wcCdBadgeHtml +
+        '<div class="module-card' + (cornerBadgeHtml ? ' has-loc-cd-corner' : '') + '">' +
+          cornerBadgeHtml +
           '<div>' +
             '<div class="module-card-head">' +
               '<h3 class="module-card-title">' + locIconHtml + U.escapeHtml(loc.name) + '</h3>' +
             '</div>' +
             '<p class="module-card-desc" style="margin-top:6px;">' + U.renderRichTextHtml(loc.description) + '</p>' +
+            closedNoteHtml +
             whTimerHtml +
           '</div>' +
           '<div class="btn-row">' +
@@ -567,10 +580,19 @@
           return true;
         }
       }
+      if (locId === 'locanda') {
+        var tStatus = typeof S.getTavernTimeStatus === 'function' ? S.getTavernTimeStatus(curPlanet ? curPlanet.id : 'earth') : { isClosed: false };
+        if (tStatus.isClosed) {
+          U.showToast('La Locanda Intergalattica è chiusa (apre alle 06:00).', 'err');
+          return true;
+        }
+      }
       if (typeof S.recordLocationVisit === 'function') {
         S.recordLocationVisit(locId);
       }
-      if (locId === 'lustrascarpe') {
+      if (locId === 'locanda' && typeof U.openTavernModal === 'function') {
+        U.openTavernModal(curPlanet ? curPlanet.id : 'earth');
+      } else if (locId === 'lustrascarpe') {
         openLustrascarpeModal();
       } else if (locId === 'meccanico_spaziale') {
         U.openModal(
@@ -710,7 +732,15 @@
       if (!compRes.ok) {
         U.showToast(compRes.message, 'err');
       } else if (!compRes.skippedRecap) {
-        U.openRecapModal(compRes.recap);
+        S.uiState.pendingPostCleanseRecap = compRes.recap;
+        if (typeof U.flushPendingWeatherRecap === 'function') {
+          U.flushPendingWeatherRecap();
+        } else {
+          S.uiState.pendingPostCleanseRecap = null;
+          U.openRecapModal(compRes.recap);
+        }
+      } else if (typeof U.flushPendingWeatherRecap === 'function') {
+        U.flushPendingWeatherRecap();
       }
       return true;
     }

@@ -23,7 +23,7 @@
     hpPerTick: 1
   };
 
-  window.Survival.BACKPACK_DEFAULT_WEIGHT = 200;
+  window.Survival.BACKPACK_DEFAULT_WEIGHT = 300;
   window.Survival.CARGO_DEFAULT_WEIGHT = 400;
   window.Survival.CARGO_UPGRADE_STEP = 100;
   window.Survival.WEIGHT_SCALE = 10;
@@ -100,6 +100,7 @@
       shield: '🛡️',
       credits: '💳',
       liquids: '⚗️',
+      organics: '⚫',
       ammo: '💥',
       weight: '🟢',
       clues: '🔍',
@@ -302,7 +303,7 @@
       iconPath: 'assets/items/snack_70g.png',
       name: 'Snack 70g',
       category: 'consumable',
-      weight: 3,
+      weight: 2,
       description: 'Ripristina da 4 a 6 punti ❤️.',
       effect: { type: 'heal_range', min: 4, max: 6 }
     },
@@ -312,7 +313,7 @@
       iconPath: 'assets/items/snack_300g.png',
       name: 'Snack 300g',
       category: 'consumable',
-      weight: 10.8,
+      weight: 7.2,
       description: 'Ripristina da 15 a 21 punti ❤️.',
       effect: { type: 'heal_range', min: 15, max: 21 }
     },
@@ -322,7 +323,7 @@
       iconPath: 'assets/items/medikit.png',
       name: 'Medikit',
       category: 'consumable',
-      weight: 20,
+      weight: 17.5,
       description: 'Ripristina il 75% della ❤️ massima e purifica tutti gli ⛩️ attuali.',
       effect: { type: 'heal_pct', value: 75, cleanseAllStatuses: true }
     },
@@ -341,7 +342,7 @@
       icon: '🧯',
       name: 'Bombola ad aria decontaminante',
       category: 'consumable',
-      weight: 1.4,
+      weight: 0.7,
       description: 'Purifica 2 dei tuoi ⛩️ attuali in maniera casuale. Ripristina 1 punto ❤️.',
       effect: { type: 'cleanse_random_and_heal', count: 2, value: 1 }
     },
@@ -671,9 +672,8 @@
         {
           id: 'locanda',
           icon: '🗣️',
-          name: 'Locanda',
+          name: 'Locanda Intergalattica',
           enterCostDd: 0,
-          inaccessible: true,
           description: 'Ci sono spesso persone del posto con cui parlare.'
         },
         {
@@ -742,6 +742,8 @@
           aliensMax: 12,
           enemyDamage: 2,
           creditsReward: 35,
+          organicsMin: 1,
+          organicsMax: 10,
           cluesMin: 5,
           cluesMax: 15,
           globalScoreReward: { liquids: 1, credits: 100 },
@@ -752,7 +754,7 @@
             { kind: 'item', id: 'fluido_energizzante', chance: 15, qty: 1 },
             { kind: 'item', id: 'medikit', chance: 10, qty: 1, clueCost: 20 },
             { kind: 'item', id: 'rep_helmet_c', chance: 10, qty: 1, clueCost: 20 },
-            { kind: 'item', id: 'rep_suit_c', chance: 15, qty: 1, clueCost: 15 },
+            { kind: 'item', id: 'rep_suit_c', chance: 15, qty: 1, clueCost: 20 },
             { kind: 'item', id: 'rep_boots_c', chance: 10, qty: 1, clueCost: 20 },
             { kind: 'item', id: 'rep_rifle_c', chance: 10, qty: 1, clueCost: 20 },
             { kind: 'equip', id: 'suit_advanced', chance: 1, qty: 1, clueCost: 50, requiresAllItems: true },
@@ -768,6 +770,8 @@
           aliensMax: 25,
           enemyDamage: 3,
           creditsReward: 75,
+          organicsMin: 5,
+          organicsMax: 50,
           cluesMin: 5,
           cluesMax: 20,
           globalScoreReward: { liquids: 2, credits: 250 },
@@ -795,6 +799,8 @@
           aliensMax: 70,
           enemyDamage: 5,
           creditsReward: 160,
+          organicsMin: 25,
+          organicsMax: 250,
           cluesMin: 5,
           cluesMax: 25,
           globalScoreReward: { liquids: 4, credits: 600 },
@@ -814,6 +820,8 @@
           aliensMax: 180,
           enemyDamage: 8,
           creditsReward: 400,
+          organicsMin: 125,
+          organicsMax: 1250,
           cluesMin: 100,
           cluesMax: 100,
           globalScoreReward: { liquids: 10, credits: 1500 },

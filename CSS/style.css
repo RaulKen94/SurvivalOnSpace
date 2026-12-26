@@ -3621,3 +3621,664 @@ body.is-pointer-dragging * {
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================================
+   Composto Organico & Locanda Intergalattica
+   ========================================================= */
+.val-organics {
+  color: #cbd5e1;
+}
+
+.stat-row .val-organics,
+.module-card .val-organics,
+.drop-row .val-organics {
+  color: #1f2937;
+}
+
+.loc-closed-note {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fca5a5;
+}
+
+/* Header Locanda (orologio + presenza + almanacco) */
+#modal-title {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tavern-head-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.tavern-clock-pill,
+.tavern-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(3, 27, 36, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: var(--text-light);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Transizione fluida interna senza cambio finestra */
+@keyframes tavernSlideFade {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.tavern-view-stage {
+  animation: tavernSlideFade 0.22s ease;
+}
+
+.tavern-resource-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: rgba(3, 27, 36, 0.58);
+  border: 1px solid var(--border-light);
+  font-size: 0.88rem;
+}
+
+.tavern-res-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-light);
+}
+
+.tavern-sala-grid {
+  display: grid;
+  grid-template-columns: minmax(290px, 1fr) minmax(320px, 1.15fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.tavern-left-col,
+.tavern-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tavern-photo-wrap {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+  background: #041d26;
+  height: 170px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+
+.tavern-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 62%;
+  display: block;
+}
+
+.tavern-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tavern-subheading {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--text-light);
+}
+
+.tavern-sala-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 255px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.tavern-npc-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--cream-border);
+  background: var(--cream);
+  color: var(--text-dark);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+
+.tavern-npc-row:hover {
+  background: var(--cream-hover);
+  border-color: #0891b2;
+}
+
+.tavern-npc-row.is-selected {
+  background: #e0f2fe;
+  border-color: #0284c7;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+}
+
+.tavern-npc-tick {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1px solid rgba(19, 37, 51, 0.22);
+  background: rgba(19, 37, 51, 0.05);
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #16a34a;
+}
+
+.tavern-npc-tick.is-met {
+  border-color: rgba(22, 163, 74, 0.45);
+  background: rgba(22, 163, 74, 0.14);
+}
+
+.tavern-npc-thumb {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 6px;
+  object-fit: cover;
+  object-position: center 22%;
+  border: 1px solid rgba(19, 37, 51, 0.2);
+}
+
+.tavern-npc-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tavern-converse-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tavern-services-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tavern-service-card {
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--cream-border);
+  background: var(--cream);
+  color: var(--text-dark);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tavern-service-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.92rem;
+}
+
+.tavern-service-sub {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-dark-muted);
+}
+
+.tavern-vitals-inline {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.tavern-service-desc {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-dark-muted);
+  line-height: 1.4;
+}
+
+.tavern-warn-note {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #b91c1c;
+}
+
+.tavern-service-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tavern-cost-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.tavern-free-label {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #15803d;
+  font-style: italic;
+}
+
+.tavern-dd-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.tavern-dd-preview-num {
+  color: #15803d;
+}
+
+.tavern-dd-bar {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(19, 37, 51, 0.16);
+}
+
+.tavern-dd-fill-preview,
+.tavern-dd-fill-current {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  transition: width 0.18s ease;
+}
+
+.tavern-dd-fill-preview {
+  background: #22c55e;
+}
+
+.tavern-dd-fill-current {
+  background: #0284c7;
+}
+
+.tavern-repair-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tavern-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tavern-step-btn {
+  min-width: 30px;
+  padding: 2px 8px;
+  font-weight: 900;
+  color: var(--text-dark);
+  border-color: var(--cream-border);
+  background: #fff;
+}
+
+.tavern-step-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  min-width: 62px;
+  justify-content: center;
+}
+
+.tavern-service-foot-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.tavern-empty {
+  padding: 16px;
+  border-radius: 8px;
+  background: rgba(3, 27, 36, 0.45);
+  color: var(--text-light-soft);
+  text-align: center;
+  font-size: 0.88rem;
+}
+
+/* Vista Dialogo & Vista Almanacco */
+.tavern-subview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  margin-bottom: 14px;
+  border-radius: 8px;
+  background: rgba(3, 27, 36, 0.58);
+  border: 1px solid var(--border-light);
+}
+
+.tavern-subview-title {
+  font-size: 0.94rem;
+  color: var(--text-light);
+}
+
+.tavern-dialogue-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.tavern-portrait-frame {
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(3, 27, 36, 0.62);
+  border: 1px solid var(--border-light);
+  text-align: center;
+}
+
+.tavern-dialogue-portrait {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+  margin-bottom: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.tavern-portrait-name {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-light);
+}
+
+.tavern-portrait-role {
+  font-size: 0.78rem;
+  color: var(--text-light-soft);
+  margin-top: 2px;
+}
+
+.tavern-dialogue-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tavern-dialogue-box {
+  padding: 16px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--cream-border);
+  background: var(--cream);
+  color: var(--text-dark);
+  min-height: 112px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.tavern-dialogue-text {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.6;
+}
+
+.tavern-choices-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tavern-choice-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  width: 100%;
+  padding: 10px 12px;
+  white-space: normal;
+}
+
+.tavern-choice-btn.is-owned {
+  border-color: rgba(74, 222, 128, 0.55);
+  color: #dcfce7;
+}
+
+.tavern-btn-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+/* Almanacco */
+.tavern-almanac-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.tavern-almanac-planets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tavern-almanac-progress {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+.tavern-almanac-prog-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  margin-bottom: 4px;
+  color: var(--text-light-soft);
+}
+
+.tavern-almanac-carousel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.tavern-carousel-btn {
+  padding: 14px 10px;
+  font-size: 1rem;
+}
+
+.tavern-almanac-card {
+  display: grid;
+  grid-template-columns: 164px minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--cream-border);
+  background: var(--cream);
+  color: var(--text-dark);
+  min-height: 200px;
+}
+
+.tavern-almanac-portrait {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+  border: 1px solid var(--cream-border);
+}
+
+.tavern-almanac-unknown {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1e293b;
+  color: #94a3b8;
+  font-size: 2.8rem;
+  font-weight: 900;
+}
+
+.tavern-almanac-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tavern-almanac-card-head h4 {
+  margin: 0;
+  font-size: 1.12rem;
+  color: var(--text-dark);
+}
+
+.tavern-almanac-sched {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0369a1;
+}
+
+.tavern-almanac-role {
+  margin: 2px 0 10px;
+  font-size: 0.84rem;
+  color: var(--text-dark-muted);
+}
+
+.tavern-almanac-facts {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.tavern-almanac-facts li {
+  margin-bottom: 5px;
+}
+
+.tavern-almanac-facts li.is-locked {
+  color: var(--text-dark-muted);
+  font-style: italic;
+}
+
+.tavern-almanac-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.tavern-almanac-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.16);
+  padding: 0;
+  cursor: pointer;
+}
+
+.tavern-almanac-dot.is-met {
+  background: #4ade80;
+  border-color: #16a34a;
+}
+
+.tavern-almanac-dot.is-current {
+  transform: scale(1.35);
+  box-shadow: 0 0 0 2px #fde047;
+}
+
+.tavern-almanac-counter {
+  margin-left: 6px;
+  font-size: 0.8rem;
+  color: var(--text-light-soft);
+}
+
+@media (max-width: 860px) {
+  .tavern-sala-grid,
+  .tavern-dialogue-layout,
+  .tavern-almanac-card {
+    grid-template-columns: 1fr;
+  }
+
+  .tavern-portrait-frame {
+    max-width: 240px;
+    margin: 0 auto;
+  }
+
+  .tavern-almanac-portrait,
+  .tavern-almanac-unknown {
+    max-width: 160px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .tavern-head-meta {
+    margin-left: 0;
+  }
+}

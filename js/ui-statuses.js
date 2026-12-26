@@ -158,12 +158,29 @@
   }
 
   function flushPendingWeatherRecap() {
-    if (!S.uiState || !S.uiState.pendingWeatherRecap || S.uiState.activeModalKind) {
+    if (!S.uiState || S.uiState.activeModalKind) {
       return;
     }
-    var recapData = S.uiState.pendingWeatherRecap;
-    S.uiState.pendingWeatherRecap = null;
-    openWeatherRecapModal(recapData);
+    if (Array.isArray(S.uiState.pendingCleanseModals) && S.uiState.pendingCleanseModals.length > 0) {
+      var nextItem = S.uiState.pendingCleanseModals.shift();
+      if (nextItem && nextItem.kind === 'weather_recap') {
+        openWeatherRecapModal(nextItem.data);
+        return;
+      }
+    }
+    if (S.uiState.pendingWeatherRecap) {
+      var recapData = S.uiState.pendingWeatherRecap;
+      S.uiState.pendingWeatherRecap = null;
+      openWeatherRecapModal(recapData);
+      return;
+    }
+    if (S.uiState.pendingPostCleanseRecap) {
+      var postRecap = S.uiState.pendingPostCleanseRecap;
+      S.uiState.pendingPostCleanseRecap = null;
+      if (typeof U.openRecapModal === 'function') {
+        U.openRecapModal(postRecap);
+      }
+    }
   }
 
   var statusZoomKeyHandler = null;
