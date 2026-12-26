@@ -550,6 +550,17 @@
     }
   }
 
+  function isBelowAutoStopHp() {
+    var threshold = (S.state && S.state.preferences && S.state.preferences.combatAutoStopHp !== undefined)
+      ? Math.max(0, S.toInt(S.state.preferences.combatAutoStopHp, 10))
+      : 10;
+    if (threshold <= 0) {
+      return false;
+    }
+    var curHp = (S.state && S.state.player) ? S.toInt(S.state.player.hp, 0) : 0;
+    return curHp < threshold;
+  }
+
   function setCombatAutoSpeed(ms, opts) {
     var nextMs = (ms === 700 || ms === 360) ? ms : 0;
     var skipImmediate = Boolean(opts && opts.skipImmediateShot);
@@ -575,6 +586,13 @@
       stopCombatAutoFire(false);
       return;
     }
+    if (isBelowAutoStopHp()) {
+      stopCombatAutoFire(false);
+      if (!skipImmediate && typeof U.showToast === 'function') {
+        U.showToast('Vita sotto soglia: sparo automatico disattivato.', 'err');
+      }
+      return;
+    }
 
     if (!skipImmediate && typeof U.executeCombatShot === 'function') {
       U.executeCombatShot();
@@ -596,6 +614,13 @@
         stopCombatAutoFire(false);
         return;
       }
+      if (isBelowAutoStopHp()) {
+        stopCombatAutoFire(false);
+        if (typeof U.showToast === 'function') {
+          U.showToast('Vita sotto soglia: sparo automatico disattivato.', 'err');
+        }
+        return;
+      }
       if (typeof U.executeCombatShot === 'function') {
         U.executeCombatShot();
       }
@@ -606,6 +631,7 @@
   U.unmountCombatArena = unmountCombatArena;
   U.playCombatShotFx = playCombatShotFx;
   U.renderAutoFireBarHtml = renderAutoFireBarHtml;
+  U.isBelowAutoStopHp = isBelowAutoStopHp;
   U.setCombatAutoSpeed = setCombatAutoSpeed;
   U.stopCombatAutoFire = stopCombatAutoFire;
 })();

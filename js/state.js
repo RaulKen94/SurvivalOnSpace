@@ -212,6 +212,7 @@
         combatDefaultShowWeights: false,
         combatAnimationEnabled: true,
         combatDefaultAutoSpeed: 0,
+        combatAutoStopHp: 10,
         postMissionTab: 'mission',
         clockFormat: '24h',
         skipRecapRules: {}
@@ -519,6 +520,7 @@
         combatDefaultShowWeights: false,
         combatAnimationEnabled: true,
         combatDefaultAutoSpeed: 0,
+        combatAutoStopHp: 10,
         postMissionTab: 'mission',
         clockFormat: '24h',
         skipRecapRules: {}
@@ -698,6 +700,17 @@
     prefs.combatDefaultAutoSpeed = nextMs;
     notifyUI();
     return { ok: true, changed: true, combatDefaultAutoSpeed: nextMs };
+  }
+
+  function setCombatAutoStopHp(val) {
+    var nextHp = Math.max(0, toInt(val, 10));
+    var prefs = ensurePreferences();
+    if (prefs.combatAutoStopHp === nextHp) {
+      return { ok: true, changed: false, combatAutoStopHp: nextHp };
+    }
+    prefs.combatAutoStopHp = nextHp;
+    notifyUI();
+    return { ok: true, changed: true, combatAutoStopHp: nextHp };
   }
 
   function setPostMissionTabPreference(tabId) {
@@ -896,6 +909,7 @@
   S.toggleCombatDefaultShowWeights = toggleCombatDefaultShowWeights;
   S.toggleCombatAnimationEnabled = toggleCombatAnimationEnabled;
   S.setCombatDefaultAutoSpeed = setCombatDefaultAutoSpeed;
+  S.setCombatAutoStopHp = setCombatAutoStopHp;
   S.setPostMissionTabPreference = setPostMissionTabPreference;
   S.setClockFormatPreference = setClockFormatPreference;
   S.getDiscoveredPlanets = getDiscoveredPlanets;

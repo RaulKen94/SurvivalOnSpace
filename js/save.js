@@ -249,6 +249,9 @@
       if (rawDefAuto === 0 || rawDefAuto === 700 || rawDefAuto === 360) {
         base.preferences.combatDefaultAutoSpeed = rawDefAuto;
       }
+      if (data.preferences.combatAutoStopHp !== undefined && data.preferences.combatAutoStopHp !== null) {
+        base.preferences.combatAutoStopHp = Math.max(0, S.toInt(data.preferences.combatAutoStopHp, 10));
+      }
       var validPostTabs = ['map', 'mission', 'ship'];
       if (validPostTabs.indexOf(data.preferences.postMissionTab) !== -1) {
         base.preferences.postMissionTab = data.preferences.postMissionTab;

@@ -135,6 +135,12 @@
     }
   }
 
+  function handleContentChange(e) {
+    if (typeof U.handleOptionsChange === 'function') {
+      U.handleOptionsChange(e);
+    }
+  }
+
   function handleModalPointerDownRouter(e) {
     if (typeof U.handleLocationsModalPointerDown === 'function' && U.handleLocationsModalPointerDown(e)) {
       return;
@@ -199,6 +205,7 @@
     if (content) {
       content.addEventListener('click', handleContentClick);
       content.addEventListener('pointerdown', handleContentPointerDown);
+      content.addEventListener('change', handleContentChange);
     }
     if (modalBody) {
       modalBody.addEventListener('click', handleModalBodyClick);

@@ -78,6 +78,7 @@
     var defAutoSpeed = (S.toInt(prefs.combatDefaultAutoSpeed, 0) === 700 || S.toInt(prefs.combatDefaultAutoSpeed, 0) === 360)
       ? S.toInt(prefs.combatDefaultAutoSpeed, 0)
       : 0;
+    var autoStopHp = prefs.combatAutoStopHp !== undefined ? Math.max(0, S.toInt(prefs.combatAutoStopHp, 10)) : 10;
     var postTab = prefs.postMissionTab || 'mission';
     var clockFmt = prefs.clockFormat === '12h' ? '12h' : '24h';
     var smartphoneOn = typeof U.isSmartphoneMode === 'function' && U.isSmartphoneMode();
@@ -158,6 +159,10 @@
             '<button type="button" class="btn btn-sm ' + (defAutoSpeed === 700 ? 'btn-primary' : 'btn-ghost') + '" data-set-combat-default-auto="700">1×</button>' +
             '<button type="button" class="btn btn-sm ' + (defAutoSpeed === 360 ? 'btn-primary' : 'btn-ghost') + '" data-set-combat-default-auto="360">2×</button>' +
           '</div>' +
+        '</div>' +
+        '<div class="controls-row controls-row-sep">' +
+          '<span class="section-subtitle" style="margin:0;">' + U.icon('stats', 'hp') + ' Ferma sparo automatico sotto Vita</span>' +
+          '<input type="number" min="0" step="1" class="input-field input-num-compact" data-set-combat-auto-stop-hp="1" value="' + autoStopHp + '" aria-label="Soglia Vita per fermare lo sparo automatico">' +
         '</div>' +
         '<div class="controls-row controls-row-sep">' +
           '<span class="section-subtitle" style="margin:0;">Sezione dopo il completamento missione</span>' +
@@ -655,6 +660,15 @@
     return true;
   }
 
+  function handleOptionsChange(e) {
+    var hpInput = e.target && e.target.closest ? e.target.closest('[data-set-combat-auto-stop-hp]') : null;
+    if (hpInput && typeof S.setCombatAutoStopHp === 'function') {
+      S.setCombatAutoStopHp(hpInput.value);
+      return true;
+    }
+    return false;
+  }
+
   U.renderOptionsTab = renderOptionsTab;
   U.renderStatsModalHtml = renderStatsModalHtml;
   U.openRenameNicknameModal = openRenameNicknameModal;
@@ -664,4 +678,5 @@
   U.refreshSkipRecapModal = refreshSkipRecapModal;
   U.handleSkipRecapModalClick = handleSkipRecapModalClick;
   U.handleOptionsClick = handleOptionsClick;
+  U.handleOptionsChange = handleOptionsChange;
 })();

@@ -4668,6 +4668,14 @@ body.is-pointer-dragging * {
   border-color: #7dd3fc;
 }
 
+.input-num-compact {
+  width: 84px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  padding: 5px 8px;
+}
+
 @media (max-width: 600px) {
   .combat-arena-stage {
     height: 162px;
