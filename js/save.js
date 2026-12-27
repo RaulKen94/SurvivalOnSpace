@@ -300,9 +300,66 @@
 
     if (data.equipment && typeof data.equipment === 'object') {
       base.equipment.nextUid = Math.max(1, S.toInt(data.equipment.nextUid, base.equipment.nextUid));
+      var slotKeys = Object.keys(S.EQUIP_SLOTS);
+      var usedEquipUids = {};
+
+      function isValidEquipUid(rawUid) {
+        if (typeof rawUid !== 'string') {
+          return false;
+        }
+        var trimmed = rawUid.trim();
+        return trimmed !== '' && trimmed.toLowerCase() !== 'undefined' && trimmed.toLowerCase() !== 'null';
+      }
+
+      function bumpNextUidFrom(uidStr) {
+        var m = /^EQ-(\d+)$/i.exec(uidStr.trim());
+        if (m) {
+          var num = S.toInt(m[1], 0);
+          if (num + 1 > base.equipment.nextUid) {
+            base.equipment.nextUid = num + 1;
+          }
+        }
+      }
+
+      function normalizeEquipUid(rawUid) {
+        var candidate = isValidEquipUid(rawUid) ? rawUid.trim() : '';
+        if (candidate && !usedEquipUids[candidate]) {
+          usedEquipUids[candidate] = true;
+          bumpNextUidFrom(candidate);
+          return candidate;
+        }
+        var allocated;
+        do {
+          allocated = S.formatUid(base.equipment.nextUid);
+          base.equipment.nextUid += 1;
+        } while (usedEquipUids[allocated]);
+        usedEquipUids[allocated] = true;
+        return allocated;
+      }
+
+      // Primo passaggio: aggiorna nextUid oltre tutti gli UID validi presenti nel salvataggio
+      var pIdx, pSlot, pRaw;
+      if (data.equipment.equipped && typeof data.equipment.equipped === 'object') {
+        for (pIdx = 0; pIdx < slotKeys.length; pIdx += 1) {
+          pSlot = slotKeys[pIdx];
+          if (Object.prototype.hasOwnProperty.call(data.equipment.equipped, pSlot)) {
+            pRaw = data.equipment.equipped[pSlot];
+            if (pRaw && typeof pRaw === 'object' && isValidEquipUid(pRaw.uid)) {
+              bumpNextUidFrom(pRaw.uid);
+            }
+          }
+        }
+      }
+      if (Array.isArray(data.equipment.storage)) {
+        for (pIdx = 0; pIdx < data.equipment.storage.length; pIdx += 1) {
+          pRaw = data.equipment.storage[pIdx];
+          if (pRaw && typeof pRaw === 'object' && isValidEquipUid(pRaw.uid)) {
+            bumpNextUidFrom(pRaw.uid);
+          }
+        }
+      }
 
       if (data.equipment.equipped && typeof data.equipment.equipped === 'object') {
-        var slotKeys = Object.keys(S.EQUIP_SLOTS);
         var sIdx, slotName, rawInst, inst;
         for (sIdx = 0; sIdx < slotKeys.length; sIdx += 1) {
           slotName = slotKeys[sIdx];
@@ -313,7 +370,7 @@
             } else if (rawInst && typeof rawInst === 'object' && S.EQUIP_MODELS[rawInst.modelId]) {
               if (S.EQUIP_MODELS[rawInst.modelId].slot === slotName) {
                 inst = S.makeEquipInstance(
-                  rawInst.uid || S.formatUid(base.equipment.nextUid++),
+                  normalizeEquipUid(rawInst.uid),
                   rawInst.modelId,
                   rawInst.dd
                 );
@@ -331,7 +388,7 @@
           stRaw = data.equipment.storage[stIdx];
           if (stRaw && typeof stRaw === 'object' && S.EQUIP_MODELS[stRaw.modelId]) {
             stInst = S.makeEquipInstance(
-              stRaw.uid || S.formatUid(base.equipment.nextUid++),
+              normalizeEquipUid(stRaw.uid),
               stRaw.modelId,
               stRaw.dd
             );

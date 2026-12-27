@@ -5177,6 +5177,10 @@ body.smartphone-mode .tutorial-float-card {
   margin-bottom: 4px;
 }
 
+.equip-rifle .equip-extra-stat {
+  color: #cbd5e1;
+}
+
 /* Coda Alieni in missione (Orizzonte + Vista Casco + Target Fucile drag & drop) */
 .alien-queue-box {
   margin-top: 10px;

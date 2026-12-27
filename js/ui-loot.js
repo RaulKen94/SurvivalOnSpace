@@ -30,7 +30,11 @@
     var qtyBadgeHtml = '';
     var hasQtyCorner = false;
     if (e.kind === 'equip') {
-      titleHtml = '<span class="equip-text-' + U.escapeHtml(e.slot) + '"><strong>' + U.escapeHtml(labelIcon + e.name) + '</strong></span> <span class="badge badge-step">' + U.escapeHtml(e.uid) + '</span>';
+      var eqSlotMeta = S.EQUIP_SLOTS && S.EQUIP_SLOTS[e.slot];
+      var eqIconStr = e.icon || (eqSlotMeta && eqSlotMeta.icon) || '';
+      var eqIconPrefix = eqIconStr ? eqIconStr + ' ' : '';
+      var hasValidUid = e.uid && typeof e.uid === 'string' && e.uid.trim() !== '' && e.uid !== 'undefined' && e.uid !== 'null';
+      titleHtml = '<span class="equip-text-' + U.escapeHtml(e.slot) + '"><strong>' + U.escapeHtml(eqIconPrefix + e.name) + '</strong></span>' + (hasValidUid ? ' <span class="badge badge-step">' + U.escapeHtml(e.uid) + '</span>' : '');
       hoverAttrs = ' data-hover-entity="equip" data-hover-id="' + U.escapeHtml(e.id) + '" data-hover-dd="' + S.toInt(e.maxDd, 0) + '"';
     } else if (e.kind === 'book') {
       titleHtml = '<strong>' + U.escapeHtml(labelIcon + e.name) + '</strong>';
@@ -212,9 +216,10 @@
       if (d.kind === 'equip') {
         eqSlot = S.EQUIP_SLOTS[d.slot];
         dIcon = eqSlot && eqSlot.icon ? eqSlot.icon + ' ' : '';
+        var roValidUid = d.uid && typeof d.uid === 'string' && d.uid.trim() !== '' && d.uid !== 'undefined' && d.uid !== 'null';
         dropsHtml += (
           '<div class="drop-row" data-hover-entity="equip" data-hover-id="' + U.escapeHtml(d.id) + '" data-hover-dd="' + S.toInt(d.maxDd, 0) + '">' +
-            '<div class="drop-row-left"><span class="equip-text-' + U.escapeHtml(d.slot) + '"><strong>' + U.escapeHtml(dIcon + d.name) + '</strong></span> <span class="badge badge-step">' + U.escapeHtml(d.uid) + ' · ' + U.ddIconHtml() + ' ' + S.formatNumber(d.maxDd) + '</span></div>' +
+            '<div class="drop-row-left"><span class="equip-text-' + U.escapeHtml(d.slot) + '"><strong>' + U.escapeHtml(dIcon + d.name) + '</strong></span> <span class="badge badge-step">' + (roValidUid ? U.escapeHtml(d.uid) + ' · ' : '') + U.ddIconHtml() + ' ' + S.formatNumber(d.maxDd) + '</span></div>' +
             '<div class="drop-row-right"><span class="badge badge-step">' + U.escapeHtml(d.destination) + '</span></div>' +
           '</div>'
         );

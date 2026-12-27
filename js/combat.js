@@ -1198,12 +1198,18 @@
       if (entry.kind === 'equip') {
         var eqModel = S.EQUIP_MODELS[entry.id];
         if (eqModel) {
+          var uid = S.formatUid(S.state.equipment.nextUid);
+          S.state.equipment.nextUid += 1;
+          var slotMeta = S.EQUIP_SLOTS[eqModel.slot];
           rolledEquips.push({
             kind: 'equip',
             id: eqModel.id,
+            uid: uid,
             name: eqModel.name,
             slot: eqModel.slot,
+            icon: slotMeta && slotMeta.icon ? slotMeta.icon : '',
             maxDd: eqModel.maxDd,
+            weight: 0,
             qty: 1
           });
         }
@@ -1213,7 +1219,13 @@
           rolledBooks.push({
             kind: 'book',
             id: bookDef.id,
+            title: bookDef.title,
+            chapter: bookDef.chapter,
             name: bookDef.title + ' [Capitolo ' + bookDef.chapter + ']',
+            icon: '📖',
+            alreadyOwned: typeof S.hasBook === 'function' ? S.hasBook(bookDef.id) : false,
+            duplicateCredits: S.toInt(bookDef.valueCredits, S.toInt(S.BOOK_DUPLICATE_CREDITS, 2000)),
+            weight: 0,
             qty: 1
           });
         }
