@@ -306,6 +306,11 @@
     if (!ms || !ms.active) {
       return '';
     }
+    var qPlanetId = ms.planetId || (S.state.player && S.state.player.planetId) || 'earth';
+    var qDiff = S.toInt(ms.selectedDifficulty, 0);
+    if (qPlanetId === 'earth' && (qDiff === 1 || qDiff === 2)) {
+      return '';
+    }
     var q = Array.isArray(ms.queue) ? ms.queue : [];
     var vision = typeof S.getHelmetVisionRange === 'function' ? S.getHelmetVisionRange() : 3;
     var rifleStats = typeof S.getRifleCombatStats === 'function'
@@ -358,7 +363,7 @@
         '>' +
           '<span class="alien-slot-pos">#' + pos + '</span>' +
           (isTargeted ? '<span class="alien-target-mark" title="Target Fucile (trascina su un altro mutato)">🎯</span>' : '') +
-          '<img class="alien-slot-img" src="' + U.escapeHtml((def && def.iconPath) || 'assets/aliens/creep.png') + '" alt="' + U.escapeHtml((def && def.name) || alien.id) + '" data-alien-zoom="' + U.escapeHtml(alien.id) + '">' +
+          '<img class="alien-slot-img" src="' + U.escapeHtml((def && def.iconPath) || 'assets/aliens/creep.png') + '" alt="' + U.escapeHtml((def && def.name) || alien.id) + '">' +
           '<span class="alien-slot-hp mono">' + U.icon('stats', 'hp') + S.formatNumber(alien.hp) + (alien.shield > 0 ? ' ' + U.icon('stats', 'shield') + S.formatNumber(alien.shield) : '') + '</span>' +
         '</div>'
       );
@@ -393,7 +398,7 @@
 
   function handleAlienQueuePointerDown(e) {
     var targetedCard = e.target.closest('.alien-slot-card.is-targeted[data-alien-target-uid]');
-    if (!targetedCard || e.target.closest('[data-alien-zoom]')) {
+    if (!targetedCard) {
       return false;
     }
     if (typeof U.isSmartphoneMode === 'function' && U.isSmartphoneMode()) {
@@ -745,7 +750,7 @@
 
   function handleMapMissionClick(e) {
     var alienCardTap = e.target.closest('.alien-slot-card.is-targetable[data-alien-uid]');
-    if (alienCardTap && !e.target.closest('[data-alien-zoom]')) {
+    if (alienCardTap) {
       var tapUid = alienCardTap.getAttribute('data-alien-uid');
       if (tapUid && typeof S.toggleTapRifleTarget === 'function') {
         S.toggleTapRifleTarget(tapUid);

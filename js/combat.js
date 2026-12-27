@@ -430,15 +430,46 @@
     };
   }
 
+  function hasAnyActiveStatus() {
+    if (typeof S.getStatusSlots !== 'function') {
+      return false;
+    }
+    var slots = S.getStatusSlots();
+    var i;
+    for (i = 0; i < slots.length; i += 1) {
+      if (slots[i]) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function cleanseAllStatusesUntilEmpty(reason) {
+    if (typeof S.cleanseAllStatuses !== 'function') {
+      return;
+    }
+    var guard = 0;
+    var maxPasses = 20;
+    do {
+      S.cleanseAllStatuses({ reason: reason, silent: true });
+      guard += 1;
+    } while (hasAnyActiveStatus() && guard < maxPasses);
+    if (hasAnyActiveStatus() && typeof S.getStatusSlots === 'function') {
+      var slots = S.getStatusSlots();
+      var i;
+      for (i = 0; i < slots.length; i += 1) {
+        slots[i] = null;
+      }
+    }
+  }
+
   function triggerMissionDefeat(planet, missionCfg) {
     var expLost = Math.floor((S.state.player.exp * S.COMBAT_RULES.deathExpLossPct) / 100);
     var creditsLost = Math.floor((S.state.player.credits * S.COMBAT_RULES.deathCreditsLossPct) / 100);
     S.state.player.exp = Math.max(0, S.state.player.exp - expLost);
     S.state.player.credits = Math.max(0, S.state.player.credits - creditsLost);
 
-    if (typeof S.cleanseAllStatuses === 'function') {
-      S.cleanseAllStatuses({ reason: 'death', silent: true });
-    }
+    cleanseAllStatusesUntilEmpty('death');
     restoreEquippedRifleDdFull();
 
     var lvData = S.getLevelData(S.state.player.level);
@@ -1066,9 +1097,7 @@
         expLost: expLost
       };
 
-      if (typeof S.cleanseAllStatuses === 'function') {
-        S.cleanseAllStatuses({ reason: 'escape', silent: true });
-      }
+      cleanseAllStatusesUntilEmpty('escape');
       restoreEquippedRifleDdFull();
 
       S.state.mission = S.createEmptyMissionState();
@@ -1219,6 +1248,8 @@
         rolledItems.push(statusBonusDrops[i]);
       }
     }
+
+    cleanseAllStatusesUntilEmpty('complete');
 
     // Global Score
     var gsKey = planet.id + ':' + diff;

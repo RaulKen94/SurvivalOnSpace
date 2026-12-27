@@ -849,6 +849,8 @@
     }
     var snap = {
       rootTop: rootEl.scrollTop || 0,
+      modalCardTop: 0,
+      hasModalCard: false,
       lootCols: {},
       dropLists: {},
       drawerTop: 0,
@@ -895,6 +897,11 @@
       if (key) {
         snap.keyed[key] = keyedEls[i].scrollTop;
       }
+    }
+    var modalCard = typeof rootEl.closest === 'function' ? rootEl.closest('.modal-card') : null;
+    if (modalCard && modalCard !== rootEl) {
+      snap.hasModalCard = true;
+      snap.modalCardTop = modalCard.scrollTop || 0;
     }
     return snap;
   }
@@ -947,6 +954,12 @@
       }
     }
     rootEl.scrollTop = snap.rootTop || 0;
+    if (snap.hasModalCard && typeof rootEl.closest === 'function') {
+      var modalCard = rootEl.closest('.modal-card');
+      if (modalCard && modalCard !== rootEl) {
+        modalCard.scrollTop = snap.modalCardTop || 0;
+      }
+    }
   }
 
   function replaceHtmlPreservingScroll(containerEl, nextHtml) {

@@ -40,14 +40,6 @@
       U.openStatusZoomOverlay(zoomEl.getAttribute('data-status-zoom'));
       return;
     }
-    var alienZoomEl = e.target.closest('[data-alien-zoom]');
-    if (alienZoomEl && typeof U.openImageZoomOverlay === 'function') {
-      var aDef = typeof S.getAlienDef === 'function' ? S.getAlienDef(alienZoomEl.getAttribute('data-alien-zoom')) : null;
-      if (aDef) {
-        U.openImageZoomOverlay(aDef.zoomIconPath || aDef.iconPath, aDef.name);
-        return;
-      }
-    }
     if (U.handleMapMissionClick(e)) {
       return;
     }
