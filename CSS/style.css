@@ -4400,7 +4400,7 @@ body.is-pointer-dragging * {
    ========================================================= */
 .combat-arena-stage {
   position: relative;
-  height: 184px;
+  height: 208px;
   margin-bottom: 10px;
   border-radius: 10px;
   overflow: hidden;
@@ -4438,6 +4438,53 @@ body.is-pointer-dragging * {
   height: 100%;
   pointer-events: none;
   z-index: 2;
+}
+
+.combat-arena-sky-fade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 58px;
+  background: linear-gradient(180deg, rgba(2, 14, 22, 0.72) 0%, rgba(2, 14, 22, 0) 100%);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.combat-arena-status-bar {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  right: 8px;
+  z-index: 12;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 5px;
+  align-items: center;
+}
+
+.combat-arena-status-bar .status-slot {
+  max-width: 38px;
+  border-radius: 6px;
+}
+
+.combat-arena-status-bar .status-slot.empty {
+  opacity: 0.28;
+  background: rgba(2, 18, 28, 0.18);
+  border: 1px dashed rgba(125, 211, 252, 0.35);
+}
+
+.combat-arena-status-bar .status-slot.occupied {
+  border: 1px solid rgba(125, 211, 252, 0.72);
+  background: rgba(3, 24, 34, 0.85);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.22);
+  cursor: zoom-in;
+}
+
+.combat-arena-status-bar .status-slot.occupied:hover {
+  transform: scale(1.08);
+  border-color: #38bdf8;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
 }
 
 .combat-arena-floor {
@@ -4755,7 +4802,18 @@ body.is-pointer-dragging * {
 
 @media (max-width: 600px) {
   .combat-arena-stage {
-    height: 162px;
+    height: 184px;
+  }
+
+  .combat-arena-status-bar {
+    top: 5px;
+    left: 6px;
+    right: 6px;
+    gap: 3px;
+  }
+
+  .combat-arena-status-bar .status-slot {
+    border-radius: 5px;
   }
 
   .combat-arena-explorer {

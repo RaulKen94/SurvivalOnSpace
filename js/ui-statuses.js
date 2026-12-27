@@ -47,7 +47,7 @@
     );
   }
 
-  function renderStatusBarPanel() {
+  function renderStatusSlotsHtml() {
     var slots = typeof S.getStatusSlots === 'function' ? S.getStatusSlots() : [];
     var maxSlots = S.toInt(S.MAX_STATUS_SLOTS, 10);
     var slotsHtml = '';
@@ -71,10 +71,14 @@
         slotsHtml += '<div class="status-slot empty" aria-hidden="true"></div>';
       }
     }
+    return slotsHtml;
+  }
+
+  function renderStatusBarPanel() {
     return (
       '<div class="panel">' +
         '<div class="panel-title"><span>' + U.icon('modules', 'status') + ' Status</span></div>' +
-        '<div class="status-slots-bar">' + slotsHtml + '</div>' +
+        '<div class="status-slots-bar">' + renderStatusSlotsHtml() + '</div>' +
       '</div>'
     );
   }
@@ -271,6 +275,7 @@
 
   U.renderStatusDescriptionHtml = renderStatusDescriptionHtml;
   U.renderStatusHoverHtml = renderStatusHoverHtml;
+  U.renderStatusSlotsHtml = renderStatusSlotsHtml;
   U.renderStatusBarPanel = renderStatusBarPanel;
   U.openStatusGlossaryModal = openStatusGlossaryModal;
   U.openWeatherRecapModal = openWeatherRecapModal;

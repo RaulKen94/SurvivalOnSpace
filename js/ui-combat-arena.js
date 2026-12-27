@@ -11,6 +11,7 @@
   var arenaRootEl = null;
   var canvasEl = null;
   var ctx = null;
+  var statusBarEl = null;
   var fxLayerEl = null;
   var explorerImgEl = null;
   var shieldFlashEl = null;
@@ -64,6 +65,8 @@
     el.setAttribute('data-weather', 'cielo_limpido');
     el.innerHTML = (
       '<canvas class="combat-arena-weather-canvas" aria-hidden="true"></canvas>' +
+      '<div class="combat-arena-sky-fade" aria-hidden="true"></div>' +
+      '<div class="combat-arena-status-bar" aria-label="Coda Status"></div>' +
       '<div class="combat-arena-floor" aria-hidden="true"></div>' +
       '<div class="combat-arena-scene">' +
         '<div class="combat-arena-explorer-wrap">' +
@@ -83,6 +86,7 @@
     arenaRootEl = el;
     canvasEl = el.querySelector('.combat-arena-weather-canvas');
     ctx = canvasEl && typeof canvasEl.getContext === 'function' ? canvasEl.getContext('2d') : null;
+    statusBarEl = el.querySelector('.combat-arena-status-bar');
     fxLayerEl = el.querySelector('.combat-arena-fx');
     explorerImgEl = el.querySelector('.combat-arena-explorer');
     shieldFlashEl = el.querySelector('.combat-arena-shield-flash');
@@ -315,6 +319,16 @@
     }
   }
 
+  function syncStatusBar() {
+    if (!statusBarEl || typeof U.renderStatusSlotsHtml !== 'function') {
+      return;
+    }
+    var nextHtml = U.renderStatusSlotsHtml();
+    if (statusBarEl.innerHTML !== nextHtml) {
+      statusBarEl.innerHTML = nextHtml;
+    }
+  }
+
   function syncExplorerSprite() {
     if (!explorerImgEl) {
       return;
@@ -352,6 +366,7 @@
 
     resizeCanvas();
     syncExplorerSprite();
+    syncStatusBar();
 
     var wId = getActiveWeatherId();
     if (currentWeatherId !== wId) {
@@ -623,6 +638,7 @@
 
   U.mountCombatArena = mountCombatArena;
   U.unmountCombatArena = unmountCombatArena;
+  U.syncCombatArenaStatusBar = syncStatusBar;
   U.playCombatShotFx = playCombatShotFx;
   U.renderAutoFireBarHtml = renderAutoFireBarHtml;
   U.isBelowAutoStopHp = isBelowAutoStopHp;

@@ -538,7 +538,6 @@
             renderMissionBackpackItems() +
           '</div>' +
         '</div>' +
-        (typeof U.renderStatusBarPanel === 'function' ? U.renderStatusBarPanel() : '') +
         (ms.selectedDifficulty >= 4
           ? '<p class="section-subtitle">Nota: le meccaniche speciali del Boss (Diff. 4) saranno completate nei prossimi aggiornamenti.</p>'
           : '') +
