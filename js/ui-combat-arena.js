@@ -586,7 +586,7 @@
       stopCombatAutoFire(false);
       return;
     }
-    if (isBelowAutoStopHp()) {
+    if (isBelowAutoStopHp() || (typeof S.hasMutantWithinAutoStopRange === 'function' && S.hasMutantWithinAutoStopRange())) {
       stopCombatAutoFire(false);
       return;
     }
@@ -611,7 +611,7 @@
         stopCombatAutoFire(false);
         return;
       }
-      if (isBelowAutoStopHp()) {
+      if (isBelowAutoStopHp() || (typeof S.hasMutantWithinAutoStopRange === 'function' && S.hasMutantWithinAutoStopRange())) {
         stopCombatAutoFire(false);
         return;
       }

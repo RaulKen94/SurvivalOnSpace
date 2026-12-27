@@ -853,6 +853,7 @@
         <button type="button" class="tab-btn" data-tab="weather">🌡️ Condizioni Meteo</button>
         <button type="button" class="tab-btn" data-tab="locations">📍 Location</button>
         <button type="button" class="tab-btn" data-tab="missions">🗺️ Missioni</button>
+        <button type="button" class="tab-btn" data-tab="aliens">👽 Alieni</button>
         <button type="button" class="tab-btn" data-tab="saves">💾 Salvataggi</button>
         <button type="button" class="tab-btn" data-tab="globalscore">🏆 Global Score</button>
       </nav>
@@ -870,6 +871,7 @@
     <section id="tab-weather" class="tab-section hidden"></section>
     <section id="tab-locations" class="tab-section hidden"></section>
     <section id="tab-missions" class="tab-section hidden"></section>
+    <section id="tab-aliens" class="tab-section hidden"></section>
     <section id="tab-saves" class="tab-section hidden"></section>
     <section id="tab-globalscore" class="tab-section hidden"></section>
   </main>
@@ -1177,43 +1179,54 @@
                 '</ul>' +
               '</div>' +
               '<div class="phase-card phase-1">' +
-                '<div class="phase-head"><span class="phase-title">Fase 1 — Risoluzione Status</span></div>' +
+                '<div class="phase-head"><span class="phase-title">Fase 1 — Alieni Mutati</span></div>' +
                 '<ul>' +
-                  '<li>Scorre i <strong>10 slot Status</strong> da sinistra a destra (<code>#1 → #10</code>) <strong>senza</strong> decrementarne la durata.</li>' +
-                  '<li><strong>Passivi:</strong> applica gli effetti passivi attivi (e.g. ' + makeJump('statuses', 'status-fumarie_di_vapore', 'Fumarie di Vapore') + ' aggiunge <strong>+33%</strong> al malus di miss del turno).</li>' +
-                  '<li><strong>Trigger:</strong> attiva gli effetti di turno (e.g. ' + makeJump('statuses', 'status-interferenza_radio', 'Interferenza Radio') + ' fa perdere <strong>2 punti 🛡️</strong>).</li>' +
-                  '<li><strong>Scadenza:</strong> nessuna azione in Fase 1 (si attivano al Cleanse).</li>' +
+                  '<li>Scorre la <strong>Coda Alieni</strong> da sinistra a destra (<code>#1 → Orizzonte</code>).</li>' +
+                  '<li>Per ciascun ' + makeJump('aliens', 'aliens-mutants', 'Alieno Mutato') + ' verifica ogni Trigger (<code>A, B, C</code>): se lo slot attuale è <code>≤ Range Trigger</code>, esegue un lancio di probabilità indipendente e applica il relativo Status.</li>' +
+                '</ul>' +
+              '</div>' +
+              '<div class="phase-card phase-1">' +
+                '<div class="phase-head"><span class="phase-title">Fase 2 — Risoluzione Status</span></div>' +
+                '<ul>' +
+                  '<li>Scorre i <strong>10 slot Status</strong> da sinistra a destra (<code>#1 → #10</code>) <strong>senza</strong> decrementarne la durata (inclusi quelli appena ottenuti in Fase 1).</li>' +
+                  '<li><strong>Passivi:</strong> applica gli effetti passivi attivi (e.g. ' + makeJump('statuses', 'status-fumarie_di_vapore', 'Fumarie di Vapore') + ' aggiunge <strong>+33%</strong> al malus di miss; ' + makeJump('statuses', 'status-odore_di_zolfo', 'Odore di Zolfo') + ' aggiunge <strong>+6%</strong> miss e spawn mutati).</li>' +
+                  '<li><strong>Trigger:</strong> attiva gli effetti di turno (e.g. ' + makeJump('statuses', 'status-interferenza_radio', 'Interferenza Radio') + ' fa perdere <strong>2 punti 🛡️</strong>; ' + makeJump('statuses', 'status-fuoco_di_copertura_laterale', 'Fuoco di copertura laterale') + ' fa perdere <strong>1 ❤️</strong> senza Scudo).</li>' +
+                  '<li><strong>Scadenza:</strong> nessuna azione in Fase 2 (si attivano al Cleanse).</li>' +
                 '</ul>' +
               '</div>' +
               '<div class="phase-card phase-2">' +
-                '<div class="phase-head"><span class="phase-title">Fase 2 — Risoluzione Meteo</span></div>' +
+                '<div class="phase-head"><span class="phase-title">Fase 3 — Risoluzione Meteo</span></div>' +
                 '<ul>' +
                   '<li>Tiro <strong>Erosione Casco</strong> (<code>% Erosione</code>): per i meteo con erosione &gt; 0, il valore totale è <code>Erosione Meteo + Erosione Pianeta</code> (su Terra: <code>4 + <span class="erosion-planet-val">1</span> = 5</code>); applica <code>Erosione Totale - V Casco</code> al Casco e l\'eventuale eccedenza (o assenza Casco / ' + ddIconHtml() + ' 0) diventa danno <span class="pure-dmg">puro</span>.</li>' +
                   '<li>Esegue i tiri separati della matrice <strong>Corpo Celeste + Difficoltà + Meteo</strong> per applicare nuovi Status (singoli o combinati contemporaneamente).</li>' +
                 '</ul>' +
               '</div>' +
               '<div class="phase-card phase-3">' +
-                '<div class="phase-head"><span class="phase-title">Fase 3 — Risoluzione Danni Combattimento</span></div>' +
+                '<div class="phase-head"><span class="phase-title">Fase 4 — Risoluzione Danni Combattimento</span></div>' +
                 '<ul>' +
-                  '<li>Prende il danno base nemico della missione.</li>' +
+                  '<li><strong>Alieni normali (Creep in slot #1):</strong> prende il danno base nemico della missione.</li>' +
                   '<li>Se la <strong>Tuta</strong> equipaggiata ha ' + ddIconHtml() + ' &gt; 0: riduce il danno del valore <code>V</code> della Tuta e consuma <strong>-1</strong> ' + ddIconHtml() + ' alla Tuta.</li>' +
+                  '<li>Applica il danno finale prima allo <strong>🛡️ Scudo</strong>, poi l\'eventuale eccedenza alla <strong>❤️ Vita</strong>.</li>' +
+                  '<li><strong>Alieni mutati in range di attacco:</strong> per ciascun alieno mutato con <code>Slot ≤ Range attacco</code>, prende il danno dell\'alieno mutato (+ bonus corpo celeste).</li>' +
+                  '<li>Se la <strong>Tuta</strong> equipaggiata ha ' + ddIconHtml() + ' &gt; 0: riduce il danno del valore <code>V</code> della Tuta e consuma <strong>-1</strong> ' + ddIconHtml() + ' alla Tuta (per ciascun attacco subito).</li>' +
                   '<li>Applica il danno finale prima allo <strong>🛡️ Scudo</strong>, poi l\'eventuale eccedenza alla <strong>❤️ Vita</strong>.</li>' +
                 '</ul>' +
               '</div>' +
               '<div class="phase-card phase-4">' +
-                '<div class="phase-head"><span class="phase-title">Fase 4 — Incremento Turno &amp; Decremento Scadenza/Trigger</span></div>' +
+                '<div class="phase-head"><span class="phase-title">Fase 5 — Incremento Turno &amp; Decremento Scadenza/Trigger</span></div>' +
                 '<ul>' +
                   '<li>Incrementa il contatore <strong>⌛ Turni</strong> di <strong>1</strong>.</li>' +
                   '<li>Scorre i 10 slot Status (<code>#1 → #10</code>) e decrementa di <strong>1</strong> la durata residua <strong>solo</strong> per gli Status <strong>🈯 Scadenza</strong> e <strong>🈷️ Trigger</strong>.</li>' +
                 '</ul>' +
               '</div>' +
               '<div class="phase-card phase-5">' +
-                '<div class="phase-head"><span class="phase-title">Fase 5 — Risoluzione del Colpo &amp; Decremento Passivi</span></div>' +
+                '<div class="phase-head"><span class="phase-title">Fase 6 — Risoluzione Colpo, Fucile, Spawn &amp; Decremento Passivi</span></div>' +
                 '<ul>' +
                   '<li><strong>1. Calcolo Miss:</strong> <code>8,3%</code> base + <code>% Miss Meteo</code> + malus Status.</li>' +
                   '<li><strong>2. Decremento Status Passivi:</strong> scorre gli slot <code>#1 → #10</code> e decrementa di <strong>1</strong> la durata dei soli Status <strong>🈂️ Passivi</strong> (cleanse a 0).</li>' +
-                  '<li><strong>3. Check JustTanked:</strong> se Vita ≤ 0, scatta subito la <strong>Sconfitta</strong> (cleanse totale).</li>' +
-                  '<li><strong>4. Outcome Mancato / A segno:</strong> se a segno, -1 alieno, +1 uccisione e +1 ⭐ EXP al giocatore. A 0 alieni si attiva <strong>Completa Missione</strong>.</li>' +
+                  '<li><strong>3. Check JustTanked:</strong> se Vita ≤ 0, scatta subito la <strong>Sconfitta</strong> (cleanse totale + reset ' + ddIconHtml() + ' Fucile).</li>' +
+                  '<li><strong>4. Colpo normale + Fucile Spaziale:</strong> se a segno, il colpo standard infligge <strong>1 danno</strong> allo slot <code>#1</code>; poi il Fucile infligge automaticamente <code>V</code> danni (zero miss, <strong>-1 ' + ddIconHtml() + '</strong> per target) a ciascun mutato agganciato. Gli alieni a 0 ❤️ vengono rimossi e la coda scala da destra verso sinistra.</li>' +
+                  '<li><strong>5. Spawn Orizzonte:</strong> solo se lo slot <code>#1</code> è morto e restano Creep da sconfiggere, spawna 1 Creep (+ eventuali Alieni Mutati dal <strong>turno 10+</strong>) in ordine <strong>casuale</strong> in fondo alla coda, aggiornando poi i target Fucile.</li>' +
                 '</ul>' +
               '</div>' +
             '</div>' +
@@ -1223,10 +1236,10 @@
             '<div class="table-wrap"><table>' +
               '<thead><tr><th>Evento</th><th>Condizione</th><th>Effetto</th><th>Status</th></tr></thead>' +
               '<tbody>' +
-                '<tr><td><strong>Uso oggetto dallo Zaino</strong></td><td>Durante la missione</td><td>Applica subito l\'effetto (<strong>non fa avanzare il turno</strong>).</td><td>Solo se l\'oggetto cleansa/applica Status</td></tr>' +
-                '<tr><td><strong>Fuga</strong></td><td>Solo con 0 munizioni e non pronta al completamento</td><td>Tira <code>1d20</code>: se <strong>≥ ' + fmtNum(rules.escapeRollTarget || 18) + '</strong>, fuga riuscita (-' + escapeLossPct + '% EXP attuale, ritorno alla Nave); altrimenti esegue la pipeline completa di turno (Fasi 1→5).</td><td>Cleanse totale se riuscita</td></tr>' +
-                '<tr><td><strong>Sconfitta</strong></td><td>Vita ≤ 0 al Check JustTanked</td><td>-' + deathLossPct + '% EXP attuale, -' + deathCreditsPct + '% Crediti attuali, respawn con ' + respawnHp + ' ❤️ / ' + respawnShield + ' 🛡️, ritorno alla Nave.</td><td>Cleanse totale</td></tr>' +
-                '<tr><td><strong>Completamento Missione</strong></td><td>0 alieni rimanenti</td><td>Crediti, 🔍 Punti Indizio, Global Score e bottino missione (inclusi eventuali drop <code>da ⛩️</code>).</td><td>Cleanse totale</td></tr>' +
+                '<tr><td><strong>Uso oggetto dallo Zaino</strong></td><td>Durante la missione</td><td>Applica subito l\'effetto (<strong>non fa avanzare il turno</strong>). Se ' + makeJump('statuses', 'status-agganciato', 'Agganciato') + ' resta attivo dopo l\'effetto (e Vita &gt; 0), infligge <strong>10 danni <span class="pure-dmg">puri</span></strong>.</td><td>Solo se l\'oggetto cleansa/applica Status</td></tr>' +
+                '<tr><td><strong>Fuga</strong></td><td>Solo con 0 munizioni e non pronta al completamento</td><td>Tira <code>1d20</code>: se <strong>≥ ' + fmtNum(rules.escapeRollTarget || 18) + '</strong>, fuga riuscita (-' + escapeLossPct + '% EXP attuale, reset ' + ddIconHtml() + ' Fucile, ritorno alla Nave); altrimenti esegue Fasi 1→5 + decremento Passivi + Check JustTanked.</td><td>Cleanse totale se riuscita</td></tr>' +
+                '<tr><td><strong>Sconfitta</strong></td><td>Vita ≤ 0 al Check JustTanked</td><td>-' + deathLossPct + '% EXP attuale, -' + deathCreditsPct + '% Crediti attuali, respawn con ' + respawnHp + ' ❤️ / ' + respawnShield + ' 🛡️, reset ' + ddIconHtml() + ' Fucile, ritorno alla Nave.</td><td>Cleanse totale</td></tr>' +
+                '<tr><td><strong>Completamento Missione</strong></td><td>0 Creep in riserva e coda vuota</td><td>Crediti, Composto Organico, 🔍 Punti Indizio, Global Score, reset ' + ddIconHtml() + ' Fucile e bottino missione (inclusi eventuali drop <code>da ⛩️</code>).</td><td>Cleanse totale</td></tr>' +
               '</tbody>' +
             '</table></div>' +
           '</div>';
@@ -1480,7 +1493,7 @@
         var order = ['expiry', 'trigger', 'passive'];
         var typeTitles = {
           expiry: '🈯 Scadenza (expiry) — si attivano quando la durata scende a 0 o al Cleanse',
-          trigger: '🈷️ Trigger (trigger) — scattano ad ogni turno in Fase 1',
+          trigger: '🈷️ Trigger (trigger) — scattano ad ogni turno in Fase 2',
           passive: '🈂️ Passivo (passive) — attivi finché lo Status è in uno dei 10 slot'
         };
 
@@ -1491,64 +1504,82 @@
               '<p style="margin:0 0 6px;">Questa sezione mostra l\'elenco degli Status disponibili in gioco. Possono essere attivi contemporaneamente fino a 10 Status indipendenti e senza duplicati nella coda degli Status. Gli Status vengono sempre ottenuti da sinistra verso destra in questa coda. Se uno Status che già abbiamo attivo sta per essere riottenuto allora il precedente viene purificato (cleanse) e poi reinserito, resettando la sua durata. Se invece la coda è piena a quel punto ne viene purificato uno casuale per fare spazio al nuovo. Gli Status si dividono in 3 tipologie:</p>' +
               '<ul>' +
                 '<li><strong>Scadenza:</strong> si attivano solo quando termina la loro durata o vengono purificati;</li>' +
-                '<li><strong>Trigger:</strong> si attivano ad inizio del turno della missione in fase 1;</li>' +
-                '<li><strong>Passivi:</strong> si attiva un effetto passivo a partire dalla fase 1 del turno in cui lo status è ancora attivo.</li>' +
+                '<li><strong>Trigger:</strong> si attivano ad inizio del turno della missione in fase 2;</li>' +
+                '<li><strong>Passivi:</strong> si attiva un effetto passivo a partire dalla fase 2 del turno in cui lo status è ancora attivo.</li>' +
               '</ul>' +
             '</div>' +
             '<div class="quick-nav">' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'status-sec-expiry\')">🈯 Scadenza</button>' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'status-sec-trigger\')">🈷️ Trigger</button>' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'status-sec-passive\')">🈂️ Passivo</button>' +
+              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'status-sec-mutants\')">☣️ Status Alieni Mutati</button>' +
             '</div>' +
           '</div>';
 
+        function buildStatusTableRow(st, showTypeCol) {
+          var desc = (typeof S.getStatusDescription === 'function') ? S.getStatusDescription(st.id, 'earth') : (st.description || '');
+          var src = STATUS_SOURCES[st.id] || '—';
+          var srcHtml = esc(src);
+          if (st.sourceCategory === 'mutant' && st.sourceAlienId) {
+            var alienDef = S.ALIENS && S.ALIENS[st.sourceAlienId];
+            srcHtml = makeJump('aliens', 'alien-' + st.sourceAlienId, '👽 ' + (alienDef ? alienDef.name : st.sourceAlienId));
+          } else if (st.id === 'pallone_sonda_aerostatico') {
+            srcHtml = itemLinkWithIcon('pallone_sonda_aerostatico');
+          } else if (st.id === 'riposato') {
+            srcHtml = '<ul class="doc-cell-list"><li>' + makeJump('ship', 'ship-regen', '🧬 Camera di Rigenerazione') + '</li><li>' + makeJump('locations', 'loc-earth-locanda', '🗣️ Locanda Intergalattica') + '</li></ul>';
+          } else if (st.id === 'lustrascarpe') {
+            srcHtml = makeJumpHtml('locations', 'loc-earth-lustrascarpe', '<img class="doc-icon-inline" src="' + esc(ASSET_PREFIX + 'assets/ui/lustrascarpe.png') + '" alt=""> Lustrascarpe');
+          } else if (st.id === 'spray_ristorativo') {
+            srcHtml = itemLinkWithIcon('spray_al_carbonio');
+          } else if (st.id === 'effervescenza') {
+            srcHtml = '<ul class="doc-cell-list"><li>' + itemLinkWithIcon('sette_clapp_350ml') + '</li><li>' + makeJump('locations', 'loc-earth-locanda', '🗣️ Locanda Intergalattica') + '</li></ul>';
+          } else if (src === 'Meteo') {
+            srcHtml = makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro Meteorologico');
+          }
+          var paramsNote = st.planetParams && st.planetParams.earth && st.sourceCategory !== 'mutant'
+            ? '<div class="mono muted" style="margin-top:4px;">Terra: ' + esc(JSON.stringify(st.planetParams.earth)) + '</div>'
+            : '';
+          var tMeta = (S.STATUS_TYPES && S.STATUS_TYPES[st.type]) || { icon: '', label: st.type };
+          searchIndex.push({
+            name: st.name,
+            sub: 'Status' + (st.sourceCategory === 'mutant' ? ' Mutati' : '') + ' · ' + (tMeta.label || st.type),
+            tab: 'statuses',
+            id: 'status-' + st.id,
+            iconHtml: '<img class="doc-icon-row" src="' + esc(ASSET_PREFIX + st.iconPath) + '" alt="">'
+          });
+          return (
+            '<tr id="status-' + esc(st.id) + '">' +
+              '<td><img class="status-thumb" src="' + esc(ASSET_PREFIX + st.iconPath) + '" alt="' + esc(st.name) + '" title="Clicca per ingrandire HD" data-zoom-src="' + esc(ASSET_PREFIX + st.zoomIconPath) + '" data-zoom-title="' + esc(st.name) + '"></td>' +
+              '<td class="col-name"><strong>' + esc(st.name) + '</strong></td>' +
+              (showTypeCol ? '<td>' + esc((tMeta.icon ? tMeta.icon + ' ' : '') + tMeta.label) + '</td>' : '') +
+              '<td class="num">⌛ ' + fmtNum(st.duration) + '</td>' +
+              '<td>' + richStatusDesc(st.id, desc) + paramsNote + '</td>' +
+              '<td>' + srcHtml + '</td>' +
+            '</tr>'
+          );
+        }
+
         order.forEach(function (tId) {
-          var list = all.filter(function (st) { return st.type === tId; })
+          var list = all.filter(function (st) { return st.type === tId && st.sourceCategory !== 'mutant'; })
             .sort(function (a, b) { return a.name.localeCompare(b.name, 'it'); });
           html +=
             '<div class="panel" id="status-sec-' + tId + '">' +
               '<h3 class="panel-title">' + esc(typeTitles[tId]) + '</h3>' +
               '<div class="table-wrap"><table>' +
                 '<thead><tr><th>Icona</th><th>Nome</th><th class="num">Durata</th><th>Descrizione / Effetto</th><th>Fonte</th></tr></thead>' +
-                '<tbody>';
-          list.forEach(function (st) {
-            var desc = (typeof S.getStatusDescription === 'function') ? S.getStatusDescription(st.id, 'earth') : (st.description || '');
-            var src = STATUS_SOURCES[st.id] || '—';
-            var srcHtml = esc(src);
-            if (st.id === 'pallone_sonda_aerostatico') {
-              srcHtml = itemLinkWithIcon('pallone_sonda_aerostatico');
-            } else if (st.id === 'riposato') {
-              srcHtml = '<ul class="doc-cell-list"><li>' + makeJump('ship', 'ship-regen', '🧬 Camera di Rigenerazione') + '</li><li>' + makeJump('locations', 'loc-earth-locanda', '🗣️ Locanda Intergalattica') + '</li></ul>';
-            } else if (st.id === 'lustrascarpe') {
-              srcHtml = makeJumpHtml('locations', 'loc-earth-lustrascarpe', '<img class="doc-icon-inline" src="' + esc(ASSET_PREFIX + 'assets/ui/lustrascarpe.png') + '" alt=""> Lustrascarpe');
-            } else if (st.id === 'spray_ristorativo') {
-              srcHtml = itemLinkWithIcon('spray_al_carbonio');
-            } else if (st.id === 'effervescenza') {
-              srcHtml = '<ul class="doc-cell-list"><li>' + itemLinkWithIcon('sette_clapp_350ml') + '</li><li>' + makeJump('locations', 'loc-earth-locanda', '🗣️ Locanda Intergalattica') + '</li></ul>';
-            } else if (src === 'Meteo') {
-              srcHtml = makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro Meteorologico');
-            }
-            var paramsNote = st.planetParams && st.planetParams.earth
-              ? '<div class="mono muted" style="margin-top:4px;">Terra: ' + esc(JSON.stringify(st.planetParams.earth)) + '</div>'
-              : '';
-            html +=
-              '<tr id="status-' + esc(st.id) + '">' +
-                '<td><img class="status-thumb" src="' + esc(ASSET_PREFIX + st.iconPath) + '" alt="' + esc(st.name) + '" title="Clicca per ingrandire HD" data-zoom-src="' + esc(ASSET_PREFIX + st.zoomIconPath) + '" data-zoom-title="' + esc(st.name) + '"></td>' +
-                '<td class="col-name"><strong>' + esc(st.name) + '</strong></td>' +
-                '<td class="num">⌛ ' + fmtNum(st.duration) + '</td>' +
-                '<td>' + richStatusDesc(st.id, desc) + paramsNote + '</td>' +
-                '<td>' + srcHtml + '</td>' +
-              '</tr>';
-            searchIndex.push({
-              name: st.name,
-              sub: 'Status · ' + ((S.STATUS_TYPES && S.STATUS_TYPES[st.type] && S.STATUS_TYPES[st.type].label) || st.type),
-              tab: 'statuses',
-              id: 'status-' + st.id,
-              iconHtml: '<img class="doc-icon-row" src="' + esc(ASSET_PREFIX + st.iconPath) + '" alt="">'
-            });
-          });
-          html += '</tbody></table></div></div>';
+                '<tbody>' + list.map(function (st) { return buildStatusTableRow(st, false); }).join('') + '</tbody></table></div></div>';
         });
+
+        var mutantStatuses = all.filter(function (st) { return st.sourceCategory === 'mutant'; })
+          .sort(function (a, b) { return a.name.localeCompare(b.name, 'it'); });
+        if (mutantStatuses.length > 0) {
+          html +=
+            '<div class="panel" id="status-sec-mutants">' +
+              '<h3 class="panel-title">☣️ Status Alieni Mutati</h3>' +
+              '<div class="table-wrap"><table>' +
+                '<thead><tr><th>Icona</th><th>Nome</th><th>Tipo</th><th class="num">Durata</th><th>Descrizione / Effetto</th><th>Fonte</th></tr></thead>' +
+                '<tbody>' + mutantStatuses.map(function (st) { return buildStatusTableRow(st, true); }).join('') + '</tbody></table></div></div>';
+        }
 
         el.innerHTML = html;
       }
@@ -1750,13 +1781,19 @@
           list.forEach(function (m) {
             var sources = getEquipSources(m);
             var srcRowId = 'src-equip-' + m.id;
+            var extraProps = '';
+            if (sk === 'helmet' && m.visionRange) {
+              extraProps = '<div class="mono muted" style="margin-top:3px;">👁️ Vista: ' + fmtNum(m.visionRange) + '</div>';
+            } else if (sk === 'rifle' && m.maxTargets) {
+              extraProps = '<div class="mono muted" style="margin-top:3px;">🎯 Target max: ' + fmtNum(m.maxTargets) + ' · Range: ' + fmtNum(m.range || 5) + ' (Dd ripristinata a fine missione)</div>';
+            }
             html +=
               '<tr id="equip-' + esc(m.id) + '" class="src-expandable-row" data-row-toggle-source="' + esc(srcRowId) + '">' +
                 '<td class="col-name"><span class="equip-' + esc(sk) + '">' + esc(m.name) + '</span></td>' +
                 '<td class="num"><strong>' + fmtNum(m.score) + '</strong></td>' +
                 '<td class="num">' + fmtNum(m.maxDd) + '</td>' +
                 '<td class="num">' + fmtNum(m.sellPrice) + '× ' + creditsIconHtml() + '</td>' +
-                '<td>' + esc(m.description) + '</td>' +
+                '<td>' + esc(m.description) + extraProps + '</td>' +
                 '<td class="src-cell"><button type="button" class="src-toggle-btn" data-toggle-source="' + esc(srcRowId) + '" aria-expanded="false" title="Mostra dove si ottiene"><span class="src-caret">▾</span></button></td>' +
               '</tr>' +
               '<tr id="' + esc(srcRowId) + '" class="src-detail-row hidden">' +
@@ -2369,6 +2406,129 @@
         });
       }
 
+      function renderAliensTab() {
+        var el = document.getElementById('tab-aliens');
+        var aliensObj = S.ALIENS || {};
+        var creep = aliensObj.creep || null;
+        var mutants = Object.keys(aliensObj).map(function (k) { return aliensObj[k]; }).filter(function (a) { return a && a.isMutant; });
+        var planets = S.PLANETS || {};
+        var earth = planets.earth || {};
+        var earthMutBonus = Number(earth.mutantDamageBonus || 0);
+
+        var creepDiffLines = [];
+        if (earth.missions) {
+          Object.keys(earth.missions).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (dk) {
+            creepDiffLines.push('<li>Diff. ' + esc(dk) + ': <strong>' + fmtNum(earth.missions[dk].enemyDamage) + '</strong> / turno</li>');
+          });
+        }
+
+        var creepHtml = '';
+        if (creep) {
+          searchIndex.push({
+            name: creep.name,
+            sub: 'Alieno standard · Range attacco ' + creep.attackRange,
+            tab: 'aliens',
+            id: 'alien-' + creep.id,
+            iconHtml: '<img class="doc-icon-row" src="' + esc(ASSET_PREFIX + creep.iconPath) + '" alt="">'
+          });
+          creepHtml =
+            '<div class="panel" id="alien-' + esc(creep.id) + '">' +
+              '<h3 class="panel-title">👽 Alieno Standard — ' + esc(creep.name) + '</h3>' +
+              '<div class="table-wrap"><table>' +
+                '<thead><tr><th>Icona</th><th>Nome</th><th class="num">❤️ Vita</th><th class="num">🛡️ Scudo</th><th>Danni base (Terra)</th><th class="num">Range Attacco</th><th>Meteo</th></tr></thead>' +
+                '<tbody><tr>' +
+                  '<td><img class="status-thumb" src="' + esc(ASSET_PREFIX + creep.iconPath) + '" alt="' + esc(creep.name) + '" title="Clicca per ingrandire HD" data-zoom-src="' + esc(ASSET_PREFIX + creep.zoomIconPath) + '" data-zoom-title="' + esc(creep.name) + '"></td>' +
+                  '<td class="col-name"><strong>' + esc(creep.name) + '</strong></td>' +
+                  '<td class="num"><strong>' + fmtNum(creep.hp) + '</strong></td>' +
+                  '<td class="num"><strong>' + fmtNum(creep.shield) + '</strong></td>' +
+                  '<td><ul class="doc-cell-list">' + creepDiffLines.join('') + '</ul></td>' +
+                  '<td class="num"><strong>' + fmtNum(creep.attackRange) + '</strong></td>' +
+                  '<td>Immune</td>' +
+                '</tr></tbody>' +
+              '</table></div>' +
+            '</div>';
+        }
+
+        var mutantRows = mutants.map(function (a) {
+          searchIndex.push({
+            name: a.name,
+            sub: 'Alieno Mutato · ' + a.hp + ' Vita · Range att. ' + a.attackRange,
+            tab: 'aliens',
+            id: 'alien-' + a.id,
+            iconHtml: '<img class="doc-icon-row" src="' + esc(ASSET_PREFIX + a.iconPath) + '" alt="">'
+          });
+          var totalDmg = Number(a.baseDamage || 0) + earthMutBonus;
+          var dmgCell = a.attackRange <= 0
+            ? (fmtNum(a.baseDamage) + ' (+' + fmtNum(earthMutBonus) + ' Terra) · <em>non attacca</em>')
+            : ('<strong>' + fmtNum(totalDmg) + '</strong> (' + fmtNum(a.baseDamage) + ' + ' + fmtNum(earthMutBonus) + ' Terra)');
+          var trigList = (a.triggers || []).map(function (tr) {
+            var stDef = typeof S.getStatusDef === 'function' ? S.getStatusDef(tr.statusId) : null;
+            return '<li><strong>Trigger ' + esc(tr.slot) + '</strong> (Range ' + fmtNum(tr.range) + '): <strong>' + fmtNum(tr.chance) + '%</strong> ' + makeJump('statuses', 'status-' + tr.statusId, stDef ? stDef.name : tr.statusId) + '</li>';
+          }).join('');
+          return (
+            '<tr id="alien-' + esc(a.id) + '">' +
+              '<td><img class="status-thumb" src="' + esc(ASSET_PREFIX + a.iconPath) + '" alt="' + esc(a.name) + '" title="Clicca per ingrandire HD" data-zoom-src="' + esc(ASSET_PREFIX + a.zoomIconPath) + '" data-zoom-title="' + esc(a.name) + '"></td>' +
+              '<td class="col-name"><strong>' + esc(a.name) + '</strong></td>' +
+              '<td class="num"><strong>' + fmtNum(a.hp) + '</strong></td>' +
+              '<td class="num"><strong>' + fmtNum(a.shield) + '</strong></td>' +
+              '<td>' + dmgCell + '</td>' +
+              '<td class="num"><strong>' + fmtNum(a.attackRange) + '</strong></td>' +
+              '<td><ul class="doc-cell-list">' + (trigList || '<li>—</li>') + '</ul></td>' +
+              '<td>Immune</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        var spawnRows = '';
+        Object.keys(planets).forEach(function (pid) {
+          var p = planets[pid];
+          Object.keys(p.missions || {}).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (dk) {
+            var m = p.missions[dk];
+            if (!Array.isArray(m.mutantSpawns) || m.mutantSpawns.length === 0) {
+              return;
+            }
+            var spList = m.mutantSpawns.map(function (sp) {
+              var ad = aliensObj[sp.id];
+              return '<li><img class="doc-icon-inline" src="' + esc(ASSET_PREFIX + (ad ? ad.iconPath : '')) + '" alt=""> ' + makeJump('aliens', 'alien-' + sp.id, ad ? ad.name : sp.id) + ' · <strong>' + fmtNum(sp.qty || 1) + '×</strong> · <strong>' + fmtNum(sp.chance) + '%</strong></li>';
+            }).join('');
+            spawnRows +=
+              '<tr>' +
+                '<td class="col-name"><strong>' + esc(p.name) + '</strong></td>' +
+                '<td class="col-name">' + makeJump('missions', 'mission-' + pid + '-' + dk, 'Diff. ' + dk + ' — ' + m.name) + '</td>' +
+                '<td><ul class="doc-cell-list">' + spList + '</ul></td>' +
+              '</tr>';
+          });
+        });
+
+        el.innerHTML =
+          '<div class="panel">' +
+            '<h2 class="panel-title">👽 Alieni &amp; Alieni Mutati</h2>' +
+            '<p class="panel-sub">Questa sezione mostra l\'alieno standard e gli Alieni Mutati presenti in gioco, con relative statistiche, trigger, immunità meteorologica e probabilità di comparsa nella Coda Alieni.</p>' +
+            '<div class="intro-box">' +
+              '<ul>' +
+                '<li><strong>Coda Orizzonte:</strong> ogni missione parte con una coda iniziale di <code>10</code> slot popolata solo da <strong>Creep</strong>. Ogni volta che l\'alieno in slot <code>#1</code> muore (e restano Creep da sconfiggere), spawna in fondo in ordine <strong>casuale</strong> 1 Creep più gli eventuali Alieni Mutati tirati separatamente.</li>' +
+                '<li><strong>Primi 10 turni protetti:</strong> nei primi 9 turni non può spawnare alcun Alieno Mutato; lo spawn mutati parte dal <strong>turno 10+</strong>.</li>' +
+                '<li><strong>Ricompensa EXP mutati:</strong> ogni <strong>6</strong> Alieni Mutati eliminati ottieni <strong>+3 ⭐ EXP</strong> bonus (conteggiati in <em>☣️ Alieni mutati eliminati</em>).</li>' +
+              '</ul>' +
+            '</div>' +
+          '</div>' +
+          creepHtml +
+          '<div class="panel" id="aliens-mutants">' +
+            '<h3 class="panel-title">☣️ Alieni Mutati</h3>' +
+            '<div class="table-wrap"><table>' +
+              '<thead><tr><th>Icona</th><th>Nome</th><th class="num">❤️ Vita</th><th class="num">🛡️ Scudo</th><th>Danni (Terra)</th><th class="num">Range Attacco</th><th>Trigger Status</th><th>Meteo</th></tr></thead>' +
+              '<tbody>' + mutantRows + '</tbody>' +
+            '</table></div>' +
+          '</div>' +
+          '<div class="panel">' +
+            '<h3 class="panel-title">📊 Probabilità di Spawn per Missione</h3>' +
+            '<div class="table-wrap"><table>' +
+              '<thead><tr><th>Corpo Celeste</th><th>Missione</th><th>Alieni Mutati</th></tr></thead>' +
+              '<tbody>' + (spawnRows || '<tr><td colspan="3" class="muted">Nessuna probabilità definita.</td></tr>') + '</tbody>' +
+            '</table></div>' +
+          '</div>';
+      }
+
       function init() {
         renderLevelsTab();
         renderTurnTab();
@@ -2380,6 +2540,7 @@
         renderWeatherTab();
         renderLocationsTab();
         renderMissionsTab();
+        renderAliensTab();
         renderSavesTab();
         renderGlobalScoreTab();
         setupSearch();

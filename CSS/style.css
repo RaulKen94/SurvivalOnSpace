@@ -5109,3 +5109,143 @@ body.smartphone-mode .tutorial-float-card {
     flex: 1 0 100%;
   }
 }
+
+/* Equipaggiamento — riga statistiche aggiuntive (Vista Casco, Target/Range Fucile) */
+.equip-extra-stat {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #1c3142;
+  opacity: 0.9;
+  margin-bottom: 4px;
+}
+
+/* Coda Alieni in missione (Orizzonte + Vista Casco + Target Fucile drag & drop) */
+.alien-queue-box {
+  margin-top: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(3, 27, 36, 0.56);
+  border: 1px solid var(--border-light);
+}
+
+.alien-queue-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+  font-size: 0.8rem;
+}
+
+.alien-queue-title {
+  font-weight: 800;
+  color: var(--text-light);
+}
+
+.alien-queue-meta {
+  color: var(--text-light-soft);
+}
+
+.alien-queue-bar {
+  display: grid;
+  gap: 6px;
+}
+
+.alien-slot-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 76px;
+  padding: 4px;
+  border-radius: 8px;
+  background: rgba(6, 56, 73, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  user-select: none;
+  transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.alien-slot-card.is-empty {
+  opacity: 0.4;
+  border-style: dashed;
+}
+
+.alien-slot-empty-dash {
+  font-size: 0.9rem;
+  color: var(--text-light-soft);
+}
+
+.alien-slot-card.is-mutant {
+  border-color: rgba(192, 132, 252, 0.75);
+  background: rgba(46, 16, 78, 0.55);
+}
+
+.alien-slot-card.is-targetable {
+  cursor: pointer;
+}
+
+.alien-slot-card.is-targeted {
+  border: 2.5px solid #fde047;
+  box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.35), 0 0 14px rgba(253, 224, 71, 0.45);
+  cursor: grab;
+}
+
+.alien-slot-card.is-dragging-target {
+  opacity: 0.65;
+  cursor: grabbing;
+}
+
+.alien-slot-card.is-drop-over {
+  border: 2.5px dashed #38bdf8;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.65);
+  transform: scale(1.04);
+}
+
+.alien-slot-pos {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #e2e8f0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.alien-target-mark {
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+.alien-slot-img {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: cover;
+  display: block;
+  cursor: zoom-in;
+}
+
+.alien-slot-hp {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .alien-slot-img {
+    width: 38px;
+    height: 38px;
+  }
+
+  .alien-slot-card {
+    min-height: 64px;
+  }
+}

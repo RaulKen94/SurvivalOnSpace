@@ -75,6 +75,7 @@
       ? S.toInt(prefs.combatDefaultAutoSpeed, 0)
       : 0;
     var autoStopHp = prefs.combatAutoStopHp !== undefined ? Math.max(0, S.toInt(prefs.combatAutoStopHp, 10)) : 10;
+    var autoStopMutantRange = prefs.combatAutoStopMutantRange !== undefined ? Math.max(0, S.toInt(prefs.combatAutoStopMutantRange, 10)) : 10;
     var postTab = prefs.postMissionTab || 'mission';
     var clockFmt = prefs.clockFormat === '12h' ? '12h' : '24h';
     var smartphoneOn = typeof U.isSmartphoneMode === 'function' && U.isSmartphoneMode();
@@ -153,6 +154,10 @@
         '<div class="controls-row controls-row-sep">' +
           '<span class="section-subtitle" style="margin:0;">' + U.icon('stats', 'hp') + ' Ferma sparo automatico sotto Vita</span>' +
           '<input type="number" min="0" step="1" class="input-field input-num-compact" data-set-combat-auto-stop-hp="1" value="' + autoStopHp + '" aria-label="Soglia Vita per fermare lo sparo automatico">' +
+        '</div>' +
+        '<div class="controls-row controls-row-sep">' +
+          '<span class="section-subtitle" style="margin:0;">☣️ Ferma sparo automatico se alieno mutato entro range</span>' +
+          '<input type="number" min="0" step="1" class="input-field input-num-compact" data-set-combat-auto-stop-mutant="1" value="' + autoStopMutantRange + '" aria-label="Range massimo alieni mutati per fermare lo sparo automatico">' +
         '</div>' +
         '<div class="controls-row controls-row-sep">' +
           '<span class="section-subtitle" style="margin:0;">Sezione dopo il completamento missione</span>' +
@@ -294,6 +299,7 @@
     var locVisits = (st && st.locationVisits) || {};
     var rawRows = [
       { sortText: 'Alieni eliminati', label: '👽 Alieni eliminati', val: S.formatNumber(st.aliensKilled) },
+      { sortText: 'Alieni mutati eliminati', label: '☣️ Alieni mutati eliminati', val: S.formatNumber(st.mutantsKilled || 0) },
       { sortText: 'Camera di Rigenerazione usata', label: U.icon('modules', 'regen') + ' Camera di Rigenerazione usata', val: S.formatNumber(st.regenUsed) },
       { sortText: 'Capsule Rifornimenti aperte', label: U.icon('modules', 'supply') + ' Capsule Rifornimenti aperte', val: S.formatNumber(st.suppliesClaimed) },
       { sortText: 'Composto Organico guadagnato', label: U.icon('stats', 'organics') + ' Composto Organico guadagnato', val: S.formatNumber(st.organicsEarned || 0) },
@@ -302,6 +308,7 @@
       { sortText: 'Crediti spesi', label: U.icon('stats', 'credits') + ' Crediti spesi', val: S.formatNumber(st.creditsSpent || 0) },
       { sortText: 'Crediti totali guadagnati', label: U.icon('stats', 'credits') + ' Crediti totali guadagnati', val: S.formatNumber(st.creditsEarned) },
       { sortText: 'Difficoltà Totali delle Missioni vinte', label: 'Difficoltà Totali delle Missioni vinte', val: S.formatNumber(totalDiffWon) },
+      { sortText: 'Durabilità ripristinata', labelHtml: U.ddIconHtml() + ' Durabilità ripristinata', val: S.formatNumber(st.durabilityRestored || 0) },
       { sortText: 'Fughe riuscite', label: 'Fughe riuscite', val: S.formatNumber(st.escapes) },
       { sortText: 'Liquidi Plusvalenti guadagnati', label: U.icon('stats', 'liquids') + ' Liquidi Plusvalenti guadagnati', val: S.formatNumber(st.liquidsEarned) },
       { sortText: 'Missioni a Difficoltà 1 vinte', label: 'Missioni a Difficoltà 1 vinte', val: S.formatNumber(st.missionsWon[1]) },
@@ -631,6 +638,11 @@
     var hpInput = e.target && e.target.closest ? e.target.closest('[data-set-combat-auto-stop-hp]') : null;
     if (hpInput && typeof S.setCombatAutoStopHp === 'function') {
       S.setCombatAutoStopHp(hpInput.value);
+      return true;
+    }
+    var mutInput = e.target && e.target.closest ? e.target.closest('[data-set-combat-auto-stop-mutant]') : null;
+    if (mutInput && typeof S.setCombatAutoStopMutantRange === 'function') {
+      S.setCombatAutoStopMutantRange(mutInput.value);
       return true;
     }
     return false;

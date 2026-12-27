@@ -214,9 +214,8 @@
     }
   }
 
-  function openStatusZoomOverlay(statusId) {
-    var stDef = typeof S.getStatusDef === 'function' ? S.getStatusDef(statusId) : null;
-    if (!stDef) {
+  function openImageZoomOverlay(imgSrc, titleText) {
+    if (!imgSrc) {
       return;
     }
     if (typeof U.hideEntityTooltip === 'function') {
@@ -228,14 +227,13 @@
     }
     closeStatusZoomOverlay();
 
-    var imgSrc = stDef.zoomIconPath || stDef.iconPath;
     overlay.innerHTML = (
       '<div class="status-zoom-card">' +
         '<div class="status-zoom-head">' +
-          '<h3 id="status-zoom-title" class="status-zoom-caption">' + U.escapeHtml(stDef.name) + '</h3>' +
+          '<h3 id="status-zoom-title" class="status-zoom-caption">' + U.escapeHtml(titleText || '') + '</h3>' +
           '<button type="button" class="btn btn-ghost btn-sm modal-close-x" id="status-zoom-close-btn" aria-label="Chiudi anteprima ingrandita">✕</button>' +
         '</div>' +
-        '<img class="status-zoom-img" src="' + U.escapeHtml(imgSrc) + '" alt="' + U.escapeHtml(stDef.name) + '">' +
+        '<img class="status-zoom-img" src="' + U.escapeHtml(imgSrc) + '" alt="' + U.escapeHtml(titleText || '') + '">' +
       '</div>'
     );
     overlay.classList.remove('hidden');
@@ -263,12 +261,21 @@
     document.addEventListener('keydown', statusZoomKeyHandler, true);
   }
 
+  function openStatusZoomOverlay(statusId) {
+    var stDef = typeof S.getStatusDef === 'function' ? S.getStatusDef(statusId) : null;
+    if (!stDef) {
+      return;
+    }
+    openImageZoomOverlay(stDef.zoomIconPath || stDef.iconPath, stDef.name);
+  }
+
   U.renderStatusDescriptionHtml = renderStatusDescriptionHtml;
   U.renderStatusHoverHtml = renderStatusHoverHtml;
   U.renderStatusBarPanel = renderStatusBarPanel;
   U.openStatusGlossaryModal = openStatusGlossaryModal;
   U.openWeatherRecapModal = openWeatherRecapModal;
   U.flushPendingWeatherRecap = flushPendingWeatherRecap;
+  U.openImageZoomOverlay = openImageZoomOverlay;
   U.openStatusZoomOverlay = openStatusZoomOverlay;
   U.closeStatusZoomOverlay = closeStatusZoomOverlay;
 })();

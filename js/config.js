@@ -10,6 +10,11 @@
   window.Survival.SAVE_SEPARATOR = '_';
   window.Survival.MAX_LEVEL = 30;
   window.Survival.GLOBAL_SCORE_TARGET = 10;
+  window.Survival.DEFAULT_HELMET_VISION = 3;
+  window.Survival.ALIEN_QUEUE_BASE_HORIZON = 10;
+  window.Survival.MUTANT_SAFE_TURNS = 9;
+  window.Survival.MUTANT_EXP_EVERY = 6;
+  window.Survival.MUTANT_EXP_BONUS = 3;
 
   window.Survival.COOLDOWN_TARGETS = {
     regen: 120,
@@ -219,6 +224,7 @@
       slot: 'helmet',
       tier: 'simple',
       score: 1,
+      visionRange: 5,
       maxDd: 50,
       sellPrice: 25,
       description: 'Casco standard di bordo contro le anomalie meteorologiche.'
@@ -249,6 +255,8 @@
       slot: 'rifle',
       tier: 'simple',
       score: 1,
+      maxTargets: 1,
+      range: 5,
       maxDd: 25,
       sellPrice: 35,
       description: 'Arma standard in dotazione contro la fauna ostile.'
@@ -259,6 +267,7 @@
       slot: 'helmet',
       tier: 'advanced',
       score: 2,
+      visionRange: 6,
       maxDd: 80,
       sellPrice: 70,
       description: 'Schermatura potenziata per resistere a eventi meteo severi.'
@@ -289,7 +298,9 @@
       slot: 'rifle',
       tier: 'advanced',
       score: 2,
-      maxDd: 45,
+      maxTargets: 2,
+      range: 6,
+      maxDd: 60,
       sellPrice: 90,
       description: 'Potenza di fuoco maggiorata efficace contro Alieni Mutati.'
     }
@@ -594,6 +605,60 @@
     }
   };
 
+  window.Survival.ALIENS = {
+    creep: {
+      id: 'creep',
+      code: 'ALIEN_000',
+      name: 'Creep',
+      isMutant: false,
+      hp: 1,
+      shield: 0,
+      baseDamage: null,
+      attackRange: 1,
+      immuneWeather: true,
+      iconPath: 'assets/aliens/creep.png',
+      zoomIconPath: 'assets/aliens/hd/creep.jpg',
+      triggers: [],
+      description: 'Alieno standard: danni base legati a corpo celeste e difficoltà della missione.'
+    },
+    finder: {
+      id: 'finder',
+      code: 'ALIEN_001',
+      name: 'Finder',
+      isMutant: true,
+      hp: 2,
+      shield: 0,
+      baseDamage: -9,
+      attackRange: 0,
+      immuneWeather: true,
+      iconPath: 'assets/aliens/finder.png',
+      zoomIconPath: 'assets/aliens/hd/finder.jpg',
+      triggers: [
+        { slot: 'A', range: 3, chance: 33, statusId: 'nemico_individuato' }
+      ],
+      description: 'Ricognitore mutato: non attacca direttamente ma richiama rinforzi se si trova entro range 3.'
+    },
+    hunter: {
+      id: 'hunter',
+      code: 'ALIEN_002',
+      name: 'Hunter',
+      isMutant: true,
+      hp: 3,
+      shield: 0,
+      baseDamage: 1,
+      attackRange: 2,
+      immuneWeather: true,
+      iconPath: 'assets/aliens/hunter.png',
+      zoomIconPath: 'assets/aliens/hd/hunter.jpg',
+      triggers: [
+        { slot: 'A', range: 2, chance: 33, statusId: 'fuoco_di_copertura_laterale' },
+        { slot: 'B', range: 3, chance: 5, statusId: 'agganciato' },
+        { slot: 'C', range: 4, chance: 25, statusId: 'odore_di_zolfo' }
+      ],
+      description: 'Cacciatore mutato armato: attacca da range 2 e applica status pericolosi a distanza.'
+    }
+  };
+
   window.Survival.PLANETS = {
     earth: {
       id: 'earth',
@@ -602,6 +667,7 @@
       description: 'Pianeta madre contaminato da frammenti alieni. Punto di partenza della spedizione.',
       warehouseMaxWeight: 500,
       erosionBonus: 1,
+      mutantDamageBonus: 1,
       weatherByDifficulty: {
         1: {
           weights: [{ id: 'cielo_limpido', chance: 100 }],
@@ -793,10 +859,10 @@
           difficulty: 3,
           name: 'Zona Quarantena',
           description: 'Presenza confermata di Alieni Mutati sotto condizioni meteo variabili.',
-          unlock: { type: 'unavailable', label: 'Non disponibile' },
+          unlock: { type: 'level', level: 5, label: 'Richiede Livello 5' },
           aliensMin: 30,
           aliensMax: 70,
-          enemyDamage: 5,
+          enemyDamage: 3,
           creditsReward: 160,
           organicsMin: 25,
           organicsMax: 250,
@@ -804,9 +870,23 @@
           cluesMax: 25,
           globalScoreReward: { liquids: 4, credits: 600 },
           features: ['weather', 'mutants'],
+          mutantSpawns: [
+            { id: 'finder', chance: 8, qty: 1 },
+            { id: 'hunter', chance: 2, qty: 1 }
+          ],
           dropTable: [
-            { kind: 'item', id: 'snack_300g', chance: 50, qty: 1, clueCost: 30 },
-            { kind: 'item', id: 'spray_al_carbonio', chance: 20, qty: 2, clueCost: 100 },
+            { kind: 'item', id: 'snack_70g', chance: 50, qty: 6 },
+            { kind: 'item', id: 'snack_300g', chance: 50, qty: 2 },
+            { kind: 'item', id: 'caricatore', chance: 35, qty: 1 },
+            { kind: 'item', id: 'fluido_energizzante', chance: 70, qty: 3, clueCost: 30 },
+            { kind: 'item', id: 'medikit', chance: 25, qty: 1, clueCost: 30 },
+            { kind: 'item', id: 'sette_clapp_350ml', chance: 7, qty: 3, clueCost: 30 },
+            { kind: 'item', id: 'bombola_decontaminante', chance: 25, qty: 1, clueCost: 30 },
+            { kind: 'item', id: 'spray_al_carbonio', chance: 20, qty: 2, clueCost: 30 },
+            { kind: 'item', id: 'rep_helmet_c', chance: 35, qty: 2, clueCost: 30 },
+            { kind: 'item', id: 'rep_suit_c', chance: 50, qty: 4, clueCost: 30 },
+            { kind: 'item', id: 'rep_rifle_c', chance: 50, qty: 3, clueCost: 30 },
+            { kind: 'equip', id: 'rifle_advanced', chance: 10, qty: 1, clueCost: 100, requiresAllItems: true },
             { kind: 'book', id: 'meteo_1', chance: 1, qty: 1 }
           ]
         },
@@ -817,7 +897,7 @@
           unlock: { type: 'story', flag: 'earth_diff4_unlocked', label: 'Sblocca proseguendo nella storyline' },
           aliensMin: 100,
           aliensMax: 180,
-          enemyDamage: 8,
+          enemyDamage: 3,
           creditsReward: 400,
           organicsMin: 125,
           organicsMax: 1250,

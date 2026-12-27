@@ -299,6 +299,158 @@
     return U.renderFeatureBadges(filtered);
   }
 
+  var alienDragState = null;
+
+  function renderAlienQueueHtml() {
+    var ms = S.state && S.state.mission;
+    if (!ms || !ms.active) {
+      return '';
+    }
+    var q = Array.isArray(ms.queue) ? ms.queue : [];
+    var vision = typeof S.getHelmetVisionRange === 'function' ? S.getHelmetVisionRange() : 3;
+    var rifleStats = typeof S.getRifleCombatStats === 'function'
+      ? S.getRifleCombatStats()
+      : { equipped: false, effectiveMaxTargets: 0, maxTargets: 0, range: 0, dd: 0 };
+    var targets = Array.isArray(ms.rifleTargetUids) ? ms.rifleTargetUids : [];
+    var targetableMaxPos = rifleStats.equipped && rifleStats.effectiveMaxTargets > 0
+      ? Math.min(vision, rifleStats.range)
+      : 0;
+
+    var slotsHtml = '';
+    var i, pos, alien, def, isTargeted, canTarget, cls;
+    for (i = 0; i < vision; i += 1) {
+      pos = i + 1;
+      alien = q[i] || null;
+      if (!alien) {
+        slotsHtml += (
+          '<div class="alien-slot-card is-empty" aria-label="Slot ' + pos + ' vuoto">' +
+            '<span class="alien-slot-pos">#' + pos + '</span>' +
+            '<span class="alien-slot-empty-dash">—</span>' +
+          '</div>'
+        );
+        continue;
+      }
+      def = typeof S.getAlienDef === 'function' ? S.getAlienDef(alien.id) : null;
+      isTargeted = Boolean(alien.isMutant && targets.indexOf(alien.uid) !== -1);
+      canTarget = Boolean(alien.isMutant && pos <= targetableMaxPos);
+      cls = 'alien-slot-card';
+      if (alien.isMutant) {
+        cls += ' is-mutant';
+      }
+      if (isTargeted) {
+        cls += ' is-targeted';
+      }
+      if (canTarget) {
+        cls += ' is-targetable';
+      }
+      slotsHtml += (
+        '<div class="' + cls + '"' +
+          ' data-alien-uid="' + U.escapeHtml(alien.uid) + '"' +
+          ' data-alien-pos="' + pos + '"' +
+          (alien.isMutant ? ' data-alien-mutant="1"' : '') +
+          (isTargeted ? ' data-alien-target-uid="' + U.escapeHtml(alien.uid) + '"' : '') +
+          ' data-hover-entity="alien"' +
+          ' data-hover-id="' + U.escapeHtml(alien.id) + '"' +
+          ' data-hover-hp="' + S.toInt(alien.hp, 1) + '"' +
+          ' data-hover-shield="' + S.toInt(alien.shield, 0) + '"' +
+          ' data-hover-pos="' + pos + '"' +
+          (isTargeted ? ' data-hover-targeted="1"' : '') +
+        '>' +
+          '<span class="alien-slot-pos">#' + pos + '</span>' +
+          (isTargeted ? '<span class="alien-target-mark" title="Target Fucile (trascina su un altro mutato)">🎯</span>' : '') +
+          '<img class="alien-slot-img" src="' + U.escapeHtml((def && def.iconPath) || 'assets/aliens/creep.png') + '" alt="' + U.escapeHtml((def && def.name) || alien.id) + '" data-alien-zoom="' + U.escapeHtml(alien.id) + '">' +
+          '<span class="alien-slot-hp mono">' + U.icon('stats', 'hp') + S.formatNumber(alien.hp) + (alien.shield > 0 ? ' ' + U.icon('stats', 'shield') + S.formatNumber(alien.shield) : '') + '</span>' +
+        '</div>'
+      );
+    }
+
+    var metaRight = '👁️ Vista: <strong>' + S.formatNumber(vision) + '</strong>';
+    if (rifleStats.equipped) {
+      metaRight += ' · 🎯 Target: <strong>' + S.formatNumber(targets.length) + '/' + S.formatNumber(rifleStats.effectiveMaxTargets) + '</strong> (Range ' + S.formatNumber(rifleStats.range) + ')';
+    }
+
+    return (
+      '<div class="alien-queue-box">' +
+        '<div class="alien-queue-head">' +
+          '<span class="alien-queue-title">👽 Coda Alieni</span>' +
+          '<span class="alien-queue-meta">' + metaRight + '</span>' +
+        '</div>' +
+        '<div class="alien-queue-bar" style="grid-template-columns: repeat(' + vision + ', minmax(0, 1fr));">' +
+          slotsHtml +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function clearAlienDragUi() {
+    var els = document.querySelectorAll('.alien-slot-card.is-drop-over, .alien-slot-card.is-dragging-target');
+    var i;
+    for (i = 0; i < els.length; i += 1) {
+      els[i].classList.remove('is-drop-over', 'is-dragging-target');
+    }
+    alienDragState = null;
+  }
+
+  function handleAlienQueuePointerDown(e) {
+    var targetedCard = e.target.closest('.alien-slot-card.is-targeted[data-alien-target-uid]');
+    if (!targetedCard || e.target.closest('[data-alien-zoom]')) {
+      return false;
+    }
+    if (typeof U.isSmartphoneMode === 'function' && U.isSmartphoneMode()) {
+      return false;
+    }
+    var fromUid = targetedCard.getAttribute('data-alien-target-uid');
+    if (!fromUid) {
+      return false;
+    }
+    targetedCard.classList.add('is-dragging-target');
+    alienDragState = {
+      fromUid: fromUid,
+      pointerId: e.pointerId,
+      overUid: null
+    };
+    e.preventDefault();
+    return true;
+  }
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pointermove', function (e) {
+      if (!alienDragState || e.pointerId !== alienDragState.pointerId) {
+        return;
+      }
+      var el = document.elementFromPoint(e.clientX, e.clientY);
+      var slotCard = el && el.closest ? el.closest('.alien-slot-card.is-targetable[data-alien-uid]') : null;
+      var prevOvers = document.querySelectorAll('.alien-slot-card.is-drop-over');
+      var i;
+      for (i = 0; i < prevOvers.length; i += 1) {
+        prevOvers[i].classList.remove('is-drop-over');
+      }
+      if (slotCard && slotCard.getAttribute('data-alien-uid') !== alienDragState.fromUid) {
+        slotCard.classList.add('is-drop-over');
+        alienDragState.overUid = slotCard.getAttribute('data-alien-uid');
+      } else {
+        alienDragState.overUid = null;
+      }
+    });
+
+    window.addEventListener('pointerup', function (e) {
+      if (!alienDragState || e.pointerId !== alienDragState.pointerId) {
+        return;
+      }
+      var fromUid = alienDragState.fromUid;
+      var toUid = alienDragState.overUid;
+      clearAlienDragUi();
+      if (toUid && fromUid && toUid !== fromUid && typeof S.moveRifleTarget === 'function') {
+        var mvRes = S.moveRifleTarget(fromUid, toUid);
+        if (!mvRes.ok && mvRes.message) {
+          U.showToast(mvRes.message, 'err');
+        }
+      }
+    });
+
+    window.addEventListener('pointercancel', clearAlienDragUi);
+  }
+
   function renderMissionTab(container) {
     var ms = S.state.mission;
     var planet = S.getPlanet(ms.planetId || S.state.player.planetId);
@@ -312,6 +464,7 @@
       var bpLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked('backpack');
 
       var lastShotHtml = renderLastShotBox(ms.lastShot);
+      var alienQueueHtml = renderAlienQueueHtml();
       var animOn = true;
       var arenaMountHtml = animOn ? '<div id="combat-arena-mount"></div>' : '';
       var autoBarHtml = (!ms.completedReady && ammoLeft > 0 && typeof U.renderAutoFireBarHtml === 'function')
@@ -322,17 +475,20 @@
         actionHtml = (
           '<button type="button" class="btn btn-success btn-combat-big" id="btn-complete-mission">Completa Missione</button>' +
           lastShotHtml +
+          alienQueueHtml +
           '<p class="section-subtitle notice-ok" style="margin-top:10px;">Tutti gli alieni sono stati eliminati!</p>'
         );
       } else if (ammoLeft > 0) {
         actionHtml = (
           '<button type="button" class="btn btn-primary btn-combat-big" id="btn-shoot-alien">SPARA</button>' +
           autoBarHtml +
-          lastShotHtml
+          lastShotHtml +
+          alienQueueHtml
         );
       } else {
         actionHtml = (
           lastShotHtml +
+          alienQueueHtml +
           '<p class="section-subtitle notice-danger" style="margin-bottom:10px;"><strong>' + U.ammoIconHtml() + ' Munizioni esaurite!</strong> Usa un Caricatore nello Zaino oppure tenta la fuga d\'emergenza (tiro 1d20, serve almeno 18; in caso di successo perdi il ' + S.formatNumber((S.COMBAT_RULES && S.COMBAT_RULES.escapeExpLossPct) || 20) + '% dell\'EXP attuale, altrimenti subisci il contrattacco).</p>' +
           '<button type="button" class="btn btn-danger btn-combat-big" id="btn-escape-mission">FUGGI (Tira 1d20 — serve ≥ 18)</button>'
         );
@@ -349,7 +505,7 @@
           '<div class="combat-counters">' +
             '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'turns') + ' Turni</span><span class="combat-stat-value">' + S.formatNumber(ms.turn) + '</span></div>' +
             '<div class="combat-stat-box combat-weather-box"' + (ms.weather && ms.weather.id ? ' data-hover-entity="weather" data-hover-id="' + U.escapeHtml(ms.weather.id) + '" data-hover-planet="' + U.escapeHtml(planet.id) + '"' : '') + '><span class="combat-stat-label">Meteo</span><span class="combat-stat-value combat-weather-val">' + U.escapeHtml(ms.weather && ms.weather.name ? ms.weather.name : '-') + '</span></div>' +
-            '<div class="combat-stat-box"><span class="combat-stat-label">Alieni Rimanenti</span><span class="combat-stat-value aliens-val">' + S.formatNumber(ms.aliensLeft) + ' / ' + S.formatNumber(ms.aliensTotal) + '</span></div>' +
+            '<div class="combat-stat-box"><span class="combat-stat-label">👽 Alieni Rimanenti</span><span class="combat-stat-value aliens-val">' + S.formatNumber(ms.aliensLeft) + ' / ' + S.formatNumber(ms.aliensTotal) + '</span></div>' +
             '<div class="combat-stat-box"><span class="combat-stat-label">Munizioni</span><span class="combat-stat-value">' + S.formatNumber(ammoLeft) + '</span></div>' +
           '</div>' +
         '</div>' +
@@ -378,8 +534,8 @@
           '</div>' +
         '</div>' +
         (typeof U.renderStatusBarPanel === 'function' ? U.renderStatusBarPanel() : '') +
-        (ms.selectedDifficulty >= 3
-          ? '<p class="section-subtitle">Nota: le meccaniche speciali di Alieni Mutati / Boss (Diff. 3–4) saranno completate nei prossimi aggiornamenti.</p>'
+        (ms.selectedDifficulty >= 4
+          ? '<p class="section-subtitle">Nota: le meccaniche speciali del Boss (Diff. 4) saranno completate nei prossimi aggiornamenti.</p>'
           : '') +
         '<div class="panel">' +
           '<div class="panel-title"><span>' + U.icon('modules', 'equip') + ' Equipaggiamento</span></div>' +
@@ -449,7 +605,7 @@
         '<div class="combat-counters">' +
           '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'turns') + ' Turni</span><span class="combat-stat-value">0</span></div>' +
           '<div class="combat-stat-box combat-weather-box" data-hover-entity="weather_briefing" data-hover-id="' + diff + '" data-hover-planet="' + U.escapeHtml(planet.id) + '"><span class="combat-stat-label">Meteo</span><span class="combat-stat-value combat-weather-val">?</span></div>' +
-          '<div class="combat-stat-box"><span class="combat-stat-label">Alieni Rimanenti</span><span class="combat-stat-value aliens-val">' + U.formatAliensRange(m) + '</span></div>' +
+          '<div class="combat-stat-box"><span class="combat-stat-label">👽 Alieni Rimanenti</span><span class="combat-stat-value aliens-val">' + U.formatAliensRange(m) + '</span></div>' +
           '<div class="combat-stat-box"><span class="combat-stat-label">Munizioni</span><span class="combat-stat-value">' + S.formatNumber(S.state.backpack.ammo) + '</span></div>' +
         '</div>' +
       '</div>' +
@@ -458,7 +614,7 @@
           '<div class="panel-title"><span>Parametri Operativi</span></div>' +
           '<button type="button" class="btn btn-primary btn-combat-big" id="btn-start-mission">' + U.icon('tabs', 'mission') + ' Inizia Missione</button>' +
           '<div class="inv-item-list" style="margin-top:12px;">' +
-            '<div class="inv-item-row"><span>Alieni da abbattere</span><strong class="mono">' + U.formatAliensRange(m) + '</strong></div>' +
+            '<div class="inv-item-row"><span>👽 Alieni da abbattere</span><strong class="mono">' + U.formatAliensRange(m) + '</strong></div>' +
             '<div class="inv-item-row"><span>Danno base nemico</span><strong class="mono">' + S.formatNumber(m.enemyDamage) + ' / turno</strong></div>' +
             '<div class="inv-item-row"><span>' + U.creditsIconHtml() + ' Ricompensa base</span><strong class="mono val-credits">' + S.formatNumber(m.creditsReward) + ' Crediti</strong></div>' +
             '<div class="inv-item-row briefing-bp-row" data-hover-entity="inv_weight" data-hover-id="backpack"><span>' + U.icon('modules', 'backpack') + ' Zaino</span><button type="button" class="btn btn-primary btn-sm" id="btn-open-prep-backpack">Prepara ›</button></div>' +
@@ -588,6 +744,15 @@
   }
 
   function handleMapMissionClick(e) {
+    var alienCardTap = e.target.closest('.alien-slot-card.is-targetable[data-alien-uid]');
+    if (alienCardTap && !e.target.closest('[data-alien-zoom]')) {
+      var tapUid = alienCardTap.getAttribute('data-alien-uid');
+      if (tapUid && typeof S.toggleTapRifleTarget === 'function') {
+        S.toggleTapRifleTarget(tapUid);
+      }
+      return true;
+    }
+
     var locBtn = e.target.closest('[data-open-location]');
     if (locBtn) {
       var locId = locBtn.getAttribute('data-open-location');
@@ -815,7 +980,12 @@
       if (typeof U.stopCombatAutoFire === 'function') {
         U.stopCombatAutoFire(true);
       }
-    } else if (typeof U.isBelowAutoStopHp === 'function' && U.isBelowAutoStopHp() && S.uiState && S.toInt(S.uiState.combatAutoSpeed, 0) > 0) {
+    } else if (
+      ((typeof U.isBelowAutoStopHp === 'function' && U.isBelowAutoStopHp()) ||
+        (typeof S.hasMutantWithinAutoStopRange === 'function' && S.hasMutantWithinAutoStopRange())) &&
+      S.uiState &&
+      S.toInt(S.uiState.combatAutoSpeed, 0) > 0
+    ) {
       if (typeof U.stopCombatAutoFire === 'function') {
         U.stopCombatAutoFire(false);
       }
@@ -836,4 +1006,5 @@
   U.openLustrascarpeModal = openLustrascarpeModal;
   U.handleLocationModalClick = handleLocationModalClick;
   U.handleMapMissionClick = handleMapMissionClick;
+  U.handleAlienQueuePointerDown = handleAlienQueuePointerDown;
 })();

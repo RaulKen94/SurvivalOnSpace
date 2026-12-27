@@ -365,6 +365,12 @@
     var model = S.EQUIP_MODELS[inst.modelId];
     var ddPct = model ? percentInt(inst.dd, model.maxDd) : 0;
     var isBroken = inst.dd <= 0;
+    var extraStatLine = '';
+    if (model && slotKey === 'helmet' && model.visionRange) {
+      extraStatLine = '<div class="equip-extra-stat">👁️ Vista: ' + S.formatNumber(isBroken ? (S.DEFAULT_HELMET_VISION || 3) : model.visionRange) + '</div>';
+    } else if (model && slotKey === 'rifle' && model.maxTargets) {
+      extraStatLine = '<div class="equip-extra-stat">🎯 Target: ' + S.formatNumber(model.maxTargets) + ' · Range: ' + S.formatNumber(model.range || 5) + '</div>';
+    }
 
     return (
       '<div class="equip-card ' + slotMeta.cssClass + (isBroken ? ' equip-broken' : '') + '"' +
@@ -377,6 +383,7 @@
           '<span>V: ' + (model ? S.formatNumber(model.score) : 0) + ' · ' + escapeHtml(inst.uid) + '</span>' +
           '<span>' + S.formatNumber(inst.dd) + ' / ' + (model ? S.formatNumber(model.maxDd) : 0) + ' ' + ddIconHtml() + '</span>' +
         '</div>' +
+        extraStatLine +
         '<div class="progress-track"><div class="progress-fill fill-dd" style="width:' + ddPct + '%"></div></div>' +
         (allowUnequip
           ? '<div class="equip-card-foot"><span></span><button type="button" class="btn btn-ghost btn-sm" data-unequip-slot="' + slotKey + '">Rimuovi</button></div>'
@@ -807,6 +814,16 @@
     }
     var res = S.useItem(source, itemId, null);
     if (res.ok) {
+      if (res.defeated) {
+        if (typeof U.stopCombatAutoFire === 'function') {
+          U.stopCombatAutoFire(true);
+        }
+        showToast(res.message, 'err');
+        if (typeof U.openDefeatModal === 'function' && res.defeatSummary) {
+          U.openDefeatModal(res.defeatSummary);
+        }
+        return;
+      }
       if (itemId !== 'caricatore') {
         showToast(res.message, 'ok');
       }
@@ -1171,6 +1188,12 @@
       var ddText = hasDd
         ? (S.formatNumber(opts.dd) + ' / ' + S.formatNumber(model.maxDd))
         : S.formatNumber(model.maxDd);
+      var eqExtraHtml = '';
+      if (model.slot === 'helmet' && model.visionRange) {
+        eqExtraHtml = '<div class="entity-tt-row"><span>👁️ Vista:</span><span><strong>' + S.formatNumber(model.visionRange) + '</strong></span></div>';
+      } else if (model.slot === 'rifle' && model.maxTargets) {
+        eqExtraHtml = '<div class="entity-tt-row"><span>🎯 Target max:</span><span><strong>' + S.formatNumber(model.maxTargets) + '</strong> · Range: <strong>' + S.formatNumber(model.range || 5) + '</strong></span></div>';
+      }
       return (
         '<div class="entity-tt-head">' +
           '<span class="equip-text-' + escapeHtml(model.slot) + '"><strong class="entity-tt-name">' + escapeHtml(eqIcon + model.name) + '</strong></span>' +
@@ -1181,7 +1204,52 @@
           '<span class="entity-tt-sep">·</span>' +
           '<span class="entity-tt-credits">' + creditsIconHtml() + ' ' + S.formatNumber(model.sellPrice) + '</span>' +
         '</div>' +
-        '<div class="entity-tt-desc">' + renderRichTextHtml(model.description || '') + '</div>'
+        '<div class="entity-tt-desc">' + renderRichTextHtml(model.description || '') + eqExtraHtml + '</div>'
+      );
+    }
+
+    if (kind === 'alien') {
+      var aDef = typeof S.getAlienDef === 'function' ? S.getAlienDef(id) : null;
+      if (!aDef) {
+        return '';
+      }
+      var curPid = (S.state && S.state.mission && S.state.mission.planetId) || (S.state && S.state.player && S.state.player.planetId) || 'earth';
+      var curPlanet = typeof S.getPlanet === 'function' ? S.getPlanet(curPid) : null;
+      var curDiff = (S.state && S.state.mission && S.state.mission.selectedDifficulty) || 3;
+      var curMCfg = curPlanet && curPlanet.missions ? curPlanet.missions[curDiff] : null;
+      var dmgText = '';
+      if (!aDef.isMutant) {
+        dmgText = S.formatNumber(curMCfg ? curMCfg.enemyDamage : 3) + ' / turno';
+      } else if (S.toInt(aDef.attackRange, 0) <= 0) {
+        dmgText = 'Nessuno (non attacca)';
+      } else {
+        var effMutDmg = Math.max(0, S.toInt(aDef.baseDamage, 0) + (curPlanet ? S.toInt(curPlanet.mutantDamageBonus, 0) : 0));
+        dmgText = S.formatNumber(effMutDmg) + ' / turno (Range ' + S.formatNumber(aDef.attackRange) + ')';
+      }
+      var trigHtml = '';
+      if (Array.isArray(aDef.triggers) && aDef.triggers.length > 0) {
+        var ti, tr, stDef;
+        for (ti = 0; ti < aDef.triggers.length; ti += 1) {
+          tr = aDef.triggers[ti];
+          stDef = typeof S.getStatusDef === 'function' ? S.getStatusDef(tr.statusId) : null;
+          trigHtml += '<div class="entity-tt-row"><span>Trigger ' + escapeHtml(tr.slot) + ' (Range ' + S.formatNumber(tr.range) + '):</span><span><strong>' + S.formatNumber(tr.chance) + '%</strong> <em>' + escapeHtml(stDef ? stDef.name : tr.statusId) + '</em></span></div>';
+        }
+      }
+      var hpShown = opts && opts.hp !== null && opts.hp !== undefined ? (S.formatNumber(opts.hp) + '/' + S.formatNumber(aDef.hp)) : S.formatNumber(aDef.hp);
+      var shShown = opts && opts.shield !== null && opts.shield !== undefined ? (S.formatNumber(opts.shield) + '/' + S.formatNumber(aDef.shield)) : S.formatNumber(aDef.shield);
+      return (
+        '<div class="entity-tt-head">' +
+          '<strong class="entity-tt-name">' + (aDef.isMutant ? '☣️ ' : '👽 ') + escapeHtml(aDef.name) + '</strong>' +
+          (opts && opts.pos ? '<span class="entity-tt-sep">·</span><span class="entity-tt-meta">Slot #' + S.formatNumber(opts.pos) + '</span>' : '') +
+        '</div>' +
+        '<div class="entity-tt-desc entity-tt-breakdown">' +
+          '<div class="entity-tt-row"><span>' + icon('stats', 'hp') + ' Vita / ' + icon('stats', 'shield') + ' Scudo:</span><span><strong>' + hpShown + '</strong> / <strong>' + shShown + '</strong></span></div>' +
+          '<div class="entity-tt-row"><span>Danno:</span><span><strong>' + escapeHtml(dmgText) + '</strong></span></div>' +
+          '<div class="entity-tt-row"><span>Range attacco:</span><span><strong>' + S.formatNumber(aDef.attackRange) + '</strong></span></div>' +
+          '<div class="entity-tt-row"><span>Meteo:</span><span>Immune</span></div>' +
+          trigHtml +
+          (opts && opts.targeted ? '<div class="entity-tt-row"><span>🎯 Target Fucile:</span><span><strong>Agganciato</strong> (trascina su un altro mutato per spostare)</span></div>' : '') +
+        '</div>'
       );
     }
 
@@ -1375,6 +1443,10 @@
     var bonusAttr = anchorEl.getAttribute('data-hover-bonus');
     var effAttr = anchorEl.getAttribute('data-hover-eff');
     var bossGrantAttr = anchorEl.getAttribute('data-hover-boss-grant');
+    var hpAttr = anchorEl.getAttribute('data-hover-hp');
+    var shieldAttr = anchorEl.getAttribute('data-hover-shield');
+    var posAttr = anchorEl.getAttribute('data-hover-pos');
+    var targetedAttr = anchorEl.getAttribute('data-hover-targeted');
     var html = renderEntityHoverHtml(kind, id, {
       qty: qtyAttr ? S.toInt(qtyAttr, 0) : 0,
       dd: ddAttr !== null && ddAttr !== '' ? S.toInt(ddAttr, 0) : null,
@@ -1386,7 +1458,11 @@
       base: baseAttr !== null && baseAttr !== '' ? S.toInt(baseAttr, 0) : null,
       bonus: bonusAttr !== null && bonusAttr !== '' ? S.toInt(bonusAttr, 0) : null,
       eff: effAttr !== null && effAttr !== '' ? S.toInt(effAttr, 0) : null,
-      bossGrant: bossGrantAttr === '1'
+      bossGrant: bossGrantAttr === '1',
+      hp: hpAttr !== null && hpAttr !== '' ? S.toInt(hpAttr, 0) : null,
+      shield: shieldAttr !== null && shieldAttr !== '' ? S.toInt(shieldAttr, 0) : null,
+      pos: posAttr !== null && posAttr !== '' ? S.toInt(posAttr, 0) : null,
+      targeted: targetedAttr === '1'
     });
     if (!html) {
       hideEntityTooltip();

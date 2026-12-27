@@ -704,6 +704,9 @@
       S.state.stats.organicsSpent = Math.max(0, S.toInt(S.state.stats.organicsSpent, 0)) + prev.costOrganics;
     }
     inst.dd = prev.previewDd;
+    if (prev.addedDd > 0 && typeof S.recordDurabilityRestored === 'function') {
+      S.recordDurabilityRestored(prev.addedDd);
+    }
     S.notifyUI();
     if (typeof S.cloudAutoSave === 'function') {
       S.cloudAutoSave('tavern_repair');

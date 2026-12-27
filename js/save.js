@@ -250,6 +250,9 @@
       if (data.preferences.combatAutoStopHp !== undefined && data.preferences.combatAutoStopHp !== null) {
         base.preferences.combatAutoStopHp = Math.max(0, S.toInt(data.preferences.combatAutoStopHp, 10));
       }
+      if (data.preferences.combatAutoStopMutantRange !== undefined && data.preferences.combatAutoStopMutantRange !== null) {
+        base.preferences.combatAutoStopMutantRange = Math.max(0, S.toInt(data.preferences.combatAutoStopMutantRange, 10));
+      }
       var validPostTabs = ['map', 'mission', 'ship'];
       if (validPostTabs.indexOf(data.preferences.postMissionTab) !== -1) {
         base.preferences.postMissionTab = data.preferences.postMissionTab;
@@ -562,6 +565,8 @@
     if (data.stats && typeof data.stats === 'object') {
       var statFields = [
         'aliensKilled',
+        'mutantsKilled',
+        'durabilityRestored',
         'shotsFired',
         'deaths',
         'escapes',

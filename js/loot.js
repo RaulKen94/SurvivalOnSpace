@@ -827,8 +827,12 @@
       var eqModel = S.EQUIP_MODELS[instObj.modelId];
       var beforeDd = instObj.dd;
       instObj.dd = Math.min(eqModel.maxDd, instObj.dd + chosen.repairAmount);
+      var gainedDd = Math.max(0, instObj.dd - beforeDd);
+      if (gainedDd > 0 && typeof S.recordDurabilityRestored === 'function') {
+        S.recordDurabilityRestored(gainedDd);
+      }
       consumeOneLootUnit();
-      msg = eqModel.name + ' (' + instObj.uid + '): +' + (instObj.dd - beforeDd) + ' Dd (' + instObj.dd + '/' + eqModel.maxDd + ').';
+      msg = eqModel.name + ' (' + instObj.uid + '): +' + gainedDd + ' Dd (' + instObj.dd + '/' + eqModel.maxDd + ').';
     } else {
       return { ok: false, message: 'Questo oggetto non può essere usato direttamente.' };
     }

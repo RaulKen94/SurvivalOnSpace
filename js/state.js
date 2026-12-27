@@ -137,6 +137,12 @@
       weather: null,
       turnMissBonusPermille: 0,
       statusBonusDrops: [],
+      queue: [],
+      horizon: 10,
+      creepsReserve: 0,
+      nextAlienUid: 1,
+      rifleTargetUids: [],
+      mutantsKilled: 0,
       lastShot: null
     };
   }
@@ -214,6 +220,7 @@
         combatAnimationEnabled: true,
         combatDefaultAutoSpeed: 0,
         combatAutoStopHp: 10,
+        combatAutoStopMutantRange: 10,
         postMissionTab: 'mission',
         clockFormat: '24h',
         skipRecapRules: {}
@@ -243,6 +250,8 @@
       lastDailyLoginDate: '',
       stats: {
         aliensKilled: 0,
+        mutantsKilled: 0,
+        durabilityRestored: 0,
         shotsFired: 0,
         deaths: 0,
         escapes: 0,
@@ -522,6 +531,7 @@
         combatAnimationEnabled: true,
         combatDefaultAutoSpeed: 0,
         combatAutoStopHp: 10,
+        combatAutoStopMutantRange: 10,
         postMissionTab: 'mission',
         clockFormat: '24h',
         skipRecapRules: {}
@@ -726,6 +736,26 @@
     return { ok: true, changed: true, combatAutoStopHp: nextHp };
   }
 
+  function setCombatAutoStopMutantRange(val) {
+    var nextRange = Math.max(0, toInt(val, 10));
+    var prefs = ensurePreferences();
+    if (prefs.combatAutoStopMutantRange === nextRange) {
+      return { ok: true, changed: false, combatAutoStopMutantRange: nextRange };
+    }
+    prefs.combatAutoStopMutantRange = nextRange;
+    notifyUI();
+    return { ok: true, changed: true, combatAutoStopMutantRange: nextRange };
+  }
+
+  function recordDurabilityRestored(amount) {
+    var gain = Math.max(0, toInt(amount, 0));
+    if (gain <= 0 || !S.state || !S.state.stats) {
+      return 0;
+    }
+    S.state.stats.durabilityRestored = Math.max(0, toInt(S.state.stats.durabilityRestored, 0)) + gain;
+    return S.state.stats.durabilityRestored;
+  }
+
   function setPostMissionTabPreference(tabId) {
     if (VALID_POST_MISSION_TABS.indexOf(tabId) === -1) {
       return { ok: false };
@@ -811,6 +841,9 @@
       var after = Math.min(model.maxDd, before + rewards.bootsDd);
       boots.dd = after;
       restored = Math.max(0, after - before);
+      if (restored > 0) {
+        recordDurabilityRestored(restored);
+      }
     }
 
     if (rewards.passepartout > 0 && S.state.player) {
@@ -924,6 +957,8 @@
   S.markTutorialSeen = markTutorialSeen;
   S.setCombatDefaultAutoSpeed = setCombatDefaultAutoSpeed;
   S.setCombatAutoStopHp = setCombatAutoStopHp;
+  S.setCombatAutoStopMutantRange = setCombatAutoStopMutantRange;
+  S.recordDurabilityRestored = recordDurabilityRestored;
   S.setPostMissionTabPreference = setPostMissionTabPreference;
   S.setClockFormatPreference = setClockFormatPreference;
   S.getDiscoveredPlanets = getDiscoveredPlanets;

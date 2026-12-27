@@ -833,10 +833,41 @@
       var beforeDd = found.inst.dd;
       var repAmount = chosen.repairAmount;
       found.inst.dd = Math.min(eqModel.maxDd, found.inst.dd + repAmount);
+      var gainedDd = Math.max(0, found.inst.dd - beforeDd);
+      if (gainedDd > 0 && typeof S.recordDurabilityRestored === 'function') {
+        S.recordDurabilityRestored(gainedDd);
+      }
       consumeOneUsed();
-      msg = eqModel.name + ' (' + found.inst.uid + '): +' + (found.inst.dd - beforeDd) + ' Dd (' + found.inst.dd + '/' + eqModel.maxDd + ').';
+      msg = eqModel.name + ' (' + found.inst.uid + '): +' + gainedDd + ' Dd (' + found.inst.dd + '/' + eqModel.maxDd + ').';
     } else {
       return { ok: false, message: 'Questo oggetto non può essere usato direttamente.' };
+    }
+
+    // Status Passivo "Agganciato": se ancora attivo dopo aver applicato gli effetti dell'oggetto (e giocatore ancora vivo), infligge 10 danni puri
+    if (
+      S.state.mission &&
+      S.state.mission.active &&
+      S.state.player.hp > 0 &&
+      typeof S.hasActiveStatus === 'function' &&
+      S.hasActiveStatus('agganciato')
+    ) {
+      var aggDef = typeof S.getStatusDef === 'function' ? S.getStatusDef('agganciato') : null;
+      var aggDmg = (aggDef && S.toInt(aggDef.pureDamageOnItemUse, 10)) || 10;
+      if (typeof S.applyPureDamageToPlayer === 'function') {
+        S.applyPureDamageToPlayer(aggDmg);
+      } else {
+        S.state.player.hp = Math.max(0, S.state.player.hp - aggDmg);
+      }
+      msg += ' Agganciato: subiti ' + S.formatNumber(aggDmg) + ' danni puri!';
+      if (S.state.player.hp <= 0 && typeof S.triggerActiveMissionDefeat === 'function') {
+        var defRes = S.triggerActiveMissionDefeat();
+        return {
+          ok: true,
+          message: msg,
+          defeated: true,
+          defeatSummary: defRes && defRes.summary ? defRes.summary : null
+        };
+      }
     }
 
     S.notifyUI();

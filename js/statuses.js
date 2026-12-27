@@ -55,7 +55,7 @@
       iconPath: 'assets/status/fumarie_di_vapore.png',
       zoomIconPath: 'assets/status/hd/fumarie_di_vapore.jpg',
       missBonusPermille: 330,
-      description: 'Aumenta la probabilità di missare un colpo del 33% finché è attivo.'
+      description: 'Finché questo status è attivo aumenta la probabilità di missare un colpo del 33%.'
     },
     geomagnetismo: {
       id: 'geomagnetismo',
@@ -69,7 +69,7 @@
       },
       getDescription: function (planetId) {
         var params = (this.planetParams && this.planetParams[planetId || 'earth']) || { shieldPenalty: 2, blockedMinWeight: 10 };
-        return 'Non è possibile usare gli oggetti con peso >= ' + params.blockedMinWeight + ' pt. Riduce il ripristino di 🛡️ di ' + params.shieldPenalty + ' punti. Valore legato al corpo celeste in cui ci si trova.';
+        return 'Finché questo status è attivo non è possibile usare gli oggetti con peso >= ' + params.blockedMinWeight + ' pt. e riduce il ripristino di 🛡️ di ' + params.shieldPenalty + ' punti. Valore legato al corpo celeste in cui ci si trova.';
       }
     },
     instabilita_molecolare: {
@@ -84,7 +84,7 @@
       },
       getDescription: function (planetId) {
         var params = (this.planetParams && this.planetParams[planetId || 'earth']) || { minPenalty: 4, maxPenalty: 6 };
-        return 'Ad ogni tentativo di ripristino di ❤️ e 🛡️ riduce di un valore casuale tra ' + params.minPenalty + ' e ' + params.maxPenalty + ' punti tale ripristino. Valore legato al corpo celeste in cui ci si trova.';
+        return 'Finché questo status è attivo, ad ogni tentativo di ripristino di ❤️ e 🛡️ riduce di un valore casuale tra ' + params.minPenalty + ' e ' + params.maxPenalty + ' punti tale ripristino. Valore legato al corpo celeste in cui ci si trova.';
       }
     },
     interferenza_radio: {
@@ -99,7 +99,7 @@
       },
       getDescription: function (planetId) {
         var params = (this.planetParams && this.planetParams[planetId || 'earth']) || { shieldLoss: 2 };
-        return 'Perdi ' + params.shieldLoss + ' punti 🛡️. Valore legato al corpo celeste in cui ci si trova.';
+        return 'Ad ogni turno perdi ' + params.shieldLoss + ' punti 🛡️. Valore legato al corpo celeste in cui ci si trova.';
       }
     },
     lustrascarpe: {
@@ -109,7 +109,7 @@
       duration: 99,
       iconPath: 'assets/status/lustrascarpe.png',
       zoomIconPath: 'assets/status/hd/lustrascarpe.jpg',
-      description: 'Al prossimo ingresso in una location con costo in {{dd}} degli Stivali, non ricevi alcun deterioramento degli Stivali.'
+      description: 'Finché questo status è attivo, al prossimo ingresso in una location con costo in {{dd}} degli Stivali non ricevi alcun deterioramento degli Stivali.'
     },
     pallone_sonda_aerostatico: {
       id: 'pallone_sonda_aerostatico',
@@ -139,6 +139,71 @@
       zoomIconPath: 'assets/status/hd/spray_ristorativo.jpg',
       missBonusPermille: 20,
       description: 'Ad ogni turno ripristina da 1 a 2 {{dd}} al Casco, da 1 a 2 {{dd}} alla Tuta e da 1 a 2 {{dd}} al Fucile. Aumenta la probabilità di missare un colpo del 2% per il turno in corso.'
+    },
+    nemico_individuato: {
+      id: 'nemico_individuato',
+      name: 'Nemico Individuato',
+      type: 'expiry',
+      duration: 3,
+      sourceCategory: 'mutant',
+      sourceAlienId: 'finder',
+      iconPath: 'assets/status/nemico_individuato.png',
+      zoomIconPath: 'assets/status/hd/nemico_individuato.jpg',
+      planetParams: {
+        earth: {
+          3: { min: 1, max: 3 },
+          4: { min: 3, max: 5 },
+          default: { min: 1, max: 3 }
+        }
+      },
+      getDescription: function (planetId, difficulty) {
+        var pid = planetId || 'earth';
+        var pCfg = (this.planetParams && this.planetParams[pid]) || this.planetParams.earth;
+        var diff = difficulty !== undefined && difficulty !== null
+          ? S.toInt(difficulty, 0)
+          : (S.state && S.state.mission && S.state.mission.active ? S.toInt(S.state.mission.selectedDifficulty, 0) : 0);
+        if (diff > 0 && pCfg[diff]) {
+          var r = pCfg[diff];
+          return 'Alla scadenza aggiunge da ' + r.min + ' a ' + r.max + ' alieni da affrontare alla missione corrente. Se non si è in missione non succede nulla. Valore legato al corpo celeste in cui ci si trova.';
+        }
+        return 'Alla scadenza aggiunge da ' + pCfg[3].min + ' a ' + pCfg[3].max + ' alieni (Difficoltà 3) o da ' + pCfg[4].min + ' a ' + pCfg[4].max + ' alieni (Difficoltà 4) da affrontare alla missione corrente. Se non si è in missione non succede nulla. Valore legato al corpo celeste in cui ci si trova.';
+      }
+    },
+    fuoco_di_copertura_laterale: {
+      id: 'fuoco_di_copertura_laterale',
+      name: 'Fuoco di copertura laterale',
+      type: 'trigger',
+      duration: 3,
+      sourceCategory: 'mutant',
+      sourceAlienId: 'hunter',
+      iconPath: 'assets/status/fuoco_di_copertura_laterale.png',
+      zoomIconPath: 'assets/status/hd/fuoco_di_copertura_laterale.jpg',
+      description: 'Ad ogni turno perdi 1 punto ❤️ se non possiedi alcun punto 🛡️.'
+    },
+    agganciato: {
+      id: 'agganciato',
+      name: 'Agganciato',
+      type: 'passive',
+      duration: 5,
+      sourceCategory: 'mutant',
+      sourceAlienId: 'hunter',
+      iconPath: 'assets/status/agganciato.png',
+      zoomIconPath: 'assets/status/hd/agganciato.jpg',
+      pureDamageOnItemUse: 10,
+      description: 'Finché questo status è attivo, dopo aver utilizzato un qualsiasi oggetto e applicato i suoi effetti, se questo status è ancora attivo subisci 10 danni puri.'
+    },
+    odore_di_zolfo: {
+      id: 'odore_di_zolfo',
+      name: 'Odore di Zolfo',
+      type: 'passive',
+      duration: 6,
+      sourceCategory: 'mutant',
+      sourceAlienId: 'hunter',
+      iconPath: 'assets/status/odore_di_zolfo.png',
+      zoomIconPath: 'assets/status/hd/odore_di_zolfo.jpg',
+      missBonusPermille: 60,
+      mutantSpawnBonusPct: 6,
+      description: 'Finché questo status è attivo aumenta la probabilità di spawnare alieni mutati del 6% per ciascuno e aumenta la probabilità di missare un colpo del 6%.'
     }
   };
 
@@ -164,14 +229,14 @@
     return { id: typeId || 'passive', icon: '🈂️', label: 'Passivo' };
   }
 
-  function getStatusDescription(statusId, planetId) {
+  function getStatusDescription(statusId, planetId, difficulty) {
     var def = getStatusDef(statusId);
     if (!def) {
       return '';
     }
     var pid = planetId || (S.state && S.state.player && S.state.player.planetId) || 'earth';
     if (typeof def.getDescription === 'function') {
-      return def.getDescription(pid);
+      return def.getDescription(pid, difficulty);
     }
     return def.description || '';
   }
@@ -268,8 +333,26 @@
     return !hasActiveStatus('effervescenza');
   }
 
-  function triggerExpiryStatusEffect(entry, def) {
+  function triggerExpiryStatusEffect(entry, def, opts) {
     if (!entry || !def || def.type !== 'expiry') {
+      return;
+    }
+    if (def.id === 'nemico_individuato') {
+      var reason = (opts && opts.reason) || '';
+      if (reason === 'death' || reason === 'escape' || reason === 'complete') {
+        return;
+      }
+      if (!S.state || !S.state.mission || !S.state.mission.active) {
+        return;
+      }
+      var nPid = S.state.mission.planetId || (S.state.player && S.state.player.planetId) || 'earth';
+      var nDiff = S.toInt(S.state.mission.selectedDifficulty, 3);
+      var pCfg = (def.planetParams && def.planetParams[nPid]) || (def.planetParams && def.planetParams.earth) || {};
+      var range = pCfg[nDiff] || pCfg.default || { min: 1, max: 3 };
+      var added = S.randomInt(range.min, range.max);
+      if (added > 0 && typeof S.addCreepsToActiveMission === 'function') {
+        S.addCreepsToActiveMission(added);
+      }
       return;
     }
     if (def.id === 'riposato') {
@@ -345,7 +428,7 @@
     slots[idx] = null;
     var def = getStatusDef(entry.id);
     if (def && def.type === 'expiry') {
-      triggerExpiryStatusEffect(entry, def);
+      triggerExpiryStatusEffect(entry, def, opts);
     }
     if (!(opts && opts.silent)) {
       S.notifyUI();

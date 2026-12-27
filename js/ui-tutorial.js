@@ -327,6 +327,7 @@
             '<div class="tutorial-docs-tile">🌡️ Condizioni Meteo</div>' +
             '<div class="tutorial-docs-tile">📍 Location</div>' +
             '<div class="tutorial-docs-tile">🗺️ Missioni</div>' +
+            '<div class="tutorial-docs-tile">👽 Alieni</div>' +
             '<div class="tutorial-docs-tile">💾 Salvataggi</div>' +
             '<div class="tutorial-docs-tile">🏆 Global Score</div>' +
           '</div>' +
