@@ -26,7 +26,7 @@
       },
       getDescription: function (planetId) {
         var params = (this.planetParams && this.planetParams[planetId || 'earth']) || { hpPct: 2, minDmg: 2 };
-        return 'Ad ogni turno infligge danno puro pari al ' + params.hpPct + '% della Vita massima (minimo ' + params.minDmg + ' punti Vita). Valore legato al corpo celeste in cui si trova.';
+        return 'Ad ogni turno infligge danno puro pari al ' + params.hpPct + '% della Vita massima (minimo ' + params.minDmg + ' punti Vita). Valore legato al corpo celeste in cui ci si trova.';
       }
     },
     effervescenza: {
@@ -69,7 +69,7 @@
       },
       getDescription: function (planetId) {
         var params = (this.planetParams && this.planetParams[planetId || 'earth']) || { shieldPenalty: 2, blockedMinWeight: 10 };
-        return 'Non è possibile usare gli oggetti con peso >= ' + params.blockedMinWeight + ' pt. Riduce il ripristino di 🛡️ di ' + params.shieldPenalty + ' punti. Valore legato al corpo celeste in cui si trova.';
+        return 'Non è possibile usare gli oggetti con peso >= ' + params.blockedMinWeight + ' pt. Riduce il ripristino di 🛡️ di ' + params.shieldPenalty + ' punti. Valore legato al corpo celeste in cui ci si trova.';
       }
     },
     instabilita_molecolare: {
@@ -84,7 +84,7 @@
       },
       getDescription: function (planetId) {
         var params = (this.planetParams && this.planetParams[planetId || 'earth']) || { minPenalty: 4, maxPenalty: 6 };
-        return 'Ad ogni tentativo di ripristino di ❤️ e 🛡️ riduce di un valore casuale tra ' + params.minPenalty + ' e ' + params.maxPenalty + ' punti tale ripristino. Valore legato al corpo celeste in cui si trova.';
+        return 'Ad ogni tentativo di ripristino di ❤️ e 🛡️ riduce di un valore casuale tra ' + params.minPenalty + ' e ' + params.maxPenalty + ' punti tale ripristino. Valore legato al corpo celeste in cui ci si trova.';
       }
     },
     interferenza_radio: {
@@ -99,7 +99,7 @@
       },
       getDescription: function (planetId) {
         var params = (this.planetParams && this.planetParams[planetId || 'earth']) || { shieldLoss: 2 };
-        return 'Perdi ' + params.shieldLoss + ' punti 🛡️. Valore legato al corpo celeste in cui si trova.';
+        return 'Perdi ' + params.shieldLoss + ' punti 🛡️. Valore legato al corpo celeste in cui ci si trova.';
       }
     },
     lustrascarpe: {

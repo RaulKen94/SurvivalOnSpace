@@ -409,6 +409,7 @@
     U.openModal('', renderTavernBodyHtml(session), {
       kind: 'location_locanda',
       size: 'xl',
+      fixedSize: true,
       titleHtml: buildTavernTitleHtml(session)
     });
   }

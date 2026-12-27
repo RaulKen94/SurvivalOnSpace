@@ -409,7 +409,7 @@
       category: 'consumable',
       weight: 3,
       effervescent: true,
-      description: 'Ripristina dal 10% al 15% della ❤️ massima e 1 punto 🛡️. Ottieni lo status {{status:effervescenza}}. Conta come sostanza effervescente.',
+      description: 'Ripristina dal 10% al 15% della ❤️ massima e 1 punto 🛡️. Ottieni lo status {{status:effervescenza}}.',
       effect: { type: 'heal_pct_range_and_shield', minPct: 10, maxPct: 15, shield: 1, applyStatusId: 'effervescenza' }
     }
   };

@@ -560,10 +560,10 @@
     }
 
     .intro-box {
-      background: var(--bg-hud-deep);
-      border: 1px solid var(--border-light);
-      border-radius: 9px;
-      padding: 12px 14px;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
       margin-bottom: 12px;
       font-size: 0.87rem;
       color: var(--text-soft);
@@ -1246,7 +1246,7 @@
           '<div class="panel" id="saves-panel">' +
             '<h2 class="panel-title">💾 Salvataggi Automatici &amp; Cloud</h2>' +
             '<p class="panel-sub">Questa sezione mostra come funziona il salvataggio Cloud del gioco e l\'elenco completo degli eventi che attivano automaticamente la sincronizzazione dei progressi.</p>' +
-            '<div class="intro-box" style="border-left:4px solid #f59e0b; background:rgba(245, 158, 11, 0.14);">' +
+            '<div class="intro-box">' +
               '<strong>⚠️ Importante — Operazioni non salvate in automatico:</strong> riordinare gli oggetti in <strong>Magazzino, Zaino o Stiva</strong> oppure utilizzare un normale <strong>oggetto di inventario</strong> (ad eccezione di ' + itemLinkWithIcon('passepartout_digitale') + ' e ' + itemLinkWithIcon('chip_identita') + ') <strong>non</strong> attiva il salvataggio automatico. Dopo queste operazioni è necessario salvare manualmente premendo <strong>«☁️ Salva su Cloud»</strong> nella scheda <strong>⚙️ Opzioni</strong>.' +
             '</div>' +
             '<div class="table-wrap"><table>' +
@@ -1309,12 +1309,12 @@
         el.innerHTML =
           '<div class="panel" id="globalscore-panel">' +
             '<h2 class="panel-title">🏆 Global Score</h2>' +
-            '<p class="panel-sub">Questa sezione mostra cos\'è il Global Score, come funziona la serie di completamenti consecutivi e quali ricompense extra ottieni per ogni corpo celeste e difficoltà.</p>' +
+            '<p class="panel-sub">Questa sezione mostra cos\'è il <strong>Global Score</strong> e quali premi extra garantisce. Il Global Score è un <strong>bonus di serie</strong> che ti premia quando ripeti e completi <strong>' + fmtNum(target) + ' volte consecutive</strong> la stessa missione (stesso corpo celeste e stessa difficoltà).</p>' +
             '<div class="intro-box">' +
               '<ul>' +
-                '<li><strong>Obiettivo:</strong> completa consecutivamente la stessa missione (stesso corpo celeste e stessa difficoltà) fino a raggiungere le <strong>' + fmtNum(target) + '</strong> missioni completate.</li>' +
-                '<li><strong>Premio:</strong> al completamento del ' + fmtNum(target) + '° giro ricevi istantaneamente il bonus indicato in tabella (<strong>⚗️ Liquidi Plusvalenti</strong> e ' + creditsIconHtml() + ' <strong>Crediti</strong>), poi la serie si azzera e riparte da <code>0/' + fmtNum(target) + '</code>.</li>' +
-                '<li><strong>Reset della serie:</strong> cambiare missione o difficoltà, subire una sconfitta o fuggire riporta la serie a <code>0/' + fmtNum(target) + '</code>. Quando il progresso è a <code>0/' + fmtNum(target) + '</code>, l\'indicatore in gioco mostra <em>«Non attivo»</em>.</li>' +
+                '<li><strong>Come funziona:</strong> ogni vittoria di fila sulla stessa missione aumenta il contatore di <code>+1</code> fino a raggiungere le <strong>' + fmtNum(target) + '</strong> missioni completate.</li>' +
+                '<li><strong>A cosa serve:</strong> al ' + fmtNum(target) + '° completamento consecutivo ricevi subito una ricompensa extra, dopodiché il contatore si azzera e puoi ricominciare una nuova serie.</li>' +
+                '<li><strong>Quando si azzera:</strong> se cambi missione o difficoltà, oppure se muori o fuggi, la serie torna a <code>0/' + fmtNum(target) + '</code> (in gioco viene indicato come <em>«Non attivo»</em>).</li>' +
               '</ul>' +
             '</div>' +
             '<div class="table-wrap"><table>' +
@@ -1405,7 +1405,16 @@
         el.innerHTML =
           '<div class="panel">' +
             '<h2 class="panel-title">🚀 Nave Spaziale — Moduli e Potenziamenti</h2>' +
-            '<p class="panel-sub">Questa sezione mostra i moduli disponibili a bordo della Nave Spaziale, i rispettivi tempi di ricarica, il pool della Capsula Rifornimenti e i costi di espansione della Stiva.</p>' +
+            '<p class="panel-sub">Questa sezione mostra i moduli disponibili a bordo della Nave Spaziale, i rispettivi tempi di ricarica, il pool della Capsula Rifornimenti e i costi di espansione della Stiva. La Nave Spaziale è il luogo dove passerai gran parte del tuo tempo tra una missione e l\'altra per organizzare al meglio gli oggetti tra <strong>Zaino</strong> e <strong>Stiva</strong>.</p>' +
+            '<div class="intro-box">' +
+              '<strong>Controlli rapidi di Zaino e Stiva:</strong>' +
+              '<ul>' +
+                '<li>' + ammoIconHtml() + ' <strong>Mostra/Nascondi Munizioni:</strong> mostra o nasconde la sezione delle munizioni dentro Zaino e Stiva.</li>' +
+                '<li><strong>🟢 Mostra/Nascondi Pesi:</strong> mostra o nasconde il peso accanto a ciascun oggetto nella lista.</li>' +
+                '<li><strong>🔒 Blocco Riordino:</strong> quando attivo impedisce di cambiare accidentalmente l\'ordine interno degli oggetti nella zona (indipendente per Zaino, Stiva e Magazzino).</li>' +
+                '<li><strong>1️⃣ / ⏩ / 🔢 Selettore Quantità:</strong> decide quante unità spostare quando trascini un oggetto (1 unità, tutto lo stack oppure scelta manuale con slider).</li>' +
+              '</ul>' +
+            '</div>' +
             '<div class="quick-nav">' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'ship-regen\')">🧬 Camera di Rigenerazione</button>' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'ship-supply\')">🪂 Capsula Rifornimenti</button>' +
@@ -1736,7 +1745,7 @@
             '<div class="panel" id="equip-sec-' + sk + '">' +
               '<h3 class="panel-title">' + esc(sl.icon + ' ' + sl.label) + ' <span class="badge">' + esc(sl.role) + '</span></h3>' +
               '<div class="table-wrap"><table>' +
-                '<thead><tr><th>Nome</th><th>Tier</th><th class="num">V</th><th class="num">' + ddIconHtml() + ' Max</th><th class="num">Vendita</th><th>Descrizione</th><th class="src-cell" title="Dove si ottiene">Fonte</th></tr></thead>' +
+                '<thead><tr><th>Nome</th><th class="num">V</th><th class="num">' + ddIconHtml() + ' Max</th><th class="num">Vendita</th><th>Descrizione</th><th class="src-cell" title="Dove si ottiene">Fonte</th></tr></thead>' +
                 '<tbody>';
           list.forEach(function (m) {
             var sources = getEquipSources(m);
@@ -1744,7 +1753,6 @@
             html +=
               '<tr id="equip-' + esc(m.id) + '" class="src-expandable-row" data-row-toggle-source="' + esc(srcRowId) + '">' +
                 '<td class="col-name"><span class="equip-' + esc(sk) + '">' + esc(m.name) + '</span></td>' +
-                '<td>' + esc(m.tier) + '</td>' +
                 '<td class="num"><strong>' + fmtNum(m.score) + '</strong></td>' +
                 '<td class="num">' + fmtNum(m.maxDd) + '</td>' +
                 '<td class="num">' + fmtNum(m.sellPrice) + '× ' + creditsIconHtml() + '</td>' +
@@ -1752,7 +1760,7 @@
                 '<td class="src-cell"><button type="button" class="src-toggle-btn" data-toggle-source="' + esc(srcRowId) + '" aria-expanded="false" title="Mostra dove si ottiene"><span class="src-caret">▾</span></button></td>' +
               '</tr>' +
               '<tr id="' + esc(srcRowId) + '" class="src-detail-row hidden">' +
-                '<td colspan="7">' + renderSourceDetailBox(sources) + '</td>' +
+                '<td colspan="6">' + renderSourceDetailBox(sources) + '</td>' +
               '</tr>';
             searchIndex.push({
               name: m.name,
@@ -1775,7 +1783,7 @@
         var html =
           '<div class="panel">' +
             '<h2 class="panel-title">🌡️ Condizioni Meteo</h2>' +
-            '<p class="panel-sub">Questa sezione mostra le probabilità di comparsa e combinazioni di Status per corpo celeste e difficoltà, seguite dall\'elenco completo delle condizioni meteo esistenti. Per sbloccarle e studiarle in gioco usa il ' + makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro Meteorologico') + '.</p>' +
+            '<p class="panel-sub">Questa sezione mostra le condizioni meteo del gioco, i loro parametri ambientali, gli oggetti inibiti e i premi di ricerca. Ogni difficoltà di missione ha una propria probabilità di far comparire determinate condizioni meteo e, a sua volta, ciascuna condizione meteo — in base alla difficoltà scelta — ha determinate percentuali di applicare uno o più Status durante il combattimento. Per sbloccarle e studiarle in gioco usa il ' + makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro Meteorologico') + '.</p>' +
           '</div>';
 
         // Parte 1 — Probabilità e combinazioni per Corpo Celeste & Difficoltà
@@ -1976,7 +1984,7 @@
         var html =
           '<div class="panel">' +
             '<h2 class="panel-title">📍 Location Planetarie</h2>' +
-            '<p class="panel-sub">Questa sezione mostra l\'elenco delle location esplorabili su ogni corpo celeste, con costi in ' + ddIconHtml() + ' degli Stivali, servizi disponibili e ricette.</p>' +
+            '<p class="panel-sub">Questa sezione mostra l\'elenco delle location esplorabili su ogni corpo celeste, con i relativi servizi e ricette. Per visitare la gran parte delle location è necessario indossare gli <strong>Stivali Spaziali</strong>, poiché lo spostamento consuma parte della loro durabilità (' + ddIconHtml() + ').</p>' +
           '</div>';
 
         Object.keys(planets).forEach(function (pid) {
@@ -2122,7 +2130,7 @@
         var html =
           '<div class="panel">' +
             '<h2 class="panel-title">🗺️ Missioni</h2>' +
-            '<p class="panel-sub">Questa sezione mostra tutte le missioni disponibili divise per corpo celeste e difficoltà, con parametri nemici e tabelle drop complete. Clicca su qualsiasi oggetto o equipaggiamento per saltare subito alla sua scheda evidenziata. Ordine drop fisso: <strong>oggetti normali → Equipaggiamento → Libro</strong>.</p>' +
+            '<p class="panel-sub">Questa sezione mostra tutte le missioni disponibili divise per corpo celeste e difficoltà, con parametri nemici e tabelle drop complete. Clicca su qualsiasi oggetto o equipaggiamento per saltare subito alla sua scheda evidenziata.</p>' +
           '</div>';
 
         Object.keys(planets).forEach(function (pid) {
@@ -2164,9 +2172,8 @@
                   '<div class="meta-box"><div class="meta-label">EXP base</div><div class="meta-val">' + fmtNum((S.COMBAT_RULES && S.COMBAT_RULES.expPerAlien) || 1) + ' ⭐ / alieno</div></div>' +
                   '<div class="meta-box"><div class="meta-label">Crediti</div><div class="meta-val">' + fmtNum(m.creditsReward) + '× ' + creditsIconHtml() + '</div></div>' +
                   '<div class="meta-box"><div class="meta-label">Composto Organico</div><div class="meta-val">⚫ ' + fmtNum(m.organicsMin || 0) + ' – ' + fmtNum(m.organicsMax || 0) + '</div></div>' +
-                  '<div class="meta-box"><div class="meta-label">Punti Indizio</div><div class="meta-val">🔍 ' + fmtNum(m.cluesMin) + ' – ' + fmtNum(m.cluesMax) + '</div></div>' +
+                  '<div class="meta-box"><div class="meta-label">Punti Indizio</div><div class="meta-val">🔍 ' + (m.cluesMin === m.cluesMax ? fmtNum(m.cluesMin) : (fmtNum(m.cluesMin) + ' – ' + fmtNum(m.cluesMax))) + '</div></div>' +
                   '<div class="meta-box"><div class="meta-label">Global Score</div><div class="meta-val">' + fmtNum(gs.liquids) + '× ⚗️ + ' + fmtNum(gs.credits) + '× ' + creditsIconHtml() + '</div></div>' +
-                  '<div class="meta-box"><div class="meta-label">Feature</div><div class="meta-val">' + esc(feats) + '</div></div>' +
                 '</div>' +
                 '<div class="table-wrap"><table>' +
                   '<thead><tr><th class="num">#</th><th>Oggetto</th><th>Tipo</th><th class="num">Probabilità</th><th class="num">Q.tà</th><th class="num">Costo 🔍</th><th>Note</th></tr></thead>' +

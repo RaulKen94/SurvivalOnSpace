@@ -1,4 +1,4 @@
-// js/ui-tutorial.js — Finestra Tutorial Guidato interattiva on-top (19 slide, zero oscuramento, drag & resize desktop, pre-dimensionata smartphone)
+// js/ui-tutorial.js — Finestra Tutorial Guidato interattiva on-top (20 slide, zero oscuramento, drag & resize desktop, pre-dimensionata smartphone)
 (function () {
   'use strict';
 
@@ -48,6 +48,16 @@
             '<li><strong>Vivi nuove storie e incontra personaggi indimenticabili:</strong> visita le Locande Intergalattiche, svela segreti, completa l\'Almanacco delle Avventure e tanto altro ancora!</li>' +
           '</ul>' +
           '<div class="tutorial-callout">Questa finestra resta <strong>sempre in primo piano senza oscurare il gioco</strong>: puoi interagire liberamente dietro di essa, <strong>trascinarla</strong> dalla barra in alto e (su PC) <strong>ridimensionarla</strong> dall\'angolo in basso a destra! Riapribile sempre da <strong>⚙️ Opzioni → 📖 Documentazione</strong>.</div>'
+      },
+      {
+        kicker: 'Gameplay',
+        title: '🎮 Le 2 Modalità di Gameplay',
+        targetTab: null,
+        spotlight: null,
+        html:
+          '<p class="tutorial-slide-lead"><strong>Survival On Space</strong> è un gioco di sopravvivenza sci-fi RPG. È costituito da 2 modalità di gameplay che si alternano giocando: una parte più <em>cozy</em> gestionale ed esplorativa e una parte più frenetica di avventure suddivise in missioni.</p>' +
+          '<p class="tutorial-slide-lead">Per la parte gestionale è possibile riordinare lo zaino e la stiva della nave spaziale prima di affrontare le missioni, esplorare luoghi speciali, viaggiare tra corpi celesti differenti nello spazio, leggere libri e tanto altro approfondendo la storyline.</p>' +
+          '<p class="tutorial-slide-lead" style="margin-bottom:0;">Per la parte relativa alle missioni da affrontare, l\'idea di base è concretizzare quanto hai accumulato nella parte gestionale sconfiggendo creature aliene che stanno invadendo pianeti e corpi celesti, lootando oggetti consumabili ed equipaggiamenti sempre migliori a livelli di difficoltà crescenti; la parte ripetibile delle missioni di difficoltà più bassa è fondamentale per arrivare preparati alle difficoltà maggiori.</p>'
       },
       {
         kicker: 'Interfaccia',

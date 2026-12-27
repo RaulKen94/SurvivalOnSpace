@@ -2905,6 +2905,35 @@ body.is-pointer-dragging * {
   flex: 0 0 auto;
 }
 
+/* Dimensioni fisse per finestre multi-vista / sotto-finestre (es. Locanda ↔ Dialogo ↔ Almanacco) */
+.modal-card.modal-fixed-xl {
+  width: min(1040px, 94vw);
+  max-width: 1040px;
+  height: min(690px, 86vh);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-card.modal-fixed-xl .modal-header {
+  flex: 0 0 auto;
+}
+
+.modal-card.modal-fixed-xl .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+@media (max-width: 680px) {
+  .modal-card.modal-fixed-xl {
+    width: 96vw;
+    height: min(680px, 90vh);
+    max-height: 90vh;
+  }
+}
+
 /* Schermata Accesso / Registrazione Firebase & Pannello Cloud */
 .auth-overlay {
   position: fixed;
