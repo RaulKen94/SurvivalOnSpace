@@ -345,7 +345,7 @@
 
     if (data.globalScore && typeof data.globalScore === 'object') {
       base.globalScore.activeKey = typeof data.globalScore.activeKey === 'string'
-        ? data.globalScore.activeKey
+        ? data.globalScore.activeKey.replace(':', '_')
         : null;
       base.globalScore.streak = S.clampInt(data.globalScore.streak, 0, S.GLOBAL_SCORE_TARGET, 0);
     }

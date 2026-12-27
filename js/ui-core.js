@@ -304,7 +304,8 @@
     if (!activeKey || typeof activeKey !== 'string') {
       return 'Nessuno';
     }
-    var parts = activeKey.split('_');
+    var normalized = activeKey.replace(':', '_');
+    var parts = normalized.split('_');
     if (parts.length < 2) {
       return activeKey;
     }

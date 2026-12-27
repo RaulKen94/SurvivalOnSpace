@@ -1252,11 +1252,15 @@
     cleanseAllStatusesUntilEmpty('complete');
 
     // Global Score
-    var gsKey = planet.id + ':' + diff;
-    if (S.state.globalScore.activeKey !== gsKey) {
+    var gsKey = planet.id + '_' + diff;
+    var curGsKey = typeof S.state.globalScore.activeKey === 'string'
+      ? S.state.globalScore.activeKey.replace(':', '_')
+      : null;
+    if (curGsKey !== gsKey) {
       S.state.globalScore.activeKey = gsKey;
       S.state.globalScore.streak = 1;
     } else {
+      S.state.globalScore.activeKey = gsKey;
       S.state.globalScore.streak += 1;
     }
 
