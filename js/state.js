@@ -267,6 +267,7 @@
         weatherResearches: 0,
         locationsVisitedTotal: 0,
         itemsLeftOnGround: 0,
+        itemsUsed: 0,
         locationVisits: {
           locanda: 0,
           pompa_rifornimento: 0,
@@ -756,6 +757,15 @@
     return S.state.stats.durabilityRestored;
   }
 
+  function recordItemUsed(count) {
+    var add = count === undefined ? 1 : Math.max(0, toInt(count, 0));
+    if (add <= 0 || !S.state || !S.state.stats) {
+      return 0;
+    }
+    S.state.stats.itemsUsed = Math.max(0, toInt(S.state.stats.itemsUsed, 0)) + add;
+    return S.state.stats.itemsUsed;
+  }
+
   function setPostMissionTabPreference(tabId) {
     if (VALID_POST_MISSION_TABS.indexOf(tabId) === -1) {
       return { ok: false };
@@ -959,6 +969,7 @@
   S.setCombatAutoStopHp = setCombatAutoStopHp;
   S.setCombatAutoStopMutantRange = setCombatAutoStopMutantRange;
   S.recordDurabilityRestored = recordDurabilityRestored;
+  S.recordItemUsed = recordItemUsed;
   S.setPostMissionTabPreference = setPostMissionTabPreference;
   S.setClockFormatPreference = setClockFormatPreference;
   S.getDiscoveredPlanets = getDiscoveredPlanets;

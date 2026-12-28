@@ -133,6 +133,9 @@
         message: 'Nessun Chip Cambio Identità disponibile nella Stiva o nello Zaino.'
       };
     }
+    if (typeof S.recordItemUsed === 'function') {
+      S.recordItemUsed(1);
+    }
     S.state.player.name = clean;
     S.notifyUI();
     return { ok: true, message: 'Identità aggiornata: ' + clean };
@@ -567,6 +570,9 @@
 
     function consumeOneUsed() {
       S.removeItemFromMap(srcMap, itemId, 1);
+      if (typeof S.recordItemUsed === 'function') {
+        S.recordItemUsed(1);
+      }
     }
 
     var lv = S.getLevelData(S.state.player.level);

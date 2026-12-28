@@ -318,6 +318,7 @@
       { sortText: 'Morti', label: 'Morti', val: S.formatNumber(st.deaths) },
       { sortText: 'Nr. di Location visitate', label: 'Nr. di Location visitate', val: S.formatNumber(st.locationsVisitedTotal || 0) },
       { sortText: 'Nr. di oggetti lasciati a terra', label: 'Nr. di oggetti lasciati a terra', val: S.formatNumber(st.itemsLeftOnGround || 0) },
+      { sortText: 'Nr. di oggetti utilizzati', label: 'Nr. di oggetti utilizzati', val: S.formatNumber(st.itemsUsed || 0) },
       { sortText: 'Nr. di Ricerche Meteo', label: U.icon('modules', 'weatherCenter') + ' Nr. di Ricerche Meteo', val: S.formatNumber(st.weatherResearches || 0) },
       { sortText: 'Nr. di spari', label: 'Nr. di spari', val: S.formatNumber(st.shotsFired) },
       { sortText: 'Nr. di Status ottenuti', label: U.icon('modules', 'status') + ' Nr. di Status ottenuti', val: S.formatNumber(st.statusesObtained || 0) },

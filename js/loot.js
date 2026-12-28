@@ -566,6 +566,9 @@
       if (e.qty <= 0) {
         draft.entries.splice(found.index, 1);
       }
+      if (typeof S.recordItemUsed === 'function') {
+        S.recordItemUsed(1);
+      }
     }
 
     function getOccupiedStatusIndices() {

@@ -638,7 +638,8 @@
         'statusesObtained',
         'weatherResearches',
         'locationsVisitedTotal',
-        'itemsLeftOnGround'
+        'itemsLeftOnGround',
+        'itemsUsed'
       ];
       var fIdx, field;
       for (fIdx = 0; fIdx < statFields.length; fIdx += 1) {
