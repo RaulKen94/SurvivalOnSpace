@@ -104,7 +104,8 @@
         items: [
           { id: 'sette_clapp_350ml', qty: 50 },
           { id: 'bombola_decontaminante', qty: 100 },
-          { id: 'rep_rifle_c', qty: 30 },
+          { id: 'rep_helmet_c', qty: 30 },
+          { id: 'rep_suit_c', qty: 30 },
           { id: 'spray_al_carbonio', qty: 20 },
           { id: 'passepartout_digitale', qty: 1 }
         ],
