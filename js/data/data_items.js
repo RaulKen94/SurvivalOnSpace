@@ -32,8 +32,8 @@
       name: 'Medikit',
       category: 'consumable',
       weight: 17,
-      description: 'Ripristina il 75% della ❤️ massima e purifica tutti gli ⛩️ attuali.',
-      effect: { type: 'heal_pct', value: 75, cleanseAllStatuses: true }
+      description: 'Ripristina il 75% della ❤️ massima, 20 punti 🛡️ e purifica tutti gli ⛩️ attuali.',
+      effect: { type: 'heal_pct', value: 75, shield: 20, cleanseAllStatuses: true }
     },
     fluido_energizzante: {
       id: 'fluido_energizzante',

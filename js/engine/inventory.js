@@ -576,14 +576,22 @@
       msg = def.name + ': +' + (S.state.player.hp - prevHp) + ' Vita.';
     } else if (eff.type === 'heal_pct') {
       var occForMed = eff.cleanseAllStatuses ? getOccupiedStatusSlotIndices() : [];
+      var shieldBonusVal = Math.max(0, S.toInt(eff.shield, 0));
       var canHealMed = S.state.player.hp < lv.maxHp;
+      var canShieldMed = Boolean(shieldBonusVal > 0 && S.state.player.shield < lv.maxShield);
       var canCleanseMed = Boolean(eff.cleanseAllStatuses && occForMed.length > 0);
-      if (!canHealMed && !canCleanseMed) {
+      if (!canHealMed && !canShieldMed && !canCleanseMed) {
+        var blockedMedMsg = 'La Vita è già al massimo.';
+        if (shieldBonusVal > 0 && eff.cleanseAllStatuses) {
+          blockedMedMsg = 'Vita e Scudo già al massimo e non hai Status attivi.';
+        } else if (shieldBonusVal > 0) {
+          blockedMedMsg = 'Vita e Scudo sono già al massimo.';
+        } else if (eff.cleanseAllStatuses) {
+          blockedMedMsg = 'La Vita è già al massimo e non hai Status attivi.';
+        }
         return {
           ok: false,
-          message: eff.cleanseAllStatuses
-            ? 'La Vita è già al massimo e non hai Status attivi.'
-            : 'La Vita è già al massimo.'
+          message: blockedMedMsg
         };
       }
       var medHealed = 0;
@@ -594,6 +602,13 @@
         S.state.player.hp = Math.min(lv.maxHp, S.state.player.hp + pctHeal);
         medHealed = S.state.player.hp - beforeHp;
       }
+      var medShielded = 0;
+      if (canShieldMed) {
+        var effMedShield = typeof S.computeModifiedShield === 'function' ? S.computeModifiedShield(shieldBonusVal) : shieldBonusVal;
+        var beforeMedShield = S.state.player.shield;
+        S.state.player.shield = Math.min(lv.maxShield, S.state.player.shield + effMedShield);
+        medShielded = S.state.player.shield - beforeMedShield;
+      }
       consumeOne();
       var medCleansedCount = 0;
       if (canCleanseMed && typeof S.cleanseAllStatuses === 'function') {
@@ -602,6 +617,7 @@
       }
       var medParts = [];
       if (medHealed > 0) { medParts.push('+' + medHealed + ' Vita'); }
+      if (medShielded > 0) { medParts.push('+' + medShielded + ' Scudo'); }
       if (medCleansedCount > 0) { medParts.push('rimossi ' + medCleansedCount + ' Status'); }
       msg = def.name + ': ' + (medParts.length > 0 ? medParts.join(', ') + '.' : 'nessun effetto.');
     } else if (eff.type === 'cleanse_random') {
