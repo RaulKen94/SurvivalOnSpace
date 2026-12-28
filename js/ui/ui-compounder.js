@@ -13,16 +13,10 @@
     showWeights: false
   };
 
-  var activeCompounderDragCleanup = null;
-
-  function abortCompounderPointerDrag() {
-    if (typeof activeCompounderDragCleanup === 'function') {
-      activeCompounderDragCleanup();
-    }
-  }
-
   function resetCompounderModalSession() {
-    abortCompounderPointerDrag();
+    if (typeof U.abortActivePointerDrag === 'function') {
+      U.abortActivePointerDrag();
+    }
     if (typeof U.closeDragQtyPopover === 'function') {
       U.closeDragQtyPopover();
     }
@@ -202,10 +196,7 @@
     if (!S.uiState || S.uiState.activeModalKind !== 'location_compounder') {
       return false;
     }
-    if (e.button !== 0 || e.pointerType === 'touch') {
-      return false;
-    }
-    if (typeof U.isSmartphoneMode === 'function' && U.isSmartphoneMode()) {
+    if (typeof U.startPointerDrag !== 'function') {
       return false;
     }
     var card = e.target.closest('.inv-item-card[data-loc-source][data-loc-item]');
@@ -216,11 +207,6 @@
     var kind = card.getAttribute('data-loc-kind') || 'item';
     var itemId = card.getAttribute('data-loc-item');
     var sourceLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(source);
-    var startX = e.clientX;
-    var startY = e.clientY;
-    var pointerId = e.pointerId;
-    var started = false;
-    var ghost = null;
 
     function clearZones() {
       var els = document.querySelectorAll('#modal-body [data-cmp-drop-zone], #modal-body [data-cmp-zone]');
@@ -234,113 +220,63 @@
       }
     }
 
-    function cleanup() {
-      window.removeEventListener('pointermove', onMove, true);
-      window.removeEventListener('pointerup', onUp, true);
-      window.removeEventListener('pointercancel', onCancel, true);
-      window.removeEventListener('keydown', onKey, true);
-      window.removeEventListener('blur', onCancel);
-      if (ghost && ghost.parentNode) {
-        ghost.parentNode.removeChild(ghost);
-      }
-      ghost = null;
-      if (started) {
-        document.body.classList.remove('is-pointer-dragging');
-        card.classList.remove('dragging');
-        clearZones();
-        S.uiState.draggingInventoryItem = null;
-      }
-      activeCompounderDragCleanup = null;
-    }
-
-    function onMove(ev) {
-      if (ev.pointerId !== pointerId) { return; }
-      if (!started) {
-        if ((ev.clientX - startX) * (ev.clientX - startX) + (ev.clientY - startY) * (ev.clientY - startY) < 25) {
-          return;
-        }
-        started = true;
-        if (typeof U.hideEntityTooltip === 'function') { U.hideEntityTooltip(); }
-        S.uiState.draggingInventoryItem = { source: source, kind: kind, itemId: itemId };
-        document.body.classList.add('is-pointer-dragging');
-        card.classList.add('dragging');
-        ghost = document.createElement('div');
-        ghost.className = 'drag-ghost-pill';
+    return U.startPointerDrag(e, {
+      getGhostHtml: function () {
         var titleNode = card.querySelector('.inv-item-name');
-        ghost.innerHTML = titleNode ? titleNode.innerHTML : U.escapeHtml(itemId);
-        document.body.appendChild(ghost);
-      }
-      ev.preventDefault();
-      if (ghost) {
-        ghost.style.left = Math.round(ev.clientX + 14) + 'px';
-        ghost.style.top = Math.round(ev.clientY + 12) + 'px';
-      }
-      clearZones();
-      var hit = document.elementFromPoint(ev.clientX, ev.clientY);
-      if (!hit || !hit.closest) { return; }
-      var cEl = hit.closest('[data-cmp-drop-zone]');
-      if (cEl) {
-        cEl.classList.add('inv-zone-over');
-      } else if (source === 'backpack' && kind === 'item' && !sourceLocked) {
-        var cmpBpEl = hit.closest('[data-cmp-zone="backpack"]');
-        if (cmpBpEl) {
-          cmpBpEl.classList.add('inv-zone-over');
-          var overCmpCard = hit.closest('.inv-item-card[data-loc-source="backpack"][data-loc-item]:not([data-loc-kind="ammo"])');
-          if (overCmpCard && cmpBpEl.contains(overCmpCard) && overCmpCard.getAttribute('data-loc-item') !== itemId) {
-            var cmpRect = overCmpCard.getBoundingClientRect();
-            var cmpPos = ev.clientY < cmpRect.top + cmpRect.height / 2 ? 'before' : 'after';
-            overCmpCard.classList.add(cmpPos === 'before' ? 'inv-drop-before' : 'inv-drop-after');
+        return titleNode ? titleNode.innerHTML : U.escapeHtml(itemId);
+      },
+      onStart: function () {
+        S.uiState.draggingInventoryItem = { source: source, kind: kind, itemId: itemId };
+        card.classList.add('dragging');
+      },
+      onMove: function (ev, hit) {
+        clearZones();
+        if (!hit || !hit.closest) { return; }
+        var cEl = hit.closest('[data-cmp-drop-zone]');
+        if (cEl) {
+          cEl.classList.add('inv-zone-over');
+        } else if (source === 'backpack' && kind === 'item' && !sourceLocked) {
+          var cmpBpEl = hit.closest('[data-cmp-zone="backpack"]');
+          if (cmpBpEl) {
+            cmpBpEl.classList.add('inv-zone-over');
+            var overCmpCard = hit.closest('.inv-item-card[data-loc-source="backpack"][data-loc-item]:not([data-loc-kind="ammo"])');
+            if (overCmpCard && cmpBpEl.contains(overCmpCard) && overCmpCard.getAttribute('data-loc-item') !== itemId) {
+              var cmpRect = overCmpCard.getBoundingClientRect();
+              var cmpPos = ev.clientY < cmpRect.top + cmpRect.height / 2 ? 'before' : 'after';
+              overCmpCard.classList.add(cmpPos === 'before' ? 'inv-drop-before' : 'inv-drop-after');
+            }
           }
         }
-      }
-    }
-
-    function onUp(ev) {
-      if (ev.pointerId !== pointerId) { return; }
-      var didStart = started;
-      var hit = didStart ? document.elementFromPoint(ev.clientX, ev.clientY) : null;
-      cleanup();
-      if (!didStart) { return; }
-      document.addEventListener('click', suppressNextCmpClick, true);
-      window.setTimeout(function () {
-        document.removeEventListener('click', suppressNextCmpClick, true);
-      }, 0);
-      if (!hit || !hit.closest) { return; }
-      if (hit.closest('[data-cmp-drop-zone]') && kind === 'item') {
-        stageIngredientIntoCompounder(itemId, source);
-      } else if (source === 'backpack' && kind === 'item' && !sourceLocked) {
-        var cmpBpEl = hit.closest('[data-cmp-zone="backpack"]');
-        if (cmpBpEl) {
-          var overCmpCard = hit.closest('.inv-item-card[data-loc-source="backpack"][data-loc-item]:not([data-loc-kind="ammo"])');
-          var cmpTargetId = null;
-          var cmpPos = 'after';
-          if (overCmpCard && cmpBpEl.contains(overCmpCard)) {
-            cmpTargetId = overCmpCard.getAttribute('data-loc-item');
-            var cmpRect = overCmpCard.getBoundingClientRect();
-            cmpPos = ev.clientY < cmpRect.top + cmpRect.height / 2 ? 'before' : 'after';
-          }
-          if (typeof S.reorderInventoryItem === 'function') {
-            S.reorderInventoryItem('backpack', itemId, cmpTargetId, cmpPos);
+      },
+      onDrop: function (ev, hit) {
+        if (!hit || !hit.closest) { return; }
+        if (hit.closest('[data-cmp-drop-zone]') && kind === 'item') {
+          stageIngredientIntoCompounder(itemId, source);
+        } else if (source === 'backpack' && kind === 'item' && !sourceLocked) {
+          var cmpBpEl = hit.closest('[data-cmp-zone="backpack"]');
+          if (cmpBpEl) {
+            var overCmpCard = hit.closest('.inv-item-card[data-loc-source="backpack"][data-loc-item]:not([data-loc-kind="ammo"])');
+            var cmpTargetId = null;
+            var cmpPos = 'after';
+            if (overCmpCard && cmpBpEl.contains(overCmpCard)) {
+              cmpTargetId = overCmpCard.getAttribute('data-loc-item');
+              var cmpRect = overCmpCard.getBoundingClientRect();
+              cmpPos = ev.clientY < cmpRect.top + cmpRect.height / 2 ? 'before' : 'after';
+            }
+            if (typeof S.reorderInventoryItem === 'function') {
+              S.reorderInventoryItem('backpack', itemId, cmpTargetId, cmpPos);
+            }
           }
         }
+      },
+      onCleanup: function (didStart) {
+        if (didStart) {
+          card.classList.remove('dragging');
+          clearZones();
+          S.uiState.draggingInventoryItem = null;
+        }
       }
-    }
-
-    function suppressNextCmpClick(ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
-    }
-
-    function onCancel() { cleanup(); }
-    function onKey(ev) { if (ev.key === 'Escape') { cleanup(); } }
-
-    activeCompounderDragCleanup = cleanup;
-    window.addEventListener('pointermove', onMove, true);
-    window.addEventListener('pointerup', onUp, true);
-    window.addEventListener('pointercancel', onCancel, true);
-    window.addEventListener('keydown', onKey, true);
-    window.addEventListener('blur', onCancel);
-    return true;
+    });
   }
 
   function handleCompounderModalClick(e) {
@@ -368,7 +304,6 @@
   U.refreshCompounderModal = refreshCompounderModal;
   U.stageIngredientIntoCompounder = stageIngredientIntoCompounder;
   U.resetCompounderModalSession = resetCompounderModalSession;
-  U.abortCompounderPointerDrag = abortCompounderPointerDrag;
   U.handleCompounderPointerDown = handleCompounderPointerDown;
   U.handleCompounderModalClick = handleCompounderModalClick;
 })();

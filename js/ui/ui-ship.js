@@ -801,23 +801,8 @@
     }
   }
 
-  var activeInvPointerDrag = null;
-  var activeInvDragCleanup = null;
-
-  function abortInventoryPointerDrag() {
-    if (typeof activeInvDragCleanup === 'function') {
-      activeInvDragCleanup();
-    }
-  }
-
   function handleInventoryPointerDown(e) {
-    if (e.button !== 0 || e.pointerType === 'touch') {
-      return false;
-    }
-    if (typeof U.isSmartphoneMode === 'function' && U.isSmartphoneMode()) {
-      return false;
-    }
-    if (activeInvPointerDrag) {
+    if (typeof U.startPointerDrag !== 'function') {
       return false;
     }
     var card = e.target.closest('.inv-item-card[data-inv-item][data-inv-source]');
@@ -841,292 +826,72 @@
       return false;
     }
 
-    var startX = e.clientX;
-    var startY = e.clientY;
-    var pointerId = e.pointerId;
-    var started = false;
-    var ghost = null;
     var dragObj = { source: source, kind: kind, itemId: itemId };
 
-    function cleanup() {
-      window.removeEventListener('pointermove', onMove, true);
-      window.removeEventListener('pointerup', onUp, true);
-      window.removeEventListener('pointercancel', onCancel, true);
-      window.removeEventListener('keydown', onKey, true);
-      window.removeEventListener('blur', onCancel);
-      if (ghost && ghost.parentNode) {
-        ghost.parentNode.removeChild(ghost);
-      }
-      ghost = null;
-      if (started) {
-        document.body.classList.remove('is-pointer-dragging');
-        clearInventoryDragVisuals();
-        S.uiState.draggingInventoryItem = null;
-      }
-      activeInvPointerDrag = null;
-      activeInvDragCleanup = null;
-    }
-
-    function suppressNextClick(ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
-    }
-
-    function onMove(ev) {
-      if (ev.pointerId !== pointerId) {
-        return;
-      }
-      var dx = ev.clientX - startX;
-      var dy = ev.clientY - startY;
-      if (!started) {
-        if (dx * dx + dy * dy < 25) {
-          return;
-        }
-        started = true;
-        if (typeof U.hideEntityTooltip === 'function') {
-          U.hideEntityTooltip();
-        }
+    return U.startPointerDrag(e, {
+      getGhostHtml: function () { return buildInvGhostHtml(source, kind, itemId); },
+      onStart: function () {
         closeDragQtyPopover();
         S.uiState.draggingInventoryItem = dragObj;
-        document.body.classList.add('is-pointer-dragging');
         card.classList.add('dragging');
         highlightAllowedInvZones(card, source, kind, itemId);
-
-        ghost = document.createElement('div');
-        ghost.className = 'drag-ghost-pill';
-        ghost.innerHTML = buildInvGhostHtml(source, kind, itemId);
-        document.body.appendChild(ghost);
-      }
-
-      ev.preventDefault();
-      if (ghost) {
-        ghost.style.left = Math.round(ev.clientX + 14) + 'px';
-        ghost.style.top = Math.round(ev.clientY + 12) + 'px';
-      }
-
-      clearInventoryDropIndicators();
-      var hit = document.elementFromPoint(ev.clientX, ev.clientY);
-      var zoneEl = hit && hit.closest ? hit.closest('[data-inv-zone]') : null;
-      if (!zoneEl) {
-        return;
-      }
-      var targetZone = zoneEl.getAttribute('data-inv-zone');
-      var isSameZone = targetZone === source;
-      var isAmmo = kind === 'ammo';
-      var dir = source === 'backpack' ? 'toCargo' : 'toBackpack';
-      var canDrop = S.state.mission.active
-        ? (isSameZone && source === 'backpack' && !isAmmo && !sameZoneLocked)
-        : (isAmmo
-            ? (!isSameZone && typeof S.canTransferAmmoDrag === 'function' && S.canTransferAmmoDrag(dir))
-            : (isSameZone
-                ? !sameZoneLocked
-                : (typeof S.canTransferItemDrag === 'function' && S.canTransferItemDrag(itemId, dir))));
-      if (!canDrop) {
-        return;
-      }
-      zoneEl.classList.add('inv-zone-over');
-      var targetZoneLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(targetZone);
-      if (!isAmmo && !targetZoneLocked) {
-        var overCard = hit.closest('.inv-item-card[data-inv-item]:not([data-inv-kind="ammo"])');
-        if (overCard && zoneEl.contains(overCard)) {
-          var overId = overCard.getAttribute('data-inv-item');
-          if (!(isSameZone && overId === itemId)) {
-            var rect = overCard.getBoundingClientRect();
-            var pos = ev.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
-            overCard.classList.add(pos === 'before' ? 'inv-drop-before' : 'inv-drop-after');
+      },
+      onMove: function (ev, hit) {
+        clearInventoryDropIndicators();
+        var zoneEl = hit && hit.closest ? hit.closest('[data-inv-zone]') : null;
+        if (!zoneEl) {
+          return;
+        }
+        var targetZone = zoneEl.getAttribute('data-inv-zone');
+        var isSameZone = targetZone === source;
+        var isAmmo = kind === 'ammo';
+        var dir = source === 'backpack' ? 'toCargo' : 'toBackpack';
+        var canDrop = S.state.mission.active
+          ? (isSameZone && source === 'backpack' && !isAmmo && !sameZoneLocked)
+          : (isAmmo
+              ? (!isSameZone && typeof S.canTransferAmmoDrag === 'function' && S.canTransferAmmoDrag(dir))
+              : (isSameZone
+                  ? !sameZoneLocked
+                  : (typeof S.canTransferItemDrag === 'function' && S.canTransferItemDrag(itemId, dir))));
+        if (!canDrop) {
+          return;
+        }
+        zoneEl.classList.add('inv-zone-over');
+        var targetZoneLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(targetZone);
+        if (!isAmmo && !targetZoneLocked) {
+          var overCard = hit.closest('.inv-item-card[data-inv-item]:not([data-inv-kind="ammo"])');
+          if (overCard && zoneEl.contains(overCard)) {
+            var overId = overCard.getAttribute('data-inv-item');
+            if (!(isSameZone && overId === itemId)) {
+              var rect = overCard.getBoundingClientRect();
+              var pos = ev.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+              overCard.classList.add(pos === 'before' ? 'inv-drop-before' : 'inv-drop-after');
+            }
           }
         }
-      }
-    }
-
-    function onUp(ev) {
-      if (ev.pointerId !== pointerId) {
-        return;
-      }
-      if (!started) {
-        cleanup();
-        return;
-      }
-      var hit = document.elementFromPoint(ev.clientX, ev.clientY);
-      var zoneEl = hit && hit.closest ? hit.closest('[data-inv-zone]') : null;
-      var targetZone = zoneEl ? zoneEl.getAttribute('data-inv-zone') : null;
-      var overCard = (kind !== 'ammo' && zoneEl && hit && hit.closest)
-        ? hit.closest('.inv-item-card[data-inv-item]:not([data-inv-kind="ammo"])')
-        : null;
-      var targetItemId = null;
-      var position = 'after';
-      if (overCard && zoneEl && zoneEl.contains(overCard)) {
-        targetItemId = overCard.getAttribute('data-inv-item');
-        var rect = overCard.getBoundingClientRect();
-        position = ev.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
-      }
-      cleanup();
-      document.addEventListener('click', suppressNextClick, true);
-      window.setTimeout(function () {
-        document.removeEventListener('click', suppressNextClick, true);
-      }, 0);
-      applyInventoryDrop(dragObj, zoneEl, targetZone, targetItemId, position, ev.clientX, ev.clientY);
-    }
-
-    function onCancel() {
-      cleanup();
-    }
-
-    function onKey(ev) {
-      if (ev.key === 'Escape') {
-        cleanup();
-      }
-    }
-
-    activeInvPointerDrag = true;
-    activeInvDragCleanup = cleanup;
-    window.addEventListener('pointermove', onMove, true);
-    window.addEventListener('pointerup', onUp, true);
-    window.addEventListener('pointercancel', onCancel, true);
-    window.addEventListener('keydown', onKey, true);
-    window.addEventListener('blur', onCancel);
-    return true;
-  }
-
-  function handleInventoryDragStart(e) {
-    var card = e.target.closest('.inv-item-card[data-inv-item][data-inv-source]');
-    if (!card) {
-      return false;
-    }
-    if (e.target.closest('button, input, textarea, select, a')) {
-      e.preventDefault();
-      return true;
-    }
-    var source = card.getAttribute('data-inv-source');
-    var kind = card.getAttribute('data-inv-kind') === 'ammo' ? 'ammo' : 'item';
-    var itemId = card.getAttribute('data-inv-item');
-    if (!source || !itemId) {
-      return false;
-    }
-    if (S.state.mission.active && (source !== 'backpack' || kind !== 'item')) {
-      return false;
-    }
-    if (S.state.mission.active && typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(source)) {
-      return false;
-    }
-
-    if (typeof U.hideEntityTooltip === 'function') {
-      U.hideEntityTooltip();
-    }
-    closeDragQtyPopover();
-    S.uiState.draggingInventoryItem = { source: source, kind: kind, itemId: itemId };
-    if (e.dataTransfer) {
-      e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setData('text/plain', source + '|' + itemId);
-    }
-    card.classList.add('dragging');
-    highlightAllowedInvZones(card, source, kind, itemId);
-    return true;
-  }
-
-  function handleInventoryDragOver(e) {
-    var drag = S.uiState.draggingInventoryItem;
-    if (!drag) {
-      return false;
-    }
-    var zoneEl = e.target.closest('[data-inv-zone]');
-    if (!zoneEl) {
-      clearInventoryDropIndicators();
-      return false;
-    }
-    var targetZone = zoneEl.getAttribute('data-inv-zone');
-    var isSameZone = targetZone === drag.source;
-    var isAmmo = drag.kind === 'ammo';
-    var dir = drag.source === 'backpack' ? 'toCargo' : 'toBackpack';
-    var sameZoneLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(drag.source);
-    var canDrop = S.state.mission.active
-      ? (isSameZone && drag.source === 'backpack' && !isAmmo && !sameZoneLocked)
-      : (isAmmo
-          ? (!isSameZone && typeof S.canTransferAmmoDrag === 'function' && S.canTransferAmmoDrag(dir))
-          : (isSameZone
-              ? !sameZoneLocked
-              : (typeof S.canTransferItemDrag === 'function' && S.canTransferItemDrag(drag.itemId, dir))));
-
-    clearInventoryDropIndicators();
-    if (!canDrop) {
-      if (e.dataTransfer) {
-        e.dataTransfer.dropEffect = 'none';
-      }
-      return true;
-    }
-
-    e.preventDefault();
-    if (e.dataTransfer) {
-      e.dataTransfer.dropEffect = 'move';
-    }
-    zoneEl.classList.add('inv-zone-over');
-
-    var targetZoneLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(targetZone);
-    if (!isAmmo && !targetZoneLocked) {
-      var overCard = e.target.closest('.inv-item-card[data-inv-item]:not([data-inv-kind="ammo"])');
-      if (overCard && zoneEl.contains(overCard)) {
-        var overId = overCard.getAttribute('data-inv-item');
-        if (!(isSameZone && overId === drag.itemId)) {
+      },
+      onDrop: function (ev, hit) {
+        var zoneEl = hit && hit.closest ? hit.closest('[data-inv-zone]') : null;
+        var targetZone = zoneEl ? zoneEl.getAttribute('data-inv-zone') : null;
+        var overCard = (kind !== 'ammo' && zoneEl && hit && hit.closest)
+          ? hit.closest('.inv-item-card[data-inv-item]:not([data-inv-kind="ammo"])')
+          : null;
+        var targetItemId = null;
+        var position = 'after';
+        if (overCard && zoneEl && zoneEl.contains(overCard)) {
+          targetItemId = overCard.getAttribute('data-inv-item');
           var rect = overCard.getBoundingClientRect();
-          var pos = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
-          overCard.classList.add(pos === 'before' ? 'inv-drop-before' : 'inv-drop-after');
+          position = ev.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+        }
+        applyInventoryDrop(dragObj, zoneEl, targetZone, targetItemId, position, ev.clientX, ev.clientY);
+      },
+      onCleanup: function (didStart) {
+        if (didStart) {
+          clearInventoryDragVisuals();
+          S.uiState.draggingInventoryItem = null;
         }
       }
-    }
-    return true;
-  }
-
-  function handleInventoryDragLeave(e) {
-    if (!S.uiState.draggingInventoryItem) {
-      return false;
-    }
-    var cardEl = e.target.closest('.inv-item-card[data-inv-item]');
-    if (cardEl && (!e.relatedTarget || !cardEl.contains(e.relatedTarget))) {
-      cardEl.classList.remove('inv-drop-before', 'inv-drop-after');
-    }
-    var zoneEl = e.target.closest('[data-inv-zone]');
-    if (zoneEl && (!e.relatedTarget || !zoneEl.contains(e.relatedTarget))) {
-      zoneEl.classList.remove('inv-zone-over');
-    }
-    return true;
-  }
-
-  function handleInventoryDrop(e) {
-    var drag = S.uiState.draggingInventoryItem;
-    if (!drag) {
-      return false;
-    }
-    var zoneEl = e.target.closest('[data-inv-zone]');
-    var targetZone = zoneEl ? zoneEl.getAttribute('data-inv-zone') : null;
-    var isAmmo = drag.kind === 'ammo';
-    var overCard = (!isAmmo && zoneEl) ? e.target.closest('.inv-item-card[data-inv-item]:not([data-inv-kind="ammo"])') : null;
-    var targetItemId = null;
-    var position = 'after';
-    if (overCard && zoneEl && zoneEl.contains(overCard)) {
-      targetItemId = overCard.getAttribute('data-inv-item');
-      var rect = overCard.getBoundingClientRect();
-      position = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
-    }
-
-    clearInventoryDragVisuals();
-    S.uiState.draggingInventoryItem = null;
-
-    if (!targetZone) {
-      return true;
-    }
-
-    e.preventDefault();
-    applyInventoryDrop(drag, zoneEl, targetZone, targetItemId, position, e.clientX, e.clientY);
-    return true;
-  }
-
-  function handleInventoryDragEnd() {
-    if (!S.uiState.draggingInventoryItem) {
-      return false;
-    }
-    clearInventoryDragVisuals();
-    S.uiState.draggingInventoryItem = null;
-    return true;
+    });
   }
 
   function handleShipClick(e) {
@@ -1215,11 +980,5 @@
   U.openDragQtyPopover = openDragQtyPopover;
   U.closeDragQtyPopover = closeDragQtyPopover;
   U.handleInventoryPointerDown = handleInventoryPointerDown;
-  U.abortInventoryPointerDrag = abortInventoryPointerDrag;
-  U.handleInventoryDragStart = handleInventoryDragStart;
-  U.handleInventoryDragOver = handleInventoryDragOver;
-  U.handleInventoryDragLeave = handleInventoryDragLeave;
-  U.handleInventoryDrop = handleInventoryDrop;
-  U.handleInventoryDragEnd = handleInventoryDragEnd;
   U.handleShipClick = handleShipClick;
 })();

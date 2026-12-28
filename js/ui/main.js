@@ -168,41 +168,6 @@
     }
   }
 
-  function handleModalDragStartRouter(e) {
-    if (typeof U.handleInventoryDragStart === 'function' && U.handleInventoryDragStart(e)) {
-      return;
-    }
-    U.handleModalDragStart(e);
-  }
-
-  function handleModalDragOverRouter(e) {
-    if (typeof U.handleInventoryDragOver === 'function' && U.handleInventoryDragOver(e)) {
-      return;
-    }
-    U.handleModalDragOver(e);
-  }
-
-  function handleModalDragLeaveRouter(e) {
-    if (typeof U.handleInventoryDragLeave === 'function' && U.handleInventoryDragLeave(e)) {
-      return;
-    }
-    U.handleModalDragLeave(e);
-  }
-
-  function handleModalDropRouter(e) {
-    if (typeof U.handleInventoryDrop === 'function' && U.handleInventoryDrop(e)) {
-      return;
-    }
-    U.handleModalDrop(e);
-  }
-
-  function handleModalDragEndRouter(e) {
-    if (typeof U.handleInventoryDragEnd === 'function' && U.handleInventoryDragEnd(e)) {
-      return;
-    }
-    U.handleModalDragEnd(e);
-  }
-
   function initUI() {
     if (initialized) {
       return;

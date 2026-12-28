@@ -110,8 +110,6 @@
     return U.renderFeatureBadges(filtered);
   }
 
-  var alienDragState = null;
-
   function renderAlienQueueHtml() {
     var ms = S.state && S.state.mission;
     if (!ms || !ms.active) {
@@ -206,7 +204,6 @@
     for (i = 0; i < els.length; i += 1) {
       els[i].classList.remove('is-drop-over', 'is-dragging-target');
     }
-    alienDragState = null;
   }
 
   function handleAlienQueuePointerDown(e) {
@@ -214,59 +211,50 @@
     if (!targetedCard) {
       return false;
     }
-    if (typeof U.isSmartphoneMode === 'function' && U.isSmartphoneMode()) {
+    if (typeof U.startPointerDrag !== 'function') {
       return false;
     }
     var fromUid = targetedCard.getAttribute('data-alien-target-uid');
     if (!fromUid) {
       return false;
     }
-    targetedCard.classList.add('is-dragging-target');
-    alienDragState = {
-      fromUid: fromUid,
-      pointerId: e.pointerId,
-      overUid: null
-    };
-    e.preventDefault();
-    return true;
-  }
-
-  if (typeof window !== 'undefined') {
-    window.addEventListener('pointermove', function (e) {
-      if (!alienDragState || e.pointerId !== alienDragState.pointerId) {
-        return;
-      }
-      var el = document.elementFromPoint(e.clientX, e.clientY);
-      var slotCard = el && el.closest ? el.closest('.alien-slot-card.is-targetable[data-alien-uid]') : null;
-      var prevOvers = document.querySelectorAll('.alien-slot-card.is-drop-over');
-      var i;
-      for (i = 0; i < prevOvers.length; i += 1) {
-        prevOvers[i].classList.remove('is-drop-over');
-      }
-      if (slotCard && slotCard.getAttribute('data-alien-uid') !== alienDragState.fromUid) {
-        slotCard.classList.add('is-drop-over');
-        alienDragState.overUid = slotCard.getAttribute('data-alien-uid');
-      } else {
-        alienDragState.overUid = null;
-      }
-    });
-
-    window.addEventListener('pointerup', function (e) {
-      if (!alienDragState || e.pointerId !== alienDragState.pointerId) {
-        return;
-      }
-      var fromUid = alienDragState.fromUid;
-      var toUid = alienDragState.overUid;
-      clearAlienDragUi();
-      if (toUid && fromUid && toUid !== fromUid && typeof S.moveRifleTarget === 'function') {
-        var mvRes = S.moveRifleTarget(fromUid, toUid);
-        if (!mvRes.ok && mvRes.message) {
-          U.showToast(mvRes.message, 'err');
+    var overUid = null;
+    return U.startPointerDrag(e, {
+      immediate: true,
+      useGhost: false,
+      bodyDragClass: false,
+      checkPrimaryButton: false,
+      allowTouch: true,
+      suppressNextClick: false,
+      onStart: function () {
+        targetedCard.classList.add('is-dragging-target');
+      },
+      onMove: function (ev, el) {
+        var slotCard = el && el.closest ? el.closest('.alien-slot-card.is-targetable[data-alien-uid]') : null;
+        var prevOvers = document.querySelectorAll('.alien-slot-card.is-drop-over');
+        var i;
+        for (i = 0; i < prevOvers.length; i += 1) {
+          prevOvers[i].classList.remove('is-drop-over');
         }
+        if (slotCard && slotCard.getAttribute('data-alien-uid') !== fromUid) {
+          slotCard.classList.add('is-drop-over');
+          overUid = slotCard.getAttribute('data-alien-uid');
+        } else {
+          overUid = null;
+        }
+      },
+      onDrop: function () {
+        if (overUid && fromUid && overUid !== fromUid && typeof S.moveRifleTarget === 'function') {
+          var mvRes = S.moveRifleTarget(fromUid, overUid);
+          if (!mvRes.ok && mvRes.message) {
+            U.showToast(mvRes.message, 'err');
+          }
+        }
+      },
+      onCleanup: function () {
+        clearAlienDragUi();
       }
     });
-
-    window.addEventListener('pointercancel', clearAlienDragUi);
   }
 
   function renderMissionTab(container) {

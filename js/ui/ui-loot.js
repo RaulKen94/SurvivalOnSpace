@@ -482,129 +482,11 @@
     }
   }
 
-  function handleModalDragStart(e) {
-    var row = e.target.closest('[data-loot-entry]');
-    if (!row || !S.state.pendingLoot) {
-      return;
-    }
-    S.uiState.draggingLootEntryId = row.getAttribute('data-loot-entry');
-    if (e.dataTransfer) {
-      e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setData('text/plain', S.uiState.draggingLootEntryId);
-    }
-    row.classList.add('dragging');
-    var cols = document.querySelectorAll('#modal-body [data-loot-col]');
-    var i, colNum;
-    for (i = 0; i < cols.length; i += 1) {
-      colNum = S.toInt(cols[i].getAttribute('data-loot-col'), 0);
-      if (S.canMoveLootEntry(S.uiState.draggingLootEntryId, colNum)) {
-        cols[i].classList.add('drop-allowed');
-      }
-    }
-    var useZoneEl = document.querySelector('#modal-body [data-loot-use-zone]');
-    if (useZoneEl && typeof S.canUseLootEntry === 'function' && S.canUseLootEntry(S.uiState.draggingLootEntryId)) {
-      useZoneEl.classList.add('drop-allowed');
-    }
-  }
-
-  function handleModalDragOver(e) {
-    if (!S.uiState.draggingLootEntryId || !S.state.pendingLoot) {
-      return;
-    }
-    var useZoneEl = e.target.closest('[data-loot-use-zone]');
-    if (useZoneEl) {
-      if (typeof S.canUseLootEntry === 'function' && S.canUseLootEntry(S.uiState.draggingLootEntryId)) {
-        e.preventDefault();
-        if (e.dataTransfer) {
-          e.dataTransfer.dropEffect = 'move';
-        }
-        useZoneEl.classList.add('drop-over');
-      } else if (e.dataTransfer) {
-        e.dataTransfer.dropEffect = 'none';
-      }
-      return;
-    }
-    var colEl = e.target.closest('[data-loot-col]');
-    if (!colEl) {
-      return;
-    }
-    var targetList = S.toInt(colEl.getAttribute('data-loot-col'), 0);
-    if (S.canMoveLootEntry(S.uiState.draggingLootEntryId, targetList)) {
-      e.preventDefault();
-      if (e.dataTransfer) {
-        e.dataTransfer.dropEffect = 'move';
-      }
-      colEl.classList.add('drop-over');
-    } else if (e.dataTransfer) {
-      e.dataTransfer.dropEffect = 'none';
-    }
-  }
-
-  function handleModalDragLeave(e) {
-    var colEl = e.target.closest('[data-loot-col], [data-loot-use-zone]');
-    if (colEl && (!e.relatedTarget || !colEl.contains(e.relatedTarget))) {
-      colEl.classList.remove('drop-over');
-    }
-  }
-
-  function handleModalDrop(e) {
-    if (!S.uiState.draggingLootEntryId || !S.state.pendingLoot) {
-      return;
-    }
-    var useZoneEl = e.target.closest('[data-loot-use-zone]');
-    if (useZoneEl) {
-      var useEntryId = S.uiState.draggingLootEntryId;
-      clearDragHighlights();
-      S.uiState.draggingLootEntryId = null;
-      if (typeof S.canUseLootEntry === 'function' && S.canUseLootEntry(useEntryId)) {
-        e.preventDefault();
-        handleLootUseEntry(useEntryId, useZoneEl);
-      }
-      return;
-    }
-    var colEl = e.target.closest('[data-loot-col]');
-    if (!colEl) {
-      clearDragHighlights();
-      S.uiState.draggingLootEntryId = null;
-      return;
-    }
-    var targetList = S.toInt(colEl.getAttribute('data-loot-col'), 0);
-    var entryId = S.uiState.draggingLootEntryId;
-    clearDragHighlights();
-    S.uiState.draggingLootEntryId = null;
-
-    if (!S.canMoveLootEntry(entryId, targetList)) {
-      return;
-    }
-    e.preventDefault();
-    var res = S.moveLootEntry(entryId, targetList, 1);
-    if (!res.ok && typeof U.triggerSoftDeny === 'function') {
-      U.triggerSoftDeny(document.querySelector('#modal-body [data-loot-entry="' + entryId + '"]') || colEl);
-    }
-  }
-
-  function handleModalDragEnd() {
-    clearDragHighlights();
-    S.uiState.draggingLootEntryId = null;
-  }
-
-  var activeLootPointerDrag = false;
-  var activeLootDragCleanup = null;
-
-  function abortLootPointerDrag() {
-    if (typeof activeLootDragCleanup === 'function') {
-      activeLootDragCleanup();
-    }
-  }
-
   function handleLootPointerDown(e) {
-    if (e.button !== 0 || e.pointerType === 'touch') {
+    if (!S.state.pendingLoot) {
       return false;
     }
-    if (typeof U.isSmartphoneMode === 'function' && U.isSmartphoneMode()) {
-      return false;
-    }
-    if (activeLootPointerDrag || !S.state.pendingLoot) {
+    if (typeof U.startPointerDrag !== 'function') {
       return false;
     }
     var row = e.target.closest('[data-loot-entry]');
@@ -619,55 +501,13 @@
       return false;
     }
 
-    var startX = e.clientX;
-    var startY = e.clientY;
-    var pointerId = e.pointerId;
-    var started = false;
-    var ghost = null;
     var titleEl = row.querySelector('.loot-item-title');
     var ghostContent = titleEl ? titleEl.innerHTML : U.escapeHtml(entryId);
 
-    function cleanup() {
-      window.removeEventListener('pointermove', onMove, true);
-      window.removeEventListener('pointerup', onUp, true);
-      window.removeEventListener('pointercancel', onCancel, true);
-      window.removeEventListener('keydown', onKey, true);
-      window.removeEventListener('blur', onCancel);
-      if (ghost && ghost.parentNode) {
-        ghost.parentNode.removeChild(ghost);
-      }
-      ghost = null;
-      if (started) {
-        document.body.classList.remove('is-pointer-dragging');
-        clearDragHighlights();
-        row.classList.remove('dragging');
-        S.uiState.draggingLootEntryId = null;
-      }
-      activeLootPointerDrag = false;
-      activeLootDragCleanup = null;
-    }
-
-    function suppressNextClick(ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
-    }
-
-    function onMove(ev) {
-      if (ev.pointerId !== pointerId) {
-        return;
-      }
-      var dx = ev.clientX - startX;
-      var dy = ev.clientY - startY;
-      if (!started) {
-        if (dx * dx + dy * dy < 25) {
-          return;
-        }
-        started = true;
-        if (typeof U.hideEntityTooltip === 'function') {
-          U.hideEntityTooltip();
-        }
+    return U.startPointerDrag(e, {
+      getGhostHtml: function () { return ghostContent; },
+      onStart: function () {
         S.uiState.draggingLootEntryId = entryId;
-        document.body.classList.add('is-pointer-dragging');
         row.classList.add('dragging');
         var cols = document.querySelectorAll('#modal-body [data-loot-col]');
         var i, colNum;
@@ -681,87 +521,51 @@
         if (useZoneEl && typeof S.canUseLootEntry === 'function' && S.canUseLootEntry(entryId)) {
           useZoneEl.classList.add('drop-allowed');
         }
-        ghost = document.createElement('div');
-        ghost.className = 'drag-ghost-pill';
-        ghost.innerHTML = ghostContent;
-        document.body.appendChild(ghost);
-      }
-
-      ev.preventDefault();
-      if (ghost) {
-        ghost.style.left = Math.round(ev.clientX + 14) + 'px';
-        ghost.style.top = Math.round(ev.clientY + 12) + 'px';
-      }
-
-      var allCols = document.querySelectorAll('#modal-body [data-loot-col], #modal-body [data-loot-use-zone]');
-      var j;
-      for (j = 0; j < allCols.length; j += 1) {
-        allCols[j].classList.remove('drop-over');
-      }
-      var hit = document.elementFromPoint(ev.clientX, ev.clientY);
-      var hitUseZone = hit && hit.closest ? hit.closest('[data-loot-use-zone]') : null;
-      if (hitUseZone) {
-        if (typeof S.canUseLootEntry === 'function' && S.canUseLootEntry(entryId)) {
-          hitUseZone.classList.add('drop-over');
+      },
+      onMove: function (ev, hit) {
+        var allCols = document.querySelectorAll('#modal-body [data-loot-col], #modal-body [data-loot-use-zone]');
+        var j;
+        for (j = 0; j < allCols.length; j += 1) {
+          allCols[j].classList.remove('drop-over');
         }
-        return;
-      }
-      var colEl = hit && hit.closest ? hit.closest('[data-loot-col]') : null;
-      if (colEl) {
-        var targetList = S.toInt(colEl.getAttribute('data-loot-col'), 0);
-        if (S.canMoveLootEntry(entryId, targetList)) {
-          colEl.classList.add('drop-over');
+        var hitUseZone = hit && hit.closest ? hit.closest('[data-loot-use-zone]') : null;
+        if (hitUseZone) {
+          if (typeof S.canUseLootEntry === 'function' && S.canUseLootEntry(entryId)) {
+            hitUseZone.classList.add('drop-over');
+          }
+          return;
         }
-      }
-    }
-
-    function onUp(ev) {
-      if (ev.pointerId !== pointerId) {
-        return;
-      }
-      if (!started) {
-        cleanup();
-        return;
-      }
-      var hit = document.elementFromPoint(ev.clientX, ev.clientY);
-      var hitUseZone = hit && hit.closest ? hit.closest('[data-loot-use-zone]') : null;
-      var colEl = hit && hit.closest ? hit.closest('[data-loot-col]') : null;
-      var targetList = colEl ? S.toInt(colEl.getAttribute('data-loot-col'), 0) : 0;
-      cleanup();
-      document.addEventListener('click', suppressNextClick, true);
-      window.setTimeout(function () {
-        document.removeEventListener('click', suppressNextClick, true);
-      }, 0);
-      if (hitUseZone && typeof S.canUseLootEntry === 'function' && S.canUseLootEntry(entryId)) {
-        handleLootUseEntry(entryId, hitUseZone);
-        return;
-      }
-      if (colEl && S.canMoveLootEntry(entryId, targetList)) {
-        var res = S.moveLootEntry(entryId, targetList, 1);
-        if (!res.ok && typeof U.triggerSoftDeny === 'function') {
-          U.triggerSoftDeny(document.querySelector('#modal-body [data-loot-entry="' + entryId + '"]') || colEl);
+        var colEl = hit && hit.closest ? hit.closest('[data-loot-col]') : null;
+        if (colEl) {
+          var targetList = S.toInt(colEl.getAttribute('data-loot-col'), 0);
+          if (S.canMoveLootEntry(entryId, targetList)) {
+            colEl.classList.add('drop-over');
+          }
+        }
+      },
+      onDrop: function (ev, hit) {
+        var hitUseZone = hit && hit.closest ? hit.closest('[data-loot-use-zone]') : null;
+        var colEl = hit && hit.closest ? hit.closest('[data-loot-col]') : null;
+        var targetList = colEl ? S.toInt(colEl.getAttribute('data-loot-col'), 0) : 0;
+        if (hitUseZone && typeof S.canUseLootEntry === 'function' && S.canUseLootEntry(entryId)) {
+          handleLootUseEntry(entryId, hitUseZone);
+          return;
+        }
+        if (colEl && S.canMoveLootEntry(entryId, targetList)) {
+          var res = S.moveLootEntry(entryId, targetList, 1);
+          if (!res.ok && typeof U.triggerSoftDeny === 'function') {
+            U.triggerSoftDeny(document.querySelector('#modal-body [data-loot-entry="' + entryId + '"]') || colEl);
+          }
+        }
+      },
+      onCleanup: function (didStart) {
+        if (didStart) {
+          clearDragHighlights();
+          row.classList.remove('dragging');
+          S.uiState.draggingLootEntryId = null;
         }
       }
-    }
-
-    function onCancel() {
-      cleanup();
-    }
-
-    function onKey(ev) {
-      if (ev.key === 'Escape') {
-        cleanup();
-      }
-    }
-
-    activeLootPointerDrag = true;
-    activeLootDragCleanup = cleanup;
-    window.addEventListener('pointermove', onMove, true);
-    window.addEventListener('pointerup', onUp, true);
-    window.addEventListener('pointercancel', onCancel, true);
-    window.addEventListener('keydown', onKey, true);
-    window.addEventListener('blur', onCancel);
-    return true;
+    });
   }
 
   U.openRecapModal = openRecapModal;
@@ -769,10 +573,4 @@
   U.handleLootUseEntry = handleLootUseEntry;
   U.handleLootModalClick = handleLootModalClick;
   U.handleLootPointerDown = handleLootPointerDown;
-  U.abortLootPointerDrag = abortLootPointerDrag;
-  U.handleModalDragStart = handleModalDragStart;
-  U.handleModalDragOver = handleModalDragOver;
-  U.handleModalDragLeave = handleModalDragLeave;
-  U.handleModalDrop = handleModalDrop;
-  U.handleModalDragEnd = handleModalDragEnd;
 })();
