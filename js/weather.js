@@ -162,14 +162,12 @@
         };
       }
     }
-    if (typeof S.hasActiveStatus === 'function' && S.hasActiveStatus('geomagnetismo')) {
-      var geoDef = typeof S.getStatusDef === 'function' ? S.getStatusDef('geomagnetismo') : null;
-      var gParams = (geoDef && geoDef.planetParams && geoDef.planetParams[pid]) || { blockedMinWeight: 10 };
-      var minW = S.toWeightTenths(gParams.blockedMinWeight);
-      if (S.toWeightTenths(itemDef.weight) >= minW) {
+    if (typeof S.getActiveBlockedItemMinWeight === 'function') {
+      var blockInfo = S.getActiveBlockedItemMinWeight(pid);
+      if (blockInfo && S.toWeightTenths(itemDef.weight) >= blockInfo.minWeightTenths) {
         return {
           blocked: true,
-          reason: 'geomagnetismo'
+          reason: blockInfo.statusId
         };
       }
     }

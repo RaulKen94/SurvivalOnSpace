@@ -510,11 +510,14 @@
     return triggerMissionDefeat(planet, missionCfg);
   }
 
-  function rollAlRifugioBonusDrops(planet, missionCfg) {
+  function rollAlRifugioBonusDrops(planet, missionCfg, maxPicks, minDropChance, rollChance) {
     if (!planet || !missionCfg || !Array.isArray(missionCfg.dropTable)) {
       return;
     }
-    if (S.randomInt(1, 100) > 20) {
+    var rChance = rollChance !== undefined ? S.toInt(rollChance, 20) : 20;
+    var minCh = minDropChance !== undefined ? S.toInt(minDropChance, 10) : 10;
+    var picksMax = maxPicks !== undefined ? Math.max(1, S.toInt(maxPicks, 3)) : 3;
+    if (S.randomInt(1, 100) > rChance) {
       return;
     }
     var diff = S.toInt(missionCfg.difficulty, 1);
@@ -532,14 +535,14 @@
       effDrop = typeof S.getEffectiveDropEntry === 'function' ? S.getEffectiveDropEntry(entry) : null;
       chance = effDrop ? effDrop.effectiveChance : S.toInt(entry.chance, 0);
       qty = effDrop ? effDrop.effectiveQty : Math.max(1, S.toInt(entry.qty, 1));
-      if (chance >= 10) {
+      if (chance >= minCh) {
         candidates.push({ entry: entry, chance: chance, qty: qty });
       }
     }
     if (candidates.length === 0) {
       return;
     }
-    var picksCount = Math.min(3, candidates.length);
+    var picksCount = Math.min(picksMax, candidates.length);
     var pIdx, rIdx, picked, roll, itemDef;
     if (!Array.isArray(S.state.mission.statusBonusDrops)) {
       S.state.mission.statusBonusDrops = [];
@@ -609,10 +612,10 @@
     return { applied: applied };
   }
 
-  // Fase 2: Risoluzione Status (slot 1..10 da sx a dx: Passivi e Trigger)
+  // Fase 2: Risoluzione Status (slot 1..10 da sx a dx: Passivi e Trigger eseguiti dal motore generico)
   function resolveStatusPhase(planet, missionCfg) {
     S.state.mission.turnMissBonusPermille = 0;
-    if (typeof S.getStatusSlots !== 'function') {
+    if (typeof S.getStatusSlots !== 'function' || typeof S.executeStatusTurnEffects !== 'function') {
       return { applied: 0 };
     }
     var slots = S.getStatusSlots();
@@ -620,6 +623,15 @@
     var lv = S.getLevelData(S.state.player.level);
     var applied = 0;
     var i, slotEntry, def;
+
+    var ctx = {
+      planetId: planetId,
+      lv: lv,
+      applyPureDamage: applyPureDamageToPlayer,
+      rollBonusDrops: function (maxPicks, minCh, rollCh) {
+        rollAlRifugioBonusDrops(planet, missionCfg, maxPicks, minCh, rollCh);
+      }
+    };
 
     for (i = 0; i < slots.length; i += 1) {
       slotEntry = slots[i];
@@ -631,74 +643,7 @@
         continue;
       }
       applied += 1;
-
-      if (def.type === 'passive') {
-        if (def.id === 'fumarie_di_vapore') {
-          S.state.mission.turnMissBonusPermille += S.toInt(def.missBonusPermille, 330);
-        } else if (def.id === 'odore_di_zolfo') {
-          S.state.mission.turnMissBonusPermille += S.toInt(def.missBonusPermille, 60);
-        }
-      } else if (def.type === 'trigger') {
-        if (def.id === 'al_rifugio') {
-          var rawShieldGain = S.randomInt(1, 3);
-          var effShieldGain = typeof S.computeModifiedShield === 'function'
-            ? S.computeModifiedShield(rawShieldGain)
-            : rawShieldGain;
-          if (effShieldGain > 0) {
-            S.state.player.shield = Math.min(lv.maxShield, S.state.player.shield + effShieldGain);
-          }
-          S.state.mission.turnMissBonusPermille += 200;
-          rollAlRifugioBonusDrops(planet, missionCfg);
-        } else if (def.id === 'aria_tossica') {
-          var toxicParams = (def.planetParams && def.planetParams[planetId]) || { hpPct: 2, minDmg: 2 };
-          var pureDmg = Math.max(toxicParams.minDmg, Math.floor((lv.maxHp * toxicParams.hpPct) / 100));
-          applyPureDamageToPlayer(pureDmg);
-        } else if (def.id === 'equipaggiamento_disciolto') {
-          var rollSlot = S.randomInt(1, 3);
-          var eqHelmet = S.state.equipment && S.state.equipment.equipped && S.state.equipment.equipped.helmet;
-          var eqSuit = S.state.equipment && S.state.equipment.equipped && S.state.equipment.equipped.suit;
-          var eqRifle = S.state.equipment && S.state.equipment.equipped && S.state.equipment.equipped.rifle;
-          var rifleLoss = 2;
-          if (rollSlot === 1 && eqHelmet) {
-            eqHelmet.dd = Math.max(0, S.toInt(eqHelmet.dd, 0) - 5);
-          } else if (rollSlot === 2 && eqSuit) {
-            eqSuit.dd = Math.max(0, S.toInt(eqSuit.dd, 0) - S.randomInt(3, 6));
-          } else if (rollSlot === 3) {
-            rifleLoss += S.randomInt(5, 10);
-          }
-          if (eqRifle) {
-            eqRifle.dd = Math.max(0, S.toInt(eqRifle.dd, 0) - rifleLoss);
-          }
-        } else if (def.id === 'interferenza_radio') {
-          var irParams = (def.planetParams && def.planetParams[planetId]) || { shieldLoss: 2 };
-          var shLoss = Math.max(0, S.toInt(irParams.shieldLoss, 2));
-          if (shLoss > 0) {
-            S.state.player.shield = Math.max(0, S.state.player.shield - shLoss);
-          }
-        } else if (def.id === 'fuoco_di_copertura_laterale') {
-          if (S.toInt(S.state.player.shield, 0) <= 0) {
-            applyPureDamageToPlayer(1);
-          }
-        } else if (def.id === 'spray_ristorativo') {
-          var eqMap = (S.state.equipment && S.state.equipment.equipped) || {};
-          var spraySlots = ['helmet', 'suit', 'rifle'];
-          var spIdx, spInst, spModel, spGain, prevSpDd, actualSpGain;
-          for (spIdx = 0; spIdx < spraySlots.length; spIdx += 1) {
-            spInst = eqMap[spraySlots[spIdx]];
-            spModel = spInst && S.EQUIP_MODELS ? S.EQUIP_MODELS[spInst.modelId] : null;
-            if (spInst && spModel) {
-              prevSpDd = Math.max(0, S.toInt(spInst.dd, 0));
-              spGain = S.randomInt(1, 2);
-              spInst.dd = Math.min(spModel.maxDd, prevSpDd + spGain);
-              actualSpGain = spInst.dd - prevSpDd;
-              if (actualSpGain > 0 && typeof S.recordDurabilityRestored === 'function') {
-                S.recordDurabilityRestored(actualSpGain);
-              }
-            }
-          }
-          S.state.mission.turnMissBonusPermille += S.toInt(def.missBonusPermille, 20);
-        }
-      }
+      S.executeStatusTurnEffects(def, ctx);
     }
     return { applied: applied };
   }
@@ -886,7 +831,9 @@
     ms.creepsReserve = Math.max(0, S.toInt(ms.creepsReserve, 0) - 1);
 
     var safeTurns = S.toInt(S.MUTANT_SAFE_TURNS, 9);
-    var mutantBonusPct = (typeof S.hasActiveStatus === 'function' && S.hasActiveStatus('odore_di_zolfo')) ? 6 : 0;
+    var mutantBonusPct = typeof S.getActiveMutantSpawnBonusPct === 'function'
+      ? S.getActiveMutantSpawnBonusPct()
+      : 0;
     if (S.toInt(ms.turn, 0) > safeTurns && Array.isArray(missionCfg.mutantSpawns)) {
       var mIdx, sp, effChance, qIdx, qty;
       for (mIdx = 0; mIdx < missionCfg.mutantSpawns.length; mIdx += 1) {

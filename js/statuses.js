@@ -93,17 +93,38 @@
     }
   }
 
+  function getActiveStatusDefs() {
+    var slots = ensureStatusSlots();
+    var list = [];
+    var i, entry, def;
+    for (i = 0; i < slots.length; i += 1) {
+      entry = slots[i];
+      if (!entry) {
+        continue;
+      }
+      def = getStatusDef(entry.id);
+      if (def) {
+        list.push({ slotIndex: i, entry: entry, def: def });
+      }
+    }
+    return list;
+  }
+
   function computeModifiedHeal(rawAmount) {
     var amt = Math.max(0, S.toInt(rawAmount, 0));
     if (amt <= 0) {
       return 0;
     }
-    if (hasActiveStatus('instabilita_molecolare')) {
-      var def = getStatusDef('instabilita_molecolare');
-      var pid = (S.state && S.state.mission && S.state.mission.planetId) || (S.state && S.state.player && S.state.player.planetId) || 'earth';
-      var params = (def && def.planetParams && def.planetParams[pid]) || { minPenalty: 4, maxPenalty: 6 };
-      var penalty = S.randomInt(params.minPenalty, params.maxPenalty);
-      amt = Math.max(0, amt - penalty);
+    var pid = (S.state && S.state.mission && S.state.mission.planetId) || (S.state && S.state.player && S.state.player.planetId) || 'earth';
+    var active = getActiveStatusDefs();
+    var i, def, params, penalty;
+    for (i = 0; i < active.length; i += 1) {
+      def = active[i].def;
+      if (def.passiveMods && def.passiveMods.healPenaltyRangeFromPlanet) {
+        params = (def.planetParams && def.planetParams[pid]) || { minPenalty: 4, maxPenalty: 6 };
+        penalty = S.randomInt(params.minPenalty, params.maxPenalty);
+        amt = Math.max(0, amt - penalty);
+      }
     }
     return amt;
   }
@@ -114,31 +135,178 @@
       return 0;
     }
     var pid = (S.state && S.state.mission && S.state.mission.planetId) || (S.state && S.state.player && S.state.player.planetId) || 'earth';
-    if (hasActiveStatus('geomagnetismo')) {
-      var geoDef = getStatusDef('geomagnetismo');
-      var gParams = (geoDef && geoDef.planetParams && geoDef.planetParams[pid]) || { shieldPenalty: 2, blockedMinWeight: 10 };
-      amt = Math.max(0, amt - Math.max(0, S.toInt(gParams.shieldPenalty, 2)));
-    }
-    if (amt > 0 && hasActiveStatus('instabilita_molecolare')) {
-      var instDef = getStatusDef('instabilita_molecolare');
-      var iParams = (instDef && instDef.planetParams && instDef.planetParams[pid]) || { minPenalty: 4, maxPenalty: 6 };
-      var instCut = S.randomInt(iParams.minPenalty, iParams.maxPenalty);
-      amt = Math.max(0, amt - instCut);
+    var active = getActiveStatusDefs();
+    var i, def, params, cut;
+    for (i = 0; i < active.length; i += 1) {
+      def = active[i].def;
+      if (!def.passiveMods) {
+        continue;
+      }
+      if (def.passiveMods.shieldPenaltyFlatFromPlanet) {
+        params = (def.planetParams && def.planetParams[pid]) || { shieldPenalty: 2 };
+        amt = Math.max(0, amt - Math.max(0, S.toInt(params.shieldPenalty, 2)));
+      }
+      if (amt > 0 && def.passiveMods.shieldPenaltyRangeFromPlanet) {
+        params = (def.planetParams && def.planetParams[pid]) || { minPenalty: 4, maxPenalty: 6 };
+        cut = S.randomInt(params.minPenalty, params.maxPenalty);
+        amt = Math.max(0, amt - cut);
+      }
     }
     return amt;
   }
 
   function canConsumeEffervescent() {
-    return !hasActiveStatus('effervescenza');
+    var active = getActiveStatusDefs();
+    var i;
+    for (i = 0; i < active.length; i += 1) {
+      if (active[i].def.blocksEffervescent) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function getActiveMutantSpawnBonusPct() {
+    var active = getActiveStatusDefs();
+    var total = 0;
+    var i;
+    for (i = 0; i < active.length; i += 1) {
+      total += S.toInt(active[i].def.mutantSpawnBonusPct, 0);
+    }
+    return total;
+  }
+
+  function getActiveBlockedItemMinWeight(planetId) {
+    var pid = planetId || (S.state && S.state.mission && S.state.mission.planetId) || (S.state && S.state.player && S.state.player.planetId) || 'earth';
+    var active = getActiveStatusDefs();
+    var best = null;
+    var i, def, params, minTenths;
+    for (i = 0; i < active.length; i += 1) {
+      def = active[i].def;
+      if (def.passiveMods && def.passiveMods.blockItemMinWeightFromPlanet) {
+        params = (def.planetParams && def.planetParams[pid]) || { blockedMinWeight: 10 };
+        minTenths = S.toWeightTenths(params.blockedMinWeight);
+        if (!best || minTenths < best.minWeightTenths) {
+          best = { blocked: true, minWeightTenths: minTenths, statusId: def.id };
+        }
+      }
+    }
+    return best;
+  }
+
+  function getActiveItemUsePureDamage() {
+    var active = getActiveStatusDefs();
+    var totalDamage = 0;
+    var names = [];
+    var i, def, dmg;
+    for (i = 0; i < active.length; i += 1) {
+      def = active[i].def;
+      dmg = S.toInt(def.pureDamageOnItemUse, 0);
+      if (dmg > 0) {
+        totalDamage += dmg;
+        names.push(def.name || def.id);
+      }
+    }
+    return { totalDamage: totalDamage, names: names };
+  }
+
+  function executeStatusTurnEffects(def, ctx) {
+    if (!def || !ctx) {
+      return;
+    }
+    var planetId = ctx.planetId || 'earth';
+    var lv = ctx.lv;
+    if (def.type === 'passive') {
+      var passiveMiss = S.toInt(def.missBonusPermille, 0);
+      if (passiveMiss !== 0 && S.state && S.state.mission) {
+        S.state.mission.turnMissBonusPermille += passiveMiss;
+      }
+    } else if (def.type === 'trigger' && Array.isArray(def.turnEffects)) {
+      var ei, ef, params;
+      for (ei = 0; ei < def.turnEffects.length; ei += 1) {
+        ef = def.turnEffects[ei];
+        if (!ef || !ef.type) {
+          continue;
+        }
+        if (ef.type === 'shield_range') {
+          var rawSh = S.randomInt(Math.max(1, S.toInt(ef.min, 1)), Math.max(1, S.toInt(ef.max, 1)));
+          var effSh = computeModifiedShield(rawSh);
+          if (effSh > 0) {
+            S.state.player.shield = Math.min(lv.maxShield, S.state.player.shield + effSh);
+          }
+        } else if (ef.type === 'turn_miss_bonus') {
+          S.state.mission.turnMissBonusPermille += S.toInt(ef.permille, 0);
+        } else if (ef.type === 'bonus_mission_drops') {
+          if (typeof ctx.rollBonusDrops === 'function') {
+            ctx.rollBonusDrops(ef.maxPicks, ef.minDropChance, ef.rollChance);
+          }
+        } else if (ef.type === 'pure_damage_pct_planet') {
+          params = (def.planetParams && def.planetParams[planetId]) || { hpPct: ef.fallbackHpPct || 2, minDmg: ef.fallbackMinDmg || 2 };
+          var pureDmg = Math.max(params.minDmg, Math.floor((lv.maxHp * params.hpPct) / 100));
+          if (typeof ctx.applyPureDamage === 'function') {
+            ctx.applyPureDamage(pureDmg);
+          }
+        } else if (ef.type === 'equip_corrosion') {
+          var rollSlot = S.randomInt(1, 3);
+          var eqMapC = (S.state.equipment && S.state.equipment.equipped) || {};
+          var eqHelmet = eqMapC.helmet;
+          var eqSuit = eqMapC.suit;
+          var eqRifle = eqMapC.rifle;
+          var rifleLoss = S.toInt(ef.rifleRecoil, 2);
+          if (rollSlot === 1 && eqHelmet) {
+            eqHelmet.dd = Math.max(0, S.toInt(eqHelmet.dd, 0) - S.toInt(ef.helmetLoss, 5));
+          } else if (rollSlot === 2 && eqSuit) {
+            eqSuit.dd = Math.max(0, S.toInt(eqSuit.dd, 0) - S.randomInt(S.toInt(ef.suitMin, 3), S.toInt(ef.suitMax, 6)));
+          } else if (rollSlot === 3) {
+            rifleLoss += S.randomInt(S.toInt(ef.rifleMin, 5), S.toInt(ef.rifleMax, 10));
+          }
+          if (eqRifle) {
+            eqRifle.dd = Math.max(0, S.toInt(eqRifle.dd, 0) - rifleLoss);
+          }
+        } else if (ef.type === 'shield_loss_planet') {
+          params = (def.planetParams && def.planetParams[planetId]) || { shieldLoss: ef.fallbackLoss || 2 };
+          var shLoss = Math.max(0, S.toInt(params.shieldLoss, 2));
+          if (shLoss > 0) {
+            S.state.player.shield = Math.max(0, S.state.player.shield - shLoss);
+          }
+        } else if (ef.type === 'pure_damage_if_no_shield') {
+          if (S.toInt(S.state.player.shield, 0) <= 0 && typeof ctx.applyPureDamage === 'function') {
+            ctx.applyPureDamage(Math.max(1, S.toInt(ef.damage, 1)));
+          }
+        } else if (ef.type === 'repair_equipped_slots') {
+          var eqMap = (S.state.equipment && S.state.equipment.equipped) || {};
+          var slotNames = Array.isArray(ef.slots) ? ef.slots : [];
+          var spIdx, spInst, spModel, spGain, prevSpDd, actualSpGain;
+          for (spIdx = 0; spIdx < slotNames.length; spIdx += 1) {
+            spInst = eqMap[slotNames[spIdx]];
+            spModel = spInst && S.EQUIP_MODELS ? S.EQUIP_MODELS[spInst.modelId] : null;
+            if (spInst && spModel) {
+              prevSpDd = Math.max(0, S.toInt(spInst.dd, 0));
+              spGain = S.randomInt(Math.max(1, S.toInt(ef.min, 1)), Math.max(1, S.toInt(ef.max, 2)));
+              spInst.dd = Math.min(spModel.maxDd, prevSpDd + spGain);
+              actualSpGain = spInst.dd - prevSpDd;
+              if (actualSpGain > 0 && typeof S.recordDurabilityRestored === 'function') {
+                S.recordDurabilityRestored(actualSpGain);
+              }
+            }
+          }
+        }
+      }
+    }
+    if (typeof def.onTurn === 'function') {
+      def.onTurn(ctx);
+    }
   }
 
   function triggerExpiryStatusEffect(entry, def, opts) {
     if (!entry || !def || def.type !== 'expiry') {
       return;
     }
-    if (def.id === 'nemico_individuato') {
+    var expEff = def.expiryEffect || null;
+    if (expEff && expEff.type === 'add_creeps_planet') {
       var reason = (opts && opts.reason) || '';
-      if (reason === 'death' || reason === 'escape' || reason === 'complete') {
+      var ignoreList = Array.isArray(expEff.ignoreReasons) ? expEff.ignoreReasons : ['death', 'escape', 'complete'];
+      if (ignoreList.indexOf(reason) !== -1) {
         return;
       }
       if (!S.state || !S.state.mission || !S.state.mission.active) {
@@ -152,19 +320,15 @@
       if (added > 0 && typeof S.addCreepsToActiveMission === 'function') {
         S.addCreepsToActiveMission(added);
       }
-      return;
-    }
-    if (def.id === 'riposato') {
+    } else if (expEff && expEff.type === 'heal_pct') {
       var lv = S.getLevelData(S.state.player.level);
-      var rawHeal = Math.max(1, Math.round((lv.maxHp * S.toInt(def.healPct, 35)) / 100));
+      var pctVal = expEff.pct !== undefined ? S.toInt(expEff.pct, 35) : S.toInt(def.healPct, 35);
+      var rawHeal = Math.max(1, Math.round((lv.maxHp * pctVal) / 100));
       var effectiveHeal = computeModifiedHeal(rawHeal);
       if (effectiveHeal > 0) {
         S.state.player.hp = Math.min(lv.maxHp, S.state.player.hp + effectiveHeal);
       }
-      return;
-    }
-
-    if (def.id === 'pallone_sonda_aerostatico') {
+    } else if (expEff && expEff.type === 'weather_report_modal') {
       var meta = entry.meta && typeof entry.meta === 'object' ? entry.meta : {};
       var weatherId = meta.weatherId ? String(meta.weatherId) : '';
       var wPlanetId = meta.planetId || S.state.player.planetId || 'earth';
@@ -210,6 +374,9 @@
           }
         });
       }
+    }
+    if (typeof def.onExpiry === 'function') {
+      def.onExpiry(entry, opts);
     }
   }
 
@@ -346,6 +513,10 @@
   S.computeModifiedHeal = computeModifiedHeal;
   S.computeModifiedShield = computeModifiedShield;
   S.canConsumeEffervescent = canConsumeEffervescent;
+  S.getActiveMutantSpawnBonusPct = getActiveMutantSpawnBonusPct;
+  S.getActiveBlockedItemMinWeight = getActiveBlockedItemMinWeight;
+  S.getActiveItemUsePureDamage = getActiveItemUsePureDamage;
+  S.executeStatusTurnEffects = executeStatusTurnEffects;
   S.getAnalyzedWeatherCount = getAnalyzedWeatherCount;
   S.getTotalDifficultyScore = getTotalDifficultyScore;
 })();

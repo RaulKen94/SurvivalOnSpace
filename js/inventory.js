@@ -552,42 +552,13 @@
     return indices;
   }
 
-  function useItem(source, itemId, targetEquipUid) {
-    if (source !== 'backpack' && source !== 'cargo') {
-      return { ok: false, message: 'Origine oggetto non valida.' };
-    }
-    if (source === 'cargo' && S.state.mission.active) {
-      return { ok: false, message: 'Durante una missione puoi usare solo oggetti nello Zaino.' };
-    }
-    var def = S.ITEMS[itemId];
-    if (!def) {
-      return { ok: false, message: 'Oggetto non valido.' };
-    }
-    var srcMap = source === 'backpack' ? S.state.backpack.items : S.state.cargo.items;
-    if (S.toInt(srcMap[itemId], 0) <= 0) {
-      return { ok: false, message: 'Non possiedi ' + def.name + ' in questa sezione.' };
-    }
-
-    function consumeOneUsed() {
-      S.removeItemFromMap(srcMap, itemId, 1);
-      if (typeof S.recordItemUsed === 'function') {
-        S.recordItemUsed(1);
-      }
-    }
-
+  // Esecutore unificato effetti oggetto (usato sia da Zaino/Stiva che dal Resoconto Missione)
+  function executeItemEffect(def, ctx) {
+    var eff = (def && def.effect) || {};
     var lv = S.getLevelData(S.state.player.level);
-    var eff = def.effect || {};
+    var consumeOne = ctx && typeof ctx.consumeOne === 'function' ? ctx.consumeOne : function () {};
+    var inMission = Boolean(ctx && ctx.inMission);
     var msg = '';
-
-    if (def.effervescent && typeof S.canConsumeEffervescent === 'function' && !S.canConsumeEffervescent()) {
-      return { ok: false, message: 'Non puoi assumere altre sostanze effervescenti finché Effervescenza è attivo.' };
-    }
-    if (S.state.mission && S.state.mission.active && typeof S.getMissionItemBlockReason === 'function') {
-      var blk = S.getMissionItemBlockReason(itemId);
-      if (blk && blk.blocked) {
-        return { ok: false, silentBlocked: true, message: '' };
-      }
-    }
 
     if (eff.type === 'heal_flat') {
       if (S.state.player.hp >= lv.maxHp) {
@@ -598,7 +569,7 @@
         : S.toInt(eff.value, 0);
       var prevHp = S.state.player.hp;
       S.state.player.hp = Math.min(lv.maxHp, S.state.player.hp + effFlatHeal);
-      consumeOneUsed();
+      consumeOne();
       msg = def.name + ': +' + (S.state.player.hp - prevHp) + ' Vita.';
     } else if (eff.type === 'heal_pct') {
       var occForMed = eff.cleanseAllStatuses ? getOccupiedStatusSlotIndices() : [];
@@ -620,7 +591,7 @@
         S.state.player.hp = Math.min(lv.maxHp, S.state.player.hp + pctHeal);
         medHealed = S.state.player.hp - beforeHp;
       }
-      consumeOneUsed();
+      consumeOne();
       var medCleansedCount = 0;
       if (canCleanseMed && typeof S.cleanseAllStatuses === 'function') {
         medCleansedCount = occForMed.length;
@@ -636,7 +607,7 @@
       if (occSlots.length === 0 && !canHealBomb) {
         return { ok: false, message: 'Nessuno Status attivo da purificare e Vita già al massimo.' };
       }
-      consumeOneUsed();
+      consumeOne();
       var cleansedNames = [];
       var cleanseTargetCount = Math.max(1, S.toInt(eff.count, 1));
       var poolSlots = occSlots.slice();
@@ -673,7 +644,7 @@
         : S.toInt(eff.value, 0);
       var beforeShield = S.state.player.shield;
       S.state.player.shield = Math.min(lv.maxShield, S.state.player.shield + effFlatShield);
-      consumeOneUsed();
+      consumeOne();
       msg = def.name + ': +' + (S.state.player.shield - beforeShield) + ' Scudo.';
     } else if (eff.type === 'heal_range') {
       if (S.state.player.hp >= lv.maxHp) {
@@ -685,7 +656,7 @@
       var rollHeal = typeof S.computeModifiedHeal === 'function' ? S.computeModifiedHeal(rawRollHeal) : rawRollHeal;
       var prevRangeHp = S.state.player.hp;
       S.state.player.hp = Math.min(lv.maxHp, S.state.player.hp + rollHeal);
-      consumeOneUsed();
+      consumeOne();
       msg = def.name + ': +' + (S.state.player.hp - prevRangeHp) + ' Vita.';
     } else if (eff.type === 'shield_range') {
       if (S.state.player.shield >= lv.maxShield) {
@@ -697,62 +668,31 @@
       var rollShield = typeof S.computeModifiedShield === 'function' ? S.computeModifiedShield(rawRollShield) : rawRollShield;
       var prevRangeShield = S.state.player.shield;
       S.state.player.shield = Math.min(lv.maxShield, S.state.player.shield + rollShield);
-      consumeOneUsed();
+      consumeOne();
       msg = def.name + ': +' + (S.state.player.shield - prevRangeShield) + ' Scudo.';
-    } else if (eff.type === 'add_ammo') {
-      var ammoAdd = Math.max(0, S.toInt(eff.value, 0));
-      if (source === 'backpack') {
-        var projectedTenths = S.toWeightTenths(getBackpackTotalWeight()) - S.toWeightTenths(def.weight) + ammoAdd * S.toWeightTenths(S.AMMO_WEIGHT);
-        if (projectedTenths > S.toWeightTenths(S.state.backpack.maxWeight)) {
-          return { ok: false, message: 'Peso dello Zaino insufficiente per aprire il caricatore.' };
+    } else if (eff.type === 'add_ammo' || eff.type === 'add_ammo_range') {
+      if (ctx && typeof ctx.applyAmmo === 'function') {
+        var ammoRes = ctx.applyAmmo(eff, def, consumeOne);
+        if (!ammoRes || !ammoRes.ok) {
+          return ammoRes || { ok: false, message: 'Impossibile aprire il caricatore.' };
         }
-        consumeOneUsed();
-        S.state.backpack.ammo += ammoAdd;
-        msg = 'Caricato +' + ammoAdd + ' Munizioni nello Zaino.';
+        msg = ammoRes.message;
       } else {
-        consumeOneUsed();
-        S.state.cargo.ammo += ammoAdd;
-        msg = 'Aggiunte +' + ammoAdd + ' Munizioni nella Stiva.';
-      }
-    } else if (eff.type === 'add_ammo_range') {
-      var minAmmo = Math.max(0, S.toInt(eff.min, 15));
-      var maxAmmo = Math.max(minAmmo, S.toInt(eff.max, 25));
-      if (source === 'backpack') {
-        var worstTenths = S.toWeightTenths(getBackpackTotalWeight()) - S.toWeightTenths(def.weight) + maxAmmo * S.toWeightTenths(S.AMMO_WEIGHT);
-        if (worstTenths > S.toWeightTenths(S.state.backpack.maxWeight)) {
-          return { ok: false, message: 'Peso dello Zaino insufficiente per aprire il caricatore.' };
-        }
-        var rolledBp = S.randomInt(minAmmo, maxAmmo);
-        consumeOneUsed();
-        S.state.backpack.ammo += rolledBp;
-        msg = 'Caricato +' + rolledBp + ' Munizioni nello Zaino.';
-      } else {
-        var rolledCargo = S.randomInt(minAmmo, maxAmmo);
-        consumeOneUsed();
-        S.state.cargo.ammo += rolledCargo;
-        msg = 'Aggiunte +' + rolledCargo + ' Munizioni nella Stiva.';
+        return { ok: false, message: 'Operazione munizioni non supportata in questo contesto.' };
       }
     } else if (eff.type === 'cleanse_all') {
-      var activeCount = 0;
-      var sSlots = typeof S.getStatusSlots === 'function' ? S.getStatusSlots() : [];
-      var si;
-      for (si = 0; si < sSlots.length; si += 1) {
-        if (sSlots[si]) {
-          activeCount += 1;
-        }
-      }
-      if (activeCount <= 0) {
+      if (getOccupiedStatusSlotIndices().length <= 0) {
         return { ok: false, message: 'Nessuno status attivo da purificare.' };
       }
       if (typeof S.cleanseAllStatuses === 'function') {
         S.cleanseAllStatuses({ reason: 'item_cleanse_all', silent: true });
       }
-      consumeOneUsed();
+      consumeOne();
       msg = def.name + ': purificati tutti gli status attuali.';
     } else if (eff.type === 'add_passepartout') {
       var ppGain = Math.max(1, S.toInt(eff.value, 100));
       S.state.player.passepartout = Math.max(0, S.toInt(S.state.player.passepartout, 0)) + ppGain;
-      consumeOneUsed();
+      consumeOne();
       if (typeof S.cloudAutoSave === 'function') {
         S.cloudAutoSave('use_passepartout');
       }
@@ -772,19 +712,20 @@
       if (eff.applyStatusId && typeof S.addStatus === 'function') {
         S.addStatus(eff.applyStatusId, { silent: true });
       }
-      consumeOneUsed();
+      consumeOne();
       msg = def.name + ': +' + (S.state.player.hp - prevHpClapp) + ' Vita, +' + (S.state.player.shield - prevShClapp) + ' Scudo (Effervescenza attiva).';
     } else if (eff.type === 'apply_status') {
       var targetStatusId = eff.statusId;
+      var stDef = typeof S.getStatusDef === 'function' ? S.getStatusDef(targetStatusId) : null;
       var statusMeta = {};
-      if (targetStatusId === 'pallone_sonda_aerostatico') {
-        var curPid = (S.state.mission && S.state.mission.active && S.state.mission.planetId) || S.state.player.planetId || 'earth';
+      if (stDef && stDef.captureMeta === 'weather_zone') {
+        var curPid = (inMission && S.state.mission.planetId) || S.state.player.planetId || 'earth';
         var curPlanet = typeof S.getPlanet === 'function' ? S.getPlanet(curPid) : null;
-        var curWeather = S.state.mission && S.state.mission.active ? S.state.mission.weather : null;
+        var curWeather = inMission ? S.state.mission.weather : null;
         statusMeta = {
           planetId: curPid,
           planetName: curPlanet ? curPlanet.name : 'Terra',
-          difficulty: S.state.mission && S.state.mission.active ? S.toInt(S.state.mission.selectedDifficulty, 0) : 0,
+          difficulty: inMission ? S.toInt(S.state.mission.selectedDifficulty, 0) : 0,
           weatherId: curWeather && curWeather.id ? curWeather.id : null,
           weatherName: curWeather && curWeather.name ? curWeather.name : 'Nessuna condizione meteorologica attiva',
           weatherSummary: curWeather && curWeather.summary ? curWeather.summary : 'Rilevamento ambientale completato.'
@@ -796,21 +737,23 @@
       if (!stApplyRes.ok) {
         return { ok: false, message: stApplyRes.message || 'Impossibile attivare lo status.' };
       }
-      consumeOneUsed();
-      var stDef = typeof S.getStatusDef === 'function' ? S.getStatusDef(targetStatusId) : null;
-      msg = def.name + ': attivato status ' + (stDef ? stDef.name : targetStatusId) + ' (' + (stDef ? stDef.duration : 0) + ' turni).';
+      consumeOne();
+      var durSuffix = (ctx && ctx.applyStatusDurationInMsg === false)
+        ? ''
+        : (' (' + (stDef ? stDef.duration : 0) + ' turni)');
+      msg = def.name + ': attivato status ' + (stDef ? stDef.name : targetStatusId) + durSuffix + '.';
     } else if (eff.type === 'rename_token') {
-      return { ok: false, message: 'Usa il Chip Cambio Identità nella scheda Opzioni.' };
+      return { ok: false, message: (ctx && ctx.renameMessage) || 'Usa il Chip Cambio Identità nella scheda Opzioni.' };
     } else if (eff.type === 'repair' || eff.type === 'repair_full') {
-      var targets = getRepairTargetsForItem(itemId, 0);
+      var targets = getRepairTargetsForItem(def.id, 0);
       if (targets.length === 0) {
         return { ok: false, message: 'Nessun equipaggiamento compatibile danneggiato da riparare.' };
       }
       var chosen = null;
       var i;
-      if (targetEquipUid) {
+      if (ctx && ctx.targetEquipUid) {
         for (i = 0; i < targets.length; i += 1) {
-          if (targets[i].uid === targetEquipUid) {
+          if (targets[i].uid === ctx.targetEquipUid) {
             chosen = targets[i];
             break;
           }
@@ -821,17 +764,25 @@
       } else if (targets.length === 1) {
         chosen = targets[0];
       } else {
-        return {
+        var pickResp = {
           ok: false,
           needsTarget: true,
-          source: source,
-          itemId: itemId,
+          itemId: def.id,
           targets: targets,
           message: 'Scegli quale equipaggiamento riparare.'
         };
+        if (ctx && ctx.needsTargetExtra && typeof ctx.needsTargetExtra === 'object') {
+          var ek;
+          for (ek in ctx.needsTargetExtra) {
+            if (Object.prototype.hasOwnProperty.call(ctx.needsTargetExtra, ek)) {
+              pickResp[ek] = ctx.needsTargetExtra[ek];
+            }
+          }
+        }
+        return pickResp;
       }
 
-      var found = findEquipInstanceByUid(chosen.uid, !S.state.mission.active);
+      var found = findEquipInstanceByUid(chosen.uid, Boolean(ctx && ctx.includeStorageRepair));
       if (!found) {
         return { ok: false, message: 'Equipaggiamento non trovato.' };
       }
@@ -843,36 +794,101 @@
       if (gainedDd > 0 && typeof S.recordDurabilityRestored === 'function') {
         S.recordDurabilityRestored(gainedDd);
       }
-      consumeOneUsed();
+      consumeOne();
       msg = eqModel.name + ' (' + found.inst.uid + '): +' + gainedDd + ' Dd (' + found.inst.dd + '/' + eqModel.maxDd + ').';
     } else {
       return { ok: false, message: 'Questo oggetto non può essere usato direttamente.' };
     }
 
-    // Status Passivo "Agganciato": se ancora attivo dopo aver applicato gli effetti dell'oggetto (e giocatore ancora vivo), infligge 10 danni puri
-    if (
-      S.state.mission &&
-      S.state.mission.active &&
-      S.state.player.hp > 0 &&
-      typeof S.hasActiveStatus === 'function' &&
-      S.hasActiveStatus('agganciato')
-    ) {
-      var aggDef = typeof S.getStatusDef === 'function' ? S.getStatusDef('agganciato') : null;
-      var aggDmg = (aggDef && S.toInt(aggDef.pureDamageOnItemUse, 10)) || 10;
-      if (typeof S.applyPureDamageToPlayer === 'function') {
-        S.applyPureDamageToPlayer(aggDmg);
-      } else {
-        S.state.player.hp = Math.max(0, S.state.player.hp - aggDmg);
+    return { ok: true, message: msg };
+  }
+
+  function useItem(source, itemId, targetEquipUid) {
+    if (source !== 'backpack' && source !== 'cargo') {
+      return { ok: false, message: 'Origine oggetto non valida.' };
+    }
+    var inMission = Boolean(S.state.mission && S.state.mission.active);
+    if (source === 'cargo' && inMission) {
+      return { ok: false, message: 'Durante una missione puoi usare solo oggetti nello Zaino.' };
+    }
+    var def = S.ITEMS[itemId];
+    if (!def) {
+      return { ok: false, message: 'Oggetto non valido.' };
+    }
+    var srcMap = source === 'backpack' ? S.state.backpack.items : S.state.cargo.items;
+    if (S.toInt(srcMap[itemId], 0) <= 0) {
+      return { ok: false, message: 'Non possiedi ' + def.name + ' in questa sezione.' };
+    }
+    if (def.effervescent && typeof S.canConsumeEffervescent === 'function' && !S.canConsumeEffervescent()) {
+      return { ok: false, message: 'Non puoi assumere altre sostanze effervescenti finché Effervescenza è attivo.' };
+    }
+    if (inMission && typeof S.getMissionItemBlockReason === 'function') {
+      var blk = S.getMissionItemBlockReason(itemId);
+      if (blk && blk.blocked) {
+        return { ok: false, silentBlocked: true, message: '' };
       }
-      msg += ' Agganciato: subiti ' + S.formatNumber(aggDmg) + ' danni puri!';
-      if (S.state.player.hp <= 0 && typeof S.triggerActiveMissionDefeat === 'function') {
-        var defRes = S.triggerActiveMissionDefeat();
-        return {
-          ok: true,
-          message: msg,
-          defeated: true,
-          defeatSummary: defRes && defRes.summary ? defRes.summary : null
-        };
+    }
+
+    function consumeOneUsed() {
+      S.removeItemFromMap(srcMap, itemId, 1);
+      if (typeof S.recordItemUsed === 'function') {
+        S.recordItemUsed(1);
+      }
+    }
+
+    var res = executeItemEffect(def, {
+      consumeOne: consumeOneUsed,
+      inMission: inMission,
+      targetEquipUid: targetEquipUid,
+      includeStorageRepair: !inMission,
+      needsTargetExtra: { source: source },
+      renameMessage: 'Usa il Chip Cambio Identità nella scheda Opzioni.',
+      applyStatusDurationInMsg: true,
+      applyAmmo: function (eff, itemDef, consumeFn) {
+        var ammoAdd = eff.type === 'add_ammo'
+          ? Math.max(0, S.toInt(eff.value, 0))
+          : S.randomInt(Math.max(0, S.toInt(eff.min, 15)), Math.max(Math.max(0, S.toInt(eff.min, 15)), S.toInt(eff.max, 25)));
+        var checkAmmo = eff.type === 'add_ammo' ? ammoAdd : Math.max(Math.max(0, S.toInt(eff.min, 15)), S.toInt(eff.max, 25));
+        if (source === 'backpack') {
+          var worstTenths = S.toWeightTenths(getBackpackTotalWeight()) - S.toWeightTenths(itemDef.weight) + checkAmmo * S.toWeightTenths(S.AMMO_WEIGHT);
+          if (worstTenths > S.toWeightTenths(S.state.backpack.maxWeight)) {
+            return { ok: false, message: 'Peso dello Zaino insufficiente per aprire il caricatore.' };
+          }
+          consumeFn();
+          S.state.backpack.ammo += ammoAdd;
+          return { ok: true, message: 'Caricato +' + ammoAdd + ' Munizioni nello Zaino.' };
+        }
+        consumeFn();
+        S.state.cargo.ammo += ammoAdd;
+        return { ok: true, message: 'Aggiunte +' + ammoAdd + ' Munizioni nella Stiva.' };
+      }
+    });
+
+    if (!res || !res.ok) {
+      return res;
+    }
+
+    var msg = res.message;
+    // Status Passivi con danno puro post-utilizzo oggetto (es. Agganciato)
+    if (inMission && S.state.player.hp > 0 && typeof S.getActiveItemUsePureDamage === 'function') {
+      var itemUseDmgInfo = S.getActiveItemUsePureDamage();
+      if (itemUseDmgInfo && itemUseDmgInfo.totalDamage > 0) {
+        if (typeof S.applyPureDamageToPlayer === 'function') {
+          S.applyPureDamageToPlayer(itemUseDmgInfo.totalDamage);
+        } else {
+          S.state.player.hp = Math.max(0, S.state.player.hp - itemUseDmgInfo.totalDamage);
+        }
+        var dmgLabel = itemUseDmgInfo.names && itemUseDmgInfo.names.length > 0 ? itemUseDmgInfo.names.join(', ') : 'Status';
+        msg += ' ' + dmgLabel + ': subiti ' + S.formatNumber(itemUseDmgInfo.totalDamage) + ' danni puri!';
+        if (S.state.player.hp <= 0 && typeof S.triggerActiveMissionDefeat === 'function') {
+          var defRes = S.triggerActiveMissionDefeat();
+          return {
+            ok: true,
+            message: msg,
+            defeated: true,
+            defeatSummary: defRes && defRes.summary ? defRes.summary : null
+          };
+        }
       }
     }
 
@@ -1084,6 +1100,7 @@
   S.reorderInventoryItem = reorderInventoryItem;
   S.transferItem = transferItem;
   S.getRepairTargetsForItem = getRepairTargetsForItem;
+  S.executeItemEffect = executeItemEffect;
   S.useItem = useItem;
   S.equipFromStorage = equipFromStorage;
   S.unequipSlot = unequipSlot;

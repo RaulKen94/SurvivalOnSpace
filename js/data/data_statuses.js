@@ -12,6 +12,11 @@
       duration: 2,
       iconPath: 'assets/status/al_rifugio.png',
       zoomIconPath: 'assets/status/hd/al_rifugio.jpg',
+      turnEffects: [
+        { type: 'shield_range', min: 1, max: 3 },
+        { type: 'turn_miss_bonus', permille: 200 },
+        { type: 'bonus_mission_drops', maxPicks: 3, minDropChance: 10, rollChance: 20 }
+      ],
       description: 'Ad ogni turno ripristina da 1 a 3 punti Scudo, aumenta del 20% la probabilità di missare il prossimo colpo e conferisce il 20% di possibilità di individuare fino a 3 oggetti già sbloccati della missione (con drop ≥ 10%).'
     },
     aria_tossica: {
@@ -24,6 +29,9 @@
       planetParams: {
         earth: { hpPct: 2, minDmg: 2 }
       },
+      turnEffects: [
+        { type: 'pure_damage_pct_planet', fallbackHpPct: 2, fallbackMinDmg: 2 }
+      ],
       getDescription: function (planetId) {
         var params = (this.planetParams && this.planetParams[planetId || 'earth']) || { hpPct: 2, minDmg: 2 };
         return 'Ad ogni turno infligge danno puro pari al ' + params.hpPct + '% della Vita massima (minimo ' + params.minDmg + ' punti Vita). Valore legato al corpo celeste in cui ci si trova.';
@@ -34,6 +42,7 @@
       name: 'Effervescenza',
       type: 'passive',
       duration: 6,
+      blocksEffervescent: true,
       iconPath: 'assets/status/effervescenza.png',
       zoomIconPath: 'assets/status/hd/effervescenza.jpg',
       description: 'Finché questo status è attivo non puoi assumere altre sostanze effervescenti.'
@@ -45,6 +54,9 @@
       duration: 1,
       iconPath: 'assets/status/equipaggiamento_disciolto.png',
       zoomIconPath: 'assets/status/hd/equipaggiamento_disciolto.jpg',
+      turnEffects: [
+        { type: 'equip_corrosion', helmetLoss: 5, suitMin: 3, suitMax: 6, rifleMin: 5, rifleMax: 10, rifleRecoil: 2 }
+      ],
       description: 'Ad ogni turno si subisce un deterioramento della durabilità degli equipaggiamenti. Per il Casco (-5) o la Tuta (da -3 a -6) o il Fucile (da -5 a -10) con uguale probabilità di subire tale perdita; il Fucile subisce sempre un contraccolpo (-2).'
     },
     fumarie_di_vapore: {
@@ -67,6 +79,10 @@
       planetParams: {
         earth: { shieldPenalty: 2, blockedMinWeight: 10 }
       },
+      passiveMods: {
+        shieldPenaltyFlatFromPlanet: true,
+        blockItemMinWeightFromPlanet: true
+      },
       getDescription: function (planetId) {
         var params = (this.planetParams && this.planetParams[planetId || 'earth']) || { shieldPenalty: 2, blockedMinWeight: 10 };
         return 'Finché questo status è attivo non è possibile usare gli oggetti con peso >= ' + params.blockedMinWeight + ' pt. e riduce il ripristino di 🛡️ di ' + params.shieldPenalty + ' punti. Valore legato al corpo celeste in cui ci si trova.';
@@ -81,6 +97,10 @@
       zoomIconPath: 'assets/status/hd/instabilita_molecolare.jpg',
       planetParams: {
         earth: { minPenalty: 4, maxPenalty: 6 }
+      },
+      passiveMods: {
+        healPenaltyRangeFromPlanet: true,
+        shieldPenaltyRangeFromPlanet: true
       },
       getDescription: function (planetId) {
         var params = (this.planetParams && this.planetParams[planetId || 'earth']) || { minPenalty: 4, maxPenalty: 6 };
@@ -97,6 +117,9 @@
       planetParams: {
         earth: { shieldLoss: 2 }
       },
+      turnEffects: [
+        { type: 'shield_loss_planet', fallbackLoss: 2 }
+      ],
       getDescription: function (planetId) {
         var params = (this.planetParams && this.planetParams[planetId || 'earth']) || { shieldLoss: 2 };
         return 'Ad ogni turno perdi ' + params.shieldLoss + ' punti 🛡️. Valore legato al corpo celeste in cui ci si trova.';
@@ -107,6 +130,7 @@
       name: 'Lustrascarpe',
       type: 'passive',
       duration: 99,
+      freeLocationBootsCost: true,
       iconPath: 'assets/status/lustrascarpe.png',
       zoomIconPath: 'assets/status/hd/lustrascarpe.jpg',
       description: 'Finché questo status è attivo, al prossimo ingresso in una location con costo in {{dd}} degli Stivali non ricevi alcun deterioramento degli Stivali.'
@@ -116,6 +140,8 @@
       name: 'Pallone Sonda Aerostatico',
       type: 'expiry',
       duration: 20,
+      captureMeta: 'weather_zone',
+      expiryEffect: { type: 'weather_report_modal' },
       iconPath: 'assets/status/pallone_sonda_aerostatico.png',
       zoomIconPath: 'assets/status/hd/pallone_sonda_aerostatico.jpg',
       description: 'Alla scadenza apre il Riepilogo Meteo relativo alla zona di attivazione, archiviando i dati per consultazione futura nel Centro Meteorologico.'
@@ -128,6 +154,7 @@
       iconPath: 'assets/status/riposato.png',
       zoomIconPath: 'assets/status/hd/riposato.jpg',
       healPct: 35,
+      expiryEffect: { type: 'heal_pct', pct: 35 },
       description: 'Alla scadenza ripristina il 35% della Vita massima.'
     },
     spray_ristorativo: {
@@ -138,6 +165,10 @@
       iconPath: 'assets/status/spray_ristorativo.png',
       zoomIconPath: 'assets/status/hd/spray_ristorativo.jpg',
       missBonusPermille: 20,
+      turnEffects: [
+        { type: 'repair_equipped_slots', slots: ['helmet', 'suit', 'rifle'], min: 1, max: 2 },
+        { type: 'turn_miss_bonus', permille: 20 }
+      ],
       description: 'Ad ogni turno ripristina da 1 a 2 {{dd}} al Casco, da 1 a 2 {{dd}} alla Tuta e da 1 a 2 {{dd}} al Fucile. Aumenta la probabilità di missare un colpo del 2% per il turno in corso.'
     },
     nemico_individuato: {
@@ -156,6 +187,7 @@
           default: { min: 1, max: 3 }
         }
       },
+      expiryEffect: { type: 'add_creeps_planet', ignoreReasons: ['death', 'escape', 'complete'] },
       getDescription: function (planetId, difficulty) {
         var pid = planetId || 'earth';
         var pCfg = (this.planetParams && this.planetParams[pid]) || this.planetParams.earth;
@@ -178,6 +210,9 @@
       sourceAlienId: 'hunter',
       iconPath: 'assets/status/fuoco_di_copertura_laterale.png',
       zoomIconPath: 'assets/status/hd/fuoco_di_copertura_laterale.jpg',
+      turnEffects: [
+        { type: 'pure_damage_if_no_shield', damage: 1 }
+      ],
       description: 'Ad ogni turno perdi 1 punto ❤️ se non possiedi alcun punto 🛡️.'
     },
     agganciato: {
