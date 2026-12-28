@@ -1,0 +1,182 @@
+// js/data/data_items.js — Catalogo Oggetti (consumabili, munizioni, tool, speciali, riparatori)
+(function () {
+  'use strict';
+
+  var S = (window.Survival = window.Survival || {});
+
+  var ITEMS = {
+    snack_70g: {
+      id: 'snack_70g',
+      icon: '',
+      iconPath: 'assets/items/snack_70g.png',
+      name: 'Snack 70g',
+      category: 'consumable',
+      weight: 2,
+      description: 'Ripristina da 4 a 6 punti ❤️.',
+      effect: { type: 'heal_range', min: 4, max: 6 }
+    },
+    snack_300g: {
+      id: 'snack_300g',
+      icon: '',
+      iconPath: 'assets/items/snack_300g.png',
+      name: 'Snack 300g',
+      category: 'consumable',
+      weight: 7.2,
+      description: 'Ripristina da 15 a 21 punti ❤️.',
+      effect: { type: 'heal_range', min: 15, max: 21 }
+    },
+    medikit: {
+      id: 'medikit',
+      icon: '',
+      iconPath: 'assets/items/medikit.png',
+      name: 'Medikit',
+      category: 'consumable',
+      weight: 17.5,
+      description: 'Ripristina il 75% della ❤️ massima e purifica tutti gli ⛩️ attuali.',
+      effect: { type: 'heal_pct', value: 75, cleanseAllStatuses: true }
+    },
+    fluido_energizzante: {
+      id: 'fluido_energizzante',
+      icon: '',
+      iconPath: 'assets/items/fluido_energizzante.png',
+      name: 'Fluido Energizzante 50ml',
+      category: 'consumable',
+      weight: 2.5,
+      description: 'Ripristina da 7 a 12 punti 🛡️.',
+      effect: { type: 'shield_range', min: 7, max: 12 }
+    },
+    bombola_decontaminante: {
+      id: 'bombola_decontaminante',
+      icon: '🧯',
+      name: 'Bombola ad aria decontaminante',
+      category: 'consumable',
+      weight: 0.7,
+      description: 'Purifica 2 dei tuoi ⛩️ attuali in maniera casuale. Ripristina 1 punto ❤️.',
+      effect: { type: 'cleanse_random_and_heal', count: 2, value: 1 }
+    },
+    caricatore: {
+      id: 'caricatore',
+      icon: '📦',
+      name: 'Caricatore',
+      category: 'ammo',
+      weight: 18,
+      description: 'Fornisce da 15 a 25 Munizioni.',
+      effect: { type: 'add_ammo_range', min: 15, max: 25 }
+    },
+    chip_identita: {
+      id: 'chip_identita',
+      icon: '🪪',
+      name: 'Chip Cambio Identità',
+      category: 'special',
+      weight: 0,
+      description: 'Consente di modificare il nome del personaggio.',
+      effect: { type: 'rename_token' }
+    },
+    pallone_sonda_aerostatico: {
+      id: 'pallone_sonda_aerostatico',
+      icon: '🎈',
+      name: 'Pallone Sonda Aerostatico',
+      category: 'tool',
+      weight: 10,
+      description: 'Applica lo status {{status:pallone_sonda_aerostatico}}. Alla scadenza fornisce il Riepilogo Meteo della zona.',
+      effect: { type: 'apply_status', statusId: 'pallone_sonda_aerostatico' }
+    },
+    sciroppo_500ml: {
+      id: 'sciroppo_500ml',
+      icon: '',
+      iconPath: 'assets/items/sciroppo_500ml.png',
+      name: 'Sciroppo 500ml',
+      category: 'consumable',
+      weight: 5,
+      description: 'Purifica tutti gli ⛩️ attuali.',
+      effect: { type: 'cleanse_all' }
+    },
+    spray_al_carbonio: {
+      id: 'spray_al_carbonio',
+      icon: '',
+      iconPath: 'assets/items/spray_al_carbonio.png',
+      name: 'Spray al Carbonio',
+      category: 'consumable',
+      weight: 3.7,
+      description: 'Quando applicato permette di ricostituire nel tempo la {{dd}} del proprio equipaggiamento. Ottieni lo status {{status:spray_ristorativo}}.',
+      effect: { type: 'apply_status', statusId: 'spray_ristorativo' }
+    },
+    passepartout_digitale: {
+      id: 'passepartout_digitale',
+      icon: '🫆',
+      name: 'Passepartout Digitale',
+      category: 'special',
+      weight: 0.1,
+      description: 'Viene utilizzato per accedere a delle aree di gioco speciali. Usandolo ottieni 100 punti Passepartout 🫆.',
+      effect: { type: 'add_passepartout', value: 100 }
+    },
+    sette_clapp_350ml: {
+      id: 'sette_clapp_350ml',
+      icon: '',
+      iconPath: 'assets/items/sette_clapp_350ml.png',
+      name: '7Clap al Vetro 350ml',
+      category: 'consumable',
+      weight: 3,
+      effervescent: true,
+      description: 'Ripristina dal 10% al 15% della ❤️ massima e 1 punto 🛡️. Ottieni lo status {{status:effervescenza}}.',
+      effect: { type: 'heal_pct_range_and_shield', minPct: 10, maxPct: 15, shield: 1, applyStatusId: 'effervescenza' }
+    }
+  };
+
+  (function registerRepairItems() {
+    var repairTargets = [
+      { key: 'helmet', label: 'Casco', toTarget: 'al Casco' },
+      { key: 'suit', label: 'Tuta', toTarget: 'alla Tuta' },
+      { key: 'boots', label: 'Stivali', toTarget: 'agli Stivali' },
+      { key: 'rifle', label: 'Fucile', toTarget: 'al Fucile' },
+      { key: 'any', label: 'Universale', toTarget: 'su qualsiasi equipaggiamento' }
+    ];
+
+    var repairClasses = [
+      { code: 'c', label: 'C', weight: 8, value: 25, bootsValue: 3, full: false },
+      { code: 'b', label: 'B', weight: 15, value: 45, bootsValue: 6, full: false },
+      { code: 'a', label: 'A', weight: 25, value: 75, bootsValue: 9, full: false },
+      { code: 's', label: 'S', weight: 40, value: null, bootsValue: null, full: true }
+    ];
+
+    var i, j, target, cls, itemId, desc;
+    for (i = 0; i < repairTargets.length; i += 1) {
+      target = repairTargets[i];
+      for (j = 0; j < repairClasses.length; j += 1) {
+        cls = repairClasses[j];
+        itemId = 'rep_' + target.key + '_' + cls.code;
+
+        if (cls.full) {
+          desc = target.key === 'any'
+            ? 'Ripristina al 100% la {{dd}} di qualsiasi equipaggiamento.'
+            : 'Ripristina al 100% la {{dd}} ' + target.toTarget + '.';
+        } else if (target.key === 'boots') {
+          desc = 'Ripristina +' + cls.bootsValue + ' {{dd}} agli Stivali.';
+        } else if (target.key === 'any') {
+          desc = 'Ripristina +' + cls.value + ' {{dd}} (+' + cls.bootsValue + ' agli Stivali) su qualsiasi equipaggiamento.';
+        } else {
+          desc = 'Ripristina +' + cls.value + ' {{dd}} ' + target.toTarget + '.';
+        }
+
+        ITEMS[itemId] = {
+          id: itemId,
+          icon: target.key === 'any' ? '🧰' : '🔧',
+          name: 'Riparatore ' + target.label + ' Classe ' + cls.label,
+          category: 'repair',
+          weight: cls.weight,
+          description: desc,
+          effect: cls.full
+            ? { type: 'repair_full', targetSlot: target.key }
+            : {
+                type: 'repair',
+                targetSlot: target.key,
+                value: target.key === 'boots' ? cls.bootsValue : cls.value,
+                bootsValue: cls.bootsValue
+              }
+        };
+      }
+    }
+  })();
+
+  S.ITEMS = ITEMS;
+})();
