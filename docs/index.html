@@ -1055,6 +1055,19 @@
           }
         });
 
+        // Bonus Rapporto Giornaliero da libri
+        var booksMap = S.BOOKS || {};
+        Object.keys(booksMap).forEach(function (bid) {
+          var bk = booksMap[bid];
+          if (!bk || !Array.isArray(bk.effects)) return;
+          bk.effects.forEach(function (eff) {
+            if (eff && eff.type === 'daily_bonus_item' && eff.itemId === itemId) {
+              var bLabel = bk.title + (bk.chapter ? ' — Capitolo ' + bk.chapter : '');
+              sources.push('📡 <strong>Rapporto Giornaliero</strong> (con ' + makeJump('books', 'book-' + bid, '📖 ' + bLabel) + ') — ' + fmtNum(eff.qty || 1) + '×');
+            }
+          });
+        });
+
         // Premi Ricerca Meteo (sempre per ultimi)
         var weathersMap = S.WEATHERS || {};
         Object.keys(weathersMap).forEach(function (wid) {
@@ -1269,7 +1282,7 @@
             '<h2 class="panel-title">💾 Salvataggi Automatici &amp; Cloud</h2>' +
             '<p class="panel-sub">Questa sezione mostra come funziona il salvataggio Cloud del gioco e l\'elenco completo degli eventi che attivano automaticamente la sincronizzazione dei progressi.</p>' +
             '<div class="intro-box">' +
-              '<strong>⚠️ Importante — Operazioni non salvate in automatico:</strong> riordinare gli oggetti in <strong>Magazzino, Zaino o Stiva</strong> oppure utilizzare un normale <strong>oggetto di inventario</strong> (ad eccezione di ' + itemLinkWithIcon('passepartout_digitale') + ' e ' + itemLinkWithIcon('chip_identita') + ') <strong>non</strong> attiva il salvataggio automatico. Dopo queste operazioni è necessario salvare manualmente premendo <strong>«☁️ Salva su Cloud»</strong> nella scheda <strong>⚙️ Opzioni</strong>.' +
+              '<strong>⚠️ Importante — Operazioni non salvate in automatico:</strong> riordinare gli oggetti in <strong>Magazzino, Zaino o Stiva</strong> oppure utilizzare un normale <strong>oggetto di inventario</strong> (ad eccezione degli oggetti <strong>🫆 Passepartout</strong> e ' + itemLinkWithIcon('chip_identita') + ') <strong>non</strong> attiva il salvataggio automatico. Dopo queste operazioni è necessario salvare manualmente premendo <strong>«☁️ Salva su Cloud»</strong> nella scheda <strong>⚙️ Opzioni</strong>.' +
             '</div>' +
             '<div class="table-wrap"><table>' +
               '<thead><tr><th>Evento</th><th>Area</th><th>Quando scatta</th></tr></thead>' +
@@ -1280,7 +1293,7 @@
                 '<tr><td><strong>' + makeJump('ship', 'ship-regen', '🧬 Camera di Rigenerazione') + '</strong></td><td>🚀 Nave Spaziale</td><td>All\'attivazione della rigenerazione di Vita e Scudo.</td></tr>' +
                 '<tr><td><strong>📡 Rapporto Giornaliero</strong></td><td>🚀 Nave Spaziale</td><td>Al riscatto manuale del Rapporto Giornaliero.</td></tr>' +
                 '<tr><td><strong>' + makeJump('ship', 'ship-supply', '🪂 Capsula Rifornimenti') + '</strong></td><td>🚀 Nave Spaziale</td><td>Al riscatto della capsula rifornimenti.</td></tr>' +
-                '<tr><td><strong>Uso di ' + itemLinkWithIcon('passepartout_digitale') + '</strong></td><td>🎒 Zaino / Stiva</td><td>Quando viene consumato per ottenere <strong>100× 🫆 Punti Passepartout</strong>.</td></tr>' +
+                '<tr><td><strong>Uso di un oggetto 🫆 Passepartout</strong></td><td>🎒 Zaino / Stiva</td><td>Quando un qualsiasi oggetto Passepartout viene consumato per ottenere <strong>Punti Passepartout 🫆</strong>.</td></tr>' +
                 '<tr><td><strong>' + makeJumpHtml('locations', 'loc-earth-lustrascarpe', '<img class="doc-icon-inline" src="' + esc(ASSET_PREFIX + 'assets/ui/lustrascarpe.png') + '" alt=""> Lustrascarpe') + '</strong></td><td>🗺️ Mappa (Location)</td><td>All\'acquisto del servizio <em>Lucida Stivali</em> (300× ' + creditsIconHtml() + ').</td></tr>' +
                 '<tr><td><strong>' + makeJump('locations', 'loc-earth-locanda', '🗣️ Locanda Intergalattica') + '</strong></td><td>🗺️ Mappa (Location)</td><td>All\'uso dei servizi (<em>Fatti un drink</em>, riparazioni), ai nuovi incontri, ai segreti del Locandiere e alle scelte narrative.</td></tr>' +
                 '<tr><td><strong>' + makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro Meteorologico') + ' — Ricerca</strong></td><td>🗺️ Mappa (Location)</td><td>Ogni volta che completi una ricerca meteorologica.</td></tr>' +
@@ -1682,7 +1695,17 @@
         if (sprayDef) repairItems.push(sprayDef);
 
         // Miscellanei + fallback automatico per futuri oggetti non ancora classificati
-        var miscItems = pickList(['chip_identita', 'pallone_sonda_aerostatico', 'passepartout_digitale']);
+        var miscItems = pickList([
+          'chip_identita',
+          'pallone_sonda_aerostatico',
+          'passepartout_digitale',
+          'passepartout_scheda_video',
+          'passepartout_scheda_rete',
+          'passepartout_alimentatore',
+          'passepartout_ram',
+          'passepartout_ssd',
+          'passepartout_hard_disk'
+        ]);
         Object.keys(items).forEach(function (id) {
           if (!used[id]) {
             miscItems.push(items[id]);

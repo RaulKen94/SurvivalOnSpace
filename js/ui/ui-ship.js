@@ -897,7 +897,10 @@
   function handleShipClick(e) {
     if (e.target.closest('#btn-claim-daily-bonus')) {
       if (typeof S.claimDailyBonus === 'function') {
-        S.claimDailyBonus();
+        var dailyRes = S.claimDailyBonus();
+        if (dailyRes && !dailyRes.ok && dailyRes.message) {
+          U.showToast(dailyRes.message, 'err');
+        }
       }
       return true;
     }

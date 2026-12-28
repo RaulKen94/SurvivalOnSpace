@@ -54,11 +54,11 @@
       id: 'segreti_degli_snack_3',
       title: 'I segreti degli Snack',
       chapter: 'III',
-      effectText: 'Aumenta di 2 la quantità trovata di "Snack 70g" e "Snack 300g". Nel Rapporto Giornaliero ottieni inoltre 2 Punti Passepartout 🫆.',
+      effectText: 'Aumenta di 2 la quantità trovata di "Snack 70g" e "Snack 300g". Nel Rapporto Giornaliero ottieni inoltre 1 "🫆 Passepartout - SSD".',
       effects: [
         { type: 'mission_drop_mod', itemId: 'snack_70g', chanceBonus: 0, qtyBonus: 2 },
         { type: 'mission_drop_mod', itemId: 'snack_300g', chanceBonus: 0, qtyBonus: 2 },
-        { type: 'daily_bonus_passepartout', value: 2 }
+        { type: 'daily_bonus_item', itemId: 'passepartout_ssd', qty: 1 }
       ],
       foundPlanetId: 'earth',
       foundPlanetLabel: 'Terra',

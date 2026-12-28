@@ -835,17 +835,58 @@
     var ppBonus = typeof S.getDailyBonusPassepartoutBonus === 'function'
       ? Math.max(0, toInt(S.getDailyBonusPassepartoutBonus(), 0))
       : 0;
+    var bonusItems = typeof S.getDailyBonusItems === 'function'
+      ? S.getDailyBonusItems()
+      : [];
     return {
       bootsDd: 3,
-      passepartout: ppBonus
+      passepartout: ppBonus,
+      items: Array.isArray(bonusItems) ? bonusItems : []
     };
   }
 
   function claimDailyBonus() {
     if (!canClaimDailyBonus()) {
-      return { ok: false, restored: 0, passepartout: 0 };
+      return { ok: false, restored: 0, passepartout: 0, items: [] };
     }
     var rewards = getDailyBonusRewards();
+    var rewardItems = Array.isArray(rewards.items) ? rewards.items : [];
+    var placements = [];
+
+    if (rewardItems.length > 0) {
+      var bpFree = typeof S.getBackpackFreeWeight === 'function'
+        ? toWeightTenths(S.getBackpackFreeWeight())
+        : Math.max(0, toWeightTenths(S.state.backpack.maxWeight) - toWeightTenths(0));
+      var cgFree = typeof S.getCargoFreeWeight === 'function'
+        ? toWeightTenths(S.getCargoFreeWeight())
+        : Math.max(0, toWeightTenths(S.state.cargo.maxWeight) - toWeightTenths(0));
+      var ri, rEntry, rDef, rQty, rWeightTenths;
+      for (ri = 0; ri < rewardItems.length; ri += 1) {
+        rEntry = rewardItems[ri];
+        rDef = rEntry && rEntry.itemId && S.ITEMS ? S.ITEMS[rEntry.itemId] : null;
+        if (!rDef) {
+          continue;
+        }
+        rQty = Math.max(1, toInt(rEntry.qty, 1));
+        rWeightTenths = toWeightTenths(rDef.weight) * rQty;
+        if (rWeightTenths <= bpFree) {
+          bpFree -= rWeightTenths;
+          placements.push({ itemId: rDef.id, qty: rQty, target: 'backpack' });
+        } else if (rWeightTenths <= cgFree) {
+          cgFree -= rWeightTenths;
+          placements.push({ itemId: rDef.id, qty: rQty, target: 'cargo' });
+        } else {
+          return {
+            ok: false,
+            message: 'Spazio insufficiente in Zaino e Stiva',
+            restored: 0,
+            passepartout: 0,
+            items: []
+          };
+        }
+      }
+    }
+
     S.state.lastDailyLoginDate = getLocalDateKey();
 
     var restored = 0;
@@ -865,11 +906,17 @@
       S.state.player.passepartout = Math.max(0, toInt(S.state.player.passepartout, 0)) + rewards.passepartout;
     }
 
+    var pi, pl;
+    for (pi = 0; pi < placements.length; pi += 1) {
+      pl = placements[pi];
+      addItemToMap(pl.target === 'cargo' ? S.state.cargo.items : S.state.backpack.items, pl.itemId, pl.qty);
+    }
+
     notifyUI();
     if (typeof S.cloudAutoSave === 'function') {
       S.cloudAutoSave('daily_bonus');
     }
-    return { ok: true, restored: restored, passepartout: rewards.passepartout };
+    return { ok: true, restored: restored, passepartout: rewards.passepartout, items: placements };
   }
 
   function buyLustrascarpeService() {

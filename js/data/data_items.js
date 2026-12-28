@@ -104,11 +104,65 @@
     passepartout_digitale: {
       id: 'passepartout_digitale',
       icon: '🫆',
-      name: 'Passepartout Digitale',
+      name: 'Passepartout - Scheda Madre',
       category: 'special',
       weight: 0.1,
       description: 'Viene utilizzato per accedere a delle aree di gioco speciali. Usandolo ottieni 100 punti Passepartout 🫆.',
       effect: { type: 'add_passepartout', value: 100 }
+    },
+    passepartout_scheda_video: {
+      id: 'passepartout_scheda_video',
+      icon: '🫆',
+      name: 'Passepartout - Scheda Video',
+      category: 'special',
+      weight: 0.1,
+      description: 'Viene utilizzato per accedere a delle aree di gioco speciali. Usandolo ottieni 50 punti Passepartout 🫆.',
+      effect: { type: 'add_passepartout', value: 50 }
+    },
+    passepartout_scheda_rete: {
+      id: 'passepartout_scheda_rete',
+      icon: '🫆',
+      name: 'Passepartout - Scheda di Rete',
+      category: 'special',
+      weight: 0.1,
+      description: 'Viene utilizzato per accedere a delle aree di gioco speciali. Usandolo ottieni 25 punti Passepartout 🫆.',
+      effect: { type: 'add_passepartout', value: 25 }
+    },
+    passepartout_alimentatore: {
+      id: 'passepartout_alimentatore',
+      icon: '🫆',
+      name: 'Passepartout - Alimentatore',
+      category: 'special',
+      weight: 0.1,
+      description: 'Viene utilizzato per accedere a delle aree di gioco speciali. Usandolo ottieni 10 punti Passepartout 🫆.',
+      effect: { type: 'add_passepartout', value: 10 }
+    },
+    passepartout_ram: {
+      id: 'passepartout_ram',
+      icon: '🫆',
+      name: 'Passepartout - RAM',
+      category: 'special',
+      weight: 0.1,
+      description: 'Viene utilizzato per accedere a delle aree di gioco speciali. Usandolo ottieni 5 punti Passepartout 🫆.',
+      effect: { type: 'add_passepartout', value: 5 }
+    },
+    passepartout_ssd: {
+      id: 'passepartout_ssd',
+      icon: '🫆',
+      name: 'Passepartout - SSD',
+      category: 'special',
+      weight: 0.1,
+      description: 'Viene utilizzato per accedere a delle aree di gioco speciali. Usandolo ottieni 2 punti Passepartout 🫆.',
+      effect: { type: 'add_passepartout', value: 2 }
+    },
+    passepartout_hard_disk: {
+      id: 'passepartout_hard_disk',
+      icon: '🫆',
+      name: 'Passepartout - Hard Disk',
+      category: 'special',
+      weight: 0.1,
+      description: 'Viene utilizzato per accedere a delle aree di gioco speciali. Usandolo ottieni 1 punto Passepartout 🫆.',
+      effect: { type: 'add_passepartout', value: 1 }
     },
     sette_clapp_350ml: {
       id: 'sette_clapp_350ml',

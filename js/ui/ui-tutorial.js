@@ -307,7 +307,7 @@
             '<li><strong>Salvataggio automatico:</strong> si attiva sugli eventi principali, tra cui completamento missione, sconfitta/fuga, moduli nave, Rapporto Giornaliero, servizi e scelte della Locanda, ricerche/premi meteo, sblocco Magazzino, sintesi al Compounder e cambio Nickname.</li>' +
             '<li><strong>Salvataggio manuale Cloud:</strong> in <strong>⚙️ Opzioni</strong> hai sempre il pulsante <strong>☁️ Salva su Cloud</strong> per forzare una sincronizzazione immediata quando vuoi.</li>' +
           '</ul>' +
-          '<div class="tutorial-callout tutorial-callout-warn"><strong>⚠️ Attenzione:</strong> riordinare gli oggetti in <strong>Magazzino, Zaino o Stiva</strong> oppure utilizzare un normale <strong>oggetto di inventario</strong> (ad eccezione di <em>Passepartout Digitale</em> e <em>Chip Cambio Identità</em>) <strong>non</strong> attiva il salvataggio automatico. Ricorda di premere <strong>«☁️ Salva su Cloud»</strong> in <strong>Opzioni</strong> dopo queste operazioni! O magari completa una missione visto che fa scattare il salvataggio automatico dei progressi.</div>'
+          '<div class="tutorial-callout tutorial-callout-warn"><strong>⚠️ Attenzione:</strong> riordinare gli oggetti in <strong>Magazzino, Zaino o Stiva</strong> oppure utilizzare un normale <strong>oggetto di inventario</strong> (ad eccezione degli oggetti <em>Passepartout</em> e <em>Chip Cambio Identità</em>) <strong>non</strong> attiva il salvataggio automatico. Ricorda di premere <strong>«☁️ Salva su Cloud»</strong> in <strong>Opzioni</strong> dopo queste operazioni! O magari completa una missione visto che fa scattare il salvataggio automatico dei progressi.</div>'
       },
       {
         kicker: 'Guida Completa',

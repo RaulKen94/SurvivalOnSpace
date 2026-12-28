@@ -96,20 +96,6 @@
     };
   }
 
-  function renderMissionHeaderBadges(features) {
-    if (!Array.isArray(features) || features.length === 0) {
-      return '';
-    }
-    var filtered = [];
-    var i;
-    for (i = 0; i < features.length; i += 1) {
-      if (features[i] !== 'weather') {
-        filtered.push(features[i]);
-      }
-    }
-    return U.renderFeatureBadges(filtered);
-  }
-
   function renderAlienQueueHtml() {
     var ms = S.state && S.state.mission;
     if (!ms || !ms.active) {
@@ -306,7 +292,6 @@
             '<div>' +
               '<h1 class="section-title">' + U.icon('tabs', 'mission') + ' ' + U.escapeHtml(planet.name) + ' · Difficoltà ' + ms.selectedDifficulty + ' — ' + U.escapeHtml(mCfg ? mCfg.name : '') + '</h1>' +
             '</div>' +
-            renderMissionHeaderBadges(mCfg ? mCfg.features : []) +
           '</div>' +
           '<div class="combat-counters">' +
             '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'turns') + ' Turni</span><span class="combat-stat-value">' + S.formatNumber(ms.turn) + '</span></div>' +
@@ -405,7 +390,6 @@
           '<div>' +
             '<h1 class="section-title">' + U.icon('tabs', 'mission') + ' ' + U.escapeHtml(planet.name) + ' · Difficoltà ' + diff + ' — ' + U.escapeHtml(m.name) + '</h1>' +
           '</div>' +
-          renderMissionHeaderBadges(m.features) +
         '</div>' +
         '<div class="combat-counters">' +
           '<div class="combat-stat-box"><span class="combat-stat-label">' + U.icon('stats', 'turns') + ' Turni</span><span class="combat-stat-value">0</span></div>' +

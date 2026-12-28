@@ -231,6 +231,7 @@
             { kind: 'item', id: 'rep_helmet_c', chance: 35, qty: 2, clueCost: 30 },
             { kind: 'item', id: 'rep_suit_c', chance: 50, qty: 4, clueCost: 30 },
             { kind: 'item', id: 'rep_rifle_c', chance: 50, qty: 3, clueCost: 30 },
+            { kind: 'item', id: 'passepartout_hard_disk', chance: 1, qty: 1, clueCost: 50 },
             { kind: 'equip', id: 'rifle_advanced', chance: 10, qty: 1, clueCost: 100, requiresAllItems: true },
             { kind: 'book', id: 'meteo_1', chance: 1, qty: 1 }
           ]

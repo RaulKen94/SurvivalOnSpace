@@ -260,10 +260,20 @@
     }
 
     if (kind === 'daily_bonus') {
-      var rewards = typeof S.getDailyBonusRewards === 'function' ? S.getDailyBonusRewards() : { bootsDd: 3, passepartout: 0 };
+      var rewards = typeof S.getDailyBonusRewards === 'function' ? S.getDailyBonusRewards() : { bootsDd: 3, passepartout: 0, items: [] };
       var liHtml = '<li>+' + S.formatNumber(rewards.bootsDd) + ' ' + U.ddIconHtml() + ' agli Stivali</li>';
       if (rewards.passepartout > 0) {
         liHtml += '<li>+' + S.formatNumber(rewards.passepartout) + ' ' + U.escapeHtml(U.icon('stats', 'passepartout')) + ' Punti Passepartout</li>';
+      }
+      if (Array.isArray(rewards.items) && rewards.items.length > 0) {
+        var di, dEntry, dDef, dIcon;
+        for (di = 0; di < rewards.items.length; di += 1) {
+          dEntry = rewards.items[di];
+          dDef = dEntry && dEntry.itemId && S.ITEMS ? S.ITEMS[dEntry.itemId] : null;
+          if (!dDef) { continue; }
+          dIcon = U.itemIconHtml(dDef);
+          liHtml += '<li>+' + S.formatNumber(dEntry.qty || 1) + '× ' + (dIcon ? dIcon + ' ' : '') + U.escapeHtml(dDef.name) + '</li>';
+        }
       }
       return (
         '<div class="entity-tt-head">' +

@@ -158,6 +158,35 @@
     return bonus;
   }
 
+  function getDailyBonusItems() {
+    var byId = {};
+    var order = [];
+    var opened = (S.state && S.state.booksOpened) || [];
+    var i, j, book, eff, qty;
+    for (i = 0; i < opened.length; i += 1) {
+      book = getBook(opened[i]);
+      if (!book || !Array.isArray(book.effects)) {
+        continue;
+      }
+      for (j = 0; j < book.effects.length; j += 1) {
+        eff = book.effects[j];
+        if (eff && eff.type === 'daily_bonus_item' && eff.itemId && S.ITEMS && S.ITEMS[eff.itemId]) {
+          qty = Math.max(1, S.toInt(eff.qty, 1));
+          if (!Object.prototype.hasOwnProperty.call(byId, eff.itemId)) {
+            byId[eff.itemId] = 0;
+            order.push(eff.itemId);
+          }
+          byId[eff.itemId] += qty;
+        }
+      }
+    }
+    var out = [];
+    for (i = 0; i < order.length; i += 1) {
+      out.push({ itemId: order[i], qty: byId[order[i]] });
+    }
+    return out;
+  }
+
   S.BOOK_DUPLICATE_CREDITS = BOOK_DUPLICATE_CREDITS;
   S.BOOKS = BOOKS;
   S.getBook = getBook;
@@ -169,4 +198,5 @@
   S.getEffectiveDropEntry = getEffectiveDropEntry;
   S.getWeatherExpBonusChanceBonus = getWeatherExpBonusChanceBonus;
   S.getDailyBonusPassepartoutBonus = getDailyBonusPassepartoutBonus;
+  S.getDailyBonusItems = getDailyBonusItems;
 })();
