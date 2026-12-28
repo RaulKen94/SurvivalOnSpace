@@ -1,0 +1,1094 @@
+/* CSS/inventory.css — Mappa nodi, drop list, equipaggiamenti, inventario Zaino/Stiva, drag & drop, tooltip e moduli nave */
+
+/* Mappa: Lista nodi in Panna Chiara */
+.mission-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mission-option {
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--cream-border);
+  background: var(--cream);
+  color: var(--text-dark);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mission-option:hover:not(.locked) {
+  border-color: var(--bg-hud-deep);
+  background: var(--cream-hover);
+}
+
+.mission-option.selected {
+  border: 2px solid var(--bg-hud-deep);
+  background: var(--cream-hover);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
+}
+
+.mission-option.locked {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.mission-option-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.mission-option-name {
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--text-dark);
+}
+
+.mission-option-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 0.79rem;
+  color: var(--text-light-soft);
+}
+
+.mission-option-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.3;
+}
+
+.mission-option-meta .val-credits {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.mission-option .mission-option-meta {
+  color: var(--text-dark-muted);
+}
+
+/* Liste Drop in Panna Chiara */
+.drop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.drop-list-scroll {
+  max-height: 270px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.drop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--cream);
+  border: 1px solid var(--cream-border);
+  color: var(--text-dark);
+  font-size: 0.85rem;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.drop-row[data-hover-entity]:hover {
+  background: var(--cream-hover);
+  border-color: var(--bg-hud-deep);
+}
+
+.drop-row-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.drop-row-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.drop-chance {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--bg-hud);
+}
+
+.drop-chance-boosted {
+  color: #059669;
+  font-weight: 800;
+}
+
+.drop-row-hidden {
+  justify-content: center;
+  gap: 10px;
+  background-color: #041b26;
+  background-image:
+    linear-gradient(90deg, rgba(4, 24, 34, 0.08) 0%, rgba(4, 24, 34, 0.24) 50%, rgba(4, 24, 34, 0.08) 100%),
+    url('../assets/bg-drop-space.jpg');
+  background-size: cover;
+  background-position: center 50%;
+  background-repeat: no-repeat;
+  border: 1px solid rgba(56, 189, 248, 0.52);
+  color: var(--text-light);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.30);
+}
+
+.drop-row-hidden:nth-child(3n + 1) {
+  background-position: center 38%;
+}
+
+.drop-row-hidden:nth-child(3n + 2) {
+  background-position: center 50%;
+}
+
+.drop-row-hidden:nth-child(3n) {
+  background-position: center 62%;
+}
+
+.drop-unlock-btn {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  min-width: 78px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+}
+
+.drop-locked-msg {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #e6f6fb;
+  background: rgba(4, 24, 34, 0.64);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  border-radius: 6px;
+  padding: 3px 10px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  text-align: center;
+}
+
+/* Equipaggiamenti & Colori dedicati */
+.equip-card {
+  border-radius: 8px;
+  padding: 10px 11px;
+  background: var(--cream);
+  border: 1px solid var(--cream-border);
+  border-left-width: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--text-dark);
+}
+
+.equip-helmet {
+  background: #fff7db;
+  border-color: #d49b00;
+  border-left-color: #c98a00;
+}
+.equip-helmet .equip-slot-label,
+.equip-text-helmet {
+  color: #8c6200;
+}
+
+.equip-suit {
+  background: #dcf7ff;
+  border-color: #0098bf;
+  border-left-color: #007fa0;
+}
+.equip-suit .equip-slot-label,
+.equip-text-suit {
+  color: #005c73;
+}
+
+.equip-boots {
+  background: #f2e6ff;
+  border-color: #9333ea;
+  border-left-color: #7e22ce;
+}
+.equip-boots .equip-slot-label,
+.equip-text-boots {
+  color: #6b21a8;
+}
+
+.equip-rifle {
+  background: var(--equip-rifle-bg);
+  border-color: var(--equip-rifle-border);
+  border-left-color: #f8fafc;
+  color: #f8fafc;
+}
+.equip-rifle .equip-slot-label {
+  color: #e2e8f0;
+}
+.equip-rifle .equip-model-name {
+  color: #ffffff;
+}
+.equip-rifle .equip-stats-row {
+  color: #cbd5e1;
+}
+.equip-text-rifle {
+  color: #111827;
+}
+
+/* Leggibilità testo equip quando appare dentro modale scura */
+.modal-card .section-subtitle .equip-text-helmet,
+.modal-card .section-subtitle .equip-text-suit,
+.modal-card .section-subtitle .equip-text-boots,
+.modal-card .section-subtitle .equip-text-rifle {
+  background: var(--cream);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.equip-slot-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.equip-model-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.equip-stats-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-dark-muted);
+  font-family: var(--font-mono);
+}
+
+.equip-card.equip-broken {
+  box-shadow: inset 0 0 0 2px rgba(220, 38, 38, 0.45);
+}
+
+.equip-card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.storage-equip-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* Liste Inventario in Panna Chiara con tile tarate a griglia */
+.inv-item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.inv-item-card {
+  border-radius: 7px;
+  background: var(--cream);
+  border: 1px solid var(--cream-border);
+  color: var(--text-dark);
+  overflow: hidden;
+  transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.12s ease, box-shadow 0.12s ease;
+}
+
+.inv-item-card[data-hover-entity]:hover {
+  background: var(--cream-hover);
+  border-color: var(--bg-hud-deep);
+}
+
+.inv-item-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(72px, auto);
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  color: var(--text-dark);
+  font-size: 0.84rem;
+}
+
+.panel .inv-item-list > .inv-item-row {
+  border-radius: 7px;
+  background: var(--cream);
+  border: 1px solid var(--cream-border);
+}
+
+.inv-item-row-clickable {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 7px;
+  background: var(--cream);
+  border: 1px solid var(--cream-border);
+  font-family: var(--font-sans);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.inv-item-row-clickable:hover {
+  background: var(--cream-hover);
+  border-color: var(--bg-hud-deep);
+}
+
+.inv-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.inv-item-title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.inv-item-name {
+  color: var(--text-dark);
+}
+
+.inv-item-w-sep {
+  color: var(--text-dark-muted);
+  font-weight: 700;
+}
+
+.inv-item-sub {
+  font-size: 0.76rem;
+  color: var(--text-dark-muted);
+}
+
+.inv-item-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 72px;
+}
+
+/* Intestazione Zaino / Stiva: toggle munizioni, toggle peso + selettore indentato 1️⃣ ⏩ 🔢 */
+.inv-panel-controls,
+.mission-bp-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inv-icon-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 7px;
+  border: 1px solid var(--border-light);
+  background: rgba(4, 34, 46, 0.72);
+  color: #ffffff;
+  font-size: 0.92rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.45;
+  filter: grayscale(0.75);
+  transition: opacity 0.14s ease, filter 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.inv-icon-toggle:hover {
+  opacity: 0.85;
+  filter: grayscale(0.2);
+  border-color: var(--border-light-strong);
+}
+
+.inv-icon-toggle.active {
+  opacity: 1;
+  filter: none;
+}
+
+.inv-icon-toggle .inline-ui-icon {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+
+.inline-ui-icon {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  vertical-align: -4px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.inline-dd-icon {
+  border-radius: 2px;
+}
+
+.inline-ui-icon.row-item-icon {
+  width: 28px;
+  height: 28px;
+  vertical-align: middle;
+}
+
+.btn .inline-credits-icon {
+  vertical-align: -3px;
+}
+
+.inline-ui-emoji.row-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: 21px;
+  line-height: 1;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.inv-item-card.inv-item-draggable {
+  user-select: none;
+}
+
+body.is-pointer-dragging,
+body.is-pointer-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
+.drag-ghost-pill {
+  position: fixed;
+  z-index: 120;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(4, 38, 50, 0.94);
+  border: 1.5px solid #fde047;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  color: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.drag-ghost-qty {
+  color: #fde047;
+  font-family: var(--font-mono);
+}
+
+.option-toggle-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: rgba(3, 27, 36, 0.65);
+  border: 1px solid var(--border-light);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+
+.option-toggle-flag:hover {
+  border-color: var(--border-light-strong);
+}
+
+.option-toggle-check {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--weight-green);
+  cursor: pointer;
+}
+
+.inv-ammo-toggle.active,
+.inv-weight-toggle.active,
+.inv-lock-toggle.active {
+  background: #2b1906;
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.45), 0 0 8px rgba(217, 119, 6, 0.35);
+}
+
+.inv-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: rgba(4, 34, 46, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.48);
+}
+
+.inv-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.82rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+  opacity: 0.65;
+}
+
+.inv-mode-btn:hover:not(.active) {
+  opacity: 0.92;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.inv-mode-btn.active {
+  opacity: 1;
+  background: #0d6f8c;
+  border-color: rgba(255, 255, 255, 0.58);
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* 2 Riquadri compatti capienza in Zaino e Stiva */
+.inv-cap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.inv-cap-box {
+  background: rgba(4, 34, 46, 0.45);
+  border: 1px solid var(--border-light);
+  border-radius: 7px;
+  padding: 5px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.inv-cap-label {
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-light-soft);
+}
+
+.inv-cap-val {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.84rem;
+  color: var(--text-light);
+}
+
+.inv-cap-val .val-ammo {
+  color: #fde047;
+}
+
+.inv-cap-inf {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  color: var(--weight-green);
+}
+
+/* Sottosezione Munizioni dentro Zaino e Stiva */
+.inv-ammo-subsection {
+  margin-top: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.28);
+}
+
+.inv-ammo-empty {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-light-soft);
+  font-style: italic;
+}
+
+.inv-ammo-card {
+  background: #fef9e7;
+  border-color: #d4b46a;
+}
+
+/* Drag & Drop Zaino <-> Stiva e riordino fuori missione */
+.inv-drop-zone {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.inv-drop-zone.inv-zone-allowed {
+  border-color: #38bdf8;
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45), 0 3px 14px rgba(0, 0, 0, 0.18);
+}
+
+.inv-drop-zone.inv-zone-over {
+  border-color: #fde047;
+  box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.65), 0 3px 14px rgba(0, 0, 0, 0.22);
+}
+
+.inv-drop-zone.inv-zone-full {
+  border-color: #f87171;
+  box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.55), 0 3px 14px rgba(0, 0, 0, 0.18);
+}
+
+.inv-item-card.dragging {
+  opacity: 0.45;
+}
+
+.inv-item-card.inv-drop-before {
+  box-shadow: 0 -3px 0 0 #fde047;
+  border-top-color: #f59e0b;
+}
+
+.inv-item-card.inv-drop-after {
+  box-shadow: 0 3px 0 0 #fde047;
+  border-bottom-color: #f59e0b;
+}
+
+/* Popover flottante quantità (modalità 🔢) */
+.inv-qty-popover {
+  position: fixed;
+  z-index: 95;
+  width: 276px;
+  max-width: calc(100vw - 24px);
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: var(--bg-panel-dark);
+  border: 1.5px solid var(--border-light-strong);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  color: var(--text-light);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.inv-pop-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.inv-pop-title {
+  color: var(--text-light);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inv-pop-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.inv-pop-range {
+  flex: 1 1 auto;
+  min-width: 0;
+  accent-color: #fde047;
+  cursor: pointer;
+}
+
+.inv-pop-qty {
+  min-width: 40px;
+  text-align: right;
+  font-size: 0.94rem;
+  color: #fde047;
+}
+
+.inv-pop-space {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.inv-pop-space-unlimited {
+  color: var(--text-light);
+  font-weight: 600;
+}
+
+.inv-pop-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.inv-pop-actions .btn {
+  width: 100%;
+}
+
+/* Tooltip Unificato Globale (#entity-tooltip) */
+.entity-tooltip {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  max-width: 360px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: var(--cream);
+  border: 1.5px solid var(--bg-hud-deep);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  color: var(--text-dark);
+}
+
+.entity-tt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  font-size: 0.84rem;
+}
+
+.entity-tt-qty {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: #063d50;
+}
+
+.entity-tt-name {
+  color: inherit;
+}
+
+.entity-tt-sep {
+  color: var(--text-dark-muted);
+  font-weight: 700;
+}
+
+.entity-tt-meta {
+  font-family: var(--font-mono);
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.entity-tt-credits {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  color: #000000;
+}
+
+.entity-tt-desc {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--cream-border);
+  font-size: 0.78rem;
+  color: var(--text-dark-muted);
+  line-height: 1.35;
+}
+
+[data-hover-entity],
+.inv-cap-box-hover {
+  cursor: help;
+}
+
+.entity-tt-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.entity-tt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-dark);
+}
+
+.entity-tt-note {
+  font-size: 0.74rem;
+  color: var(--text-dark-muted);
+}
+
+/* Annulla Briefing Missione (due bottoni affiancati sotto parametri) */
+.briefing-cancel-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.briefing-cancel-row .btn {
+  width: 100%;
+}
+
+/* Griglia Moduli Nave & Location Pianeta in Panna Chiara */
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.module-card {
+  background: var(--cream);
+  border: 1px solid var(--cream-border);
+  border-radius: 8px;
+  padding: 11px;
+  color: var(--text-dark);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.module-card.location-card-locked {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.module-card.has-loc-cd-corner {
+  position: relative;
+  overflow: hidden;
+}
+
+.loc-cd-corner-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: #111827;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.74rem;
+  line-height: 1;
+  padding: 3px 8px;
+  border-bottom-left-radius: 6px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.module-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.module-card-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.module-card-desc {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-dark-muted);
+}
+
+.btn-location-visit {
+  background: #e6f4f9;
+  border: 1px solid #0c6e8c;
+  color: #132533;
+  gap: 6px;
+  padding: 6px 12px;
+}
+
+.btn-location-visit:hover:not(:disabled) {
+  background: #d0ecf6;
+  border-color: #063d50;
+  color: #132533;
+}
+
+.loc-btn-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.loc-btn-sep {
+  opacity: 0.45;
+  font-weight: 700;
+}
+
+.loc-btn-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  color: #132533;
+}
+
+.loc-btn-cost .inline-ui-icon {
+  vertical-align: middle;
+}
+
+.loc-btn-cost.is-free {
+  color: #15803d;
+}
+
+.boots-dd-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #e6f4f9;
+  border: 1px solid #0c6e8c;
+  color: #132533;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.boots-dd-pill.is-alert {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #b91c1c;
+}
+
+.boots-dd-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-weight: 800;
+}
+
+.boots-dd-val .inline-ui-icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+
+/* Cassetto scorrevole Deposito Equipaggiamento */
+.storage-equip-drawer {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-light);
+  max-height: 270px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* Riquadro quantità nero nell'angolo in basso a destra */
+.inv-item-card.has-qty-corner,
+.loot-item-row.has-qty-corner,
+.drop-row.has-qty-corner {
+  position: relative;
+  overflow: hidden;
+}
+
+.qty-corner-badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: #111827;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.72rem;
+  line-height: 1;
+  padding: 3px 7px;
+  border-top-left-radius: 6px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.inv-item-card.has-qty-corner .inv-item-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-right: 54px;
+}
+
+.inv-item-card.has-qty-corner .inv-item-actions {
+  min-width: 0;
+}
+
+.loot-item-row.has-qty-corner {
+  padding: 7px 9px 18px 9px;
+}
+
+.loot-item-row.has-qty-corner.has-loot-split {
+  padding-right: 48px;
+}
+
+.drop-row.has-qty-corner {
+  padding-right: 54px;
+}
+
+/* Riquadri angolari su Probabilità Drop Missione (% alto-dx + qty basso-dx) */
+.drop-row.has-drop-corners {
+  position: relative;
+  overflow: hidden;
+  padding: 10px 64px 10px 10px;
+  min-height: 46px;
+}
+
+.chance-corner-badge {
+  position: absolute;
+  right: 0;
+  top: 0;
+  background: #063d50;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.72rem;
+  line-height: 1;
+  padding: 3px 7px;
+  border-bottom-left-radius: 6px;
+  pointer-events: auto;
+  cursor: help;
+  z-index: 2;
+}
+
+.drop-row.has-drop-corners .qty-corner-badge {
+  pointer-events: auto;
+  cursor: help;
+}
+
+/* Briefing Missione: riga Zaino con hover peso e pulsante Prepara */
+.briefing-bp-row {
+  cursor: help;
+}
+
+/* Equipaggiamento — riga statistiche aggiuntive (Vista Casco, Target/Range Fucile) */
+.equip-extra-stat {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #1c3142;
+  opacity: 0.9;
+  margin-bottom: 4px;
+}
+
+.equip-rifle .equip-extra-stat {
+  color: #cbd5e1;
+}
+

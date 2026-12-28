@@ -1,0 +1,810 @@
+/* CSS/combat.css — Combattimento a turni, barra Status 10 slot, lightbox zoom, Mini-Arena animata e Coda Alieni */
+
+/* Combattimento a Turni (Tab Missione) */
+.combat-banner {
+  background: var(--bg-panel-dark);
+  border: 1px solid var(--border-light-strong);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.combat-counters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.combat-weather-box {
+  cursor: help;
+}
+
+.combat-weather-val {
+  font-size: 0.92rem;
+  line-height: 1.2;
+  color: #000000;
+}
+
+.btn-item-locked,
+.btn-item-locked:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+  background: rgba(15, 23, 42, 0.75);
+  border-color: rgba(148, 163, 184, 0.45);
+}
+
+.combat-stat-box {
+  background: var(--cream);
+  border: 1px solid var(--cream-border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.combat-stat-label {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dark-muted);
+}
+
+.combat-stat-value {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.combat-stat-value.aliens-val {
+  color: #b91c1c;
+}
+
+/* Box risultato ultimo sparo in Missione */
+.last-shot-box {
+  margin: 10px 0;
+  padding: 8px 11px;
+  border-radius: 7px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: 1px solid var(--border-light);
+}
+
+.last-shot-idle {
+  background: rgba(4, 43, 56, 0.55);
+  color: var(--text-light-soft);
+}
+
+.last-shot-hit {
+  background: var(--weight-bg);
+  border-color: var(--weight-green);
+  color: var(--weight-green);
+}
+
+.last-shot-miss {
+  background: #7f1d1d;
+  border-color: #fecaca;
+  color: #ffffff;
+}
+
+.ui-icon {
+  display: inline-block;
+  line-height: 1;
+}
+
+/* Barra Status (10 slot indipendenti equidistanziati) & Tooltip / Glossario Status */
+.status-slots-bar {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 8px;
+  align-items: center;
+}
+
+.status-slot {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  max-width: 52px;
+  justify-self: center;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.status-slot.empty {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.status-slot.occupied {
+  background: #062531;
+  border: 1.5px solid var(--border-light-strong);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  cursor: help;
+}
+
+.status-slot.occupied:hover {
+  transform: translateY(-1px);
+  border-color: #fde047;
+  box-shadow: 0 0 10px rgba(253, 224, 71, 0.35);
+}
+
+.status-icon-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.entity-tt-status-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.status-icon-tt {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 1px solid var(--bg-hud-deep);
+}
+
+.entity-tt-status-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 5px;
+  font-size: 0.78rem;
+  color: var(--text-dark);
+}
+
+.status-pure-dmg {
+  color: #c28706;
+  font-weight: 800;
+}
+
+.status-glossary-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: var(--cream);
+  border: 1px solid var(--cream-border);
+  cursor: help;
+}
+
+.status-glossary-row.status-glossary-locked {
+  background: rgba(15, 35, 45, 0.65);
+  border-color: rgba(103, 232, 249, 0.2);
+  cursor: default;
+}
+
+.status-glossary-locked .status-glossary-name,
+.status-glossary-locked .status-glossary-meta {
+  color: var(--text-light-soft);
+}
+
+.status-icon-glossary,
+.status-silhouette-box {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 7px;
+}
+
+.status-silhouette-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #071921;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  color: rgba(148, 163, 184, 0.7);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.status-glossary-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.status-glossary-name {
+  font-size: 0.88rem;
+  color: var(--text-dark);
+}
+
+.status-glossary-meta {
+  font-size: 0.77rem;
+  color: var(--text-dark-muted);
+  font-weight: 600;
+}
+
+/* Lightbox Zoom Status (512x512) */
+.status-zoom-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(2, 16, 23, 0.84);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.status-zoom-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--bg-panel-dark);
+  border: 1.5px solid var(--border-light-strong);
+  box-shadow: 0 18px 52px rgba(0, 0, 0, 0.65);
+  max-width: 94vw;
+}
+
+.status-zoom-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.status-zoom-caption {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-light);
+}
+
+.status-zoom-img {
+  display: block;
+  width: min(512px, 84vw, 74vh);
+  height: min(512px, 84vw, 74vh);
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-light-strong);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+
+/* =========================================================
+   Mini-Arena Combattimento & Sparo Automatico (OFF / 1× / 2×)
+   ========================================================= */
+.combat-arena-stage {
+  position: relative;
+  height: 208px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background:
+    radial-gradient(circle at 22% 55%, rgba(14, 111, 140, 0.34), transparent 45%),
+    radial-gradient(circle at 78% 46%, rgba(16, 185, 129, 0.18), transparent 42%),
+    linear-gradient(180deg, #041923 0%, #062837 64%, #08394c 100%);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.4);
+  transition: background 0.35s ease;
+}
+
+.combat-arena-stage[data-weather="pioggia_acida"] {
+  background:
+    radial-gradient(circle at 50% 95%, rgba(132, 204, 22, 0.28), transparent 52%),
+    linear-gradient(180deg, #081c18 0%, #0c2b24 62%, #113b2d 100%);
+}
+
+.combat-arena-stage[data-weather="tempesta_geomagnetica"] {
+  background:
+    radial-gradient(circle at 52% 28%, rgba(168, 85, 247, 0.3), transparent 55%),
+    linear-gradient(180deg, #0f0d24 0%, #171c3a 62%, #0f2940 100%);
+}
+
+.combat-arena-stage[data-weather="pulsazioni_radio_intermittenti"] {
+  background:
+    radial-gradient(circle at 60% 42%, rgba(56, 189, 248, 0.24), transparent 52%),
+    linear-gradient(180deg, #061826 0%, #0b2a3e 62%, #133146 100%);
+}
+
+.combat-arena-weather-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.combat-arena-sky-fade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 58px;
+  background: linear-gradient(180deg, rgba(2, 14, 22, 0.72) 0%, rgba(2, 14, 22, 0) 100%);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.combat-arena-status-bar {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  right: 8px;
+  z-index: 12;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 5px;
+  align-items: center;
+}
+
+.combat-arena-status-bar .status-slot {
+  max-width: 38px;
+  border-radius: 6px;
+}
+
+.combat-arena-status-bar .status-slot.empty {
+  opacity: 0.28;
+  background: rgba(2, 18, 28, 0.18);
+  border: 1px dashed rgba(125, 211, 252, 0.35);
+}
+
+.combat-arena-status-bar .status-slot.occupied {
+  border: 1px solid rgba(125, 211, 252, 0.72);
+  background: rgba(3, 24, 34, 0.85);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.22);
+  cursor: zoom-in;
+}
+
+.combat-arena-status-bar .status-slot.occupied:hover {
+  transform: scale(1.08);
+  border-color: #38bdf8;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+}
+
+.combat-arena-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36px;
+  background:
+    linear-gradient(180deg, rgba(56, 189, 248, 0.16) 0%, rgba(4, 25, 35, 0.85) 100%),
+    repeating-linear-gradient(90deg, rgba(125, 211, 252, 0.08) 0 1px, transparent 1px 28px);
+  border-top: 1px solid rgba(125, 211, 252, 0.35);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.combat-arena-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+}
+
+.combat-arena-explorer-wrap {
+  position: absolute;
+  left: 16px;
+  bottom: 8px;
+  display: flex;
+  align-items: flex-end;
+  user-select: none;
+  z-index: 5;
+}
+
+.combat-arena-explorer {
+  height: 132px;
+  width: auto;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6));
+}
+
+.combat-arena-explorer.is-idle {
+  animation: arenaExplorerIdle 2.6s ease-in-out infinite;
+}
+
+.combat-arena-explorer.is-recoil {
+  animation: arenaExplorerRecoil 140ms ease-out !important;
+}
+
+.combat-arena-shield-flash {
+  position: absolute;
+  inset: 4px 10px 4px 4px;
+  border-radius: 999px;
+  border: 2px solid #38bdf8;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.28), transparent 70%);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.combat-arena-shield-flash.is-active {
+  animation: arenaShieldHit 260ms ease-out forwards;
+}
+
+.combat-arena-alien-wrap {
+  position: absolute;
+  right: 76px;
+  bottom: 12px;
+  display: flex;
+  align-items: flex-end;
+  z-index: 4;
+}
+
+.combat-arena-alien {
+  height: 120px;
+  width: auto;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+}
+
+.combat-arena-alien-main.is-idle {
+  animation: arenaAlienIdle 2.1s ease-in-out infinite;
+}
+
+.combat-arena-alien-main.is-dying {
+  animation: arenaAlienDie var(--arena-anim-ms, 225ms) ease-out forwards !important;
+}
+
+.combat-arena-alien-main.is-dodging {
+  animation: arenaAlienDodge var(--arena-anim-ms, 225ms) ease-out !important;
+}
+
+.combat-arena-alien-main.is-entering {
+  animation: arenaAlienEnter 190ms cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+
+.combat-arena-ghost-1 {
+  position: absolute;
+  right: 50px;
+  bottom: 26px;
+  height: 98px;
+  opacity: 0.42;
+  filter: brightness(0.75);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.combat-arena-ghost-2 {
+  position: absolute;
+  right: 12px;
+  bottom: 34px;
+  height: 82px;
+  opacity: 0.22;
+  filter: brightness(0.6) hue-rotate(15deg);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.combat-arena-clear {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #86efac;
+  z-index: 6;
+}
+
+.combat-arena-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.combat-arena-muzzle {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: radial-gradient(circle, #fef08a 0%, #38bdf8 55%, transparent 72%);
+  pointer-events: none;
+  animation: arenaMuzzlePop 140ms ease-out forwards;
+}
+
+.combat-arena-beam {
+  position: absolute;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8 0%, #e0f2fe 65%, #fde047 100%);
+  box-shadow: 0 0 12px #38bdf8, 0 0 22px rgba(56, 189, 248, 0.7);
+  transform-origin: left center;
+  pointer-events: none;
+  animation: arenaBeamFire var(--arena-anim-ms, 225ms) ease-out forwards;
+}
+
+.combat-arena-beam.is-miss {
+  background: linear-gradient(90deg, #38bdf8 0%, #cbd5e1 85%, transparent 100%);
+  box-shadow: 0 0 8px rgba(148, 163, 184, 0.7);
+}
+
+.combat-arena-counter-bolt {
+  position: absolute;
+  top: 50%;
+  width: 34px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(270deg, #f87171, #fef08a);
+  box-shadow: 0 0 10px #ef4444;
+  pointer-events: none;
+  animation: arenaCounterBolt 260ms ease-in forwards;
+}
+
+.combat-arena-impact-ring {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 3px solid #fde047;
+  box-shadow: 0 0 18px rgba(253, 224, 71, 0.85);
+  pointer-events: none;
+  animation: arenaHitRing var(--arena-anim-ms, 225ms) ease-out forwards;
+}
+
+.combat-arena-float {
+  position: absolute;
+  font-weight: 800;
+  font-size: 0.82rem;
+  pointer-events: none;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  animation: arenaFloatUp 520ms ease-out forwards;
+  white-space: nowrap;
+}
+
+.combat-arena-float.is-hit {
+  color: #fde047;
+}
+
+.combat-arena-float.is-miss {
+  color: #fca5a5;
+}
+
+@keyframes arenaExplorerIdle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes arenaExplorerRecoil {
+  0% { transform: translateX(0); }
+  30% { transform: translateX(-6px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes arenaAlienIdle {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.015); }
+}
+
+@keyframes arenaAlienDie {
+  0% { transform: scale(1) translateX(0); opacity: 1; }
+  30% { transform: scale(0.96) translateX(8px); opacity: 0.9; }
+  100% { transform: scale(0.8) translateX(24px); opacity: 0; }
+}
+
+@keyframes arenaAlienDodge {
+  0% { transform: translateX(0) rotate(0deg); }
+  35% { transform: translateX(16px) translateY(-10px) rotate(6deg); }
+  100% { transform: translateX(0) rotate(0deg); }
+}
+
+@keyframes arenaAlienEnter {
+  from { transform: translateX(48px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes arenaShieldHit {
+  0% { opacity: 0; transform: scale(0.88); }
+  35% { opacity: 0.9; transform: scale(1.03); }
+  100% { opacity: 0; transform: scale(1.16); }
+}
+
+@keyframes arenaBeamFire {
+  0% { transform: scaleX(0); opacity: 1; }
+  45% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+@keyframes arenaCounterBolt {
+  0% { right: 24%; opacity: 1; transform: scaleX(1); }
+  75% { right: 72%; opacity: 1; }
+  100% { right: 76%; opacity: 0; transform: scaleX(0.4); }
+}
+
+@keyframes arenaHitRing {
+  0% { transform: translate(-50%, -50%) scale(0.25); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; }
+}
+
+@keyframes arenaMuzzlePop {
+  0% { transform: scale(0.4); opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+@keyframes arenaFloatUp {
+  0% { transform: translate(-50%, 0); opacity: 1; }
+  100% { transform: translate(-50%, -26px); opacity: 0; }
+}
+
+.combat-autofire-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(3, 27, 36, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.combat-autofire-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-light-soft);
+  margin-right: 2px;
+}
+
+.combat-auto-btn {
+  min-width: 48px;
+  padding: 3px 10px;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  background: rgba(6, 56, 73, 0.72);
+  color: var(--text-light-soft);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.combat-auto-btn.is-active {
+  background: #0ea5e9;
+  color: #ffffff;
+  border-color: #7dd3fc;
+}
+
+.input-num-compact {
+  width: 84px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  padding: 5px 8px;
+}
+
+/* Coda Alieni in missione (Orizzonte + Vista Casco + Target Fucile drag & drop) */
+.alien-queue-box {
+  margin-top: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(3, 27, 36, 0.56);
+  border: 1px solid var(--border-light);
+}
+
+.alien-queue-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+  font-size: 0.8rem;
+}
+
+.alien-queue-title {
+  font-weight: 800;
+  color: var(--text-light);
+}
+
+.alien-queue-meta {
+  color: var(--text-light-soft);
+}
+
+.alien-queue-bar {
+  display: grid;
+  gap: 6px;
+}
+
+.alien-slot-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 76px;
+  padding: 4px;
+  border-radius: 8px;
+  background: rgba(6, 56, 73, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  user-select: none;
+  transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.alien-slot-card.is-empty {
+  opacity: 0.4;
+  border-style: dashed;
+}
+
+.alien-slot-empty-dash {
+  font-size: 0.9rem;
+  color: var(--text-light-soft);
+}
+
+.alien-slot-card.is-mutant {
+  border-color: rgba(192, 132, 252, 0.75);
+  background: rgba(46, 16, 78, 0.55);
+}
+
+.alien-slot-card.is-targetable {
+  cursor: pointer;
+}
+
+.alien-slot-card.is-targeted {
+  border: 2.5px solid #fde047;
+  box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.35), 0 0 14px rgba(253, 224, 71, 0.45);
+  cursor: grab;
+}
+
+.alien-slot-card.is-dragging-target {
+  opacity: 0.65;
+  cursor: grabbing;
+}
+
+.alien-slot-card.is-drop-over {
+  border: 2.5px dashed #38bdf8;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.65);
+  transform: scale(1.04);
+}
+
+.alien-slot-pos {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #e2e8f0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.alien-target-mark {
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+.alien-slot-img {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: cover;
+  display: block;
+}
+
+.alien-slot-hp {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+

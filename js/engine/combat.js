@@ -1,330 +1,8 @@
-// js/combat.js — Pipeline combattimento a 6 Fasi, Coda Alieni (Orizzonte), Alieni Mutati, Target Fucile e Vista Casco
+// js/engine/combat.js — Pipeline combattimento a 6 Fasi, risoluzione turno e fine missione
 (function () {
   'use strict';
 
   var S = (window.Survival = window.Survival || {});
-
-  function getAlienDef(alienId) {
-    return (S.ALIENS && alienId && S.ALIENS[alienId]) ? S.ALIENS[alienId] : null;
-  }
-
-  function makeAlienInstance(alienId) {
-    var def = getAlienDef(alienId) || getAlienDef('creep');
-    var ms = S.state && S.state.mission;
-    var nextUid = ms ? Math.max(1, S.toInt(ms.nextAlienUid, 1)) : 1;
-    if (ms) {
-      ms.nextAlienUid = nextUid + 1;
-    }
-    var hp = def ? Math.max(1, S.toInt(def.hp, 1)) : 1;
-    var shield = def ? Math.max(0, S.toInt(def.shield, 0)) : 0;
-    return {
-      uid: 'AL-' + nextUid,
-      id: def ? def.id : 'creep',
-      isMutant: Boolean(def && def.isMutant),
-      hp: hp,
-      maxHp: hp,
-      shield: shield,
-      maxShield: shield
-    };
-  }
-
-  function ensureMissionQueue() {
-    var ms = S.state && S.state.mission;
-    if (!ms) {
-      return [];
-    }
-    if (!Array.isArray(ms.queue)) {
-      ms.queue = [];
-    }
-    if (!Array.isArray(ms.rifleTargetUids)) {
-      ms.rifleTargetUids = [];
-    }
-    return ms.queue;
-  }
-
-  function countCreepsInQueue() {
-    var q = ensureMissionQueue();
-    var count = 0;
-    var i;
-    for (i = 0; i < q.length; i += 1) {
-      if (q[i] && !q[i].isMutant) {
-        count += 1;
-      }
-    }
-    return count;
-  }
-
-  function syncAliensLeft() {
-    var ms = S.state && S.state.mission;
-    if (!ms) {
-      return 0;
-    }
-    ms.aliensLeft = countCreepsInQueue() + Math.max(0, S.toInt(ms.creepsReserve, 0));
-    return ms.aliensLeft;
-  }
-
-  function getHelmetVisionRange() {
-    var defVision = Math.max(1, S.toInt(S.DEFAULT_HELMET_VISION, 3));
-    var helmet = S.state && S.state.equipment && S.state.equipment.equipped && S.state.equipment.equipped.helmet;
-    if (!helmet || S.toInt(helmet.dd, 0) <= 0) {
-      return defVision;
-    }
-    var model = S.EQUIP_MODELS && S.EQUIP_MODELS[helmet.modelId];
-    if (!model) {
-      return defVision;
-    }
-    return Math.max(1, S.toInt(model.visionRange, defVision));
-  }
-
-  function getRifleCombatStats() {
-    var rifle = S.state && S.state.equipment && S.state.equipment.equipped && S.state.equipment.equipped.rifle;
-    var model = rifle && S.EQUIP_MODELS ? S.EQUIP_MODELS[rifle.modelId] : null;
-    if (!rifle || !model) {
-      return {
-        equipped: false,
-        dd: 0,
-        maxDd: 0,
-        score: 0,
-        maxTargets: 0,
-        effectiveMaxTargets: 0,
-        range: 0
-      };
-    }
-    var dd = Math.max(0, S.toInt(rifle.dd, 0));
-    var maxTargets = Math.max(1, S.toInt(model.maxTargets, 1));
-    var range = Math.max(1, S.toInt(model.range, 5));
-    return {
-      equipped: true,
-      dd: dd,
-      maxDd: Math.max(1, S.toInt(model.maxDd, 25)),
-      score: Math.max(0, S.toInt(model.score, 1)),
-      maxTargets: maxTargets,
-      effectiveMaxTargets: dd > 0 ? Math.min(maxTargets, dd) : 0,
-      range: range
-    };
-  }
-
-  function getEffectiveMutantStopRange() {
-    var pref = (S.state && S.state.preferences && S.state.preferences.combatAutoStopMutantRange !== undefined)
-      ? Math.max(0, S.toInt(S.state.preferences.combatAutoStopMutantRange, 10))
-      : 10;
-    if (pref <= 0) {
-      return 0;
-    }
-    return Math.min(pref, getHelmetVisionRange());
-  }
-
-  function hasMutantWithinAutoStopRange() {
-    var ms = S.state && S.state.mission;
-    if (!ms || !ms.active) {
-      return false;
-    }
-    var eff = getEffectiveMutantStopRange();
-    if (eff <= 0) {
-      return false;
-    }
-    var q = ensureMissionQueue();
-    var limit = Math.min(eff, q.length);
-    var i;
-    for (i = 0; i < limit; i += 1) {
-      if (q[i] && q[i].isMutant) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  // Ripristina sempre la Dd del fucile equipaggiato al massimo a fine missione (non conta per "Durabilità ripristinata")
-  function restoreEquippedRifleDdFull() {
-    var rifle = S.state && S.state.equipment && S.state.equipment.equipped && S.state.equipment.equipped.rifle;
-    var model = rifle && S.EQUIP_MODELS ? S.EQUIP_MODELS[rifle.modelId] : null;
-    if (rifle && model) {
-      rifle.dd = Math.max(0, S.toInt(model.maxDd, rifle.dd));
-    }
-  }
-
-  function getAlienPositionByUid(uid) {
-    var q = ensureMissionQueue();
-    var i;
-    for (i = 0; i < q.length; i += 1) {
-      if (q[i] && q[i].uid === uid) {
-        return i + 1;
-      }
-    }
-    return -1;
-  }
-
-  function getTargetableMaxPos() {
-    var rifleStats = getRifleCombatStats();
-    if (!rifleStats.equipped || rifleStats.effectiveMaxTargets <= 0) {
-      return 0;
-    }
-    return Math.min(getHelmetVisionRange(), rifleStats.range);
-  }
-
-  function refreshRifleTargets() {
-    var ms = S.state && S.state.mission;
-    if (!ms || !ms.active) {
-      return [];
-    }
-    var q = ensureMissionQueue();
-    var rifleStats = getRifleCombatStats();
-    var maxCap = rifleStats.effectiveMaxTargets;
-    var maxPos = getTargetableMaxPos();
-    if (maxCap <= 0 || maxPos <= 0) {
-      ms.rifleTargetUids = [];
-      return ms.rifleTargetUids;
-    }
-
-    var kept = [];
-    var used = {};
-    var prev = Array.isArray(ms.rifleTargetUids) ? ms.rifleTargetUids : [];
-    var i, uid, pos;
-    for (i = 0; i < prev.length && kept.length < maxCap; i += 1) {
-      uid = prev[i];
-      if (!uid || used[uid]) {
-        continue;
-      }
-      pos = getAlienPositionByUid(uid);
-      if (pos >= 1 && pos <= maxPos && q[pos - 1] && q[pos - 1].isMutant && q[pos - 1].hp > 0) {
-        kept.push(uid);
-        used[uid] = true;
-      }
-    }
-
-    if (kept.length < maxCap) {
-      var limit = Math.min(maxPos, q.length);
-      for (i = 0; i < limit && kept.length < maxCap; i += 1) {
-        if (q[i] && q[i].isMutant && q[i].hp > 0 && !used[q[i].uid]) {
-          kept.push(q[i].uid);
-          used[q[i].uid] = true;
-        }
-      }
-    }
-
-    kept.sort(function (a, b) {
-      return getAlienPositionByUid(a) - getAlienPositionByUid(b);
-    });
-    ms.rifleTargetUids = kept;
-    return kept;
-  }
-
-  function moveRifleTarget(fromUid, toUid) {
-    var ms = S.state && S.state.mission;
-    if (!ms || !ms.active || !toUid) {
-      return { ok: false, message: 'Azione non disponibile.' };
-    }
-    var q = ensureMissionQueue();
-    var rifleStats = getRifleCombatStats();
-    var maxPos = getTargetableMaxPos();
-    if (!rifleStats.equipped || rifleStats.effectiveMaxTargets <= 0 || maxPos <= 0) {
-      return { ok: false, message: 'Fucile non disponibile o Dd esaurita.' };
-    }
-    var toPos = getAlienPositionByUid(toUid);
-    if (toPos < 1 || toPos > maxPos || !q[toPos - 1] || !q[toPos - 1].isMutant) {
-      return { ok: false, message: 'Bersaglio fuori dalla Vista o dal Range del Fucile.' };
-    }
-    refreshRifleTargets();
-    var targets = ms.rifleTargetUids.slice();
-    if (targets.indexOf(toUid) !== -1) {
-      return { ok: true, changed: false };
-    }
-    var replaceIdx = fromUid ? targets.indexOf(fromUid) : -1;
-    if (replaceIdx !== -1) {
-      targets[replaceIdx] = toUid;
-    } else if (targets.length < rifleStats.effectiveMaxTargets) {
-      targets.push(toUid);
-    } else if (targets.length > 0) {
-      targets[targets.length - 1] = toUid;
-    } else {
-      targets.push(toUid);
-    }
-    targets.sort(function (a, b) {
-      return getAlienPositionByUid(a) - getAlienPositionByUid(b);
-    });
-    ms.rifleTargetUids = targets;
-    S.notifyUI();
-    return { ok: true, changed: true };
-  }
-
-  function toggleTapRifleTarget(toUid) {
-    var ms = S.state && S.state.mission;
-    if (!ms || !ms.active || !toUid) {
-      return { ok: false };
-    }
-    refreshRifleTargets();
-    if (ms.rifleTargetUids.indexOf(toUid) !== -1) {
-      return { ok: true, changed: false };
-    }
-    return moveRifleTarget(ms.rifleTargetUids[0] || null, toUid);
-  }
-
-  function addCreepsToActiveMission(count) {
-    var add = Math.max(0, S.toInt(count, 0));
-    var ms = S.state && S.state.mission;
-    if (!ms || !ms.active || add <= 0) {
-      return 0;
-    }
-    var q = ensureMissionQueue();
-    var baseH = Math.max(1, S.toInt(S.ALIEN_QUEUE_BASE_HORIZON, 10));
-    ms.aliensTotal = Math.max(0, S.toInt(ms.aliensTotal, 0)) + add;
-    ms.creepsReserve = Math.max(0, S.toInt(ms.creepsReserve, 0)) + add;
-    while (q.length < baseH && ms.creepsReserve > 0) {
-      q.push(makeAlienInstance('creep'));
-      ms.creepsReserve -= 1;
-    }
-    ms.horizon = Math.max(Math.max(1, S.toInt(ms.horizon, baseH)), q.length);
-    syncAliensLeft();
-    ms.completedReady = false;
-    return add;
-  }
-
-  function shuffleArray(arr) {
-    var i, j, tmp;
-    for (i = arr.length - 1; i > 0; i -= 1) {
-      j = S.randomInt(0, i);
-      tmp = arr[i];
-      arr[i] = arr[j];
-      arr[j] = tmp;
-    }
-    return arr;
-  }
-
-  function applyDamageToAlien(alien, rawDmg) {
-    var dmg = Math.max(0, S.toInt(rawDmg, 0));
-    if (!alien || dmg <= 0) {
-      return { killed: false, shieldAbsorbed: 0, hpLost: 0 };
-    }
-    var shAbs = Math.min(Math.max(0, S.toInt(alien.shield, 0)), dmg);
-    var rem = dmg - shAbs;
-    alien.shield = Math.max(0, S.toInt(alien.shield, 0) - shAbs);
-    var prevHp = Math.max(0, S.toInt(alien.hp, 0));
-    alien.hp = Math.max(0, prevHp - rem);
-    return {
-      killed: alien.hp <= 0,
-      shieldAbsorbed: shAbs,
-      hpLost: prevHp - alien.hp
-    };
-  }
-
-  function recordMutantKill() {
-    var ms = S.state && S.state.mission;
-    S.state.stats.mutantsKilled = Math.max(0, S.toInt(S.state.stats.mutantsKilled, 0)) + 1;
-    if (ms) {
-      ms.mutantsKilled = Math.max(0, S.toInt(ms.mutantsKilled, 0)) + 1;
-    }
-    var every = Math.max(1, S.toInt(S.MUTANT_EXP_EVERY, 6));
-    var bonusExp = Math.max(0, S.toInt(S.MUTANT_EXP_BONUS, 3));
-    if (bonusExp > 0 && S.state.stats.mutantsKilled % every === 0) {
-      var expRes = S.addExp(bonusExp);
-      if (ms) {
-        ms.expGained += expRes.expAdded;
-        ms.levelsGained += expRes.levelsGained;
-      }
-      return expRes;
-    }
-    return { expAdded: 0, levelsGained: 0, leveledUp: false, newLevel: S.state.player.level };
-  }
 
   function startSelectedMission() {
     if (S.state.mission.active) {
@@ -382,7 +60,7 @@
     };
     var qi;
     for (qi = 0; qi < initialQueueCount; qi += 1) {
-      S.state.mission.queue.push(makeAlienInstance('creep'));
+      S.state.mission.queue.push(S.makeAlienInstance('creep'));
     }
 
     S.state.lastPlayedMission = {
@@ -470,7 +148,7 @@
     S.state.player.credits = Math.max(0, S.state.player.credits - creditsLost);
 
     cleanseAllStatusesUntilEmpty('death');
-    restoreEquippedRifleDdFull();
+    S.restoreEquippedRifleDdFull();
 
     var lvData = S.getLevelData(S.state.player.level);
     S.state.player.hp = Math.min(S.COMBAT_RULES.deathRespawnHp, lvData.maxHp);
@@ -583,7 +261,7 @@
 
   // Fase 1: Alieni Mutati (trigger A, B, C indipendenti da sx verso dx in base al range)
   function resolveMutantPhase() {
-    var q = ensureMissionQueue();
+    var q = S.ensureMissionQueue();
     var applied = 0;
     var i, alien, pos, def, tIdx, trig;
     for (i = 0; i < q.length; i += 1) {
@@ -592,7 +270,7 @@
         continue;
       }
       pos = i + 1;
-      def = getAlienDef(alien.id);
+      def = S.getAlienDef(alien.id);
       if (!def || !Array.isArray(def.triggers)) {
         continue;
       }
@@ -727,7 +405,7 @@
 
   // Fase 4: Risoluzione Danni Combattimento (Creep in slot 1 + Alieni Mutati in range attacco, Tuta applicata a ciascun attacco)
   function resolveCombatDamagePhase(planet, missionCfg) {
-    var q = ensureMissionQueue();
+    var q = S.ensureMissionQueue();
     var totalDamage = 0;
     var totalShield = 0;
     var totalHpLost = 0;
@@ -751,7 +429,7 @@
         continue;
       }
       pos = i + 1;
-      def = getAlienDef(alien.id);
+      def = S.getAlienDef(alien.id);
       if (!def || S.toInt(def.attackRange, 0) <= 0 || pos > S.toInt(def.attackRange, 0)) {
         continue;
       }
@@ -821,45 +499,6 @@
     }
   }
 
-  function spawnWaveAfterSlot1Death(missionCfg) {
-    var ms = S.state.mission;
-    if (S.toInt(ms.creepsReserve, 0) <= 0) {
-      return 0;
-    }
-    var q = ensureMissionQueue();
-    var wave = [makeAlienInstance('creep')];
-    ms.creepsReserve = Math.max(0, S.toInt(ms.creepsReserve, 0) - 1);
-
-    var safeTurns = S.toInt(S.MUTANT_SAFE_TURNS, 9);
-    var mutantBonusPct = typeof S.getActiveMutantSpawnBonusPct === 'function'
-      ? S.getActiveMutantSpawnBonusPct()
-      : 0;
-    if (S.toInt(ms.turn, 0) > safeTurns && Array.isArray(missionCfg.mutantSpawns)) {
-      var mIdx, sp, effChance, qIdx, qty;
-      for (mIdx = 0; mIdx < missionCfg.mutantSpawns.length; mIdx += 1) {
-        sp = missionCfg.mutantSpawns[mIdx];
-        if (!sp || !sp.id || !getAlienDef(sp.id)) {
-          continue;
-        }
-        effChance = Math.min(100, Math.max(0, S.toInt(sp.chance, 0) + mutantBonusPct));
-        if (S.randomInt(1, 100) <= effChance) {
-          qty = Math.max(1, S.toInt(sp.qty, 1));
-          for (qIdx = 0; qIdx < qty; qIdx += 1) {
-            wave.push(makeAlienInstance(sp.id));
-          }
-        }
-      }
-    }
-
-    shuffleArray(wave);
-    var wIdx;
-    for (wIdx = 0; wIdx < wave.length; wIdx += 1) {
-      q.push(wave[wIdx]);
-    }
-    ms.horizon = Math.max(Math.max(1, S.toInt(ms.horizon, 10)), q.length);
-    return wave.length;
-  }
-
   // Fase 6: Calcolo miss -> Decremento Status Passivi -> Check JustTanked -> Colpo Slot 1 + Danni Fucile su Mutati -> Spawn Orizzonte -> Aggiornamento Target
   function resolveShotPhase(planet, missionCfg) {
     var baseMissPermille = S.toInt(S.COMBAT_RULES.missChancePermille, 83);
@@ -877,7 +516,7 @@
     }
 
     var ms = S.state.mission;
-    var q = ensureMissionQueue();
+    var q = S.ensureMissionQueue();
     var slot1Uid = q.length > 0 && q[0] ? q[0].uid : null;
     var slot1Died = false;
     var expAdded = 0;
@@ -887,11 +526,11 @@
     // Step 1: Colpo normale su slot 1 (danno base 1 con munizione di default)
     if (!isMiss && q.length > 0 && q[0]) {
       var target1 = q[0];
-      var hit1 = applyDamageToAlien(target1, 1);
+      var hit1 = S.applyDamageToAlien(target1, 1);
       if (hit1.killed) {
         slot1Died = true;
         if (target1.isMutant) {
-          var mExp1 = recordMutantKill();
+          var mExp1 = S.recordMutantKill();
           expAdded += mExp1.expAdded;
           if (mExp1.leveledUp) {
             leveledUp = true;
@@ -912,18 +551,18 @@
     }
 
     // Step 2: Danni automatici del Fucile Spaziale sui target Mutati (sempre a segno, zero % miss, 1 Dd per target)
-    refreshRifleTargets();
+    S.refreshRifleTargets();
     var rifle = S.state.equipment && S.state.equipment.equipped && S.state.equipment.equipped.rifle;
-    var rifleStats = getRifleCombatStats();
+    var rifleStats = S.getRifleCombatStats();
     if (rifle && rifleStats.equipped && rifleStats.score > 0 && ms.rifleTargetUids.length > 0) {
-      var maxPos = getTargetableMaxPos();
+      var maxPos = S.getTargetableMaxPos();
       var ti, tUid, tPos, tAlien, rHit;
       for (ti = 0; ti < ms.rifleTargetUids.length; ti += 1) {
         if (S.toInt(rifle.dd, 0) <= 0) {
           break;
         }
         tUid = ms.rifleTargetUids[ti];
-        tPos = getAlienPositionByUid(tUid);
+        tPos = S.getAlienPositionByUid(tUid);
         if (tPos < 1 || tPos > maxPos) {
           continue;
         }
@@ -931,13 +570,13 @@
         if (!tAlien || !tAlien.isMutant || tAlien.hp <= 0) {
           continue;
         }
-        rHit = applyDamageToAlien(tAlien, rifleStats.score);
+        rHit = S.applyDamageToAlien(tAlien, rifleStats.score);
         rifle.dd = Math.max(0, S.toInt(rifle.dd, 0) - 1);
         if (rHit.killed) {
           if (tAlien.uid === slot1Uid) {
             slot1Died = true;
           }
-          var mExp2 = recordMutantKill();
+          var mExp2 = S.recordMutantKill();
           expAdded += mExp2.expAdded;
           if (mExp2.leveledUp) {
             leveledUp = true;
@@ -952,12 +591,12 @@
 
     // Step 4 (Step 5 spec): Spawn Orizzonte solo se slot 1 è morto e ci sono ancora Creep in riserva
     if (slot1Died && S.toInt(ms.creepsReserve, 0) > 0) {
-      spawnWaveAfterSlot1Death(missionCfg);
+      S.spawnWaveAfterSlot1Death(missionCfg);
     }
 
     // Step 5: Aggiorna target Fucile a fine turno (dopo gli spawn) e contatore rimanenti
-    refreshRifleTargets();
-    syncAliensLeft();
+    S.refreshRifleTargets();
+    S.syncAliensLeft();
 
     ms.lastShot = {
       turn: ms.turn,
@@ -1045,7 +684,7 @@
       };
 
       cleanseAllStatusesUntilEmpty('escape');
-      restoreEquippedRifleDdFull();
+      S.restoreEquippedRifleDdFull();
 
       S.state.mission = S.createEmptyMissionState();
       S.state.ui.activeTab = 'ship';
@@ -1065,7 +704,7 @@
     if (S.state.player.hp <= 0) {
       return triggerMissionDefeat(planet, missionCfg);
     }
-    refreshRifleTargets();
+    S.refreshRifleTargets();
     S.notifyUI();
     return {
       ok: true,
@@ -1088,7 +727,7 @@
       return { ok: false, message: 'Configurazione missione non trovata.' };
     }
 
-    restoreEquippedRifleDdFull();
+    S.restoreEquippedRifleDdFull();
 
     var creditsEarned = Math.max(0, S.toInt(missionCfg.creditsReward, 0));
     S.state.player.credits += creditsEarned;
@@ -1290,16 +929,6 @@
     return { ok: true, recap: recap, skippedRecap: false };
   }
 
-  S.getAlienDef = getAlienDef;
-  S.getHelmetVisionRange = getHelmetVisionRange;
-  S.getRifleCombatStats = getRifleCombatStats;
-  S.getEffectiveMutantStopRange = getEffectiveMutantStopRange;
-  S.hasMutantWithinAutoStopRange = hasMutantWithinAutoStopRange;
-  S.restoreEquippedRifleDdFull = restoreEquippedRifleDdFull;
-  S.addCreepsToActiveMission = addCreepsToActiveMission;
-  S.refreshRifleTargets = refreshRifleTargets;
-  S.moveRifleTarget = moveRifleTarget;
-  S.toggleTapRifleTarget = toggleTapRifleTarget;
   S.applyPureDamageToPlayer = applyPureDamageToPlayer;
   S.triggerActiveMissionDefeat = triggerActiveMissionDefeat;
   S.startSelectedMission = startSelectedMission;
