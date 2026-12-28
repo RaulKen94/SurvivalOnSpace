@@ -1579,8 +1579,31 @@
                 '<tbody>' + list.map(function (st) { return buildStatusTableRow(st, false); }).join('') + '</tbody></table></div></div>';
         });
 
+        function getMutantStatusOrder(st) {
+          var alien = st && st.sourceAlienId && S.ALIENS ? S.ALIENS[st.sourceAlienId] : null;
+          var m = alien && alien.code ? String(alien.code).match(/(\d+)/) : null;
+          var num = m ? parseInt(m[1], 10) : 999999;
+          var slot = 'ZZZ';
+          if (alien && Array.isArray(alien.triggers)) {
+            for (var ti = 0; ti < alien.triggers.length; ti += 1) {
+              if (alien.triggers[ti] && alien.triggers[ti].statusId === st.id && alien.triggers[ti].slot) {
+                slot = String(alien.triggers[ti].slot);
+                break;
+              }
+            }
+          }
+          return { num: num, slot: slot };
+        }
+
         var mutantStatuses = all.filter(function (st) { return st.sourceCategory === 'mutant'; })
-          .sort(function (a, b) { return a.name.localeCompare(b.name, 'it'); });
+          .sort(function (a, b) {
+            var oa = getMutantStatusOrder(a);
+            var ob = getMutantStatusOrder(b);
+            if (oa.num !== ob.num) { return oa.num - ob.num; }
+            var slotCmp = oa.slot.localeCompare(ob.slot, 'en');
+            if (slotCmp !== 0) { return slotCmp; }
+            return a.name.localeCompare(b.name, 'it');
+          });
         if (mutantStatuses.length > 0) {
           html +=
             '<div class="panel" id="status-sec-mutants">' +
