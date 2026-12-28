@@ -31,7 +31,7 @@
       iconPath: 'assets/items/medikit.png',
       name: 'Medikit',
       category: 'consumable',
-      weight: 17.5,
+      weight: 17,
       description: 'Ripristina il 75% della ❤️ massima e purifica tutti gli ⛩️ attuali.',
       effect: { type: 'heal_pct', value: 75, cleanseAllStatuses: true }
     },
@@ -50,9 +50,9 @@
       icon: '🧯',
       name: 'Bombola ad aria decontaminante',
       category: 'consumable',
-      weight: 0.7,
-      description: 'Purifica 2 dei tuoi ⛩️ attuali in maniera casuale. Ripristina 1 punto ❤️.',
-      effect: { type: 'cleanse_random_and_heal', count: 2, value: 1 }
+      weight: 0.2,
+      description: 'Purifica 2 dei tuoi ⛩️ attuali in maniera casuale.',
+      effect: { type: 'cleanse_random', count: 2 }
     },
     caricatore: {
       id: 'caricatore',
@@ -87,7 +87,7 @@
       iconPath: 'assets/items/sciroppo_500ml.png',
       name: 'Sciroppo 500ml',
       category: 'consumable',
-      weight: 5,
+      weight: 2,
       description: 'Purifica tutti gli ⛩️ attuali.',
       effect: { type: 'cleanse_all' }
     },

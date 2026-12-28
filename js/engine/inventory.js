@@ -604,6 +604,28 @@
       if (medHealed > 0) { medParts.push('+' + medHealed + ' Vita'); }
       if (medCleansedCount > 0) { medParts.push('rimossi ' + medCleansedCount + ' Status'); }
       msg = def.name + ': ' + (medParts.length > 0 ? medParts.join(', ') + '.' : 'nessun effetto.');
+    } else if (eff.type === 'cleanse_random') {
+      var occSlotsRand = getOccupiedStatusSlotIndices();
+      if (occSlotsRand.length === 0) {
+        return { ok: false, message: 'Nessuno Status attivo da purificare.' };
+      }
+      consumeOne();
+      var cleansedRandNames = [];
+      var cleanseRandCount = Math.max(1, S.toInt(eff.count, 1));
+      var poolRandSlots = occSlotsRand.slice();
+      var cri, rPick, rIdx, rAllSlots, rEntry, rDef;
+      for (cri = 0; cri < cleanseRandCount && poolRandSlots.length > 0; cri += 1) {
+        rPick = S.randomInt(0, poolRandSlots.length - 1);
+        rIdx = poolRandSlots.splice(rPick, 1)[0];
+        if (typeof S.cleanseStatusSlot === 'function') {
+          rAllSlots = S.getStatusSlots();
+          rEntry = rAllSlots[rIdx];
+          rDef = (rEntry && typeof S.getStatusDef === 'function') ? S.getStatusDef(rEntry.id) : null;
+          cleansedRandNames.push(rDef ? rDef.name : (rEntry ? rEntry.id : 'Status'));
+          S.cleanseStatusSlot(rIdx, { reason: 'item_cleanse', silent: true });
+        }
+      }
+      msg = def.name + ': purificato ' + (cleansedRandNames.length > 0 ? cleansedRandNames.join(', ') : 'Status') + '.';
     } else if (eff.type === 'cleanse_random_and_heal') {
       var occSlots = getOccupiedStatusSlotIndices();
       var canHealBomb = S.state.player.hp < lv.maxHp;
