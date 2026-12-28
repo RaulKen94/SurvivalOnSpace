@@ -179,18 +179,18 @@
 
   (function registerRepairItems() {
     var repairTargets = [
-      { key: 'helmet', label: 'Casco', toTarget: 'al Casco' },
-      { key: 'suit', label: 'Tuta', toTarget: 'alla Tuta' },
-      { key: 'boots', label: 'Stivali', toTarget: 'agli Stivali' },
-      { key: 'rifle', label: 'Fucile', toTarget: 'al Fucile' },
-      { key: 'any', label: 'Universale', toTarget: 'su qualsiasi equipaggiamento' }
+      { key: 'helmet', label: 'Casco', toTarget: 'al Casco', weight: 8 },
+      { key: 'suit', label: 'Tuta', toTarget: 'alla Tuta', weight: 8 },
+      { key: 'boots', label: 'Stivali', toTarget: 'agli Stivali', weight: 2.2 },
+      { key: 'rifle', label: 'Fucile', toTarget: 'al Fucile', weight: 1.8 },
+      { key: 'any', label: 'Universale', toTarget: 'su qualsiasi equipaggiamento', weight: 8 }
     ];
 
     var repairClasses = [
-      { code: 'c', label: 'C', weight: 8, value: 25, bootsValue: 3, full: false },
-      { code: 'b', label: 'B', weight: 15, value: 45, bootsValue: 6, full: false },
-      { code: 'a', label: 'A', weight: 25, value: 75, bootsValue: 9, full: false },
-      { code: 's', label: 'S', weight: 40, value: null, bootsValue: null, full: true }
+      { code: 'c', label: 'C', value: 25, bootsValue: 3, rifleValue: 3, full: false },
+      { code: 'b', label: 'B', value: 45, bootsValue: 6, rifleValue: 6, full: false },
+      { code: 'a', label: 'A', value: 75, bootsValue: 9, rifleValue: 9, full: false },
+      { code: 's', label: 'S', value: null, bootsValue: null, rifleValue: null, full: true }
     ];
 
     var i, j, target, cls, itemId, desc;
@@ -206,8 +206,10 @@
             : 'Ripristina al 100% la {{dd}} ' + target.toTarget + '.';
         } else if (target.key === 'boots') {
           desc = 'Ripristina +' + cls.bootsValue + ' {{dd}} agli Stivali.';
+        } else if (target.key === 'rifle') {
+          desc = 'Ripristina +' + cls.rifleValue + ' {{dd}} al Fucile.';
         } else if (target.key === 'any') {
-          desc = 'Ripristina +' + cls.value + ' {{dd}} (+' + cls.bootsValue + ' agli Stivali) su qualsiasi equipaggiamento.';
+          desc = 'Ripristina +' + cls.value + ' {{dd}} (+' + cls.bootsValue + ' a Stivali e Fucile) su qualsiasi equipaggiamento.';
         } else {
           desc = 'Ripristina +' + cls.value + ' {{dd}} ' + target.toTarget + '.';
         }
@@ -217,15 +219,16 @@
           icon: target.key === 'any' ? '🧰' : '🔧',
           name: 'Riparatore ' + target.label + ' Classe ' + cls.label,
           category: 'repair',
-          weight: cls.weight,
+          weight: target.weight,
           description: desc,
           effect: cls.full
             ? { type: 'repair_full', targetSlot: target.key }
             : {
                 type: 'repair',
                 targetSlot: target.key,
-                value: target.key === 'boots' ? cls.bootsValue : cls.value,
-                bootsValue: cls.bootsValue
+                value: target.key === 'boots' ? cls.bootsValue : (target.key === 'rifle' ? cls.rifleValue : cls.value),
+                bootsValue: cls.bootsValue,
+                rifleValue: cls.rifleValue
               }
         };
       }

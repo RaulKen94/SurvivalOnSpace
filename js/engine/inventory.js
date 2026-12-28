@@ -487,7 +487,10 @@
       var missing = model.maxDd - inst.dd;
       var amount = missing;
       if (def.effect.type === 'repair') {
-        var rawAmt = (model.slot === 'boots' ? def.effect.bootsValue : def.effect.value) + bonusDd;
+        var slotVal = model.slot === 'boots'
+          ? def.effect.bootsValue
+          : (model.slot === 'rifle' && def.effect.rifleValue !== undefined ? def.effect.rifleValue : def.effect.value);
+        var rawAmt = slotVal + bonusDd;
         amount = Math.min(missing, S.toInt(rawAmt, 0));
       }
       targets.push({
