@@ -40,7 +40,10 @@
       U.openStatusZoomOverlay(zoomEl.getAttribute('data-status-zoom'));
       return;
     }
-    if (U.handleMapMissionClick(e)) {
+    if (typeof U.handleMapClick === 'function' && U.handleMapClick(e)) {
+      return;
+    }
+    if (typeof U.handleMissionClick === 'function' && U.handleMissionClick(e)) {
       return;
     }
     if (U.handleInventoryAreaClick(e)) {
@@ -67,7 +70,13 @@
     if (typeof U.handleLocationModalClick === 'function' && U.handleLocationModalClick(e)) {
       return;
     }
-    if (typeof U.handleLocationsModalClick === 'function' && U.handleLocationsModalClick(e)) {
+    if (typeof U.handleWeatherCenterModalClick === 'function' && U.handleWeatherCenterModalClick(e)) {
+      return;
+    }
+    if (typeof U.handleWarehouseModalClick === 'function' && U.handleWarehouseModalClick(e)) {
+      return;
+    }
+    if (typeof U.handleCompounderModalClick === 'function' && U.handleCompounderModalClick(e)) {
       return;
     }
     if (typeof U.handleTavernModalClick === 'function' && U.handleTavernModalClick(e)) {
@@ -145,7 +154,10 @@
   }
 
   function handleModalPointerDownRouter(e) {
-    if (typeof U.handleLocationsModalPointerDown === 'function' && U.handleLocationsModalPointerDown(e)) {
+    if (typeof U.handleWarehousePointerDown === 'function' && U.handleWarehousePointerDown(e)) {
+      return;
+    }
+    if (typeof U.handleCompounderPointerDown === 'function' && U.handleCompounderPointerDown(e)) {
       return;
     }
     if (typeof U.handleInventoryPointerDown === 'function' && U.handleInventoryPointerDown(e)) {
