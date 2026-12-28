@@ -233,9 +233,15 @@
       analyzedWeathers: [],
       weatherResearch: {},
       weatherReports: {},
-      warehouses: {
-        earth: { ammo: 0, items: {}, serviceActiveUntil: 0 }
-      },
+      warehouses: (function () {
+        var wh = {};
+        var pKeys = S.PLANETS ? Object.keys(S.PLANETS) : ['earth'];
+        var pi;
+        for (pi = 0; pi < pKeys.length; pi += 1) {
+          wh[pKeys[pi]] = { ammo: 0, items: {}, serviceActiveUntil: 0 };
+        }
+        return wh;
+      })(),
       unlockedRecipes: [],
       discoveredDrops: {},
       storyFlags: {},
@@ -268,16 +274,15 @@
         locationsVisitedTotal: 0,
         itemsLeftOnGround: 0,
         itemsUsed: 0,
-        locationVisits: {
-          locanda: 0,
-          pompa_rifornimento: 0,
-          meccanico_spaziale: 0,
-          centro_ricerca_meteo: 0,
-          magazzino: 0,
-          casa_di_robert: 0,
-          compounder: 0,
-          lustrascarpe: 0
-        },
+        locationVisits: (function () {
+          var lv = {};
+          var lKeys = S.LOCATIONS ? Object.keys(S.LOCATIONS) : [];
+          var li;
+          for (li = 0; li < lKeys.length; li += 1) {
+            lv[lKeys[li]] = 0;
+          }
+          return lv;
+        })(),
         missionsWon: {
           1: 0,
           2: 0,

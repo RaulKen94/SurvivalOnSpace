@@ -322,16 +322,32 @@
       { sortText: 'Nr. di Ricerche Meteo', label: U.icon('modules', 'weatherCenter') + ' Nr. di Ricerche Meteo', val: S.formatNumber(st.weatherResearches || 0) },
       { sortText: 'Nr. di spari', label: 'Nr. di spari', val: S.formatNumber(st.shotsFired) },
       { sortText: 'Nr. di Status ottenuti', label: U.icon('modules', 'status') + ' Nr. di Status ottenuti', val: S.formatNumber(st.statusesObtained || 0) },
-      { sortText: 'Nr. di volte che hai visitato il Centro Meteorologico', label: '🏬 Nr. di volte che hai visitato il Centro Meteorologico', val: S.formatNumber(locVisits.centro_ricerca_meteo || 0) },
-      { sortText: 'Nr. di volte che hai visitato il Compounder', label: '🎋 Nr. di volte che hai visitato il Compounder', val: S.formatNumber(locVisits.compounder || 0) },
-      { sortText: 'Nr. di volte che hai visitato il Lustrascarpe', labelHtml: '<img class="inline-ui-icon" src="assets/ui/lustrascarpe.png" alt="Lustrascarpe"> Nr. di volte che hai visitato il Lustrascarpe', val: S.formatNumber(locVisits.lustrascarpe || 0) },
-      { sortText: 'Nr. di volte che hai visitato il Magazzino', label: '🏣 Nr. di volte che hai visitato il Magazzino', val: S.formatNumber(locVisits.magazzino || 0) },
-      { sortText: 'Nr. di volte che hai visitato il Meccanico Spaziale', label: '👨‍🔧 Nr. di volte che hai visitato il Meccanico Spaziale', val: S.formatNumber(locVisits.meccanico_spaziale || 0) },
-      { sortText: 'Nr. di volte che hai visitato la Casa di Robert', label: '🏠 Nr. di volte che hai visitato la Casa di Robert', val: S.formatNumber(locVisits.casa_di_robert || 0) },
-      { sortText: 'Nr. di volte che hai visitato la Locanda Intergalattica', label: '🗣️ Nr. di volte che hai visitato la Locanda Intergalattica', val: S.formatNumber(locVisits.locanda || 0) },
-      { sortText: 'Nr. di volte che hai visitato la Pompa di Rifornimento', label: '⛽ Nr. di volte che hai visitato la Pompa di Rifornimento', val: S.formatNumber(locVisits.pompa_rifornimento || 0) },
       { sortText: 'Punti Indizio ottenuti', label: U.icon('stats', 'clues') + ' Punti Indizio ottenuti', val: S.formatNumber(st.cluesEarned) }
     ];
+
+    var locKeys = S.LOCATIONS ? Object.keys(S.LOCATIONS) : [];
+    var lIdx, locDef, targetLabel, visitText;
+    for (lIdx = 0; lIdx < locKeys.length; lIdx += 1) {
+      locDef = S.LOCATIONS[locKeys[lIdx]];
+      if (!locDef) {
+        continue;
+      }
+      targetLabel = locDef.statVisitLabel || locDef.name;
+      visitText = 'Nr. di volte che hai visitato ' + targetLabel;
+      if (locDef.iconPath) {
+        rawRows.push({
+          sortText: visitText,
+          labelHtml: '<img class="inline-ui-icon" src="' + U.escapeHtml(locDef.iconPath) + '" alt="' + U.escapeHtml(locDef.name) + '"> ' + U.escapeHtml(visitText),
+          val: S.formatNumber(locVisits[locDef.id] || 0)
+        });
+      } else {
+        rawRows.push({
+          sortText: visitText,
+          label: (locDef.icon ? locDef.icon + ' ' : '') + visitText,
+          val: S.formatNumber(locVisits[locDef.id] || 0)
+        });
+      }
+    }
 
     var alphaRows = [];
     var i, r;

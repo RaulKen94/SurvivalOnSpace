@@ -199,6 +199,168 @@
     return true;
   }
 
+  function checkStoryCondition(cond) {
+    if (!cond || typeof cond !== 'object') {
+      return true;
+    }
+    var i;
+    if (Array.isArray(cond.requiresFlags)) {
+      for (i = 0; i < cond.requiresFlags.length; i += 1) {
+        if (!hasStoryFlag(cond.requiresFlags[i])) {
+          return false;
+        }
+      }
+    }
+    if (Array.isArray(cond.forbidFlags)) {
+      for (i = 0; i < cond.forbidFlags.length; i += 1) {
+        if (hasStoryFlag(cond.forbidFlags[i])) {
+          return false;
+        }
+      }
+    }
+    if (Array.isArray(cond.requiresAnyFlags) && cond.requiresAnyFlags.length > 0) {
+      var anyOk = false;
+      for (i = 0; i < cond.requiresAnyFlags.length; i += 1) {
+        if (hasStoryFlag(cond.requiresAnyFlags[i])) {
+          anyOk = true;
+          break;
+        }
+      }
+      if (!anyOk) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function applyStoryEffects(node) {
+    if (!node || typeof node !== 'object') {
+      return false;
+    }
+    ensureTavernState();
+    var changed = false;
+    var i, flagName, fId;
+    if (Array.isArray(node.setFlags)) {
+      for (i = 0; i < node.setFlags.length; i += 1) {
+        flagName = node.setFlags[i];
+        if (flagName && !S.state.storyFlags[flagName]) {
+          S.state.storyFlags[flagName] = true;
+          changed = true;
+        }
+      }
+    }
+    if (node.factId && unlockTavernFact(node.factId)) {
+      changed = true;
+    }
+    if (Array.isArray(node.unlockFacts)) {
+      for (i = 0; i < node.unlockFacts.length; i += 1) {
+        fId = node.unlockFacts[i];
+        if (fId && unlockTavernFact(fId)) {
+          changed = true;
+        }
+      }
+    }
+    return changed;
+  }
+
+  function resolveNpcOpeningDialogue(planetId, npcId, firstTime) {
+    var npc = getTavernNpc(planetId, npcId);
+    if (!npc) {
+      return { text: '', mode: 'root' };
+    }
+    if (Array.isArray(npc.greetings)) {
+      var i, g;
+      for (i = 0; i < npc.greetings.length; i += 1) {
+        g = npc.greetings[i];
+        if (g && checkStoryCondition(g)) {
+          if (applyStoryEffects(g)) {
+            S.notifyUI();
+            if (typeof S.cloudAutoSave === 'function') {
+              S.cloudAutoSave('tavern_story');
+            }
+          }
+          return {
+            text: g.text || npc.greeting || '',
+            mode: g.mode || 'root'
+          };
+        }
+      }
+    }
+    return {
+      text: (!firstTime && npc.greetingRepeat) ? npc.greetingRepeat : (npc.greeting || ''),
+      mode: 'root'
+    };
+  }
+
+  function getAvailableNpcChoices(planetId, npcId, currentMode) {
+    var npc = getTavernNpc(planetId, npcId);
+    if (!npc || !Array.isArray(npc.choices)) {
+      return [];
+    }
+    var mode = currentMode || 'root';
+    var out = [];
+    var i, ch, allowedModes;
+    for (i = 0; i < npc.choices.length; i += 1) {
+      ch = npc.choices[i];
+      if (!ch) {
+        continue;
+      }
+      allowedModes = Array.isArray(ch.onlyInModes) ? ch.onlyInModes : ['root'];
+      if (allowedModes.indexOf(mode) === -1) {
+        continue;
+      }
+      if (!checkStoryCondition(ch)) {
+        continue;
+      }
+      out.push(ch);
+    }
+    return out;
+  }
+
+  function executeTavernDialogueChoice(planetId, npcId, choiceId) {
+    var npc = getTavernNpc(planetId, npcId);
+    if (!npc || !Array.isArray(npc.choices)) {
+      return { ok: false, message: 'Scelta non trovata.' };
+    }
+    var choice = null;
+    var i;
+    for (i = 0; i < npc.choices.length; i += 1) {
+      if (npc.choices[i] && npc.choices[i].id === choiceId) {
+        choice = npc.choices[i];
+        break;
+      }
+    }
+    if (!choice) {
+      return { ok: false, message: 'Scelta non valida.' };
+    }
+    if (!checkStoryCondition(choice)) {
+      return { ok: false, message: 'Hai già preso la tua decisione.' };
+    }
+    var cost = Math.max(0, S.toInt(choice.costCredits, 0));
+    if (cost > 0) {
+      if (S.toInt(S.state.player.credits, 0) < cost) {
+        return { ok: false, message: 'Crediti insufficienti.' };
+      }
+      S.state.player.credits -= cost;
+      if (S.state.stats) {
+        S.state.stats.creditsSpent = Math.max(0, S.toInt(S.state.stats.creditsSpent, 0)) + cost;
+      }
+    }
+    var changed = applyStoryEffects(choice) || cost > 0;
+    if (changed) {
+      S.notifyUI();
+      if (typeof S.cloudAutoSave === 'function') {
+        S.cloudAutoSave('tavern_story');
+      }
+    }
+    return {
+      ok: true,
+      reply: choice.reply || '',
+      nextMode: choice.nextMode || 'replied',
+      toastText: choice.toastText || null
+    };
+  }
+
   function markNpcMet(planetId, npcId) {
     var pid = planetId || 'earth';
     var npc = getTavernNpc(pid, npcId);
@@ -209,13 +371,21 @@
     var key = pid + ':' + npcId;
     var firstTime = !tv.metNpcs[key];
     tv.metNpcs[key] = true;
-    if (npc.facts && npc.facts.length > 0 && npc.facts[0].id) {
-      unlockTavernFact(npc.facts[0].id);
-    }
     var changed = firstTime;
-    if (pid === 'earth' && npcId === 'jimmy_jr' && !S.state.storyFlags.earth_jimmy_drink_unlocked) {
-      S.state.storyFlags.earth_jimmy_drink_unlocked = true;
-      changed = true;
+    if (npc.facts && npc.facts.length > 0 && npc.facts[0].id) {
+      if (unlockTavernFact(npc.facts[0].id)) {
+        changed = true;
+      }
+    }
+    if (Array.isArray(npc.onFirstMeetFlags)) {
+      var fi, fl;
+      for (fi = 0; fi < npc.onFirstMeetFlags.length; fi += 1) {
+        fl = npc.onFirstMeetFlags[fi];
+        if (fl && !S.state.storyFlags[fl]) {
+          S.state.storyFlags[fl] = true;
+          changed = true;
+        }
+      }
     }
     if (changed) {
       S.notifyUI();
@@ -289,10 +459,12 @@
   }
 
   function isTavernDrinkFree(planetId) {
-    if ((planetId || 'earth') !== 'earth') {
+    var cfg = getTavernConfig(planetId || 'earth');
+    var fd = cfg && cfg.freeDrink;
+    if (!fd || !fd.unlockedFlag || !fd.usedFlag) {
       return false;
     }
-    return hasStoryFlag('earth_jimmy_drink_unlocked') && !hasStoryFlag('earth_jimmy_drink_used');
+    return hasStoryFlag(fd.unlockedFlag) && !hasStoryFlag(fd.usedFlag);
   }
 
   function buyTavernDrink(planetId) {
@@ -316,9 +488,9 @@
     if (S.toInt(S.state.player.credits, 0) < cost) {
       return { ok: false, message: 'Crediti insufficienti.' };
     }
-    if (isFree) {
+    if (isFree && cfg.freeDrink && cfg.freeDrink.usedFlag) {
       ensureTavernState();
-      S.state.storyFlags.earth_jimmy_drink_used = true;
+      S.state.storyFlags[cfg.freeDrink.usedFlag] = true;
     } else {
       S.state.player.credits -= cost;
       if (S.state.stats) {
@@ -339,7 +511,7 @@
       ok: true,
       freeByJimmy: isFree,
       message: isFree
-        ? 'Drink offerto da Jimmy! Vita ripristinata al 100%, ottenuti Riposato ed Effervescenza.'
+        ? ((cfg.freeDrink && cfg.freeDrink.toastText) || 'Drink gratuito! Vita ripristinata al 100%, ottenuti Riposato ed Effervescenza.')
         : 'Vita ripristinata al 100%, ottenuti Riposato ed Effervescenza.'
     };
   }
@@ -494,6 +666,7 @@
       ok: true,
       alreadyOwned: false,
       unlockedDiff4: secret.unlocksFlag === 'earth_diff4_unlocked',
+      unlockToast: secret.unlockToast || null,
       secret: secret
     };
   }
@@ -567,6 +740,10 @@
   S.hasTavernFact = hasTavernFact;
   S.unlockTavernFact = unlockTavernFact;
   S.hasStoryFlag = hasStoryFlag;
+  S.checkStoryCondition = checkStoryCondition;
+  S.resolveNpcOpeningDialogue = resolveNpcOpeningDialogue;
+  S.getAvailableNpcChoices = getAvailableNpcChoices;
+  S.executeTavernDialogueChoice = executeTavernDialogueChoice;
   S.formatNpcText = formatNpcText;
   S.getAlmanacPlanetSummary = getAlmanacPlanetSummary;
   S.isTavernDrinkFree = isTavernDrinkFree;

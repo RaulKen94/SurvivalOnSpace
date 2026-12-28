@@ -156,6 +156,7 @@
           cluesMax: 15,
           globalScoreReward: { liquids: 1, credits: 100 },
           features: [],
+          hideAlienQueue: true,
           dropTable: [
             { kind: 'item', id: 'snack_70g', chance: 60, qty: 1 },
             { kind: 'item', id: 'caricatore', chance: 35, qty: 1 },
@@ -184,6 +185,7 @@
           cluesMax: 20,
           globalScoreReward: { liquids: 2, credits: 250 },
           features: ['weather'],
+          hideAlienQueue: true,
           dropTable: [
             { kind: 'item', id: 'snack_70g', chance: 60, qty: 2 },
             { kind: 'item', id: 'snack_300g', chance: 25, qty: 1 },

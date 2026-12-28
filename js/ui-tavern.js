@@ -153,7 +153,7 @@
     var canAffordDrink = isFreeDrink || S.toInt(p.credits, 0) >= drinkCost;
     var drinkDisabled = effBlocked || !canAffordDrink || Boolean(S.state.mission && S.state.mission.active);
     var drinkCostLabel = isFreeDrink
-      ? '<span class="tavern-free-label">offerto da Jimmy</span>'
+      ? '<span class="tavern-free-label">' + U.escapeHtml((cfg && cfg.freeDrink && cfg.freeDrink.label) || 'gratuito') + '</span>'
       : ('<span class="tavern-cost-line">' + U.creditsIconHtml() + ' <strong>' + S.formatNumber(drinkCost) + '</strong></span>');
 
     return (
@@ -205,7 +205,7 @@
     var p = S.state.player;
     var html = '';
 
-    if (npc.id === 'locandiere' && cfg && Array.isArray(cfg.secrets)) {
+    if (npc.isSecretKeeper && cfg && Array.isArray(cfg.secrets)) {
       html += '<button type="button" class="btn btn-ghost tavern-choice-btn" data-tavern-locandiere-chat="1">💬 Chiacchiera</button>';
       var i, sec, owned, reqMet, canAfford, label;
       for (i = 0; i < cfg.secrets.length; i += 1) {
@@ -230,33 +230,26 @@
       return html;
     }
 
-    if (npc.id === 'alfredo') {
-      var truthDone = S.hasStoryFlag('earth_bernice_choice_truth');
-      var lieDone = S.hasStoryFlag('earth_bernice_choice_lie');
-      if (!truthDone && !lieDone && !S.hasStoryFlag('earth_alfredo_confessed')) {
-        html += '<button type="button" class="btn btn-primary tavern-choice-btn" data-tavern-alfredo-confess="1">' + U.escapeHtml(npc.confessChoiceLabel) + '</button>';
-      }
-      return html;
-    }
-
-    if (npc.id === 'bernice') {
-      var confessed = S.hasStoryFlag('earth_alfredo_confessed');
-      var bTruth = S.hasStoryFlag('earth_bernice_choice_truth');
-      var bLie = S.hasStoryFlag('earth_bernice_choice_lie');
-      if (confessed && !bTruth && !bLie) {
-        html += '<button type="button" class="btn btn-primary tavern-choice-btn" data-tavern-bernice-choice="truth">' + U.escapeHtml(npc.truthChoiceLabel) + '</button>';
-        html += '<button type="button" class="btn btn-primary tavern-choice-btn" data-tavern-bernice-choice="lie">' + U.escapeHtml(npc.lieChoiceLabel) + '</button>';
-      } else if (!confessed && session.dialogueMode === 'root') {
-        html += '<button type="button" class="btn btn-ghost tavern-choice-btn" data-tavern-bernice-default="1">' + U.escapeHtml(npc.defaultChoiceLabel) + '</button>';
-      }
-      return html;
-    }
-
-    if (Array.isArray(npc.choices) && npc.choices.length > 0 && session.dialogueMode === 'root') {
-      var cIdx, ch;
-      for (cIdx = 0; cIdx < npc.choices.length; cIdx += 1) {
-        ch = npc.choices[cIdx];
-        html += '<button type="button" class="btn btn-primary tavern-choice-btn" data-tavern-choice="' + U.escapeHtml(ch.id) + '">' + U.escapeHtml(ch.label) + '</button>';
+    var availableChoices = typeof S.getAvailableNpcChoices === 'function'
+      ? S.getAvailableNpcChoices(pid, npc.id, session.dialogueMode)
+      : [];
+    if (availableChoices.length > 0) {
+      var cIdx, ch, chCls, chCost, chAfford;
+      for (cIdx = 0; cIdx < availableChoices.length; cIdx += 1) {
+        ch = availableChoices[cIdx];
+        chCls = ch.style === 'ghost' ? 'btn-ghost' : 'btn-primary';
+        chCost = Math.max(0, S.toInt(ch.costCredits, 0));
+        chAfford = chCost <= 0 || S.toInt(p.credits, 0) >= chCost;
+        if (chCost > 0) {
+          html += (
+            '<button type="button" class="btn ' + chCls + ' tavern-choice-btn" data-tavern-choice="' + U.escapeHtml(ch.id) + '"' + (chAfford ? '' : ' disabled') + '>' +
+              '<span>' + U.escapeHtml(ch.label) + '</span>' +
+              '<span class="tavern-btn-cost">' + U.creditsIconHtml() + ' ' + S.formatNumber(chCost) + '</span>' +
+            '</button>'
+          );
+        } else {
+          html += '<button type="button" class="btn ' + chCls + ' tavern-choice-btn" data-tavern-choice="' + U.escapeHtml(ch.id) + '">' + U.escapeHtml(ch.label) + '</button>';
+        }
       }
     }
 
@@ -469,38 +462,11 @@
     session.view = 'dialogue';
     session.dialogueMode = 'root';
 
-    if (npc.id === 'jimmy_jr') {
-      session.dialogueText = (meetRes && meetRes.firstTime) ? npc.greeting : (npc.greetingRepeat || npc.greeting);
-    } else if (npc.id === 'alfredo') {
-      if (S.hasStoryFlag('earth_bernice_choice_truth')) {
-        session.dialogueText = npc.postTruthReply;
-        session.dialogueMode = 'epilogue';
-        S.unlockNpcDialogueFact('earth_alfredo_epilogue');
-      } else if (S.hasStoryFlag('earth_bernice_choice_lie')) {
-        session.dialogueText = npc.postLieReply;
-        session.dialogueMode = 'epilogue';
-        S.unlockNpcDialogueFact('earth_alfredo_epilogue');
-      } else if (S.hasStoryFlag('earth_alfredo_confessed')) {
-        session.dialogueText = npc.confessReply;
-        session.dialogueMode = 'alfredo_confess';
-      } else {
-        session.dialogueText = npc.greeting;
-      }
-    } else if (npc.id === 'bernice') {
-      if (S.hasStoryFlag('earth_bernice_choice_truth')) {
-        session.dialogueText = npc.postTruthReply;
-        session.dialogueMode = 'epilogue';
-        S.unlockNpcDialogueFact('earth_bernice_epilogue');
-      } else if (S.hasStoryFlag('earth_bernice_choice_lie')) {
-        session.dialogueText = npc.postLieReply;
-        session.dialogueMode = 'epilogue';
-        S.unlockNpcDialogueFact('earth_bernice_epilogue');
-      } else {
-        session.dialogueText = npc.greeting;
-      }
-    } else {
-      session.dialogueText = npc.greeting;
-    }
+    var opening = typeof S.resolveNpcOpeningDialogue === 'function'
+      ? S.resolveNpcOpeningDialogue(pid, npc.id, Boolean(meetRes && meetRes.firstTime))
+      : { text: npc.greeting, mode: 'root' };
+    session.dialogueText = opening.text;
+    session.dialogueMode = opening.mode || 'root';
     refreshTavernModal();
   }
 
@@ -577,7 +543,7 @@
     }
 
     if (e.target.closest('[data-tavern-locandiere-chat]')) {
-      var locNpc = S.getTavernNpc(session.planetId, 'locandiere');
+      var locNpc = S.getTavernNpc(session.planetId, session.activeNpcId);
       if (locNpc) {
         session.dialogueText = locNpc.chatReply;
         session.dialogueMode = 'chat';
@@ -594,12 +560,7 @@
         session.dialogueText = sRes.secret.text;
         session.dialogueMode = 'secret_' + sIdx;
         if (!sRes.alreadyOwned) {
-          U.showToast(
-            sRes.unlockedDiff4
-              ? 'Nuova missione sbloccata: Nido del Leviatano (Difficoltà 4)!'
-              : ('Hai scoperto: ' + sRes.secret.label),
-            'ok'
-          );
+          U.showToast(sRes.unlockToast || ('Hai scoperto: ' + sRes.secret.label), 'ok');
         }
       } else {
         U.showToast(sRes.message || 'Impossibile ascoltare il segreto.', 'err');
@@ -608,59 +569,21 @@
       return true;
     }
 
-    if (e.target.closest('[data-tavern-alfredo-confess]')) {
-      var alNpc = S.getTavernNpc(session.planetId, 'alfredo');
-      if (alNpc) {
-        S.recordAlfredoConfession();
-        session.dialogueText = alNpc.confessReply;
-        session.dialogueMode = 'alfredo_confess';
-        patchDialogueViewInPlace(session);
-      }
-      return true;
-    }
-
-    if (e.target.closest('[data-tavern-bernice-default]')) {
-      var beNpcDef = S.getTavernNpc(session.planetId, 'bernice');
-      if (beNpcDef) {
-        session.dialogueText = beNpcDef.defaultReply;
-        session.dialogueMode = 'replied';
-        patchDialogueViewInPlace(session);
-      }
-      return true;
-    }
-
-    var beChoiceBtn = e.target.closest('[data-tavern-bernice-choice]');
-    if (beChoiceBtn) {
-      var choice = beChoiceBtn.getAttribute('data-tavern-bernice-choice');
-      var beNpc = S.getTavernNpc(session.planetId, 'bernice');
-      var bcRes = S.setBerniceChoice(choice);
-      if (bcRes.ok && beNpc) {
-        session.dialogueText = choice === 'truth' ? beNpc.truthReply : beNpc.lieReply;
-        session.dialogueMode = 'epilogue';
-        patchDialogueViewInPlace(session);
-      } else if (bcRes.message) {
-        U.showToast(bcRes.message, 'err');
-      }
-      return true;
-    }
-
     var genChoiceBtn = e.target.closest('[data-tavern-choice]');
     if (genChoiceBtn) {
       var cid = genChoiceBtn.getAttribute('data-tavern-choice');
-      var curNpc = S.getTavernNpc(session.planetId, session.activeNpcId);
-      if (curNpc && Array.isArray(curNpc.choices)) {
-        var ci;
-        for (ci = 0; ci < curNpc.choices.length; ci += 1) {
-          if (curNpc.choices[ci].id === cid) {
-            if (curNpc.choices[ci].factId) {
-              S.unlockNpcDialogueFact(curNpc.choices[ci].factId);
-            }
-            session.dialogueText = curNpc.choices[ci].reply;
-            session.dialogueMode = 'replied';
-            patchDialogueViewInPlace(session);
-            break;
-          }
+      var chRes = typeof S.executeTavernDialogueChoice === 'function'
+        ? S.executeTavernDialogueChoice(session.planetId, session.activeNpcId, cid)
+        : { ok: false, message: 'Scelta non disponibile.' };
+      if (chRes && chRes.ok) {
+        session.dialogueText = chRes.reply;
+        session.dialogueMode = chRes.nextMode || 'replied';
+        if (chRes.toastText) {
+          U.showToast(chRes.toastText, 'ok');
         }
+        patchDialogueViewInPlace(session);
+      } else if (chRes && chRes.message) {
+        U.showToast(chRes.message, 'err');
       }
       return true;
     }

@@ -13,6 +13,12 @@
       repairStepDd: 5,
       suitStepCost: { credits: 20, organics: 5 },
       helmetStepCost: { credits: 25, organics: 5 },
+      freeDrink: {
+        unlockedFlag: 'earth_jimmy_drink_unlocked',
+        usedFlag: 'earth_jimmy_drink_used',
+        label: 'offerto da Jimmy',
+        toastText: 'Drink offerto da Jimmy! Vita ripristinata al 100%, ottenuti Riposato ed Effervescenza.'
+      },
       secrets: [
         {
           idx: 1,
@@ -37,6 +43,7 @@
           flag: 'earth_tavern_secret_3',
           requiresFlag: 'earth_tavern_secret_2',
           unlocksFlag: 'earth_diff4_unlocked',
+          unlockToast: 'Nuova missione sbloccata: Nido del Leviatano (Difficoltà 4)!',
           factId: 'earth_locandiere_secret_3',
           label: 'Segreto 3',
           text: 'Queste sono le coordinate cifrate che i soccorritori non hanno più osato ritentare: portano dritte al Nido del Leviatano (Difficoltà 4). È la tana del mostro che ha rapito Robert. Se è ancora vivo, lo troverai laggiù… preparati al peggio prima di scendere.'
@@ -52,6 +59,7 @@
         id: 'locandiere',
         planetId: 'earth',
         name: 'Locandiere',
+        isSecretKeeper: true,
         role: 'Proprietario della Locanda Intergalattica',
         schedule: 'always',
         scheduleLabel: 'Sempre presente (06:00–00:00)',
@@ -130,10 +138,36 @@
         scheduleLabel: 'Solo mattina (06:00–11:59)',
         portrait: 'assets/npcs/alfredo.jpg',
         greeting: 'Scusa se ti fermo… per caso in giro per la locanda hai mai visto una donna elegante, sempre con una borsa firmata e i tacchi a spillo? Si chiama Bernice. È mia moglie… vengo qui ogni mattina sperando di incrociarla, ma non la trovo mai.',
-        confessChoiceLabel: '💬 "Perché non la cerchi a casa?"',
-        confessReply: 'È colpa mia… ho fatto l\'errore più grande della mia vita. Tempo fa ho perso la testa per una donna misteriosa e sono scappato via con lei, abbandonando Bernice. Poi quella donna è partita per la Luna e mi ha lasciato qui da solo. Adesso non faccio che pensare a Bernice… la amo ancora, ma non so se avrei il coraggio di confessarle il tradimento, sempre che riesca a rivederla.',
-        postTruthReply: 'Bernice è venuta qui e mi ha detto tutto… sapeva della donna partita per la Luna. È stata dura, durissima, ma in fondo hai avuto il coraggio che a me era mancato. Non mi ha ancora perdonato, però non se n\'è andata per sempre. Mi ha dato una possibilità per dimostrarle chi sono davvero… grazie per non avermi lasciato affogare nelle mie bugie.',
-        postLieReply: 'È venuta davvero… mi ha abbracciato piangendo, felice di avermi ritrovato. Non ho avuto la forza di spezzarle il cuore dicendole la verità. Ti devo tantissimo per avermi ridato mia moglie… anche se questo segreto mi pesa come un macigno ogni mattina. Spero solo che un giorno, lassù sulla Luna, nessuno si ricordi più del mio nome…',
+        greetings: [
+          {
+            requiresFlags: ['earth_bernice_choice_truth'],
+            mode: 'epilogue',
+            unlockFacts: ['earth_alfredo_epilogue'],
+            text: 'Bernice è venuta qui e mi ha detto tutto… sapeva della donna partita per la Luna. È stata dura, durissima, ma in fondo hai avuto il coraggio che a me era mancato. Non mi ha ancora perdonato, però non se n\'è andata per sempre. Mi ha dato una possibilità per dimostrarle chi sono davvero… grazie per non avermi lasciato affogare nelle mie bugie.'
+          },
+          {
+            requiresFlags: ['earth_bernice_choice_lie'],
+            mode: 'epilogue',
+            unlockFacts: ['earth_alfredo_epilogue'],
+            text: 'È venuta davvero… mi ha abbracciato piangendo, felice di avermi ritrovato. Non ho avuto la forza di spezzarle il cuore dicendole la verità. Ti devo tantissimo per avermi ridato mia moglie… anche se questo segreto mi pesa come un macigno ogni mattina. Spero solo che un giorno, lassù sulla Luna, nessuno si ricordi più del mio nome…'
+          },
+          {
+            requiresFlags: ['earth_alfredo_confessed'],
+            mode: 'alfredo_confess',
+            text: 'È colpa mia… ho fatto l\'errore più grande della mia vita. Tempo fa ho perso la testa per una donna misteriosa e sono scappato via con lei, abbandonando Bernice. Poi quella donna è partita per la Luna e mi ha lasciato qui da solo. Adesso non faccio che pensare a Bernice… la amo ancora, ma non so se avrei il coraggio di confessarle il tradimento, sempre che riesca a rivederla.'
+          }
+        ],
+        choices: [
+          {
+            id: 'alfredo_confess',
+            label: '💬 "Perché non la cerchi a casa?"',
+            forbidFlags: ['earth_bernice_choice_truth', 'earth_bernice_choice_lie', 'earth_alfredo_confessed'],
+            setFlags: ['earth_alfredo_confessed'],
+            unlockFacts: ['earth_alfredo_confessed'],
+            nextMode: 'alfredo_confess',
+            reply: 'È colpa mia… ho fatto l\'errore più grande della mia vita. Tempo fa ho perso la testa per una donna misteriosa e sono scappato via con lei, abbandonando Bernice. Poi quella donna è partita per la Luna e mi ha lasciato qui da solo. Adesso non faccio che pensare a Bernice… la amo ancora, ma non so se avrei il coraggio di confessarle il tradimento, sempre che riesca a rivederla.'
+          }
+        ],
         facts: [
           { id: 'earth_alfredo_met', text: 'Frequenta la locanda solo al mattino cercando sua moglie Bernice.' },
           { id: 'earth_alfredo_confessed', text: 'Ha tradito Bernice con una donna misteriosa poi trasferitasi sulla Luna e ora rimpiange la sua scelta.' },
@@ -185,14 +219,50 @@
         scheduleLabel: 'Pomeriggio/sera (12:00–00:00)',
         portrait: 'assets/npcs/bernice.jpg',
         greeting: 'Buon pomeriggio. Scusa il disturbo… passo qui ogni giorno dopo mezzogiorno per cercare mio marito, Alfredo. È sparito da un po\' e tutti fanno finta di non sapere nulla. Non mi manca certo il coraggio — e con questi tacchi a spillo so cavarmela benissimo — ma lo amo ancora troppo per arrendermi.',
-        defaultChoiceLabel: '💬 "Terrò gli occhi aperti per lui."',
-        defaultReply: 'Grazie, sei molto gentile. Se lo incroci da qualche parte, digli che la sua Bernice lo sta ancora aspettando.',
-        truthChoiceLabel: '💔 "L\'ho visto stamattina qui… ma ti ha tradita."',
-        truthReply: '…Capisco. Fa male, più di quanto immaginassi. Ma ti ringrazio per non avermi mentito come ha fatto lui. Domattina verrò qui prima di mezzogiorno e lo guarderò dritto negli occhi: vedremo se avrà almeno il coraggio di parlare.',
-        lieChoiceLabel: '🤐 "L\'ho visto stamattina qui: ti sta cercando disperatamente."',
-        lieReply: 'Davvero?! Oh, grazie al cielo sta bene! Ci siamo sfiorati per poche ore tutto questo tempo! Domani farò una levataccia e verrò qui al mattino… non so come ringraziarti!',
-        postTruthReply: 'Ho mantenuto la parola: stamattina sono venuta presto e ho guardato Alfredo dritto negli occhi. Non ha nemmeno provato a negare. Non gli ho promesso che torneremo insieme domani… ma se vuole davvero rimediare, dovrà dimostrarmelo giorno dopo giorno. Grazie per essere stato sincero con me: in questa galassia conta più di qualsiasi borsa firmata.',
-        postLieReply: 'Non so davvero come ringraziarti! Stamattina ho fatto una levataccia e l\'ho trovato proprio qui: ci siamo abbracciati come se non fosse passato un solo giorno! Passo comunque di qui nel pomeriggio per abitudine… sai, ogni tanto lo vedo un po\' teso e silenzioso, soprattutto quando al telegiornale nominano la Luna, ma sarà solo stanchezza. Grazie di cuore!',
+        greetings: [
+          {
+            requiresFlags: ['earth_bernice_choice_truth'],
+            mode: 'epilogue',
+            unlockFacts: ['earth_bernice_epilogue'],
+            text: 'Ho mantenuto la parola: stamattina sono venuta presto e ho guardato Alfredo dritto negli occhi. Non ha nemmeno provato a negare. Non gli ho promesso che torneremo insieme domani… ma se vuole davvero rimediare, dovrà dimostrarmelo giorno dopo giorno. Grazie per essere stato sincero con me: in questa galassia conta più di qualsiasi borsa firmata.'
+          },
+          {
+            requiresFlags: ['earth_bernice_choice_lie'],
+            mode: 'epilogue',
+            unlockFacts: ['earth_bernice_epilogue'],
+            text: 'Non so davvero come ringraziarti! Stamattina ho fatto una levataccia e l\'ho trovato proprio qui: ci siamo abbracciati come se non fosse passato un solo giorno! Passo comunque di qui nel pomeriggio per abitudine… sai, ogni tanto lo vedo un po\' teso e silenzioso, soprattutto quando al telegiornale nominano la Luna, ma sarà solo stanchezza. Grazie di cuore!'
+          }
+        ],
+        choices: [
+          {
+            id: 'bernice_truth',
+            label: '💔 "L\'ho visto stamattina qui… ma ti ha tradita."',
+            requiresFlags: ['earth_alfredo_confessed'],
+            forbidFlags: ['earth_bernice_choice_truth', 'earth_bernice_choice_lie'],
+            setFlags: ['earth_bernice_choice_truth'],
+            unlockFacts: ['earth_bernice_choice'],
+            nextMode: 'epilogue',
+            reply: '…Capisco. Fa male, più di quanto immaginassi. Ma ti ringrazio per non avermi mentito come ha fatto lui. Domattina verrò qui prima di mezzogiorno e lo guarderò dritto negli occhi: vedremo se avrà almeno il coraggio di parlare.'
+          },
+          {
+            id: 'bernice_lie',
+            label: '🤐 "L\'ho visto stamattina qui: ti sta cercando disperatamente."',
+            requiresFlags: ['earth_alfredo_confessed'],
+            forbidFlags: ['earth_bernice_choice_truth', 'earth_bernice_choice_lie'],
+            setFlags: ['earth_bernice_choice_lie'],
+            unlockFacts: ['earth_bernice_choice'],
+            nextMode: 'epilogue',
+            reply: 'Davvero?! Oh, grazie al cielo sta bene! Ci siamo sfiorati per poche ore tutto questo tempo! Domani farò una levataccia e verrò qui al mattino… non so come ringraziarti!'
+          },
+          {
+            id: 'bernice_default',
+            label: '💬 "Terrò gli occhi aperti per lui."',
+            style: 'ghost',
+            forbidFlags: ['earth_alfredo_confessed', 'earth_bernice_choice_truth', 'earth_bernice_choice_lie'],
+            nextMode: 'replied',
+            reply: 'Grazie, sei molto gentile. Se lo incroci da qualche parte, digli che la sua Bernice lo sta ancora aspettando.'
+          }
+        ],
         facts: [
           { id: 'earth_bernice_met', text: 'Ama le borse firmate e i tacchi a spillo; ha molto coraggio e viene dal pomeriggio cercando suo marito Alfredo.' },
           {
@@ -247,6 +317,7 @@
         id: 'jimmy_jr',
         planetId: 'earth',
         name: 'Jimmy Jr.',
+        onFirstMeetFlags: ['earth_jimmy_drink_unlocked'],
         role: 'Il tuo più grande fan',
         schedule: 'day',
         scheduleLabel: '06:00–00:00',

@@ -92,22 +92,14 @@
         ? '<img class="inline-ui-icon row-item-icon loc-title-icon" src="' + U.escapeHtml(loc.iconPath) + '" alt="' + U.escapeHtml(loc.name) + '"> '
         : (loc.icon ? loc.icon + ' ' : '');
       locCostDd = loc.enterCostDd !== undefined ? S.toInt(loc.enterCostDd, 5) : 5;
-      whServiceActive = loc.id === 'magazzino' && typeof S.isWarehouseServiceActive === 'function' && S.isWarehouseServiceActive(planet.id);
+      whServiceActive = loc.handler === 'warehouse' && typeof S.isWarehouseServiceActive === 'function' && S.isWarehouseServiceActive(planet.id);
       whRemSec = whServiceActive && typeof S.getWarehouseServiceRemainingSec === 'function' ? S.getWarehouseServiceRemainingSec(planet.id) : 0;
       whTimerHtml = whServiceActive
         ? '<div class="wh-map-timer mono" data-wh-timer="' + U.escapeHtml(planet.id) + '">' + U.icon('stats', 'turns') + ' ' + S.formatDuration(whRemSec) + '</div>'
         : '';
       effCostDd = (locCostDd > 0 && hasShine) ? 0 : locCostDd;
-      implemented = !loc.inaccessible && (
-        loc.id === 'locanda' ||
-        loc.id === 'lustrascarpe' ||
-        loc.id === 'centro_ricerca_meteo' ||
-        loc.id === 'magazzino' ||
-        loc.id === 'compounder' ||
-        loc.id === 'meccanico_spaziale' ||
-        loc.id === 'casa_di_robert'
-      );
-      var tavernStatus = loc.id === 'locanda' && typeof S.getTavernTimeStatus === 'function'
+      implemented = !loc.inaccessible && Boolean(loc.handler && loc.handler !== 'unimplemented');
+      var tavernStatus = loc.handler === 'tavern' && typeof S.getTavernTimeStatus === 'function'
         ? S.getTavernTimeStatus(planet.id)
         : null;
       var tavernClosed = Boolean(tavernStatus && tavernStatus.isClosed);
@@ -120,7 +112,7 @@
       } else {
         locBtnHtml = '<button type="button" class="btn btn-location-visit btn-sm" disabled><span class="loc-btn-main">' + U.icon('equip', 'boots') + ' Visita</span>' + costPartHtml + '</button>';
       }
-      var wcCd = loc.id === 'centro_ricerca_meteo' && typeof S.getActiveWeatherResearchCooldown === 'function'
+      var wcCd = loc.handler === 'weather_center' && typeof S.getActiveWeatherResearchCooldown === 'function'
         ? S.getActiveWeatherResearchCooldown()
         : { active: false, remainingSec: 0 };
       var cornerBadgeHtml = '';
@@ -308,7 +300,9 @@
     }
     var qPlanetId = ms.planetId || (S.state.player && S.state.player.planetId) || 'earth';
     var qDiff = S.toInt(ms.selectedDifficulty, 0);
-    if (qPlanetId === 'earth' && (qDiff === 1 || qDiff === 2)) {
+    var qPlanet = typeof S.getPlanet === 'function' ? S.getPlanet(qPlanetId) : null;
+    var qMissionCfg = qPlanet && qPlanet.missions ? qPlanet.missions[qDiff] : null;
+    if (qMissionCfg && qMissionCfg.hideAlienQueue) {
       return '';
     }
     var q = Array.isArray(ms.queue) ? ms.queue : [];
@@ -771,8 +765,10 @@
           }
         }
       }
+      var curPlanetId = curPlanet ? curPlanet.id : 'earth';
+      var locHandler = locDef && locDef.handler ? locDef.handler : '';
       var costDd = locDef && locDef.enterCostDd !== undefined ? S.toInt(locDef.enterCostDd, 5) : 0;
-      var isFreeActiveWarehouse = locId === 'magazzino' && typeof S.isWarehouseServiceActive === 'function' && S.isWarehouseServiceActive(curPlanet ? curPlanet.id : 'earth');
+      var isFreeActiveWarehouse = locHandler === 'warehouse' && typeof S.isWarehouseServiceActive === 'function' && S.isWarehouseServiceActive(curPlanetId);
       if (!isFreeActiveWarehouse && costDd > 0 && typeof S.consumeLocationEntryCost === 'function') {
         var payRes = S.consumeLocationEntryCost(costDd);
         if (!payRes.ok) {
@@ -780,8 +776,8 @@
           return true;
         }
       }
-      if (locId === 'locanda') {
-        var tStatus = typeof S.getTavernTimeStatus === 'function' ? S.getTavernTimeStatus(curPlanet ? curPlanet.id : 'earth') : { isClosed: false };
+      if (locHandler === 'tavern') {
+        var tStatus = typeof S.getTavernTimeStatus === 'function' ? S.getTavernTimeStatus(curPlanetId) : { isClosed: false };
         if (tStatus.isClosed) {
           U.showToast('La Locanda Intergalattica è chiusa (apre alle 06:00).', 'err');
           return true;
@@ -790,28 +786,22 @@
       if (typeof S.recordLocationVisit === 'function') {
         S.recordLocationVisit(locId);
       }
-      if (locId === 'locanda' && typeof U.openTavernModal === 'function') {
-        U.openTavernModal(curPlanet ? curPlanet.id : 'earth');
-      } else if (locId === 'lustrascarpe') {
+      if (locHandler === 'tavern' && typeof U.openTavernModal === 'function') {
+        U.openTavernModal(curPlanetId);
+      } else if (locHandler === 'shoeshine') {
         openLustrascarpeModal();
-      } else if (locId === 'meccanico_spaziale') {
+      } else if (locHandler === 'message' && locDef) {
         U.openModal(
-          '👨‍🔧 Meccanico Spaziale',
-          '<p class="section-subtitle" style="margin:0;">Non c\'è nessuno, anche se la porta è stata lasciata stranamente aperta... meglio non entrare.</p>',
-          { kind: 'location_mechanic' }
+          locDef.messageTitle || locDef.name,
+          '<p class="section-subtitle" style="margin:0;">' + U.escapeHtml(locDef.messageText || '') + '</p>',
+          { kind: 'location_message_' + locDef.id }
         );
-      } else if (locId === 'casa_di_robert') {
-        U.openModal(
-          '🏠 Casa di Robert',
-          '<p class="section-subtitle" style="margin:0;">Non c\'è nessuno al momento. Riprova magari più tardi.</p>',
-          { kind: 'location_robert_house' }
-        );
-      } else if (locId === 'centro_ricerca_meteo' && typeof U.openWeatherCenterModal === 'function') {
+      } else if (locHandler === 'weather_center' && typeof U.openWeatherCenterModal === 'function') {
         U.openWeatherCenterModal();
-      } else if (locId === 'magazzino' && typeof U.openWarehouseModal === 'function') {
-        U.openWarehouseModal(curPlanet ? curPlanet.id : 'earth');
-      } else if (locId === 'compounder' && typeof U.openCompounderModal === 'function') {
-        U.openCompounderModal(curPlanet ? curPlanet.id : 'earth');
+      } else if (locHandler === 'warehouse' && typeof U.openWarehouseModal === 'function') {
+        U.openWarehouseModal(curPlanetId);
+      } else if (locHandler === 'compounder' && typeof U.openCompounderModal === 'function') {
+        U.openCompounderModal(curPlanetId);
       }
       return true;
     }

@@ -137,10 +137,11 @@
     if (!recapData) {
       return;
     }
+    var recapBodyType = (recapData.planetId && S.PLANETS && S.PLANETS[recapData.planetId] && S.PLANETS[recapData.planetId].bodyType) || 'Pianeta';
     var subInfo = recapData.planetName
       ? (
           'Ultimo rilevamento effettuato su:<br>' +
-          'Corpo celeste: <strong>Pianeta ' + U.escapeHtml(recapData.planetName) + '</strong>' +
+          'Corpo celeste: <strong>' + U.escapeHtml(recapBodyType) + ' ' + U.escapeHtml(recapData.planetName) + '</strong>' +
           (recapData.difficulty > 0 ? ' · Difficoltà ' + S.formatNumber(recapData.difficulty) : '')
         )
       : '';
