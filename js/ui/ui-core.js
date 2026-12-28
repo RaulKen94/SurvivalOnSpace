@@ -613,9 +613,10 @@
     var lootCols = rootEl.querySelectorAll('[data-loot-col]');
     for (i = 0; i < lootCols.length; i += 1) {
       el = lootCols[i].querySelector('.loot-items-stack');
-      if (el) {
-        snap.lootCols[lootCols[i].getAttribute('data-loot-col')] = el.scrollTop;
-      }
+      snap.lootCols[lootCols[i].getAttribute('data-loot-col')] = {
+        colTop: lootCols[i].scrollTop || 0,
+        stackTop: el ? (el.scrollTop || 0) : 0
+      };
     }
     var dropLists = rootEl.querySelectorAll('.drop-list-scroll[data-drop-scroll-key]');
     for (i = 0; i < dropLists.length; i += 1) {
@@ -664,9 +665,11 @@
     for (i = 0; i < lootCols.length; i += 1) {
       key = lootCols[i].getAttribute('data-loot-col');
       if (Object.prototype.hasOwnProperty.call(snap.lootCols, key)) {
+        var savedLootScroll = snap.lootCols[key];
+        lootCols[i].scrollTop = (savedLootScroll && savedLootScroll.colTop) || 0;
         el = lootCols[i].querySelector('.loot-items-stack');
         if (el) {
-          el.scrollTop = snap.lootCols[key];
+          el.scrollTop = (savedLootScroll && savedLootScroll.stackTop) || 0;
         }
       }
     }
