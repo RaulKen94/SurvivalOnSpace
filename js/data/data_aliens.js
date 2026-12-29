@@ -17,6 +17,7 @@
       immuneWeather: true,
       iconPath: 'assets/aliens/creep.png',
       zoomIconPath: 'assets/aliens/hd/creep.jpg',
+      combatSpritePath: 'assets/combat/alien_basic.png',
       triggers: [],
       description: 'Alieno standard: danni base legati a corpo celeste e difficoltà della missione.'
     },
@@ -32,6 +33,7 @@
       immuneWeather: true,
       iconPath: 'assets/aliens/finder.png',
       zoomIconPath: 'assets/aliens/hd/finder.jpg',
+      combatSpritePath: 'assets/combat/alien_finder.png',
       triggers: [
         { slot: 'A', range: 3, chance: 33, statusId: 'nemico_individuato' }
       ],
@@ -49,6 +51,7 @@
       immuneWeather: true,
       iconPath: 'assets/aliens/hunter.png',
       zoomIconPath: 'assets/aliens/hd/hunter.jpg',
+      combatSpritePath: 'assets/combat/alien_hunter.png',
       triggers: [
         { slot: 'A', range: 2, chance: 33, statusId: 'fuoco_di_copertura_laterale' },
         { slot: 'B', range: 3, chance: 5, statusId: 'agganciato' },

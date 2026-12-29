@@ -140,6 +140,7 @@
         '<div class="hud-currencies">' +
           '<div class="hud-chip"><span class="hud-chip-label">' + U.creditsIconHtml() + ' Crediti</span><span class="hud-chip-val val-credits" data-hud-credits></span></div>' +
           '<div class="hud-chip"><span class="hud-chip-label">' + U.icon('stats', 'liquids') + ' Liquidi Plusvalenti</span><span class="hud-chip-val val-liquids" data-hud-liquids></span></div>' +
+          '<div class="hud-chip"><span class="hud-chip-label">' + U.fuelIconHtml() + ' Carburante</span><span class="hud-chip-val val-fuel" data-hud-fuel></span></div>' +
           '<div class="hud-chip"><span class="hud-chip-label">' + U.icon('stats', 'organics') + ' Composto Organico</span><span class="hud-chip-val val-organics" data-hud-organics></span></div>' +
           '<div class="hud-chip"><span class="hud-chip-label">' + U.icon('stats', 'clues') + ' Punti Indizio</span><span class="hud-chip-val val-clues" data-hud-clues></span></div>' +
           '<div class="hud-chip"><span class="hud-chip-label">' + U.icon('stats', 'passepartout') + ' Punti Passepartout</span><span class="hud-chip-val" data-hud-passepartout></span></div>' +
@@ -204,6 +205,10 @@
     var liquidsEl = hud.querySelector('[data-hud-liquids]');
     if (liquidsEl) {
       liquidsEl.textContent = S.formatNumber(p.liquids);
+    }
+    var fuelEl = hud.querySelector('[data-hud-fuel]');
+    if (fuelEl) {
+      fuelEl.textContent = S.formatNumber(p.fuel || 0);
     }
     var organicsEl = hud.querySelector('[data-hud-organics]');
     if (organicsEl) {

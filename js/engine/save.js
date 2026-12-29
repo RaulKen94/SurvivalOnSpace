@@ -197,6 +197,7 @@
       base.player.shield = S.clampInt(data.player.shield, 0, lvData.maxShield, lvData.maxShield);
       base.player.credits = Math.max(0, S.toInt(data.player.credits, base.player.credits));
       base.player.liquids = Math.max(0, S.toInt(data.player.liquids, base.player.liquids));
+      base.player.fuel = Math.max(0, S.toInt(data.player.fuel, 0));
       base.player.organics = Math.max(0, S.toInt(data.player.organics, 0));
       base.player.clues = Math.max(0, S.toInt(data.player.clues, 0));
       base.player.passepartout = Math.max(0, S.toInt(data.player.passepartout, 0));

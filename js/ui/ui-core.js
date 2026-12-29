@@ -266,6 +266,11 @@
     return '<img class="inline-ui-icon inline-credits-icon' + (extraClass ? ' ' + extraClass : '') + '" src="' + escapeHtml(src) + '" alt="Crediti">';
   }
 
+  function fuelIconHtml(extraClass) {
+    var src = (S.UI_ICONS && S.UI_ICONS.fuel) || 'assets/ui/fuel.png';
+    return '<img class="inline-ui-icon inline-fuel-icon' + (extraClass ? ' ' + extraClass : '') + '" src="' + escapeHtml(src) + '" alt="Carburante">';
+  }
+
   function itemIconHtml(defOrId, extraClass) {
     var def = (defOrId && typeof defOrId === 'object') ? defOrId : (S.ITEMS && S.ITEMS[defOrId]);
     if (!def) {
@@ -287,6 +292,7 @@
       .replace(/\{\{dd\}\}/g, ddIconHtml())
       .replace(/\{\{ammo\}\}/g, ammoIconHtml())
       .replace(/\{\{credits\}\}/g, creditsIconHtml())
+      .replace(/\{\{fuel\}\}/g, fuelIconHtml())
       .replace(/\{\{status:([a-z0-9_]+)\}\}/g, function (_, stId) {
         var stDef = S.STATUSES && S.STATUSES[stId];
         return '<em>' + escapeHtml(stDef ? stDef.name : stId) + '</em>';
@@ -817,6 +823,7 @@
   U.ammoIconHtml = ammoIconHtml;
   U.itemIconHtml = itemIconHtml;
   U.creditsIconHtml = creditsIconHtml;
+  U.fuelIconHtml = fuelIconHtml;
   U.renderRichTextHtml = renderRichTextHtml;
   U.getLocationDescription = getLocationDescription;
   U.formatRecapValue = formatRecapValue;

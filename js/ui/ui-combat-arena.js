@@ -297,22 +297,57 @@
     rafId = window.requestAnimationFrame(drawWeatherFrame);
   }
 
+  function getAlienCombatSpriteInfo(alienOrId) {
+    var id = (alienOrId && typeof alienOrId === 'object') ? alienOrId.id : alienOrId;
+    var def = (S.ALIENS && id && S.ALIENS[id]) ? S.ALIENS[id] : (S.ALIENS && S.ALIENS.creep ? S.ALIENS.creep : null);
+    return {
+      src: (def && def.combatSpritePath) ? def.combatSpritePath : ALIEN_SPRITE_SRC,
+      name: (def && def.name) ? def.name : 'Alieno'
+    };
+  }
+
   function syncAlienSprites() {
     if (!arenaRootEl) {
       return;
     }
     var ms = (S.state && S.state.mission) || {};
-    var left = Math.max(0, S.toInt(ms.aliensLeft, 0));
-    var cleared = Boolean(ms.completedReady || left <= 0);
+    var q = Array.isArray(ms.queue) ? ms.queue : [];
+    var reserve = Math.max(0, S.toInt(ms.creepsReserve, 0));
+    var cleared = Boolean(ms.completedReady || (q.length === 0 && reserve <= 0));
 
     if (alienImgEl) {
-      alienImgEl.style.visibility = cleared ? 'hidden' : 'visible';
+      if (!cleared && q.length >= 1 && q[0]) {
+        var info0 = getAlienCombatSpriteInfo(q[0]);
+        if (alienImgEl.getAttribute('src') !== info0.src) {
+          alienImgEl.setAttribute('src', info0.src);
+        }
+        alienImgEl.setAttribute('alt', info0.name);
+        alienImgEl.style.visibility = 'visible';
+      } else {
+        alienImgEl.style.visibility = 'hidden';
+      }
     }
     if (ghost1El) {
-      ghost1El.style.visibility = left >= 2 ? 'visible' : 'hidden';
+      if (!cleared && q.length >= 2 && q[1]) {
+        var info1 = getAlienCombatSpriteInfo(q[1]);
+        if (ghost1El.getAttribute('src') !== info1.src) {
+          ghost1El.setAttribute('src', info1.src);
+        }
+        ghost1El.style.visibility = 'visible';
+      } else {
+        ghost1El.style.visibility = 'hidden';
+      }
     }
     if (ghost2El) {
-      ghost2El.style.visibility = left >= 3 ? 'visible' : 'hidden';
+      if (!cleared && q.length >= 3 && q[2]) {
+        var info2 = getAlienCombatSpriteInfo(q[2]);
+        if (ghost2El.getAttribute('src') !== info2.src) {
+          ghost2El.setAttribute('src', info2.src);
+        }
+        ghost2El.style.visibility = 'visible';
+      } else {
+        ghost2El.style.visibility = 'hidden';
+      }
     }
     if (clearEl) {
       clearEl.classList.toggle('hidden', !cleared);
@@ -420,6 +455,9 @@
     arenaRootEl.style.setProperty('--arena-anim-ms', ms + 'ms');
 
     var isHit = Boolean(shootRes.hit);
+    var slot1Died = Boolean(shootRes.slot1Died);
+    var expAdded = Math.max(0, S.toInt(shootRes.expAdded, 0));
+    var killedInfo = shootRes.slot1AlienId ? getAlienCombatSpriteInfo(shootRes.slot1AlienId) : null;
     var tipLeft = 112 + Math.floor(Math.random() * 15);
     var tipBottom = 74 + Math.floor(Math.random() * 23);
     var impactRight = 106 + Math.floor(Math.random() * 13);
@@ -469,17 +507,34 @@
       ring.style.bottom = (tipBottom - 20) + 'px';
       addTempFx(ring, ms + 40);
 
-      var tag = document.createElement('div');
-      tag.className = 'combat-arena-float is-hit';
-      tag.style.right = (impactRight + 4) + 'px';
-      tag.style.bottom = (tipBottom + 36) + 'px';
-      tag.textContent = '+1 ⭐';
-      addTempFx(tag, 520);
+      if (expAdded > 0) {
+        var tag = document.createElement('div');
+        tag.className = 'combat-arena-float is-hit';
+        tag.style.right = (impactRight + 4) + 'px';
+        tag.style.bottom = (tipBottom + 36) + 'px';
+        tag.textContent = '+' + S.formatNumber(expAdded) + ' ⭐';
+        addTempFx(tag, 520);
+      }
+    } else {
+      var mTag = document.createElement('div');
+      mTag.className = 'combat-arena-float is-miss';
+      mTag.style.right = (impactRight + 4) + 'px';
+      mTag.style.bottom = (tipBottom + 36) + 'px';
+      mTag.textContent = 'MISS';
+      addTempFx(mTag, 480);
+    }
 
+    if (slot1Died) {
       alienAnimActive = true;
       if (alienImgEl) {
+        if (killedInfo) {
+          if (alienImgEl.getAttribute('src') !== killedInfo.src) {
+            alienImgEl.setAttribute('src', killedInfo.src);
+          }
+          alienImgEl.setAttribute('alt', killedInfo.name);
+        }
         alienImgEl.style.visibility = 'visible';
-        alienImgEl.classList.remove('is-idle', 'is-dodging', 'is-entering', 'is-dying');
+        alienImgEl.classList.remove('is-idle', 'is-dodging', 'is-entering', 'is-dying', 'is-hit-recoil');
         void alienImgEl.offsetWidth;
         alienImgEl.classList.add('is-dying');
       }
@@ -487,9 +542,9 @@
       alienResetTimer = window.setTimeout(function () {
         alienAnimActive = false;
         syncAlienSprites();
-        var leftNow = (S.state && S.state.mission && S.toInt(S.state.mission.aliensLeft, 0)) || 0;
-        if (alienImgEl && leftNow > 0) {
-          alienImgEl.classList.remove('is-dying', 'is-idle', 'is-dodging');
+        var qNow = (S.state && S.state.mission && Array.isArray(S.state.mission.queue)) ? S.state.mission.queue : [];
+        if (alienImgEl && qNow.length > 0) {
+          alienImgEl.classList.remove('is-dying', 'is-idle', 'is-dodging', 'is-hit-recoil');
           void alienImgEl.offsetWidth;
           alienImgEl.classList.add('is-entering');
           window.setTimeout(function () {
@@ -500,17 +555,26 @@
           }, 200);
         }
       }, ms);
-    } else {
-      var mTag = document.createElement('div');
-      mTag.className = 'combat-arena-float is-miss';
-      mTag.style.right = (impactRight + 4) + 'px';
-      mTag.style.bottom = (tipBottom + 36) + 'px';
-      mTag.textContent = 'MISS';
-      addTempFx(mTag, 480);
-
+    } else if (isHit) {
+      syncAlienSprites();
       alienAnimActive = true;
       if (alienImgEl) {
-        alienImgEl.classList.remove('is-idle', 'is-dodging', 'is-entering', 'is-dying');
+        alienImgEl.classList.remove('is-idle', 'is-dodging', 'is-entering', 'is-dying', 'is-hit-recoil');
+        void alienImgEl.offsetWidth;
+        alienImgEl.classList.add('is-hit-recoil');
+      }
+      alienResetTimer = window.setTimeout(function () {
+        alienAnimActive = false;
+        if (alienImgEl) {
+          alienImgEl.classList.remove('is-hit-recoil');
+          alienImgEl.classList.add('is-idle');
+        }
+      }, ms);
+    } else {
+      syncAlienSprites();
+      alienAnimActive = true;
+      if (alienImgEl) {
+        alienImgEl.classList.remove('is-idle', 'is-dodging', 'is-entering', 'is-dying', 'is-hit-recoil');
         void alienImgEl.offsetWidth;
         alienImgEl.classList.add('is-dodging');
       }

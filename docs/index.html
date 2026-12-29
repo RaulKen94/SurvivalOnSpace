@@ -962,6 +962,11 @@
         return '<img class="doc-icon-inline" src="' + esc(src) + '" alt="Crediti" title="Crediti">';
       }
 
+      function fuelIconHtml() {
+        var src = ASSET_PREFIX + ((S.UI_ICONS && S.UI_ICONS.fuel) || 'assets/ui/fuel.png');
+        return '<img class="doc-icon-inline" src="' + esc(src) + '" alt="Carburante" title="Carburante">';
+      }
+
       function ammoIconHtml(colorId) {
         var defColor = S.DEFAULT_AMMO_COLOR || 'grey';
         var c = (colorId && S.AMMO_TYPES && S.AMMO_TYPES[colorId]) ? colorId : defColor;
@@ -997,6 +1002,7 @@
           .replace(/\{\{dd\}\}/g, ddIconHtml())
           .replace(/\{\{ammo\}\}/g, ammoIconHtml())
           .replace(/\{\{credits\}\}/g, creditsIconHtml())
+          .replace(/\{\{fuel\}\}/g, fuelIconHtml())
           .replace(/\{\{status:([a-z0-9_]+)\}\}/g, function (_, stId) {
             var stDef = S.STATUSES && S.STATUSES[stId];
             return '<em>' + makeJump('statuses', 'status-' + stId, stDef ? stDef.name : stId) + '</em>';

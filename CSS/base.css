@@ -221,6 +221,7 @@ body {
 /* Colori valori su sfondo scuro vs liste panna */
 .val-credits { color: #fde047; }
 .val-liquids { color: #f0abfc; }
+.val-fuel { color: #fb923c; }
 .val-ammo { color: #ffffff; }
 .val-clues { color: #7dd3fc; }
 
@@ -239,6 +240,15 @@ body {
 .module-card .val-liquids,
 .stat-row .val-liquids {
   color: #6b21a8;
+}
+
+.mission-option .val-fuel,
+.drop-row .val-fuel,
+.inv-item-row .val-fuel,
+.module-card .val-fuel,
+.stat-row .val-fuel,
+.combat-stat-box .val-fuel {
+  color: #c2410c;
 }
 
 .mission-option .val-ammo,

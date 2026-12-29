@@ -518,6 +518,7 @@
     var ms = S.state.mission;
     var q = S.ensureMissionQueue();
     var slot1Uid = q.length > 0 && q[0] ? q[0].uid : null;
+    var slot1AlienId = q.length > 0 && q[0] ? q[0].id : null;
     var slot1Died = false;
     var expAdded = 0;
     var leveledUp = false;
@@ -613,6 +614,9 @@
         ok: true,
         outcome: 'ready_complete',
         hit: !isMiss,
+        slot1AlienId: slot1AlienId,
+        slot1Died: Boolean(slot1Died),
+        expAdded: expAdded,
         leveledUp: leveledUp,
         newLevel: newLevel
       };
@@ -623,6 +627,9 @@
       ok: true,
       outcome: isMiss ? 'miss' : 'continue',
       hit: !isMiss,
+      slot1AlienId: slot1AlienId,
+      slot1Died: Boolean(slot1Died),
+      expAdded: expAdded,
       leveledUp: leveledUp,
       newLevel: newLevel
     };

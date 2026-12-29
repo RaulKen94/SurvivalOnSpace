@@ -160,6 +160,7 @@
         shield: lv1.maxShield,
         credits: 100,
         liquids: 0,
+        fuel: 0,
         organics: 0,
         clues: 0,
         passepartout: 0,

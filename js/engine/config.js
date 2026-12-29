@@ -37,7 +37,8 @@
   window.Survival.UI_ICONS = {
     durability: 'assets/ui/durability.png',
     ammoDefault: 'assets/ammo/grey.png',
-    credits: 'assets/ui/credits.png'
+    credits: 'assets/ui/credits.png',
+    fuel: 'assets/ui/fuel.png'
   };
 
   window.Survival.DEFAULT_AMMO_COLOR = 'grey';
@@ -105,6 +106,7 @@
       shield: '🛡️',
       credits: '💳',
       liquids: '⚗️',
+      fuel: '⛽',
       organics: '⚫',
       weight: '🟢',
       clues: '🔍',

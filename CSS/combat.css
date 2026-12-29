@@ -464,6 +464,10 @@
   animation: arenaAlienDie var(--arena-anim-ms, 225ms) ease-out forwards !important;
 }
 
+.combat-arena-alien-main.is-hit-recoil {
+  animation: arenaAlienHitRecoil var(--arena-anim-ms, 225ms) ease-out !important;
+}
+
 .combat-arena-alien-main.is-dodging {
   animation: arenaAlienDodge var(--arena-anim-ms, 225ms) ease-out !important;
 }
@@ -600,6 +604,12 @@
   0% { transform: scale(1) translateX(0); opacity: 1; }
   30% { transform: scale(0.96) translateX(8px); opacity: 0.9; }
   100% { transform: scale(0.8) translateX(24px); opacity: 0; }
+}
+
+@keyframes arenaAlienHitRecoil {
+  0% { transform: translateX(0); }
+  35% { transform: translateX(8px); }
+  100% { transform: translateX(0); }
 }
 
 @keyframes arenaAlienDodge {
