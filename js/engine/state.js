@@ -161,6 +161,7 @@
         credits: 100,
         liquids: 0,
         fuel: 0,
+        fuelMax: S.FUEL_DEFAULT_MAX || 100,
         organics: 0,
         clues: 0,
         passepartout: 0,

@@ -252,9 +252,25 @@
           '<div class="entity-tt-row"><span>' + U.escapeHtml(U.icon('stats', 'exp')) + ' EXP attuale:</span><span class="mono">' + U.escapeHtml(expText) + '</span></div>' +
           '<div class="entity-tt-row"><span>' + U.creditsIconHtml() + ' Crediti:</span><span class="mono">' + S.formatNumber(p.credits) + '</span></div>' +
           '<div class="entity-tt-row"><span>' + U.escapeHtml(U.icon('stats', 'liquids')) + ' Liquidi Plusvalenti:</span><span class="mono">' + S.formatNumber(p.liquids) + '</span></div>' +
+          '<div class="entity-tt-row"><span>' + U.fuelIconHtml() + ' Carburante:</span><span class="mono">' + S.formatNumber(p.fuel || 0) + ' / ' + S.formatNumber(Math.max(1, S.toInt(p.fuelMax, S.FUEL_DEFAULT_MAX || 100))) + '</span></div>' +
           '<div class="entity-tt-row"><span>' + U.escapeHtml(U.icon('stats', 'organics')) + ' Composto Organico:</span><span class="mono">' + S.formatNumber(p.organics || 0) + '</span></div>' +
           '<div class="entity-tt-row"><span>' + U.escapeHtml(U.icon('stats', 'clues')) + ' Punti Indizio:</span><span class="mono">' + S.formatNumber(p.clues) + '</span></div>' +
           '<div class="entity-tt-row"><span>' + U.escapeHtml(U.icon('stats', 'passepartout')) + ' Punti Passepartout:</span><span class="mono">' + S.formatNumber(p.passepartout || 0) + '</span></div>' +
+        '</div>'
+      );
+    }
+
+    if (kind === 'fuel') {
+      var fp = S.state && S.state.player ? S.state.player : {};
+      var fMax = Math.max(1, S.toInt(fp.fuelMax, S.FUEL_DEFAULT_MAX || 100));
+      var fCur = S.clampInt(fp.fuel, 0, fMax, 0);
+      var fPct = U.percentInt(fCur, fMax);
+      return (
+        '<div class="entity-tt-head">' +
+          '<strong class="entity-tt-name">' + U.fuelIconHtml() + ' Serbatoio Carburante</strong>' +
+        '</div>' +
+        '<div class="entity-tt-meta">' +
+          '<div class="entity-tt-row"><span>Livello attuale:</span><span class="mono">' + S.formatNumber(fCur) + ' / ' + S.formatNumber(fMax) + ' (' + fPct + '%)</span></div>' +
         '</div>'
       );
     }

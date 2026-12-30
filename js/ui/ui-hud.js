@@ -140,7 +140,7 @@
         '<div class="hud-currencies">' +
           '<div class="hud-chip"><span class="hud-chip-label">' + U.creditsIconHtml() + ' Crediti</span><span class="hud-chip-val val-credits" data-hud-credits></span></div>' +
           '<div class="hud-chip"><span class="hud-chip-label">' + U.icon('stats', 'liquids') + ' Liquidi Plusvalenti</span><span class="hud-chip-val val-liquids" data-hud-liquids></span></div>' +
-          '<div class="hud-chip"><span class="hud-chip-label">' + U.fuelIconHtml() + ' Carburante</span><span class="hud-chip-val val-fuel" data-hud-fuel></span></div>' +
+          '<div class="hud-chip hud-chip-hover" data-hover-entity="fuel" data-hover-id="tank" tabindex="0"><span class="hud-chip-label">' + U.fuelIconHtml() + ' Carburante</span><span class="hud-chip-val val-fuel" data-hud-fuel></span></div>' +
           '<div class="hud-chip"><span class="hud-chip-label">' + U.icon('stats', 'organics') + ' Composto Organico</span><span class="hud-chip-val val-organics" data-hud-organics></span></div>' +
           '<div class="hud-chip"><span class="hud-chip-label">' + U.icon('stats', 'clues') + ' Punti Indizio</span><span class="hud-chip-val val-clues" data-hud-clues></span></div>' +
           '<div class="hud-chip"><span class="hud-chip-label">' + U.icon('stats', 'passepartout') + ' Punti Passepartout</span><span class="hud-chip-val" data-hud-passepartout></span></div>' +
@@ -208,7 +208,9 @@
     }
     var fuelEl = hud.querySelector('[data-hud-fuel]');
     if (fuelEl) {
-      fuelEl.textContent = S.formatNumber(p.fuel || 0);
+      var fuelMax = Math.max(1, S.toInt(p.fuelMax, S.FUEL_DEFAULT_MAX || 100));
+      var fuelVal = S.clampInt(p.fuel, 0, fuelMax, 0);
+      fuelEl.textContent = U.percentInt(fuelVal, fuelMax) + '%';
     }
     var organicsEl = hud.querySelector('[data-hud-organics]');
     if (organicsEl) {

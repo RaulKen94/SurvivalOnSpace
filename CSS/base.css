@@ -198,6 +198,10 @@ body {
   font-size: 0.82rem;
 }
 
+.hud-chip-hover {
+  cursor: help;
+}
+
 .hud-chip-label {
   display: inline-flex;
   align-items: center;
