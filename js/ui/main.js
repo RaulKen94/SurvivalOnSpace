@@ -9,6 +9,9 @@
   var cooldownTimerId = null;
 
   function handleTabBarClick(e) {
+    if (typeof S.isCutsceneActive === 'function' && S.isCutsceneActive()) {
+      return;
+    }
     var btn = e.target.closest('.tab-btn');
     if (!btn) {
       return;
@@ -35,6 +38,9 @@
   }
 
   function handleContentClick(e) {
+    if (typeof S.isCutsceneActive === 'function' && S.isCutsceneActive()) {
+      return;
+    }
     var zoomEl = e.target.closest('[data-status-zoom]');
     if (zoomEl && typeof U.openStatusZoomOverlay === 'function') {
       U.openStatusZoomOverlay(zoomEl.getAttribute('data-status-zoom'));
@@ -59,6 +65,9 @@
   }
 
   function handleModalBodyClick(e) {
+    if (typeof S.isCutsceneActive === 'function' && S.isCutsceneActive()) {
+      return;
+    }
     var zoomEl = e.target.closest('[data-status-zoom]');
     if (zoomEl && typeof U.openStatusZoomOverlay === 'function') {
       U.openStatusZoomOverlay(zoomEl.getAttribute('data-status-zoom'));
@@ -139,6 +148,9 @@
   }
 
   function handleContentPointerDown(e) {
+    if (typeof S.isCutsceneActive === 'function' && S.isCutsceneActive()) {
+      return;
+    }
     if (typeof U.handleAlienQueuePointerDown === 'function' && U.handleAlienQueuePointerDown(e)) {
       return;
     }
@@ -148,12 +160,18 @@
   }
 
   function handleContentChange(e) {
+    if (typeof S.isCutsceneActive === 'function' && S.isCutsceneActive()) {
+      return;
+    }
     if (typeof U.handleOptionsChange === 'function') {
       U.handleOptionsChange(e);
     }
   }
 
   function handleModalPointerDownRouter(e) {
+    if (typeof S.isCutsceneActive === 'function' && S.isCutsceneActive()) {
+      return;
+    }
     if (typeof U.handleWarehousePointerDown === 'function' && U.handleWarehousePointerDown(e)) {
       return;
     }
@@ -215,6 +233,9 @@
     }
     if (typeof U.initTutorialUI === 'function') {
       U.initTutorialUI();
+    }
+    if (typeof U.initCutsceneUI === 'function') {
+      U.initCutsceneUI();
     }
 
     S.onStateChange(U.render);

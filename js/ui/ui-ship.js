@@ -335,6 +335,36 @@
       '</div>' +
       '<div class="panel">' +
         '<div class="panel-title"><span>📓 Diario di Bordo</span></div>' +
+        '<p class="section-subtitle" style="margin:0;">Rivivi le sequenze narrative e gli incontri con i Boss già sbloccati.</p>' +
+        (function () {
+          var entries = typeof S.getJournalCutscenes === 'function' ? S.getJournalCutscenes() : [];
+          var listHtml = '';
+          if (entries.length === 0) {
+            listHtml = '<p class="section-subtitle" style="margin-top:8px;">Nessuna sequenza registrata finora.</p>';
+          } else {
+            listHtml = '<div class="journal-list">';
+            var ji, jDef;
+            for (ji = 0; ji < entries.length; ji += 1) {
+              jDef = entries[ji];
+              listHtml += (
+                '<div class="journal-entry-row">' +
+                  '<div class="journal-entry-info">' +
+                    '<span class="journal-entry-title">' + U.escapeHtml(jDef.title || jDef.id) + '</span>' +
+                    (jDef.subtitle ? '<span class="journal-entry-sub">' + U.escapeHtml(jDef.subtitle) + '</span>' : '') +
+                  '</div>' +
+                  '<button type="button" class="btn btn-primary btn-sm" data-cutscene-replay="' + U.escapeHtml(jDef.id) + '">▶ Rivivi</button>' +
+                '</div>'
+              );
+            }
+            listHtml += '</div>';
+          }
+          return (
+            listHtml +
+            '<div class="journal-actions-row">' +
+              '<button type="button" class="btn btn-ghost btn-sm" data-cutscene-replay="demo_leviathan_preview">🎬 Prova Cutscene Demo</button>' +
+            '</div>'
+          );
+        })() +
       '</div>'
     );
   }
@@ -958,6 +988,15 @@
     if (e.target.closest('#btn-open-status-glossary')) {
       if (typeof U.openStatusGlossaryModal === 'function') {
         U.openStatusGlossaryModal();
+      }
+      return true;
+    }
+
+    var csReplayBtn = e.target.closest('[data-cutscene-replay]');
+    if (csReplayBtn) {
+      var csId = csReplayBtn.getAttribute('data-cutscene-replay');
+      if (csId && typeof U.enqueueCutscene === 'function') {
+        U.enqueueCutscene(csId, { forceReplay: true });
       }
       return true;
     }

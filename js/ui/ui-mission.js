@@ -601,6 +601,9 @@
   }
 
   function executeCombatShot() {
+    if (typeof S.isCutsceneActive === 'function' && S.isCutsceneActive()) {
+      return { ok: false, message: 'Cutscene in corso.' };
+    }
     var shootRes = S.shootAlien();
     if (!shootRes.ok) {
       if (typeof U.stopCombatAutoFire === 'function') {
@@ -622,9 +625,18 @@
     if (shootRes.leveledUp) {
       U.showToast('LEVEL UP! Raggiunto il Livello ' + shootRes.newLevel + '!', 'ok');
     }
+    var hasCutsceneTrigger = (
+      Array.isArray(shootRes.triggeredCutsceneIds) &&
+      shootRes.triggeredCutsceneIds.length > 0 &&
+      typeof U.enqueueCutscene === 'function'
+    );
     if (shootRes.outcome === 'ready_complete' || S.state.backpack.ammo <= 0) {
       if (typeof U.stopCombatAutoFire === 'function') {
         U.stopCombatAutoFire(true);
+      }
+    } else if (hasCutsceneTrigger) {
+      if (typeof U.stopCombatAutoFire === 'function') {
+        U.stopCombatAutoFire(false);
       }
     } else if (
       ((typeof U.isBelowAutoStopHp === 'function' && U.isBelowAutoStopHp()) ||
@@ -635,6 +647,15 @@
       if (typeof U.stopCombatAutoFire === 'function') {
         U.stopCombatAutoFire(false);
       }
+    }
+    if (hasCutsceneTrigger) {
+      var trigList = shootRes.triggeredCutsceneIds.slice();
+      window.setTimeout(function () {
+        var ci;
+        for (ci = 0; ci < trigList.length; ci += 1) {
+          U.enqueueCutscene(trigList[ci]);
+        }
+      }, 260);
     }
     if (typeof U.flushPendingWeatherRecap === 'function') {
       U.flushPendingWeatherRecap();

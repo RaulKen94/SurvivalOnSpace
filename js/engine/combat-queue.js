@@ -328,6 +328,7 @@
 
   function spawnWaveAfterSlot1Death(missionCfg) {
     var ms = S.state.mission;
+    ms.lastSpawnedEnemyIds = [];
     if (S.toInt(ms.creepsReserve, 0) <= 0) {
       return 0;
     }
@@ -360,6 +361,9 @@
     var wIdx;
     for (wIdx = 0; wIdx < wave.length; wIdx += 1) {
       q.push(wave[wIdx]);
+      if (wave[wIdx] && wave[wIdx].id) {
+        ms.lastSpawnedEnemyIds.push(wave[wIdx].id);
+      }
     }
     ms.horizon = Math.max(Math.max(1, S.toInt(ms.horizon, 10)), q.length);
     return wave.length;

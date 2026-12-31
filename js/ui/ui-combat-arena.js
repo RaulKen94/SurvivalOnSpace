@@ -660,7 +660,8 @@
       S.state.mission.completedReady ||
       S.state.backpack.ammo <= 0 ||
       S.state.ui.activeTab !== 'mission' ||
-      S.uiState.activeModalKind
+      S.uiState.activeModalKind ||
+      (typeof S.isCutsceneActive === 'function' && S.isCutsceneActive())
     ) {
       stopCombatAutoFire(false);
       return;
@@ -685,7 +686,8 @@
         S.state.mission.completedReady ||
         S.state.backpack.ammo <= 0 ||
         S.state.ui.activeTab !== 'mission' ||
-        (S.uiState && S.uiState.activeModalKind)
+        (S.uiState && S.uiState.activeModalKind) ||
+        (typeof S.isCutsceneActive === 'function' && S.isCutsceneActive())
       ) {
         stopCombatAutoFire(false);
         return;

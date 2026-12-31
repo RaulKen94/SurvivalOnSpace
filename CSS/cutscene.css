@@ -1,0 +1,347 @@
+/* CSS/cutscene.css — Overlay Cutscene Video Full-Screen e Conversazioni NPC */
+
+body.cutscene-open {
+  overflow: hidden !important;
+}
+
+.cutscene-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 99999;
+  background: #000000;
+  opacity: 0;
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+  transition: opacity 280ms ease;
+}
+
+.cutscene-overlay.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cutscene-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: #030712;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: brightness(0.72);
+  z-index: 1;
+}
+
+.cutscene-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, transparent 28%, rgba(0, 0, 0, 0.78) 100%);
+}
+
+.cutscene-video {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #000000;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.cutscene-video.fit-contain {
+  object-fit: contain;
+}
+
+.cutscene-video.fit-cover {
+  object-fit: cover;
+}
+
+.cutscene-loading {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: rgba(3, 18, 28, 0.86);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #7dd3fc;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  pointer-events: none;
+  animation: cutscenePulse 1.2s ease-in-out infinite;
+}
+
+@keyframes cutscenePulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.cutscene-ctrl-btn {
+  position: absolute;
+  z-index: 8;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(4, 24, 34, 0.86);
+  color: #f8fafc;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.cutscene-ctrl-btn:hover {
+  background: rgba(14, 116, 144, 0.92);
+  border-color: rgba(125, 211, 252, 0.8);
+}
+
+.cutscene-ctrl-btn:active {
+  transform: scale(0.97);
+}
+
+.cutscene-skip-btn {
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+}
+
+.cutscene-unmute-btn {
+  left: max(18px, env(safe-area-inset-left));
+  top: max(18px, env(safe-area-inset-top));
+}
+
+/* Layer Conversazionale NPC */
+.cutscene-dialogue-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: max(16px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.56) 62%, rgba(0, 0, 0, 0.88) 100%);
+  pointer-events: auto;
+}
+
+.cutscene-actors-stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto -10px;
+  padding: 0 12px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cutscene-actor-slot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  max-width: 44%;
+  transition: filter 220ms ease, opacity 220ms ease, transform 220ms ease;
+}
+
+.cutscene-actor-slot.is-left {
+  margin-right: auto;
+}
+
+.cutscene-actor-slot.is-right {
+  margin-left: auto;
+}
+
+.cutscene-actor-slot.is-speaking {
+  opacity: 1;
+  filter: brightness(1.04) saturate(1.05);
+  transform: translateY(-4px) scale(1.03);
+}
+
+.cutscene-actor-slot.is-dimmed {
+  opacity: 0.52;
+  filter: brightness(0.6) saturate(0.75);
+  transform: translateY(4px) scale(0.95);
+}
+
+.cutscene-actor-img {
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.cutscene-actor-slot.is-sprite .cutscene-actor-img {
+  height: min(44dvh, 300px);
+  width: auto;
+  max-width: 100%;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.78));
+}
+
+.cutscene-actor-slot.is-portrait .cutscene-actor-img {
+  width: min(32vw, 176px);
+  height: min(32vw, 176px);
+  border-radius: 16px;
+  border: 2px solid rgba(125, 211, 252, 0.65);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+  object-fit: cover;
+  margin-bottom: 18px;
+}
+
+.cutscene-dialogue-box {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 16px 22px 14px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(6, 38, 52, 0.94) 0%, rgba(3, 21, 30, 0.97) 100%);
+  border: 1.5px solid rgba(125, 211, 252, 0.45);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.72);
+  cursor: pointer;
+}
+
+.cutscene-dialogue-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.cutscene-speaker-name {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #fde047;
+  letter-spacing: 0.02em;
+}
+
+.cutscene-dialogue-progress {
+  font-size: 0.8rem;
+  color: rgba(226, 232, 240, 0.75);
+}
+
+.cutscene-dialogue-text {
+  margin: 0;
+  min-height: 3.1em;
+  font-size: 1.02rem;
+  line-height: 1.5;
+  color: #f8fafc;
+}
+
+.cutscene-dialogue-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* Diario di Bordo in Nave Spaziale */
+.journal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.journal-entry-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--cream);
+  color: var(--text-dark);
+  border: 1px solid rgba(3, 27, 36, 0.14);
+}
+
+.journal-entry-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.journal-entry-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.journal-entry-sub {
+  font-size: 0.8rem;
+  color: #334155;
+}
+
+.journal-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* Responsive Smartphone verticale & orizzontale */
+@media (max-width: 600px) {
+  .cutscene-dialogue-layer {
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+  .cutscene-actors-stage {
+    padding: 0 2px;
+    margin-bottom: -6px;
+  }
+  .cutscene-actor-slot.is-sprite .cutscene-actor-img {
+    height: min(32dvh, 210px);
+  }
+  .cutscene-actor-slot.is-portrait .cutscene-actor-img {
+    width: 112px;
+    height: 112px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .cutscene-dialogue-box {
+    padding: 13px 14px 12px;
+    border-radius: 12px;
+  }
+  .cutscene-dialogue-text {
+    font-size: 0.94rem;
+    min-height: 3.6em;
+  }
+  .journal-entry-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-height: 480px) {
+  .cutscene-actor-slot.is-sprite .cutscene-actor-img {
+    height: 42dvh;
+  }
+  .cutscene-actor-slot.is-portrait .cutscene-actor-img {
+    width: 88px;
+    height: 88px;
+    margin-bottom: 10px;
+  }
+  .cutscene-dialogue-box {
+    padding: 10px 14px 9px;
+  }
+  .cutscene-dialogue-text {
+    min-height: 2.2em;
+    font-size: 0.9rem;
+  }
+}

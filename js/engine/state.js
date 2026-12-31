@@ -120,6 +120,16 @@
     return slots;
   }
 
+  function createEmptyCutsceneState() {
+    return {
+      isActive: false,
+      currentId: null,
+      phase: 'idle',
+      queue: [],
+      missionSeenIds: []
+    };
+  }
+
   function createEmptyMissionState() {
     return {
       active: false,
@@ -229,6 +239,8 @@
       },
       booksUnlocked: [],
       booksOpened: [],
+      seenCutscenes: [],
+      cutscene: createEmptyCutsceneState(),
       statuses: createEmptyStatusSlots(),
       discoveredStatuses: [],
       discoveredWeathers: [],
@@ -722,6 +734,57 @@
     return { ok: true, changed: true };
   }
 
+  function isCutsceneActive() {
+    return Boolean(S.state && S.state.cutscene && S.state.cutscene.isActive);
+  }
+
+  function hasSeenCutscene(id) {
+    if (!id || !S.state || !Array.isArray(S.state.seenCutscenes)) {
+      return false;
+    }
+    return S.state.seenCutscenes.indexOf(String(id)) !== -1;
+  }
+
+  function hasSeenMissionCutscene(id) {
+    if (!id || !S.state || !S.state.cutscene || !Array.isArray(S.state.cutscene.missionSeenIds)) {
+      return false;
+    }
+    return S.state.cutscene.missionSeenIds.indexOf(String(id)) !== -1;
+  }
+
+  function markCutsceneSeen(id) {
+    if (!id || !S.state) {
+      return { ok: false, changed: false };
+    }
+    var cid = String(id);
+    if (!S.state.cutscene || typeof S.state.cutscene !== 'object') {
+      S.state.cutscene = createEmptyCutsceneState();
+    }
+    if (!Array.isArray(S.state.cutscene.missionSeenIds)) {
+      S.state.cutscene.missionSeenIds = [];
+    }
+    if (S.state.mission && S.state.mission.active && S.state.cutscene.missionSeenIds.indexOf(cid) === -1) {
+      S.state.cutscene.missionSeenIds.push(cid);
+    }
+    var def = typeof S.getCutsceneDef === 'function' ? S.getCutsceneDef(cid) : null;
+    var shouldPersist = Boolean(def && !def.isDemo && (def.playOnce === 'ever' || def.logInJournal));
+    if (!shouldPersist) {
+      return { ok: true, changed: false };
+    }
+    if (!Array.isArray(S.state.seenCutscenes)) {
+      S.state.seenCutscenes = [];
+    }
+    if (S.state.seenCutscenes.indexOf(cid) !== -1) {
+      return { ok: true, changed: false };
+    }
+    S.state.seenCutscenes.push(cid);
+    notifyUI();
+    if (typeof S.cloudAutoSave === 'function') {
+      S.cloudAutoSave('cutscene_seen');
+    }
+    return { ok: true, changed: true };
+  }
+
   function setCombatDefaultAutoSpeed(ms) {
     var nextMs = (ms === 700 || ms === 360) ? ms : 0;
     var prefs = ensurePreferences();
@@ -996,6 +1059,7 @@
   S.makeEquipInstance = makeEquipInstance;
   S.formatUid = formatUid;
   S.createEmptyStatusSlots = createEmptyStatusSlots;
+  S.createEmptyCutsceneState = createEmptyCutsceneState;
   S.createEmptyMissionState = createEmptyMissionState;
   S.createInitialState = createInitialState;
   S.addItemToMap = addItemToMap;
@@ -1019,6 +1083,10 @@
   S.toggleCombatDefaultShowWeights = toggleCombatDefaultShowWeights;
   S.toggleCombatAnimationEnabled = toggleCombatAnimationEnabled;
   S.markTutorialSeen = markTutorialSeen;
+  S.isCutsceneActive = isCutsceneActive;
+  S.hasSeenCutscene = hasSeenCutscene;
+  S.hasSeenMissionCutscene = hasSeenMissionCutscene;
+  S.markCutsceneSeen = markCutsceneSeen;
   S.setCombatDefaultAutoSpeed = setCombatDefaultAutoSpeed;
   S.setCombatAutoStopHp = setCombatAutoStopHp;
   S.setCombatAutoStopMutantRange = setCombatAutoStopMutantRange;

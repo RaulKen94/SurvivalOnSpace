@@ -63,6 +63,9 @@
       S.state.mission.queue.push(S.makeAlienInstance('creep'));
     }
 
+    if (S.state.cutscene && typeof S.state.cutscene === 'object') {
+      S.state.cutscene.missionSeenIds = [];
+    }
     S.state.lastPlayedMission = {
       planetId: planet.id,
       difficulty: diff
@@ -591,8 +594,37 @@
     ms.queue = q.filter(function (a) { return a && a.hp > 0; });
 
     // Step 4 (Step 5 spec): Spawn Orizzonte solo se slot 1 è morto e ci sono ancora Creep in riserva
+    ms.lastSpawnedEnemyIds = [];
     if (slot1Died && S.toInt(ms.creepsReserve, 0) > 0) {
       S.spawnWaveAfterSlot1Death(missionCfg);
+    }
+
+    // Hook Cutscene su spawn nemici appena generati
+    var triggeredCutsceneIds = [];
+    if (
+      Array.isArray(ms.lastSpawnedEnemyIds) &&
+      ms.lastSpawnedEnemyIds.length > 0 &&
+      typeof S.findCutscenesForEnemy === 'function'
+    ) {
+      var seenTrig = {};
+      var spIdx, matched, mCsIdx, csDef, skipCs;
+      for (spIdx = 0; spIdx < ms.lastSpawnedEnemyIds.length; spIdx += 1) {
+        matched = S.findCutscenesForEnemy(ms.lastSpawnedEnemyIds[spIdx]);
+        for (mCsIdx = 0; mCsIdx < matched.length; mCsIdx += 1) {
+          csDef = matched[mCsIdx];
+          if (!csDef || !csDef.id || seenTrig[csDef.id]) {
+            continue;
+          }
+          skipCs = (
+            (csDef.playOnce === 'ever' && typeof S.hasSeenCutscene === 'function' && S.hasSeenCutscene(csDef.id)) ||
+            (csDef.playOnce === 'mission' && typeof S.hasSeenMissionCutscene === 'function' && S.hasSeenMissionCutscene(csDef.id))
+          );
+          if (!skipCs) {
+            seenTrig[csDef.id] = true;
+            triggeredCutsceneIds.push(csDef.id);
+          }
+        }
+      }
     }
 
     // Step 5: Aggiorna target Fucile a fine turno (dopo gli spawn) e contatore rimanenti
@@ -618,7 +650,8 @@
         slot1Died: Boolean(slot1Died),
         expAdded: expAdded,
         leveledUp: leveledUp,
-        newLevel: newLevel
+        newLevel: newLevel,
+        triggeredCutsceneIds: triggeredCutsceneIds
       };
     }
 
@@ -631,11 +664,15 @@
       slot1Died: Boolean(slot1Died),
       expAdded: expAdded,
       leveledUp: leveledUp,
-      newLevel: newLevel
+      newLevel: newLevel,
+      triggeredCutsceneIds: triggeredCutsceneIds
     };
   }
 
   function shootAlien() {
+    if (typeof S.isCutsceneActive === 'function' && S.isCutsceneActive()) {
+      return { ok: false, message: 'Cutscene in corso.' };
+    }
     if (!S.state.mission.active) {
       return { ok: false, message: 'Nessuna missione attiva.' };
     }
@@ -665,6 +702,9 @@
   }
 
   function attemptEscape() {
+    if (typeof S.isCutsceneActive === 'function' && S.isCutsceneActive()) {
+      return { ok: false, message: 'Cutscene in corso.' };
+    }
     if (!S.state.mission.active || S.state.mission.completedReady) {
       return { ok: false, message: 'Nessuna fuga disponibile in questo stato.' };
     }
@@ -722,6 +762,9 @@
   }
 
   function completeMission() {
+    if (typeof S.isCutsceneActive === 'function' && S.isCutsceneActive()) {
+      return { ok: false, message: 'Cutscene in corso.' };
+    }
     var ms = S.state.mission;
     if (!ms.active || !ms.completedReady || S.toInt(ms.creepsReserve, 0) > 0 || (Array.isArray(ms.queue) && ms.queue.length > 0)) {
       return { ok: false, message: 'La missione non è ancora pronta per il completamento.' };

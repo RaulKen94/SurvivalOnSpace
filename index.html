@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="CSS/inventory.css">
   <link rel="stylesheet" href="CSS/combat.css">
   <link rel="stylesheet" href="CSS/modals.css">
+  <link rel="stylesheet" href="CSS/cutscene.css">
   <link rel="stylesheet" href="CSS/mobile.css">
 </head>
 <body>
@@ -42,6 +43,8 @@
 
   <div class="toast-container" id="toast-root" aria-live="assertive"></div>
 
+  <div class="cutscene-overlay hidden" id="cutscene-overlay" role="dialog" aria-modal="true" aria-label="Sequenza narrativa"></div>
+
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -56,6 +59,7 @@
   <script src="js/data/data_locations.js"></script>
   <script src="js/data/data_universe.js"></script>
   <script src="js/data/data_taverns.js"></script>
+  <script src="js/data/data_cutscenes.js"></script>
   <script src="js/engine/state.js"></script>
   <script src="js/engine/books.js"></script>
   <script src="js/engine/statuses.js"></script>
@@ -76,6 +80,7 @@
   <script src="js/ui/ui-firebase-auth.js"></script>
   <script src="js/ui/ui-books.js"></script>
   <script src="js/ui/ui-tutorial.js"></script>
+  <script src="js/ui/ui-cutscene.js"></script>
   <script src="js/ui/ui-ship.js"></script>
   <script src="js/ui/ui-combat-arena.js"></script>
   <script src="js/ui/ui-map.js"></script>

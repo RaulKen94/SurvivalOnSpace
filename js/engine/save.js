@@ -439,6 +439,18 @@
         }
       }
     }
+    if (Array.isArray(data.seenCutscenes)) {
+      var seenCsMap = {};
+      base.seenCutscenes = [];
+      var csIdx, csId;
+      for (csIdx = 0; csIdx < data.seenCutscenes.length; csIdx += 1) {
+        csId = data.seenCutscenes[csIdx];
+        if (typeof csId === 'string' && csId && !seenCsMap[csId]) {
+          seenCsMap[csId] = true;
+          base.seenCutscenes.push(csId);
+        }
+      }
+    }
     if (Array.isArray(data.statuses)) {
       var maxStatusSlots = S.toInt(S.MAX_STATUS_SLOTS, 10);
       var seenStatusIds = {};
@@ -678,6 +690,9 @@
     }
     base.ui.activeTab = 'ship';
     base.mission = S.createEmptyMissionState();
+    base.cutscene = typeof S.createEmptyCutsceneState === 'function'
+      ? S.createEmptyCutsceneState()
+      : { isActive: false, currentId: null, phase: 'idle', queue: [], missionSeenIds: [] };
     base.pendingLoot = null;
     base.passiveHealNextAt = 0;
     base.lastPlayedMission = null;
@@ -702,6 +717,7 @@
       preferences: stateObj.preferences,
       booksUnlocked: stateObj.booksUnlocked,
       booksOpened: stateObj.booksOpened,
+      seenCutscenes: Array.isArray(stateObj.seenCutscenes) ? stateObj.seenCutscenes : [],
       statuses: stateObj.statuses,
       discoveredStatuses: stateObj.discoveredStatuses,
       discoveredWeathers: stateObj.discoveredWeathers,
