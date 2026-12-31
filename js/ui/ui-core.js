@@ -271,6 +271,17 @@
     return '<img class="inline-ui-icon inline-fuel-icon' + (extraClass ? ' ' + extraClass : '') + '" src="' + escapeHtml(src) + '" alt="Carburante">';
   }
 
+  function getExplorerSpritePath() {
+    var eq = (S.state && S.state.equipment && S.state.equipment.equipped) || {};
+    var suitInst = eq.suit;
+    var rifleInst = eq.rifle;
+    var suitModel = suitInst && S.EQUIP_MODELS ? S.EQUIP_MODELS[suitInst.modelId] : null;
+    var rifleModel = rifleInst && S.EQUIP_MODELS ? S.EQUIP_MODELS[rifleInst.modelId] : null;
+    var suitTier = (suitModel && suitModel.tier === 'advanced') ? 'advanced' : 'simple';
+    var rifleTier = (rifleModel && rifleModel.tier === 'advanced') ? 'advanced' : 'simple';
+    return 'assets/combat/explorer_' + suitTier + '_' + rifleTier + '.png';
+  }
+
   function itemIconHtml(defOrId, extraClass) {
     var def = (defOrId && typeof defOrId === 'object') ? defOrId : (S.ITEMS && S.ITEMS[defOrId]);
     if (!def) {
@@ -824,6 +835,7 @@
   U.itemIconHtml = itemIconHtml;
   U.creditsIconHtml = creditsIconHtml;
   U.fuelIconHtml = fuelIconHtml;
+  U.getExplorerSpritePath = getExplorerSpritePath;
   U.renderRichTextHtml = renderRichTextHtml;
   U.getLocationDescription = getLocationDescription;
   U.formatRecapValue = formatRecapValue;

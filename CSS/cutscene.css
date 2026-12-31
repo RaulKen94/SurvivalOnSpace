@@ -37,6 +37,12 @@ body.cutscene-open {
   z-index: 1;
 }
 
+.cutscene-backdrop.is-dialogue-bg {
+  background-size: cover;
+  background-position: center;
+  filter: brightness(0.78);
+}
+
 .cutscene-backdrop::after {
   content: '';
   position: absolute;
@@ -183,6 +189,10 @@ body.cutscene-open {
   -webkit-user-drag: none;
 }
 
+.cutscene-actor-img.is-flipped {
+  transform: scaleX(-1);
+}
+
 .cutscene-actor-slot.is-sprite .cutscene-actor-img {
   height: min(44dvh, 300px);
   width: auto;
@@ -296,8 +306,132 @@ body.cutscene-open {
   margin-top: 10px;
 }
 
+/* Riquadro Comunicatore Radio (3° interlocutore a distanza) */
+.cutscene-radio-panel {
+  position: absolute;
+  left: max(22px, env(safe-area-inset-left));
+  top: max(18px, env(safe-area-inset-top));
+  z-index: 4;
+  min-width: 230px;
+  max-width: 300px;
+  padding: 9px 12px 10px;
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(56, 189, 248, 0.06) 0px,
+      rgba(56, 189, 248, 0.06) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    rgba(3, 24, 36, 0.9);
+  border: 1.5px solid rgba(56, 189, 248, 0.72);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 18px rgba(56, 189, 248, 0.18);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  pointer-events: none;
+  transition: opacity 220ms ease, filter 220ms ease, border-color 220ms ease, transform 220ms ease;
+}
+
+.cutscene-radio-panel.is-speaking {
+  opacity: 1;
+  filter: brightness(1.06);
+  border-color: rgba(125, 211, 252, 0.95);
+  transform: translateY(0) scale(1.02);
+}
+
+.cutscene-radio-panel.is-dimmed {
+  opacity: 0.6;
+  filter: brightness(0.72) saturate(0.75);
+  border-color: rgba(56, 189, 248, 0.35);
+  transform: scale(0.98);
+}
+
+.cutscene-radio-head {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: #7dd3fc;
+  margin-bottom: 7px;
+  white-space: nowrap;
+}
+
+.cutscene-radio-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cutscene-radio-portrait {
+  width: 58px;
+  height: 58px;
+  border-radius: 9px;
+  object-fit: cover;
+  border: 1.5px solid rgba(125, 211, 252, 0.65);
+  flex-shrink: 0;
+}
+
+.cutscene-radio-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cutscene-radio-name {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cutscene-radio-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 8px;
+}
+
+.cutscene-radio-wave i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(125, 211, 252, 0.45);
+}
+
+.cutscene-radio-panel.is-speaking .cutscene-radio-wave i {
+  background: #38bdf8;
+  animation: cutsceneRadioDot 900ms ease-in-out infinite;
+}
+
+.cutscene-radio-panel.is-speaking .cutscene-radio-wave i:nth-child(2) { animation-delay: 120ms; }
+.cutscene-radio-panel.is-speaking .cutscene-radio-wave i:nth-child(3) { animation-delay: 240ms; }
+.cutscene-radio-panel.is-speaking .cutscene-radio-wave i:nth-child(4) { animation-delay: 360ms; }
+.cutscene-radio-panel.is-speaking .cutscene-radio-wave i:nth-child(5) { animation-delay: 480ms; }
+
+@keyframes cutsceneRadioDot {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
 /* Responsive Smartphone verticale & orizzontale */
 @media (max-width: 600px) {
+  .cutscene-radio-panel {
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    top: max(12px, env(safe-area-inset-top));
+    min-width: 0;
+    max-width: none;
+    padding: 7px 10px 8px;
+  }
+  .cutscene-radio-portrait {
+    width: 44px;
+    height: 44px;
+  }
   .cutscene-dialogue-layer {
     padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
@@ -329,6 +463,14 @@ body.cutscene-open {
 }
 
 @media (max-height: 480px) {
+  .cutscene-radio-panel {
+    padding: 6px 10px;
+    min-width: 190px;
+  }
+  .cutscene-radio-portrait {
+    width: 38px;
+    height: 38px;
+  }
   .cutscene-actor-slot.is-sprite .cutscene-actor-img {
     height: 42dvh;
   }

@@ -41,14 +41,9 @@
   }
 
   function getExplorerSpritePath() {
-    var eq = (S.state && S.state.equipment && S.state.equipment.equipped) || {};
-    var suitInst = eq.suit;
-    var rifleInst = eq.rifle;
-    var suitModel = suitInst && S.EQUIP_MODELS ? S.EQUIP_MODELS[suitInst.modelId] : null;
-    var rifleModel = rifleInst && S.EQUIP_MODELS ? S.EQUIP_MODELS[rifleInst.modelId] : null;
-    var suitTier = (suitModel && suitModel.tier === 'advanced') ? 'advanced' : 'simple';
-    var rifleTier = (rifleModel && rifleModel.tier === 'advanced') ? 'advanced' : 'simple';
-    return 'assets/combat/explorer_' + suitTier + '_' + rifleTier + '.png';
+    return typeof U.getExplorerSpritePath === 'function'
+      ? U.getExplorerSpritePath()
+      : 'assets/combat/explorer_simple_simple.png';
   }
 
   function getActiveWeatherId() {

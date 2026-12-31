@@ -16,6 +16,7 @@
   var unmuteBtnEl = null;
   var skipBtnEl = null;
   var dialogueLayerEl = null;
+  var actorRadioEl = null;
   var actorLeftEl = null;
   var actorRightEl = null;
   var dialogueBoxEl = null;
@@ -65,14 +66,9 @@
   }
 
   function getDynamicExplorerSpritePath() {
-    var eq = (S.state && S.state.equipment && S.state.equipment.equipped) || {};
-    var suitInst = eq.suit;
-    var rifleInst = eq.rifle;
-    var suitModel = suitInst && S.EQUIP_MODELS ? S.EQUIP_MODELS[suitInst.modelId] : null;
-    var rifleModel = rifleInst && S.EQUIP_MODELS ? S.EQUIP_MODELS[rifleInst.modelId] : null;
-    var suitTier = (suitModel && suitModel.tier === 'advanced') ? 'advanced' : 'simple';
-    var rifleTier = (rifleModel && rifleModel.tier === 'advanced') ? 'advanced' : 'simple';
-    return 'assets/combat/explorer_' + suitTier + '_' + rifleTier + '.png';
+    return typeof U.getExplorerSpritePath === 'function'
+      ? U.getExplorerSpritePath()
+      : 'assets/combat/explorer_simple_simple.png';
   }
 
   function clearVideoTimers() {
@@ -164,7 +160,7 @@
     }
   }
 
-  function renderActorSlot(slotEl, actorDef) {
+  function renderActorSlot(slotEl, actorDef, lineOpts) {
     if (!slotEl) {
       return;
     }
@@ -179,13 +175,72 @@
       : (actorDef.portraitPath || '');
     var resolvedName = resolvePlayerTokens(actorDef.name || '');
     var kindClass = actorDef.kind === 'portrait' ? 'is-portrait' : 'is-sprite';
+    var flipped = Boolean((lineOpts && lineOpts.flipX) || actorDef.flipX);
     slotEl.classList.remove('hidden', 'is-portrait', 'is-sprite');
     slotEl.classList.add(kindClass);
     var prevImg = slotEl.querySelector('img');
     if (!prevImg || prevImg.getAttribute('src') !== src) {
       slotEl.innerHTML = src
-        ? '<img class="cutscene-actor-img" src="' + U.escapeHtml(src) + '" alt="' + U.escapeHtml(resolvedName) + '" draggable="false">'
+        ? '<img class="cutscene-actor-img' + (flipped ? ' is-flipped' : '') + '" src="' + U.escapeHtml(src) + '" alt="' + U.escapeHtml(resolvedName) + '" draggable="false">'
         : '';
+    } else {
+      prevImg.classList.toggle('is-flipped', flipped);
+    }
+  }
+
+  function renderRadioSlot(actorDef, speakerName) {
+    if (!actorRadioEl) {
+      return;
+    }
+    if (!actorDef) {
+      actorRadioEl.innerHTML = '';
+      actorRadioEl.classList.add('hidden');
+      actorRadioEl.classList.remove('is-speaking', 'is-dimmed');
+      return;
+    }
+    var src = actorDef.dynamicExplorerSprite
+      ? getDynamicExplorerSpritePath()
+      : (actorDef.portraitPath || '');
+    var radioLabel = resolvePlayerTokens(actorDef.radioLabel || 'TRASMISSIONE RADIO');
+    var prevKey = actorRadioEl.getAttribute('data-actor-key') || '';
+    var nextKey = (actorDef.id || '') + '|' + src + '|' + speakerName;
+    actorRadioEl.classList.remove('hidden');
+    if (prevKey !== nextKey) {
+      actorRadioEl.setAttribute('data-actor-key', nextKey);
+      actorRadioEl.innerHTML = (
+        '<div class="cutscene-radio-head">📡 ' + U.escapeHtml(radioLabel) + '</div>' +
+        '<div class="cutscene-radio-body">' +
+          (src ? '<img class="cutscene-radio-portrait" src="' + U.escapeHtml(src) + '" alt="' + U.escapeHtml(speakerName) + '" draggable="false">' : '') +
+          '<div class="cutscene-radio-info">' +
+            '<span class="cutscene-radio-name">' + U.escapeHtml(speakerName) + '</span>' +
+            '<span class="cutscene-radio-wave" aria-hidden="true">' +
+              '<i></i><i></i><i></i><i></i><i></i>' +
+            '</span>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+  }
+
+  function setActorFocus(activeSide) {
+    var map = [
+      { key: 'left', el: actorLeftEl },
+      { key: 'right', el: actorRightEl },
+      { key: 'radio', el: actorRadioEl }
+    ];
+    var i, entry;
+    for (i = 0; i < map.length; i += 1) {
+      entry = map[i];
+      if (!entry.el || entry.el.classList.contains('hidden')) {
+        continue;
+      }
+      if (entry.key === activeSide) {
+        entry.el.classList.add('is-speaking');
+        entry.el.classList.remove('is-dimmed');
+      } else {
+        entry.el.classList.remove('is-speaking');
+        entry.el.classList.add('is-dimmed');
+      }
     }
   }
 
@@ -207,32 +262,19 @@
     currentLineIdx = idx;
     var line = lines[idx] || {};
     var actor = typeof S.getCutsceneActor === 'function' ? S.getCutsceneActor(line.speakerId) : null;
-    var side = (line.side === 'right' || line.side === 'left')
+    var side = (line.side === 'right' || line.side === 'left' || line.side === 'radio')
       ? line.side
-      : ((actor && actor.side === 'right') ? 'right' : 'left');
+      : ((actor && (actor.side === 'right' || actor.side === 'radio')) ? actor.side : 'left');
     var speakerName = resolvePlayerTokens(line.speakerName || (actor ? actor.name : ''));
 
     if (side === 'left') {
-      renderActorSlot(actorLeftEl, actor);
-      if (actorLeftEl) {
-        actorLeftEl.classList.add('is-speaking');
-        actorLeftEl.classList.remove('is-dimmed');
-      }
-      if (actorRightEl && !actorRightEl.classList.contains('hidden')) {
-        actorRightEl.classList.remove('is-speaking');
-        actorRightEl.classList.add('is-dimmed');
-      }
-    } else {
-      renderActorSlot(actorRightEl, actor);
-      if (actorRightEl) {
-        actorRightEl.classList.add('is-speaking');
-        actorRightEl.classList.remove('is-dimmed');
-      }
-      if (actorLeftEl && !actorLeftEl.classList.contains('hidden')) {
-        actorLeftEl.classList.remove('is-speaking');
-        actorLeftEl.classList.add('is-dimmed');
-      }
+      renderActorSlot(actorLeftEl, actor, line);
+    } else if (side === 'right') {
+      renderActorSlot(actorRightEl, actor, line);
+    } else if (side === 'radio') {
+      renderRadioSlot(actor, speakerName);
     }
+    setActorFocus(side);
 
     if (speakerNameEl) {
       speakerNameEl.textContent = speakerName;
@@ -285,7 +327,8 @@
     }
   }
 
-  function enterDialogueOrFinish() {
+  function enterDialogueOrFinish(opts) {
+    var fromVideoEnd = Boolean(opts && opts.fromVideoEnd);
     clearVideoTimers();
     showLoading(false);
     showUnmuteBtn(false);
@@ -307,7 +350,23 @@
       return;
     }
 
+    // Se è definito un dialogueBg (o se il video non è arrivato a fine naturale), mostra lo sfondo 16:9 a pieno schermo
+    var bgUrl = (currentDef && currentDef.dialogueBg)
+      ? currentDef.dialogueBg
+      : (!fromVideoEnd && currentDef && currentDef.fallbackBg ? currentDef.fallbackBg : '');
+    if (bgUrl && backdropEl) {
+      backdropEl.style.backgroundImage = 'url("' + bgUrl + '")';
+      backdropEl.classList.add('is-dialogue-bg');
+      backdropEl.classList.remove('hidden');
+      if (videoEl) {
+        videoEl.classList.add('hidden');
+      }
+    } else if (backdropEl && fromVideoEnd) {
+      backdropEl.classList.add('hidden');
+    }
+
     setPhase('dialogue');
+    renderRadioSlot(null, '');
     renderActorSlot(actorLeftEl, null);
     renderActorSlot(actorRightEl, null);
     if (dialogueLayerEl) {
@@ -335,7 +394,7 @@
     if (currentPhase !== 'video') {
       return;
     }
-    enterDialogueOrFinish();
+    enterDialogueOrFinish({ fromVideoEnd: true });
   }
 
   function handleVideoError() {
@@ -374,6 +433,7 @@
     if (dialogueLayerEl) {
       dialogueLayerEl.classList.add('hidden');
     }
+    renderRadioSlot(null, '');
     renderActorSlot(actorLeftEl, null);
     renderActorSlot(actorRightEl, null);
     resetVideoElement();
@@ -463,13 +523,9 @@
       document.body.classList.add('cutscene-open');
     }
     if (backdropEl) {
-      if (def.fallbackBg) {
-        backdropEl.style.backgroundImage = 'url("' + def.fallbackBg + '")';
-        backdropEl.classList.remove('hidden');
-      } else {
-        backdropEl.style.backgroundImage = '';
-        backdropEl.classList.add('hidden');
-      }
+      backdropEl.classList.remove('is-dialogue-bg');
+      backdropEl.style.backgroundImage = '';
+      backdropEl.classList.add('hidden');
     }
     if (dialogueLayerEl) {
       dialogueLayerEl.classList.add('hidden');
@@ -729,6 +785,7 @@
       '<button type="button" class="cutscene-ctrl-btn cutscene-unmute-btn hidden" id="cutscene-unmute-btn">🔇 Attiva audio</button>' +
       '<button type="button" class="cutscene-ctrl-btn cutscene-skip-btn hidden" id="cutscene-skip-btn">Salta filmato ⏭</button>' +
       '<div class="cutscene-dialogue-layer hidden" id="cutscene-dialogue-layer">' +
+        '<div class="cutscene-radio-panel hidden" id="cutscene-actor-radio" aria-live="polite"></div>' +
         '<div class="cutscene-actors-stage" aria-hidden="true">' +
           '<div class="cutscene-actor-slot is-left hidden" id="cutscene-actor-left"></div>' +
           '<div class="cutscene-actor-slot is-right hidden" id="cutscene-actor-right"></div>' +
@@ -753,6 +810,7 @@
     unmuteBtnEl = document.getElementById('cutscene-unmute-btn');
     skipBtnEl = document.getElementById('cutscene-skip-btn');
     dialogueLayerEl = document.getElementById('cutscene-dialogue-layer');
+    actorRadioEl = document.getElementById('cutscene-actor-radio');
     actorLeftEl = document.getElementById('cutscene-actor-left');
     actorRightEl = document.getElementById('cutscene-actor-right');
     dialogueBoxEl = document.getElementById('cutscene-dialogue-box');

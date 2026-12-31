@@ -15,7 +15,8 @@
     locandiere: {
       id: 'locandiere',
       name: 'Locandiere',
-      side: 'left',
+      side: 'radio',
+      radioLabel: 'TRASMISSIONE RADIO',
       portraitPath: 'assets/npcs/locandiere.jpg',
       kind: 'portrait'
     },
@@ -50,19 +51,20 @@
       planetId: 'earth',
       isDemo: true,
       logInJournal: false,
-      src: '',
-      fallbackBg: 'assets/aliens/hd/boss_leviathan_1.jpg',
+      src: 'assets/videos/boss_leviathan_1.mp4',
+      dialogueBg: 'assets/cutscenes/bg_leviathan_nest.jpg',
+      fallbackBg: 'assets/cutscenes/bg_leviathan_nest.jpg',
       triggerEnemyId: null,
       playOnce: 'always',
       skippable: true,
       skipDelayMs: 3000,
       fitMode: 'contain',
       mutedByDefault: false,
-      loadTimeoutMs: 5000,
+      loadTimeoutMs: 8000,
       dialogue: [
         {
           speakerId: 'locandiere',
-          side: 'left',
+          side: 'radio',
           text: '{{playerName}}, mi ricevi? I sensori oltre la Zona Quarantena (Difficoltà 3) sono appena impazziti!'
         },
         {
@@ -77,7 +79,7 @@
         },
         {
           speakerId: 'locandiere',
-          side: 'left',
+          side: 'radio',
           text: 'Quello è il mostro che ha portato via Robert! Tieni pronto il fucile spaziale e non abbassare la guardia!'
         }
       ]
