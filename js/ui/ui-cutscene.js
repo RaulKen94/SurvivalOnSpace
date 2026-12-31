@@ -194,6 +194,7 @@
     }
     if (!actorDef) {
       actorRadioEl.innerHTML = '';
+      actorRadioEl.removeAttribute('data-actor-key');
       actorRadioEl.classList.add('hidden');
       actorRadioEl.classList.remove('is-speaking', 'is-dimmed');
       return;
@@ -205,7 +206,7 @@
     var prevKey = actorRadioEl.getAttribute('data-actor-key') || '';
     var nextKey = (actorDef.id || '') + '|' + src + '|' + speakerName;
     actorRadioEl.classList.remove('hidden');
-    if (prevKey !== nextKey) {
+    if (prevKey !== nextKey || !actorRadioEl.innerHTML) {
       actorRadioEl.setAttribute('data-actor-key', nextKey);
       actorRadioEl.innerHTML = (
         '<div class="cutscene-radio-head">📡 ' + U.escapeHtml(radioLabel) + '</div>' +
@@ -269,8 +270,10 @@
 
     if (side === 'left') {
       renderActorSlot(actorLeftEl, actor, line);
+      renderActorSlot(actorRightEl, null);
     } else if (side === 'right') {
       renderActorSlot(actorRightEl, actor, line);
+      renderActorSlot(actorLeftEl, null);
     } else if (side === 'radio') {
       renderRadioSlot(actor, speakerName);
     }

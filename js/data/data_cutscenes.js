@@ -65,7 +65,7 @@
         {
           speakerId: 'locandiere',
           side: 'radio',
-          text: '{{playerName}}, mi ricevi? I sensori oltre la Zona Quarantena (Difficoltà 3) sono appena impazziti!'
+          text: '{{playerName}}, mi ricevi? I sensori oltre la Zona Quarantena sono appena impazziti!'
         },
         {
           speakerId: 'player',
