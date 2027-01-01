@@ -1152,6 +1152,9 @@
     if (taken <= 0) {
       return { ok: false, message: 'Oggetto non presente.' };
     }
+    if (typeof S.recordItemDiscarded === 'function') {
+      S.recordItemDiscarded(taken);
+    }
     S.notifyUI();
     return { ok: true, qty: taken, itemName: def.name };
   }

@@ -654,7 +654,9 @@
         'weatherResearches',
         'locationsVisitedTotal',
         'itemsLeftOnGround',
-        'itemsUsed'
+        'itemsUsed',
+        'itemsDiscarded',
+        'componentsFound'
       ];
       var fIdx, field;
       for (fIdx = 0; fIdx < statFields.length; fIdx += 1) {

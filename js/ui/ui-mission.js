@@ -21,6 +21,8 @@
       actionBtnHtml = '';
     } else if (bpDiscard) {
       actionBtnHtml = '<button type="button" class="btn btn-sm btn-danger" data-discard-item="' + useAttr + '">Scarta</button>';
+    } else if (def.category === 'component') {
+      actionBtnHtml = '';
     } else if (blockInfo.blocked) {
       actionBtnHtml = '<button type="button" class="btn btn-sm btn-item-locked" disabled aria-label="Oggetto bloccato">🔒</button>';
     } else {

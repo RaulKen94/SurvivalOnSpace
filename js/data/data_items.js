@@ -184,6 +184,24 @@
       lockedInBackpack: true,
       description: 'Ricetrasmittente portatile consegnata dal Locandiere per mantenere il contatto radio durante la spedizione. Oggetto di scena: rimane fisso nello Zaino finché la storyline non prosegue.',
       effect: { type: 'story_item' }
+    },
+    parti_meccaniche: {
+      id: 'parti_meccaniche',
+      icon: '🔩',
+      name: 'Parti Meccaniche',
+      category: 'component',
+      weight: 1,
+      description: 'Componenti meccanici di precisione recuperati sul campo. Servono per sbloccare riparazioni e potenziamenti nel gioco.',
+      effect: { type: 'component' }
+    },
+    parti_elettroniche: {
+      id: 'parti_elettroniche',
+      icon: '➿',
+      name: 'Parti Elettroniche',
+      category: 'component',
+      weight: 1,
+      description: 'Circuiti e moduli elettronici recuperati sul campo. Servono per sbloccare sistemi di bordo e potenziamenti nel gioco.',
+      effect: { type: 'component' }
     }
   };
 

@@ -878,6 +878,9 @@
       } else {
         var itemDef = S.ITEMS[entry.id];
         if (itemDef) {
+          if (itemDef.category === 'component' && typeof S.recordComponentFound === 'function') {
+            S.recordComponentFound(qty);
+          }
           rolledItems.push({
             kind: 'item',
             id: itemDef.id,
@@ -894,6 +897,10 @@
     var statusBonusDrops = Array.isArray(ms.statusBonusDrops) ? ms.statusBonusDrops : [];
     for (i = 0; i < statusBonusDrops.length; i += 1) {
       if (statusBonusDrops[i]) {
+        var sbDef = statusBonusDrops[i].kind === 'item' && statusBonusDrops[i].id && S.ITEMS ? S.ITEMS[statusBonusDrops[i].id] : null;
+        if (sbDef && sbDef.category === 'component' && typeof S.recordComponentFound === 'function') {
+          S.recordComponentFound(Math.max(1, S.toInt(statusBonusDrops[i].qty, 1)));
+        }
         rolledItems.push(statusBonusDrops[i]);
       }
     }

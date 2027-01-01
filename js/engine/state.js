@@ -288,6 +288,8 @@
         locationsVisitedTotal: 0,
         itemsLeftOnGround: 0,
         itemsUsed: 0,
+        itemsDiscarded: 0,
+        componentsFound: 0,
         locationVisits: (function () {
           var lv = {};
           var lKeys = S.LOCATIONS ? Object.keys(S.LOCATIONS) : [];
@@ -836,6 +838,24 @@
     return S.state.stats.itemsUsed;
   }
 
+  function recordItemDiscarded(count) {
+    var add = count === undefined ? 1 : Math.max(0, toInt(count, 0));
+    if (add <= 0 || !S.state || !S.state.stats) {
+      return 0;
+    }
+    S.state.stats.itemsDiscarded = Math.max(0, toInt(S.state.stats.itemsDiscarded, 0)) + add;
+    return S.state.stats.itemsDiscarded;
+  }
+
+  function recordComponentFound(count) {
+    var add = count === undefined ? 1 : Math.max(0, toInt(count, 0));
+    if (add <= 0 || !S.state || !S.state.stats) {
+      return 0;
+    }
+    S.state.stats.componentsFound = Math.max(0, toInt(S.state.stats.componentsFound, 0)) + add;
+    return S.state.stats.componentsFound;
+  }
+
   function setPostMissionTabPreference(tabId) {
     if (VALID_POST_MISSION_TABS.indexOf(tabId) === -1) {
       return { ok: false };
@@ -1092,6 +1112,8 @@
   S.setCombatAutoStopMutantRange = setCombatAutoStopMutantRange;
   S.recordDurabilityRestored = recordDurabilityRestored;
   S.recordItemUsed = recordItemUsed;
+  S.recordItemDiscarded = recordItemDiscarded;
+  S.recordComponentFound = recordComponentFound;
   S.setPostMissionTabPreference = setPostMissionTabPreference;
   S.setClockFormatPreference = setClockFormatPreference;
   S.getDiscoveredPlanets = getDiscoveredPlanets;

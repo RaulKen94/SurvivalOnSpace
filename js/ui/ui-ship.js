@@ -64,6 +64,8 @@
       useBtnHtml = '';
     } else if (isDiscard) {
       useBtnHtml = '<button type="button" class="btn btn-sm btn-danger" data-discard-item="' + useAttr + '">Scarta</button>';
+    } else if (def.category === 'component') {
+      useBtnHtml = '';
     } else {
       useBtnHtml = '<button type="button" class="btn btn-sm" data-use-item="' + useAttr + '">Usa</button>';
     }

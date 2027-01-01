@@ -252,6 +252,8 @@
           globalScoreReward: { liquids: 10, credits: 1500 },
           features: ['weather', 'mutants', 'boss'],
           dropTable: [
+            { kind: 'item', id: 'parti_meccaniche', chance: 80, qty: 5 },
+            { kind: 'item', id: 'parti_elettroniche', chance: 80, qty: 5 },
             { kind: 'book', id: 'segreti_degli_snack_3', chance: 100, qty: 1, bossGrant: true }
           ]
         }

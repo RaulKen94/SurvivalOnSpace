@@ -849,6 +849,7 @@
         <button type="button" class="tab-btn" data-tab="books">📖 Libri</button>
         <button type="button" class="tab-btn" data-tab="statuses">⛩️ Status</button>
         <button type="button" class="tab-btn" data-tab="items">🎒 Oggetti</button>
+        <button type="button" class="tab-btn" data-tab="components">🔗 Componenti</button>
         <button type="button" class="tab-btn" data-tab="equip">👤 Equipaggiamento</button>
         <button type="button" class="tab-btn" data-tab="weather">🌡️ Condizioni Meteo</button>
         <button type="button" class="tab-btn" data-tab="locations">📍 Location</button>
@@ -867,6 +868,7 @@
     <section id="tab-books" class="tab-section hidden"></section>
     <section id="tab-statuses" class="tab-section hidden"></section>
     <section id="tab-items" class="tab-section hidden"></section>
+    <section id="tab-components" class="tab-section hidden"></section>
     <section id="tab-equip" class="tab-section hidden"></section>
     <section id="tab-weather" class="tab-section hidden"></section>
     <section id="tab-locations" class="tab-section hidden"></section>
@@ -994,7 +996,8 @@
         var def = S.ITEMS && S.ITEMS[itemId];
         if (!def) return esc(itemId);
         var ic = itemIconInlineHtml(def);
-        return (ic ? ic + ' ' : '') + makeJump('items', 'item-' + itemId, def.name);
+        var destTab = def.category === 'component' ? 'components' : 'items';
+        return (ic ? ic + ' ' : '') + makeJump(destTab, 'item-' + itemId, def.name);
       }
 
       function richText(text) {
@@ -1726,6 +1729,13 @@
         var sprayDef = pick('spray_al_carbonio');
         if (sprayDef) repairItems.push(sprayDef);
 
+        // Escludi i Componenti (mostrati nella scheda dedicata 🔗 Componenti)
+        Object.keys(items).forEach(function (id) {
+          if (!used[id] && items[id] && items[id].category === 'component') {
+            used[id] = true;
+          }
+        });
+
         // Oggetti di scena (storyline)
         var storyItems = [];
         Object.keys(items).forEach(function (id) {
@@ -1851,6 +1861,35 @@
             '<h3 class="panel-title">8. Oggetti di scena</h3>' +
             '<p class="panel-sub">Oggetti specifici legati alla storyline e alle missioni narrative.</p>' +
             renderItemRows(storyItems) +
+          '</div>';
+      }
+
+      function renderComponentsTab() {
+        var el = document.getElementById('tab-components');
+        if (!el) return;
+        var items = S.ITEMS || {};
+        var componentItems = [];
+        Object.keys(items).forEach(function (id) {
+          var def = items[id];
+          if (def && def.category === 'component') {
+            componentItems.push(def);
+            searchIndex.push({
+              name: def.name,
+              sub: 'Componente · ' + fmtWeight(def.weight),
+              tab: 'components',
+              id: 'item-' + def.id,
+              iconHtml: itemIconHtml(def)
+            });
+          }
+        });
+        el.innerHTML =
+          '<div class="panel">' +
+            '<h2 class="panel-title">🔗 Componenti</h2>' +
+            '<p class="panel-sub">Questa sezione mostra l\'elenco dei Componenti presenti in gioco. I componenti servono per sbloccare e completare potenziamenti nel gioco (come i sistemi della Nave Spaziale o riparazioni speciali) e vengono raccolti principalmente durante le missioni.</p>' +
+          '</div>' +
+          '<div class="panel" id="sec-components">' +
+            '<h3 class="panel-title">Elenco Componenti</h3>' +
+            renderItemRows(componentItems) +
           '</div>';
       }
 
@@ -2347,8 +2386,9 @@
                 tipoLabel = 'Munizioni';
               } else {
                 var def = S.ITEMS && S.ITEMS[entry.id];
-                nameHtml = itemIconHtml(def) + ' ' + makeJump('items', 'item-' + entry.id, def ? def.name : entry.id);
-                tipoLabel = 'Oggetto';
+                var targetItemTab = (def && def.category === 'component') ? 'components' : 'items';
+                nameHtml = itemIconHtml(def) + ' ' + makeJump(targetItemTab, 'item-' + entry.id, def ? def.name : entry.id);
+                tipoLabel = (def && def.category === 'component') ? 'Componente' : 'Oggetto';
               }
 
               var chanceDispHtml = entry.bossGrant ? '<strong>BossGrant</strong>' : ('<strong>' + fmtNum(entry.chance) + '%</strong>');
@@ -2640,6 +2680,7 @@
         renderBooksTab();
         renderStatusesTab();
         renderItemsTab();
+        renderComponentsTab();
         renderEquipTab();
         renderWeatherTab();
         renderLocationsTab();
