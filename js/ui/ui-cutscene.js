@@ -6,6 +6,7 @@
   var U = (S.ui = S.ui || {});
 
   var FADE_MS = 280;
+  var SIGNAL_INTRO_MS = 2000;
   var TYPE_SPEED_MS = 22;
 
   var initialized = false;
@@ -28,13 +29,14 @@
 
   var currentItem = null;
   var currentDef = null;
-  var currentPhase = 'idle'; // 'idle' | 'video' | 'dialogue'
+  var currentPhase = 'idle'; // 'idle' | 'signal' | 'video' | 'dialogue'
   var skipUnlocked = false;
   var currentLineIdx = 0;
   var currentLineFullText = '';
   var currentCharIdx = 0;
   var isTyping = false;
 
+  var signalIntroTimerId = null;
   var loadingTimerId = null;
   var watchdogTimerId = null;
   var skipTimerId = null;
@@ -72,6 +74,10 @@
   }
 
   function clearVideoTimers() {
+    if (signalIntroTimerId) {
+      window.clearTimeout(signalIntroTimerId);
+      signalIntroTimerId = null;
+    }
     if (loadingTimerId) {
       window.clearTimeout(loadingTimerId);
       loadingTimerId = null;
@@ -567,84 +573,105 @@
     void overlayEl.offsetWidth;
     overlayEl.classList.add('is-visible');
 
-    if (def.src && videoEl) {
-      setPhase('video');
-      videoEl.classList.remove('hidden', 'fit-contain', 'fit-cover');
-      videoEl.classList.add(def.fitMode === 'cover' ? 'fit-cover' : 'fit-contain');
-      videoEl.muted = Boolean(def.mutedByDefault);
-      videoEl.src = def.src;
-      try {
-        videoEl.currentTime = 0;
-      } catch (err) {
-        // ignore
+    function beginScenePlayback(fromSignalIntro) {
+      if (currentItem !== item || currentDef !== def) {
+        return;
       }
-
-      attachVideoListeners();
-
-      loadingTimerId = window.setTimeout(function () {
-        loadingTimerId = null;
-        if (currentPhase === 'video') {
-          showLoading(true);
+      if (def.src && videoEl) {
+        setPhase('video');
+        videoEl.classList.remove('hidden', 'fit-contain', 'fit-cover');
+        videoEl.classList.add(def.fitMode === 'cover' ? 'fit-cover' : 'fit-contain');
+        videoEl.muted = Boolean(def.mutedByDefault);
+        videoEl.src = def.src;
+        try {
+          videoEl.currentTime = 0;
+        } catch (err) {
+          // ignore
         }
-      }, 300);
 
-      var timeoutMs = Math.max(1000, S.toInt(def.loadTimeoutMs, 5000));
-      watchdogTimerId = window.setTimeout(function () {
-        watchdogTimerId = null;
-        if (currentPhase === 'video') {
-          if (typeof console !== 'undefined' && console.warn) {
-            console.warn('[Cutscene] Watchdog timeout raggiunto:', def.src);
-          }
-          enterDialogueOrFinish();
-        }
-      }, timeoutMs);
+        attachVideoListeners();
 
-      if (def.skippable !== false) {
-        var skipDelay = def.skipDelayMs !== undefined ? Math.max(0, S.toInt(def.skipDelayMs, 3000)) : 3000;
-        skipTimerId = window.setTimeout(function () {
-          skipTimerId = null;
-          if (currentPhase === 'video' && currentDef && currentDef.skippable !== false) {
-            skipUnlocked = true;
-            showSkipVideoBtn(true);
-          }
-        }, skipDelay);
-      }
-
-      try {
-        var playPromise = videoEl.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(function () {
-            if (currentPhase !== 'video' || !videoEl) {
-              return;
+        if (!fromSignalIntro) {
+          loadingTimerId = window.setTimeout(function () {
+            loadingTimerId = null;
+            if (currentPhase === 'video') {
+              showLoading(true);
             }
-            if (!videoEl.muted) {
-              videoEl.muted = true;
-              showUnmuteBtn(true);
-              try {
-                var mutedPromise = videoEl.play();
-                if (mutedPromise && typeof mutedPromise.catch === 'function') {
-                  mutedPromise.catch(function () {
-                    if (currentPhase === 'video') {
-                      enterDialogueOrFinish();
-                    }
-                  });
+          }, 300);
+        }
+
+        var timeoutMs = Math.max(1000, S.toInt(def.loadTimeoutMs, 5000));
+        watchdogTimerId = window.setTimeout(function () {
+          watchdogTimerId = null;
+          if (currentPhase === 'video') {
+            if (typeof console !== 'undefined' && console.warn) {
+              console.warn('[Cutscene] Watchdog timeout raggiunto:', def.src);
+            }
+            enterDialogueOrFinish();
+          }
+        }, timeoutMs);
+
+        if (def.skippable !== false) {
+          var skipDelay = def.skipDelayMs !== undefined ? Math.max(0, S.toInt(def.skipDelayMs, 3000)) : 3000;
+          skipTimerId = window.setTimeout(function () {
+            skipTimerId = null;
+            if (currentPhase === 'video' && currentDef && currentDef.skippable !== false) {
+              skipUnlocked = true;
+              showSkipVideoBtn(true);
+            }
+          }, skipDelay);
+        }
+
+        try {
+          var playPromise = videoEl.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(function () {
+              if (currentPhase !== 'video' || !videoEl) {
+                return;
+              }
+              if (!videoEl.muted) {
+                videoEl.muted = true;
+                showUnmuteBtn(true);
+                try {
+                  var mutedPromise = videoEl.play();
+                  if (mutedPromise && typeof mutedPromise.catch === 'function') {
+                    mutedPromise.catch(function () {
+                      if (currentPhase === 'video') {
+                        enterDialogueOrFinish();
+                      }
+                    });
+                  }
+                } catch (errMuted) {
+                  enterDialogueOrFinish();
                 }
-              } catch (errMuted) {
+              } else {
                 enterDialogueOrFinish();
               }
-            } else {
-              enterDialogueOrFinish();
-            }
-          });
+            });
+          }
+        } catch (errPlay) {
+          enterDialogueOrFinish();
         }
-      } catch (errPlay) {
-        enterDialogueOrFinish();
+        return;
       }
+
+      resetVideoElement();
+      enterDialogueOrFinish();
+    }
+
+    if (!item.forceReplay) {
+      setPhase('signal');
+      showLoading(true);
+      signalIntroTimerId = window.setTimeout(function () {
+        signalIntroTimerId = null;
+        if (currentPhase === 'signal' && currentItem === item) {
+          beginScenePlayback(true);
+        }
+      }, SIGNAL_INTRO_MS);
       return;
     }
 
-    resetVideoElement();
-    enterDialogueOrFinish();
+    beginScenePlayback(false);
   }
 
   function skipCurrentCutscene() {
@@ -757,6 +784,11 @@
   }
 
   function handleOverlayClick(e) {
+    if (currentPhase === 'signal') {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     if (currentPhase === 'video') {
       // Durante il filmato solo "Salta filmato ⏭" e "Attiva audio" rispondono al click
       if (e.target.closest('#cutscene-skip-btn')) {

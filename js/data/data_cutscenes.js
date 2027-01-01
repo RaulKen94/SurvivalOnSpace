@@ -25,8 +25,7 @@
       name: 'Robert',
       side: 'radio',
       radioLabel: 'FREQUENZA 147.82 MHz',
-      portraitPath: '',
-      fallbackIcon: '👨‍🔧',
+      portraitPath: 'assets/npcs/robert.jpg',
       kind: 'portrait'
     },
     arnaldo: {
@@ -182,7 +181,7 @@
         {
           speakerId: 'leviathan_1',
           side: 'right',
-          text: '*Hiiisss!* ...Non è ancora finita, creatura di ferro...'
+          text: '*Hiiisss!* ...Non è ancora finita, fragile e stupida creatura...'
         },
         {
           speakerId: 'player',
@@ -269,7 +268,7 @@
           speakerId: 'locandiere',
           side: 'radio',
           radioStatic: true,
-          text: 'Prima di perderti, segnati questa frequenza: 147.82 MHz. È l\'ultimo canale su cui ho rilevato una ricetrasmittente compatibile con quella di Robert. Buona fortuna, amico mio... *krrr-bzz*'
+          text: 'Prima di perderti, segnati questa frequenza: 147.82 MHz. È l\'ultimo canale su cui ho rilevato una ricetrasmittente compatibile con quella di Robert. Buo— *krrr* ...na fortu— *bzz-fzz* ...na, ami— *krrr-shhh* ...co mio... *bzzzz*'
         }
       ]
     },
@@ -304,7 +303,7 @@
         {
           speakerId: 'robert',
           side: 'radio',
-          text: '*Krrr* ...Ehi?! Qualcuno mi sente davvero?! Sono Robert! Ero venuto in questa grotta a raccogliere un materiale prezioso per la mia officina quando quel mostro è sbucato dal nulla e mi ha trascinato qui!'
+          text: '*Krrr* ...Ehi?! Qualcuno mi sente davvero?! Sono Robert! Ero venuto in questa grotta a raccogliere un componente prezioso per la mia officina quando quel mostro è sbucato dal nulla e mi ha trascinato qui!'
         },
         {
           speakerId: 'robert',
@@ -362,7 +361,7 @@
           side: 'right',
           bg: 'assets/locations/locanda_earth.jpg',
           clearRadio: true,
-          text: 'Guardate chi è tornato tutto intero! Robert, vecchio testone, ci hai fatto prendere uno spavento mortale! Stasera il primo giro di drink per tutta la sala lo offro io!'
+          text: 'Guardate chi è tornato tutto intero! Robert, vecchio testone, ci hai fatto prendere un bello spavento! Stasera il primo giro di drink per tutta la sala lo offro io!'
         },
         {
           speakerId: 'robert',
@@ -372,7 +371,7 @@
         {
           speakerId: 'jimmy_jr',
           side: 'right',
-          text: 'LO SAPEVO! LO AVEVO DETTO A TUTTI! {{playerName}} ha steso un Leviatano e salvato Robert nello stesso pomeriggio! Ragazzi, questa entra dritta nella storia della galassia!'
+          text: 'LO SAPEVO! LO AVEVO DETTO A TUTTI! {{playerName}} ha steso Robert *Hic!* con un colpo di Karate e salvato un Leviatano nello stesso pomeriggio! Ah no *Hic!*, aspè... volevo dire che *Hic!* ha steso un Leviatano con un colpo di Karate *Hic!* e salvato Robert nello stesso *Hic!* pomeriggio! Ragazzi, questa entra dritta nella storia della galassia!'
         },
         {
           speakerId: 'arnaldo',

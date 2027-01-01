@@ -25,9 +25,9 @@
       id: 'meccanico_spaziale',
       handler: 'message',
       icon: '👨‍🔧',
-      name: 'Meccanico Spaziale',
-      statVisitLabel: 'il Meccanico Spaziale',
-      defaultMessageTitle: '👨‍🔧 Meccanico Spaziale',
+      name: 'Centro Meccanico Spaziale',
+      statVisitLabel: 'il Centro Meccanico Spaziale',
+      defaultMessageTitle: '👨‍🔧 Centro Meccanico Spaziale',
       defaultMessageText: 'Non c\'è nessuno, anche se la porta è stata lasciata stranamente aperta... meglio non entrare.',
       defaultDescription: 'Consente di preparare la Nave Spaziale per i viaggi interplanetari verso nuovi pianeti e satelliti.'
     },

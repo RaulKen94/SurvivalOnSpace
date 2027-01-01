@@ -347,6 +347,21 @@
           { id: 'earth_jimmy_met', text: 'È il tuo più grande fan: passa il tempo alla locanda a spassarsela e ti ha offerto il primo drink sulla Terra.' },
           { id: 'earth_jimmy_detail', text: 'Non bada a spese con i suoi Crediti e promette di darti una mano ovunque ne avrai bisogno.' }
         ]
+      },
+      {
+        id: 'robert',
+        planetId: 'earth',
+        name: 'Robert',
+        role: 'Proprietario del Centro Meccanico Spaziale',
+        almanacOnly: true,
+        unlockByFlag: 'earth_boss_leviathan_defeated',
+        schedule: 'none',
+        scheduleLabel: 'Centro Meccanico Spaziale',
+        portrait: 'assets/npcs/robert.jpg',
+        facts: [
+          { id: 'earth_robert_rescued', unlockByFlag: 'earth_boss_leviathan_defeated', text: 'Meccanico spaziale della Terra, salvato dal Nido del Leviatano.' },
+          { id: 'earth_robert_workshop', unlockByFlag: 'earth_boss_leviathan_defeated', text: 'Ha riaperto la sua officina e rimesso in funzione il Centro Meccanico Spaziale e la Pompa di Rifornimento.' }
+        ]
       }
     ]
   };

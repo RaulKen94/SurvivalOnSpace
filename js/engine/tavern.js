@@ -149,7 +149,7 @@
   }
 
   function isNpcPresentInPeriod(npc, period) {
-    if (!npc || period === 'closed') {
+    if (!npc || period === 'closed' || npc.almanacOnly || npc.schedule === 'none') {
       return false;
     }
     if (npc.schedule === 'always' || npc.schedule === 'day') {
@@ -413,7 +413,7 @@
 
     for (i = 0; i < npcs.length; i += 1) {
       npc = npcs[i];
-      met = isNpcMet(pid, npc.id);
+      met = isNpcMet(pid, npc.id) || Boolean(npc.unlockByFlag && hasStoryFlag(npc.unlockByFlag));
       if (met) {
         metCount += 1;
       }
@@ -421,7 +421,7 @@
       for (j = 0; j < (npc.facts || []).length; j += 1) {
         f = npc.facts[j];
         totalFacts += 1;
-        isUnlocked = hasTavernFact(f.id);
+        isUnlocked = hasTavernFact(f.id) || Boolean(f.unlockByFlag && hasStoryFlag(f.unlockByFlag));
         if (isUnlocked) {
           unlockedFacts += 1;
         }
