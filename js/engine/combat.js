@@ -73,6 +73,7 @@
     if (S.uiState) {
       var prefs = S.state.preferences || {};
       S.uiState.missionShowAmmo = Boolean(prefs.combatDefaultShowAmmo);
+      S.uiState.missionShowComponents = Boolean(prefs.combatDefaultShowComponents);
       S.uiState.missionShowWeights = Boolean(prefs.combatDefaultShowWeights);
     }
     S.state.ui.activeTab = 'mission';

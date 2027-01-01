@@ -16,6 +16,7 @@
     dragQtyPopover: null,
     recapRepairPicker: null,
     missionShowAmmo: false,
+    missionShowComponents: false,
     missionShowWeights: false,
     discardMode: { backpack: false, cargo: false, warehouse: false },
     combatAutoSpeed: 0,

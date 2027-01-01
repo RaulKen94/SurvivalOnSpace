@@ -1414,7 +1414,7 @@
         });
 
         // Upgrade Stiva
-        var baseCargo = Number(S.CARGO_DEFAULT_WEIGHT || 400);
+        var baseCargo = Number(S.CARGO_DEFAULT_WEIGHT || 500);
         var stepCargo = Number(S.CARGO_UPGRADE_STEP || 100);
         var costs = Array.isArray(S.CARGO_UPGRADE_COSTS) ? S.CARGO_UPGRADE_COSTS : [];
         var maxCargo = baseCargo + costs.length * stepCargo;
@@ -1473,6 +1473,7 @@
               '<strong>Controlli rapidi di Zaino e Stiva:</strong>' +
               '<ul>' +
                 '<li>' + ammoIconHtml() + ' <strong>Mostra/Nascondi Munizioni:</strong> mostra o nasconde la sezione delle munizioni dentro Zaino e Stiva.</li>' +
+                '<li><strong>🔗 Mostra/Nascondi Componenti:</strong> mostra o nasconde la sezione dedicata ai Componenti dentro Zaino, Stiva e Magazzino.</li>' +
                 '<li><strong>🟢 Mostra/Nascondi Pesi:</strong> mostra o nasconde il peso accanto a ciascun oggetto nella lista.</li>' +
                 '<li><strong>🔒 Blocco Riordino:</strong> quando attivo impedisce di cambiare accidentalmente l\'ordine interno degli oggetti nella zona (indipendente per Zaino, Stiva e Magazzino).</li>' +
                 '<li><strong>🚮 Modalità Scarto:</strong> quando attiva sostituisce il tasto <em>Usa</em> con <em>Scarta</em> per eliminare 1× unità dell\'oggetto a ogni click (indipendente per Zaino, Stiva e Magazzino; gli <em>Oggetti di scena</em> non possono essere scartati).</li>' +

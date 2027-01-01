@@ -223,11 +223,13 @@
         cargoDragMode: 'slider',
         warehouseDragMode: 'all',
         showAmmoSection: false,
+        showComponentsSection: false,
         showItemWeights: false,
         lockReorderBackpack: false,
         lockReorderCargo: false,
         lockReorderWarehouse: false,
         combatDefaultShowAmmo: false,
+        combatDefaultShowComponents: false,
         combatDefaultShowWeights: false,
         combatAnimationEnabled: true,
         combatDefaultAutoSpeed: 0,
@@ -544,11 +546,13 @@
         cargoDragMode: 'slider',
         warehouseDragMode: 'all',
         showAmmoSection: false,
+        showComponentsSection: false,
         showItemWeights: false,
         lockReorderBackpack: false,
         lockReorderCargo: false,
         lockReorderWarehouse: false,
         combatDefaultShowAmmo: false,
+        combatDefaultShowComponents: false,
         combatDefaultShowWeights: false,
         combatAnimationEnabled: true,
         combatDefaultAutoSpeed: 0,
@@ -703,11 +707,25 @@
     return { ok: true, showAmmoSection: prefs.showAmmoSection };
   }
 
+  function toggleShowComponentsSection() {
+    var prefs = ensurePreferences();
+    prefs.showComponentsSection = !Boolean(prefs.showComponentsSection);
+    notifyUI();
+    return { ok: true, showComponentsSection: prefs.showComponentsSection };
+  }
+
   function toggleCombatDefaultShowAmmo() {
     var prefs = ensurePreferences();
     prefs.combatDefaultShowAmmo = !Boolean(prefs.combatDefaultShowAmmo);
     notifyUI();
     return { ok: true, combatDefaultShowAmmo: prefs.combatDefaultShowAmmo };
+  }
+
+  function toggleCombatDefaultShowComponents() {
+    var prefs = ensurePreferences();
+    prefs.combatDefaultShowComponents = !Boolean(prefs.combatDefaultShowComponents);
+    notifyUI();
+    return { ok: true, combatDefaultShowComponents: prefs.combatDefaultShowComponents };
   }
 
   function toggleCombatDefaultShowWeights() {
@@ -810,7 +828,7 @@
   }
 
   function setCombatAutoStopMutantRange(val) {
-    var nextRange = Math.max(0, toInt(val, 10));
+    var nextRange = clampInt(val, 0, 10, 10);
     var prefs = ensurePreferences();
     if (prefs.combatAutoStopMutantRange === nextRange) {
       return { ok: true, changed: false, combatAutoStopMutantRange: nextRange };
@@ -1097,9 +1115,11 @@
   S.setInventoryDragMode = setInventoryDragMode;
   S.toggleShowItemWeights = toggleShowItemWeights;
   S.toggleShowAmmoSection = toggleShowAmmoSection;
+  S.toggleShowComponentsSection = toggleShowComponentsSection;
   S.isZoneReorderLocked = isZoneReorderLocked;
   S.toggleLockReorder = toggleLockReorder;
   S.toggleCombatDefaultShowAmmo = toggleCombatDefaultShowAmmo;
+  S.toggleCombatDefaultShowComponents = toggleCombatDefaultShowComponents;
   S.toggleCombatDefaultShowWeights = toggleCombatDefaultShowWeights;
   S.toggleCombatAnimationEnabled = toggleCombatAnimationEnabled;
   S.markTutorialSeen = markTutorialSeen;

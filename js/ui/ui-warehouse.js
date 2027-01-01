@@ -9,6 +9,7 @@
     planetId: 'earth',
     unlocked: false,
     showAmmo: false,
+    showComponents: false,
     showWeights: false
   };
 
@@ -63,6 +64,7 @@
     return (
       '<div class="inv-panel-controls">' +
         '<button type="button" class="inv-icon-toggle inv-ammo-toggle' + (warehouseSession.showAmmo ? ' active' : '') + '" data-wh-toggle-ammo="1" title="Mostra/nascondi munizioni">' + U.ammoIconHtml() + '</button>' +
+        '<button type="button" class="inv-icon-toggle inv-components-toggle' + (warehouseSession.showComponents ? ' active' : '') + '" data-wh-toggle-components="1" title="Mostra/nascondi componenti">🔗</button>' +
         '<button type="button" class="inv-icon-toggle inv-weight-toggle' + (warehouseSession.showWeights ? ' active' : '') + '" data-wh-toggle-weights="1" title="Mostra/nascondi peso">' + U.weightIconHtml() + '</button>' +
         lockHtml +
         discardHtml +
@@ -74,10 +76,12 @@
   function renderLocZoneItemsHtml(zoneKey, container, showWeights, showAmmoFlag, dragAttrName, opts) {
     var readOnly = Boolean(opts && opts.readOnly);
     var reorderOnly = Boolean(opts && opts.reorderOnly);
+    var isWhZone = dragAttrName === 'data-wh-zone';
+    var showCompFlag = Boolean(opts && opts.showComponents);
     var itemsMap = (container && container.items) || {};
     var keys = Object.keys(itemsMap);
     var html = '';
-    if (showAmmoFlag && dragAttrName === 'data-wh-zone') {
+    if (showAmmoFlag && isWhZone) {
       var ammoQty = Math.max(0, S.toInt(container && container.ammo, 0));
       if (ammoQty > 0) {
         var ammoW = S.fromWeightTenths(ammoQty * S.toWeightTenths(S.AMMO_WEIGHT));
@@ -101,8 +105,9 @@
     }
 
     var isDiscard = !readOnly && typeof U.isZoneDiscardMode === 'function' && U.isZoneDiscardMode(zoneKey);
+    var compRows = '';
     var rows = '';
-    var i, id, qty, def, lineW, iconHtml, itemCanDrag, itemDragAttrs, actionHtml;
+    var i, id, qty, def, lineW, iconHtml, itemCanDrag, itemDragAttrs, actionHtml, rowHtml;
     var zoneLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(zoneKey);
     itemCanDrag = !readOnly && !(reorderOnly && zoneLocked);
     for (i = 0; i < keys.length; i += 1) {
@@ -120,7 +125,7 @@
       actionHtml = (isDiscard && !def.lockedInBackpack)
         ? '<div class="inv-item-actions"><button type="button" class="btn btn-sm btn-danger" data-wh-discard-item="' + zoneKey + '|' + U.escapeHtml(id) + '">Scarta</button></div>'
         : '';
-      rows += (
+      rowHtml = (
         '<div class="inv-item-card has-qty-corner' + ((itemCanDrag && !def.lockedInBackpack) ? ' inv-item-draggable' : '') + '"' + itemDragAttrs + ' data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '">' +
           '<div class="inv-item-row"><div class="inv-item-info"><span class="inv-item-title-line">' +
             '<strong class="inv-item-name">' + (iconHtml ? iconHtml + ' ' : '') + U.escapeHtml(def.name) + '</strong>' +
@@ -129,6 +134,17 @@
           '<span class="qty-corner-badge">' + S.formatNumber(qty) + '×</span>' +
         '</div>'
       );
+      if (isWhZone && def.category === 'component') {
+        compRows += rowHtml;
+      } else {
+        rows += rowHtml;
+      }
+    }
+
+    if (isWhZone && showCompFlag) {
+      html += '<div class="inv-components-subsection">' +
+        (compRows ? ('<div class="inv-item-list">' + compRows + '</div>') : '<p class="inv-ammo-empty">Nessun componente.</p>') +
+      '</div>';
     }
 
     if (!rows) {
@@ -195,11 +211,11 @@
         '<div class="warehouse-preview-grid-2">' +
           '<div class="panel" data-wh-zone="warehouse" data-wh-locked="1">' +
             '<div class="panel-title"><span>' + U.icon('modules', 'warehouse') + ' Magazzino</span>' + renderLocZoneControls('warehouse', 'all', false, false, false) + '</div>' +
-            renderLocZoneItemsHtml('warehouse', wh, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone', { readOnly: true }) +
+            renderLocZoneItemsHtml('warehouse', wh, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone', { readOnly: true, showComponents: warehouseSession.showComponents }) +
           '</div>' +
           '<div class="panel inv-drop-zone" data-wh-zone="backpack" data-wh-reorder-only="1">' +
             '<div class="panel-title"><span>' + U.icon('modules', 'backpack') + ' Zaino</span>' + renderLocZoneControls('backpack', 'all', false, true, true) + '</div>' +
-            renderLocZoneItemsHtml('backpack', S.state.backpack, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone', { reorderOnly: true }) +
+            renderLocZoneItemsHtml('backpack', S.state.backpack, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone', { reorderOnly: true, showComponents: warehouseSession.showComponents }) +
           '</div>' +
         '</div>'
       );
@@ -220,17 +236,17 @@
         '<div class="panel inv-drop-zone" data-wh-zone="warehouse">' +
           '<div class="panel-title"><span>' + U.icon('modules', 'warehouse') + ' Magazzino</span>' + renderLocZoneControls('warehouse', prefs.warehouseDragMode || 'all', true, true) + '</div>' +
           renderWarehouseCapGridHtml('warehouse', whAmmo, whAmmoW, whUsed, whMax) +
-          renderLocZoneItemsHtml('warehouse', wh, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone') +
+          renderLocZoneItemsHtml('warehouse', wh, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone', { showComponents: warehouseSession.showComponents }) +
         '</div>' +
         '<div class="panel inv-drop-zone" data-wh-zone="backpack">' +
           '<div class="panel-title"><span>' + U.icon('modules', 'backpack') + ' Zaino</span>' + renderLocZoneControls('backpack', prefs.backpackDragMode || 'all', true, true) + '</div>' +
           renderWarehouseCapGridHtml('backpack', bpAmmo, bpAmmoW, bpUsed, S.state.backpack.maxWeight) +
-          renderLocZoneItemsHtml('backpack', S.state.backpack, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone') +
+          renderLocZoneItemsHtml('backpack', S.state.backpack, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone', { showComponents: warehouseSession.showComponents }) +
         '</div>' +
         '<div class="panel inv-drop-zone" data-wh-zone="cargo">' +
           '<div class="panel-title"><span>' + U.icon('modules', 'cargo') + ' Stiva</span>' + renderLocZoneControls('cargo', prefs.cargoDragMode || 'slider', true, true) + '</div>' +
           renderWarehouseCapGridHtml('cargo', cgAmmo, cgAmmoW, cgUsed, cgMax) +
-          renderLocZoneItemsHtml('cargo', S.state.cargo, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone') +
+          renderLocZoneItemsHtml('cargo', S.state.cargo, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone', { showComponents: warehouseSession.showComponents }) +
         '</div>' +
       '</div>'
     );
@@ -240,6 +256,7 @@
     warehouseSession.planetId = planetId || (S.state.player && S.state.player.planetId) || 'earth';
     warehouseSession.unlocked = typeof S.isWarehouseServiceActive === 'function' && S.isWarehouseServiceActive(warehouseSession.planetId);
     warehouseSession.showAmmo = Boolean(S.state.preferences && S.state.preferences.showAmmoSection);
+    warehouseSession.showComponents = Boolean(S.state.preferences && S.state.preferences.showComponentsSection);
     warehouseSession.showWeights = Boolean(S.state.preferences && S.state.preferences.showItemWeights);
     U.openModal('', renderWarehouseModalBody(), {
       kind: 'location_warehouse',
@@ -435,6 +452,11 @@
     }
     if (e.target.closest('[data-wh-toggle-ammo]')) {
       warehouseSession.showAmmo = !warehouseSession.showAmmo;
+      refreshWarehouseModal();
+      return true;
+    }
+    if (e.target.closest('[data-wh-toggle-components]')) {
+      warehouseSession.showComponents = !warehouseSession.showComponents;
       refreshWarehouseModal();
       return true;
     }

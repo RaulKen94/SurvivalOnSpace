@@ -29,7 +29,7 @@
   };
 
   window.Survival.BACKPACK_DEFAULT_WEIGHT = 300;
-  window.Survival.CARGO_DEFAULT_WEIGHT = 400;
+  window.Survival.CARGO_DEFAULT_WEIGHT = 500;
   window.Survival.CARGO_UPGRADE_STEP = 100;
   window.Survival.FUEL_DEFAULT_MAX = 100;
   window.Survival.WEIGHT_SCALE = 10;

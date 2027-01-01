@@ -527,6 +527,7 @@ body.is-pointer-dragging * {
 }
 
 .inv-ammo-toggle.active,
+.inv-components-toggle.active,
 .inv-weight-toggle.active,
 .inv-lock-toggle.active {
   background: #2b1906;
@@ -628,8 +629,9 @@ body.is-pointer-dragging * {
   color: var(--weight-green);
 }
 
-/* Sottosezione Munizioni dentro Zaino e Stiva */
-.inv-ammo-subsection {
+/* Sottosezione Munizioni e Componenti dentro Zaino, Stiva e Magazzino */
+.inv-ammo-subsection,
+.inv-components-subsection {
   margin-top: 8px;
   padding-bottom: 8px;
   border-bottom: 1px dashed rgba(255, 255, 255, 0.28);

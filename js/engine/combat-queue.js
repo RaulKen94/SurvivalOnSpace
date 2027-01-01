@@ -106,7 +106,7 @@
 
   function getEffectiveMutantStopRange() {
     var pref = (S.state && S.state.preferences && S.state.preferences.combatAutoStopMutantRange !== undefined)
-      ? Math.max(0, S.toInt(S.state.preferences.combatAutoStopMutantRange, 10))
+      ? S.clampInt(S.state.preferences.combatAutoStopMutantRange, 0, 10, 10)
       : 10;
     if (pref <= 0) {
       return 0;

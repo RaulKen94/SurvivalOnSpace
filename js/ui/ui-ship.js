@@ -94,20 +94,42 @@
 
   function renderInventoryList(sourceKey, itemsMap, emptyText) {
     var keys = Object.keys(itemsMap || {});
-    if (keys.length === 0) {
-      return '<p class="section-subtitle" style="margin-top:10px;">' + U.escapeHtml(emptyText) + '</p>';
-    }
     var showWeights = Boolean(S.state.preferences && S.state.preferences.showItemWeights);
     var canDrag = !S.state.mission.active;
-    var html = '<div class="inv-item-list">';
-    var i, id, qty;
+    var rows = '';
+    var i, id, qty, def;
     for (i = 0; i < keys.length; i += 1) {
       id = keys[i];
       qty = S.toInt(itemsMap[id], 0);
-      html += renderInvItemRowHtml(sourceKey, id, qty, showWeights, canDrag);
+      def = S.ITEMS[id];
+      if (!def || qty <= 0 || def.category === 'component') {
+        continue;
+      }
+      rows += renderInvItemRowHtml(sourceKey, id, qty, showWeights, canDrag);
     }
-    html += '</div>';
-    return html;
+    if (!rows) {
+      return '<p class="section-subtitle" style="margin-top:10px;">' + U.escapeHtml(emptyText) + '</p>';
+    }
+    return '<div class="inv-item-list">' + rows + '</div>';
+  }
+
+  function renderComponentsSubsection(sourceKey, itemsMap, showWeights, canDrag) {
+    var keys = Object.keys(itemsMap || {});
+    var rows = '';
+    var i, id, qty, def;
+    for (i = 0; i < keys.length; i += 1) {
+      id = keys[i];
+      qty = S.toInt(itemsMap[id], 0);
+      def = S.ITEMS[id];
+      if (!def || qty <= 0 || def.category !== 'component') {
+        continue;
+      }
+      rows += renderInvItemRowHtml(sourceKey, id, qty, showWeights, canDrag);
+    }
+    if (!rows) {
+      return '<div class="inv-components-subsection"><p class="inv-ammo-empty">Nessun componente.</p></div>';
+    }
+    return '<div class="inv-components-subsection"><div class="inv-item-list">' + rows + '</div></div>';
   }
 
   function renderAmmoSubsection(sourceKey, showWeights, canDrag) {
@@ -141,7 +163,7 @@
     );
   }
 
-  function renderPanelHeaderControls(zoneKey, activeMode, showAmmo, showWeights) {
+  function renderPanelHeaderControls(zoneKey, activeMode, showAmmo, showComponents, showWeights) {
     var modes = [
       { id: 'single', label: '1️⃣' },
       { id: 'all', label: '⏩' },
@@ -163,6 +185,7 @@
     return (
       '<div class="inv-panel-controls">' +
         '<button type="button" class="inv-icon-toggle inv-ammo-toggle' + (showAmmo ? ' active' : '') + '" data-toggle-ammo-section="1" aria-pressed="' + (showAmmo ? 'true' : 'false') + '" aria-label="Mostra o nascondi munizioni">' + U.ammoIconHtml() + '</button>' +
+        '<button type="button" class="inv-icon-toggle inv-components-toggle' + (showComponents ? ' active' : '') + '" data-toggle-components-section="1" aria-pressed="' + (showComponents ? 'true' : 'false') + '" aria-label="Mostra o nascondi componenti" title="Mostra/nascondi componenti">🔗</button>' +
         '<button type="button" class="inv-icon-toggle inv-weight-toggle' + (showWeights ? ' active' : '') + '" data-toggle-item-weights="1" aria-pressed="' + (showWeights ? 'true' : 'false') + '" aria-label="Mostra o nascondi peso oggetti">' + U.weightIconHtml() + '</button>' +
         '<button type="button" class="inv-icon-toggle inv-lock-toggle' + (isLocked ? ' active' : '') + '" data-toggle-lock-reorder="' + zoneKey + '" aria-pressed="' + (isLocked ? 'true' : 'false') + '" aria-label="Blocca o sblocca riordino oggetti" title="' + (isLocked ? 'Riordino bloccato' : 'Blocca riordino oggetti') + '">🔒</button>' +
         '<button type="button" class="inv-icon-toggle inv-discard-toggle' + (isDiscard ? ' active' : '') + '" data-toggle-discard-mode="' + zoneKey + '" aria-pressed="' + (isDiscard ? 'true' : 'false') + '" aria-label="Attiva o disattiva modalità scarto" title="' + (isDiscard ? 'Modalità scarto attiva' : 'Modalità scarto') + '">🚮</button>' +
@@ -187,6 +210,7 @@
     var bpMode = prefs.backpackDragMode || 'all';
     var cargoMode = prefs.cargoDragMode || 'slider';
     var showAmmo = Boolean(prefs.showAmmoSection);
+    var showComponents = Boolean(prefs.showComponentsSection);
     var showWeights = Boolean(prefs.showItemWeights);
     var canDrag = !S.state.mission.active;
     var wIcon = U.weightIconHtml();
@@ -196,7 +220,7 @@
         '<div class="panel inv-drop-zone" data-inv-zone="backpack">' +
           '<div class="panel-title">' +
             '<span>' + U.icon('modules', 'backpack') + ' Zaino</span>' +
-            renderPanelHeaderControls('backpack', bpMode, showAmmo, showWeights) +
+            renderPanelHeaderControls('backpack', bpMode, showAmmo, showComponents, showWeights) +
           '</div>' +
           '<div class="inv-cap-grid">' +
             '<div class="inv-cap-box">' +
@@ -209,12 +233,13 @@
             '</div>' +
           '</div>' +
           (showAmmo ? renderAmmoSubsection('backpack', showWeights, canDrag) : '') +
+          (showComponents ? renderComponentsSubsection('backpack', S.state.backpack.items, showWeights, canDrag) : '') +
           renderInventoryList('backpack', S.state.backpack.items, 'Nessun oggetto nello Zaino.') +
         '</div>' +
         '<div class="panel inv-drop-zone" data-inv-zone="cargo">' +
           '<div class="panel-title">' +
             '<span>' + U.icon('modules', 'cargo') + ' Stiva</span>' +
-            renderPanelHeaderControls('cargo', cargoMode, showAmmo, showWeights) +
+            renderPanelHeaderControls('cargo', cargoMode, showAmmo, showComponents, showWeights) +
           '</div>' +
           '<div class="inv-cap-grid">' +
             '<div class="inv-cap-box">' +
@@ -227,6 +252,7 @@
             '</div>' +
           '</div>' +
           (showAmmo ? renderAmmoSubsection('cargo', showWeights, canDrag) : '') +
+          (showComponents ? renderComponentsSubsection('cargo', S.state.cargo.items, showWeights, canDrag) : '') +
           renderInventoryList('cargo', S.state.cargo.items, 'Stiva oggetti vuota.') +
         '</div>' +
       '</div>'
@@ -468,6 +494,14 @@
     if (e.target.closest('[data-toggle-ammo-section]')) {
       closeDragQtyPopover();
       S.toggleShowAmmoSection();
+      return true;
+    }
+
+    if (e.target.closest('[data-toggle-components-section]')) {
+      closeDragQtyPopover();
+      if (typeof S.toggleShowComponentsSection === 'function') {
+        S.toggleShowComponentsSection();
+      }
       return true;
     }
 
@@ -1050,6 +1084,7 @@
   U.renderStorageEquipSection = renderStorageEquipSection;
   U.renderInventoryList = renderInventoryList;
   U.renderAmmoSubsection = renderAmmoSubsection;
+  U.renderComponentsSubsection = renderComponentsSubsection;
   U.renderBackpackCargoSection = renderBackpackCargoSection;
   U.renderShipTab = renderShipTab;
   U.refreshInventoryViews = refreshInventoryViews;

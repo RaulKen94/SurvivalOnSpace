@@ -227,6 +227,9 @@
       if (typeof data.preferences.showAmmoSection === 'boolean') {
         base.preferences.showAmmoSection = data.preferences.showAmmoSection;
       }
+      if (typeof data.preferences.showComponentsSection === 'boolean') {
+        base.preferences.showComponentsSection = data.preferences.showComponentsSection;
+      }
       if (typeof data.preferences.showItemWeights === 'boolean') {
         base.preferences.showItemWeights = data.preferences.showItemWeights;
       }
@@ -242,6 +245,9 @@
       if (typeof data.preferences.combatDefaultShowAmmo === 'boolean') {
         base.preferences.combatDefaultShowAmmo = data.preferences.combatDefaultShowAmmo;
       }
+      if (typeof data.preferences.combatDefaultShowComponents === 'boolean') {
+        base.preferences.combatDefaultShowComponents = data.preferences.combatDefaultShowComponents;
+      }
       if (typeof data.preferences.combatDefaultShowWeights === 'boolean') {
         base.preferences.combatDefaultShowWeights = data.preferences.combatDefaultShowWeights;
       }
@@ -254,7 +260,7 @@
         base.preferences.combatAutoStopHp = Math.max(0, S.toInt(data.preferences.combatAutoStopHp, 10));
       }
       if (data.preferences.combatAutoStopMutantRange !== undefined && data.preferences.combatAutoStopMutantRange !== null) {
-        base.preferences.combatAutoStopMutantRange = Math.max(0, S.toInt(data.preferences.combatAutoStopMutantRange, 10));
+        base.preferences.combatAutoStopMutantRange = S.clampInt(data.preferences.combatAutoStopMutantRange, 0, 10, 10);
       }
       var validPostTabs = ['map', 'mission', 'ship'];
       if (validPostTabs.indexOf(data.preferences.postMissionTab) !== -1) {

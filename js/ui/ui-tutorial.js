@@ -24,6 +24,10 @@
     return typeof U.ammoIconHtml === 'function' ? U.ammoIconHtml() : 'Munizioni';
   }
 
+  function fuelIcon() {
+    return typeof U.fuelIconHtml === 'function' ? U.fuelIconHtml() : 'Carburante';
+  }
+
   function findPanelOf(selector) {
     var el = document.querySelector(selector);
     if (!el) {
@@ -71,6 +75,7 @@
             '<li><strong>⭐ Livello &amp; EXP:</strong> ogni alieno sconfitto conferisce esperienza per salire di livello e aumentare Vita e Scudo massimi.</li>' +
             '<li><strong>' + creditsIcon() + ' Crediti:</strong> valuta principale per potenziamenti, servizi e riparazioni.</li>' +
             '<li><strong>⚗️ Liquidi Plusvalenti:</strong> risorsa rara ottenibile completando serie di <strong>Global Score</strong> e premi speciali.</li>' +
+            '<li><strong>' + fuelIcon() + ' Carburante:</strong> risorsa necessaria per affrontare i viaggi spaziali tra i diversi corpi celesti.</li>' +
             '<li><strong>⚫ Composto Organico:</strong> ottenuto al termine di ogni missione, utile per le riparazioni avanzate (es. alla Locanda).</li>' +
             '<li><strong>🔍 Punti Indizio:</strong> servono per svelare i drop nascosti nel briefing delle missioni.</li>' +
             '<li><strong>🫆 Punti Passepartout:</strong> attivano servizi speciali come l\'accesso al <strong>Magazzino Planetario</strong>.</li>' +
@@ -99,7 +104,15 @@
           '<ul class="tutorial-list">' +
             '<li><strong>Gestione peso (🟢):</strong> ogni oggetto ha un peso (anche decimale). Le munizioni in Stiva non hanno limite di quantità.</li>' +
             '<li><strong>Drag &amp; Drop rapido:</strong> trascina oggetti o munizioni tra Zaino e Stiva e scegli quanti spostarne con il selettore <strong>1️⃣ (uno) / ⏩ (tutti) / 🔢 (slider)</strong>.</li>' +
-            '<li><strong>Controlli di lista:</strong> usa il toggle ' + ammoIcon() + ' per mostrare/nascondere le Munizioni, <strong>🟢</strong> per i pesi e il lucchetto <strong>🔒</strong> per bloccare il riordino interno di ciascuna zona. Premi <strong>🚮</strong> per attivare la modalità scarto su quella singola zona e poter buttare 1× di un oggetto a ogni click.</li>' +
+            '<li><strong>Controlli di lista:</strong>' +
+              '<ul class="tutorial-list" style="margin-top:4px;">' +
+                '<li><strong>' + ammoIcon() + ' Munizioni:</strong> mostra o nasconde la sezione dedicata alle Munizioni.</li>' +
+                '<li><strong>🔗 Componenti:</strong> mostra o nasconde la sezione dedicata ai Componenti.</li>' +
+                '<li><strong>🟢 Pesi:</strong> mostra o nasconde il peso accanto a ciascun oggetto.</li>' +
+                '<li><strong>🔒 Blocco riordino:</strong> impedisce di modificare accidentalmente l\'ordine interno degli oggetti nella singola zona.</li>' +
+                '<li><strong>🚮 Modalità scarto:</strong> attiva lo scarto sulla singola zona per poter buttare 1× di un oggetto a ogni click.</li>' +
+              '</ul>' +
+            '</li>' +
             '<li><strong>Hover unificato:</strong> passando il mouse su qualsiasi oggetto vedi sempre lo stesso riquadro con descrizione, effetti, peso e valore.</li>' +
           '</ul>'
       },
@@ -115,7 +128,7 @@
             '<li><strong>Tuta:</strong> riduce i danni fisici subiti dagli alieni (consumando 1 ' + ddIcon() + ' per turno di combattimento).</li>' +
             '<li><strong>Stivali:</strong> permettono di spostarsi verso le Location sulla Mappa.</li>' +
             '<li><strong>Fucile:</strong> l\'arma principale mostrata anche nella mini-arena di combattimento.</li>' +
-            '<li><strong>Armeria &amp; Riparazioni:</strong> apri il cassetto per equipaggiare, rimuovere o vendere i pezzi in eccesso; usa gli oggetti <strong>Riparatore</strong> per ripristinare la ' + ddIcon() + '.</li>' +
+            '<li><strong>Deposito &amp; Riparazioni:</strong> apri il cassetto per equipaggiare, rimuovere o vendere i pezzi in eccesso; usa gli oggetti <strong>Riparatore</strong> per ripristinare la ' + ddIcon() + '.</li>' +
           '</ul>'
       },
       {
@@ -132,6 +145,7 @@
             '<li><strong>📖 Biblioteca di bordo:</strong> custodisce tutti i libri raccolti e leggibili.</li>' +
             '<li><strong>📡 Rapporto Giornaliero:</strong> riscatta manualmente ogni giorno il bonus (a partire da <strong>+3 ' + ddIcon() + '</strong> agli Stivali).</li>' +
             '<li><strong>🗺️ Mappa &amp; ' + U.icon('modules', 'recap') + ' Resoconto:</strong> comandi rapidi per scegliere la prossima spedizione o rileggere il bottino dell\'ultima missione completata.</li>' +
+            '<li><strong>📓 Diario di Bordo:</strong> raccoglie cutscene e dialoghi principali per rivivere i momenti salienti della storia in qualsiasi momento.</li>' +
           '</ul>'
       },
       {

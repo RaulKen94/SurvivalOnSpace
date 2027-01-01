@@ -50,22 +50,46 @@
     );
   }
 
-  function renderMissionBackpackItems() {
+  function renderMissionComponentsSubsection() {
     var items = S.state.backpack.items || {};
     var keys = Object.keys(items);
-    if (keys.length === 0) {
-      return '<p class="section-subtitle">Nessun oggetto nello Zaino.</p>';
-    }
     var showWeights = Boolean(S.uiState && S.uiState.missionShowWeights);
-    var html = '<div class="inv-item-list">';
-    var i, id, qty;
+    var rows = '';
+    var i, id, qty, def;
     for (i = 0; i < keys.length; i += 1) {
       id = keys[i];
       qty = S.toInt(items[id], 0);
-      html += renderMissionItemRowHtml(id, qty, showWeights);
+      def = S.ITEMS[id];
+      if (!def || qty <= 0 || def.category !== 'component') {
+        continue;
+      }
+      rows += renderMissionItemRowHtml(id, qty, showWeights);
     }
-    html += '</div>';
-    return html;
+    if (!rows) {
+      return '<div class="inv-components-subsection"><p class="inv-ammo-empty">Nessun componente.</p></div>';
+    }
+    return '<div class="inv-components-subsection"><div class="inv-item-list">' + rows + '</div></div>';
+  }
+
+  function renderMissionBackpackItems() {
+    var items = S.state.backpack.items || {};
+    var keys = Object.keys(items);
+    var showWeights = Boolean(S.uiState && S.uiState.missionShowWeights);
+    var rows = '';
+    var i, id, qty, def;
+    for (i = 0; i < keys.length; i += 1) {
+      id = keys[i];
+      qty = S.toInt(items[id], 0);
+      def = S.ITEMS[id];
+      if (!def || qty <= 0 || def.category === 'component') {
+        continue;
+      }
+      rows += renderMissionItemRowHtml(id, qty, showWeights);
+    }
+    if (!rows) {
+      return '<p class="section-subtitle">Nessun oggetto nello Zaino.</p>';
+    }
+    return '<div class="inv-item-list">' + rows + '</div>';
   }
 
   function renderLastShotBox(lastShot) {
@@ -323,6 +347,7 @@
               '<span>' + U.icon('modules', 'backpack') + ' Zaino</span>' +
               '<div class="mission-bp-controls">' +
                 '<button type="button" class="inv-icon-toggle inv-ammo-toggle' + (S.uiState && S.uiState.missionShowAmmo ? ' active' : '') + '" data-toggle-mission-ammo="1" aria-pressed="' + (S.uiState && S.uiState.missionShowAmmo ? 'true' : 'false') + '" aria-label="Mostra o nascondi munizioni">' + U.ammoIconHtml() + '</button>' +
+                '<button type="button" class="inv-icon-toggle inv-components-toggle' + (S.uiState && S.uiState.missionShowComponents ? ' active' : '') + '" data-toggle-mission-components="1" aria-pressed="' + (S.uiState && S.uiState.missionShowComponents ? 'true' : 'false') + '" aria-label="Mostra o nascondi componenti" title="Mostra/nascondi componenti">🔗</button>' +
                 '<button type="button" class="inv-icon-toggle inv-weight-toggle' + (S.uiState && S.uiState.missionShowWeights ? ' active' : '') + '" data-toggle-mission-weights="1" aria-pressed="' + (S.uiState && S.uiState.missionShowWeights ? 'true' : 'false') + '" aria-label="Mostra o nascondi peso oggetti">' + U.weightIconHtml() + '</button>' +
                 '<button type="button" class="inv-icon-toggle inv-lock-toggle' + (bpLocked ? ' active' : '') + '" data-toggle-lock-reorder="backpack" aria-pressed="' + (bpLocked ? 'true' : 'false') + '" aria-label="Blocca o sblocca riordino oggetti" title="' + (bpLocked ? 'Riordino bloccato' : 'Blocca riordino oggetti') + '">🔒</button>' +
                 '<button type="button" class="inv-icon-toggle inv-discard-toggle' + (bpDiscard ? ' active' : '') + '" data-toggle-discard-mode="backpack" aria-pressed="' + (bpDiscard ? 'true' : 'false') + '" aria-label="Attiva o disattiva modalità scarto" title="' + (bpDiscard ? 'Modalità scarto attiva' : 'Modalità scarto') + '">🚮</button>' +
@@ -333,6 +358,9 @@
             '</div>' +
             (S.uiState && S.uiState.missionShowAmmo && typeof U.renderAmmoSubsection === 'function'
               ? U.renderAmmoSubsection('backpack', Boolean(S.uiState.missionShowWeights), false)
+              : '') +
+            (S.uiState && S.uiState.missionShowComponents
+              ? renderMissionComponentsSubsection()
               : '') +
             renderMissionBackpackItems() +
           '</div>' +
@@ -530,6 +558,12 @@
 
     if (e.target.closest('[data-toggle-mission-ammo]')) {
       S.uiState.missionShowAmmo = !Boolean(S.uiState.missionShowAmmo);
+      U.renderActiveTab();
+      return true;
+    }
+
+    if (e.target.closest('[data-toggle-mission-components]')) {
+      S.uiState.missionShowComponents = !Boolean(S.uiState.missionShowComponents);
       U.renderActiveTab();
       return true;
     }

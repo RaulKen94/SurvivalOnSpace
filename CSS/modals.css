@@ -38,6 +38,16 @@
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45);
 }
 
+.input-field.input-num-compact {
+  width: 76px;
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 4px 8px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
 .feedback-line {
   margin-top: 8px;
   font-size: 0.84rem;
@@ -158,6 +168,15 @@
   justify-content: space-between;
   align-items: center;
   gap: 10px;
+}
+
+.controls-row-inline {
+  flex-wrap: nowrap;
+}
+
+.controls-row-inline > .section-subtitle {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 /* Carosello 4 liste Resoconto Missione */

@@ -189,7 +189,7 @@
           dropTable: [
             { kind: 'item', id: 'snack_70g', chance: 60, qty: 2 },
             { kind: 'item', id: 'snack_300g', chance: 25, qty: 1 },
-            { kind: 'item', id: 'caricatore', chance: 35, qty: 1 },
+            { kind: 'item', id: 'caricatore', chance: 35, qty: 2 },
             { kind: 'item', id: 'fluido_energizzante', chance: 20, qty: 1, clueCost: 30 },
             { kind: 'item', id: 'sette_clapp_350ml', chance: 7, qty: 1, clueCost: 30 },
             { kind: 'item', id: 'pallone_sonda_aerostatico', chance: 15, qty: 1, clueCost: 30 },
@@ -222,7 +222,7 @@
           dropTable: [
             { kind: 'item', id: 'snack_70g', chance: 50, qty: 6 },
             { kind: 'item', id: 'snack_300g', chance: 50, qty: 2 },
-            { kind: 'item', id: 'caricatore', chance: 35, qty: 1 },
+            { kind: 'item', id: 'caricatore', chance: 35, qty: 3 },
             { kind: 'item', id: 'fluido_energizzante', chance: 70, qty: 3, clueCost: 30 },
             { kind: 'item', id: 'medikit', chance: 25, qty: 1, clueCost: 30 },
             { kind: 'item', id: 'sette_clapp_350ml', chance: 7, qty: 3, clueCost: 30 },
@@ -230,7 +230,7 @@
             { kind: 'item', id: 'spray_al_carbonio', chance: 20, qty: 2, clueCost: 30 },
             { kind: 'item', id: 'rep_helmet_c', chance: 35, qty: 2, clueCost: 30 },
             { kind: 'item', id: 'rep_suit_c', chance: 50, qty: 4, clueCost: 30 },
-            { kind: 'item', id: 'rep_rifle_c', chance: 50, qty: 3, clueCost: 30 },
+            { kind: 'item', id: 'rep_rifle_c', chance: 50, qty: 1, clueCost: 30 },
             { kind: 'item', id: 'passepartout_hard_disk', chance: 1, qty: 1, clueCost: 50 },
             { kind: 'equip', id: 'rifle_advanced', chance: 10, qty: 1, clueCost: 100, requiresAllItems: true },
             { kind: 'book', id: 'meteo_1', chance: 1, qty: 1 }
@@ -247,8 +247,8 @@
           creditsReward: 400,
           organicsMin: 125,
           organicsMax: 1250,
-          cluesMin: 100,
-          cluesMax: 100,
+          cluesMin: 50,
+          cluesMax: 50,
           globalScoreReward: { liquids: 10, credits: 1500 },
           features: ['weather', 'mutants', 'boss'],
           dropTable: [

@@ -70,12 +70,13 @@
     var prefCols = (S.state.preferences && S.state.preferences.lootColumns) || 4;
     var prefs = S.state.preferences || {};
     var defAmmo = Boolean(prefs.combatDefaultShowAmmo);
+    var defComponents = Boolean(prefs.combatDefaultShowComponents);
     var defWeights = Boolean(prefs.combatDefaultShowWeights);
     var defAutoSpeed = (S.toInt(prefs.combatDefaultAutoSpeed, 0) === 700 || S.toInt(prefs.combatDefaultAutoSpeed, 0) === 360)
       ? S.toInt(prefs.combatDefaultAutoSpeed, 0)
       : 0;
     var autoStopHp = prefs.combatAutoStopHp !== undefined ? Math.max(0, S.toInt(prefs.combatAutoStopHp, 10)) : 10;
-    var autoStopMutantRange = prefs.combatAutoStopMutantRange !== undefined ? Math.max(0, S.toInt(prefs.combatAutoStopMutantRange, 10)) : 10;
+    var autoStopMutantRange = prefs.combatAutoStopMutantRange !== undefined ? S.clampInt(prefs.combatAutoStopMutantRange, 0, 10, 10) : 10;
     var postTab = prefs.postMissionTab || 'mission';
     var clockFmt = prefs.clockFormat === '12h' ? '12h' : '24h';
     var smartphoneOn = typeof U.isSmartphoneMode === 'function' && U.isSmartphoneMode();
@@ -137,6 +138,13 @@
           '</label>' +
         '</div>' +
         '<div class="controls-row controls-row-sep">' +
+          '<span class="section-subtitle" style="margin:0;">Mostra Componenti all\'avvio missione</span>' +
+          '<label class="option-toggle-flag">' +
+            '<input type="checkbox" class="option-toggle-check" data-toggle-combat-default-components="1"' + (defComponents ? ' checked' : '') + '>' +
+            '<span class="option-toggle-text ' + (defComponents ? 'readonly-flag-on' : 'readonly-flag-off') + '">' + (defComponents ? 'Attiva' : 'Spenta') + '</span>' +
+          '</label>' +
+        '</div>' +
+        '<div class="controls-row controls-row-sep">' +
           '<span class="section-subtitle" style="margin:0;">Mostra Pesi all\'avvio missione</span>' +
           '<label class="option-toggle-flag">' +
             '<input type="checkbox" class="option-toggle-check" data-toggle-combat-default-weights="1"' + (defWeights ? ' checked' : '') + '>' +
@@ -151,11 +159,11 @@
             '<button type="button" class="btn btn-sm ' + (defAutoSpeed === 360 ? 'btn-primary' : 'btn-ghost') + '" data-set-combat-default-auto="360">2×</button>' +
           '</div>' +
         '</div>' +
-        '<div class="controls-row controls-row-sep">' +
+        '<div class="controls-row controls-row-sep controls-row-inline">' +
           '<span class="section-subtitle" style="margin:0;">' + U.icon('stats', 'hp') + ' Ferma sparo automatico sotto Vita</span>' +
           '<input type="number" min="0" step="1" class="input-field input-num-compact" data-set-combat-auto-stop-hp="1" value="' + autoStopHp + '" aria-label="Soglia Vita per fermare lo sparo automatico">' +
         '</div>' +
-        '<div class="controls-row controls-row-sep">' +
+        '<div class="controls-row controls-row-sep controls-row-inline">' +
           '<span class="section-subtitle" style="margin:0;">☣️ Ferma sparo automatico se alieno mutato entro range</span>' +
           '<input type="number" min="0" step="1" class="input-field input-num-compact" data-set-combat-auto-stop-mutant="1" value="' + autoStopMutantRange + '" aria-label="Range massimo alieni mutati per fermare lo sparo automatico">' +
         '</div>' +
@@ -536,6 +544,13 @@
       return true;
     }
 
+    if (e.target.closest('[data-toggle-combat-default-components]')) {
+      if (typeof S.toggleCombatDefaultShowComponents === 'function') {
+        S.toggleCombatDefaultShowComponents();
+      }
+      return true;
+    }
+
     if (e.target.closest('[data-toggle-combat-default-weights]')) {
       if (typeof S.toggleCombatDefaultShowWeights === 'function') {
         S.toggleCombatDefaultShowWeights();
@@ -661,7 +676,10 @@
     }
     var mutInput = e.target && e.target.closest ? e.target.closest('[data-set-combat-auto-stop-mutant]') : null;
     if (mutInput && typeof S.setCombatAutoStopMutantRange === 'function') {
-      S.setCombatAutoStopMutantRange(mutInput.value);
+      var mutRes = S.setCombatAutoStopMutantRange(mutInput.value);
+      if (mutRes && mutRes.combatAutoStopMutantRange !== undefined) {
+        mutInput.value = String(mutRes.combatAutoStopMutantRange);
+      }
       return true;
     }
     return false;
