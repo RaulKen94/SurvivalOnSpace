@@ -91,6 +91,12 @@
     if (typeof U.handleTavernModalClick === 'function' && U.handleTavernModalClick(e)) {
       return;
     }
+    if (typeof U.handleFuelPumpClick === 'function' && U.handleFuelPumpClick(e)) {
+      return;
+    }
+    if (typeof U.handleMechanicModalClick === 'function' && U.handleMechanicModalClick(e)) {
+      return;
+    }
     if (typeof U.handleBookClick === 'function' && U.handleBookClick(e)) {
       return;
     }
@@ -144,6 +150,15 @@
       var sellRes = S.sellStorageEquip(uid);
       U.closeModal();
       U.showToast(sellRes.message, sellRes.ok ? 'ok' : 'err');
+    }
+  }
+
+  function handleModalBodyInput(e) {
+    if (typeof S.isCutsceneActive === 'function' && S.isCutsceneActive()) {
+      return;
+    }
+    if (typeof U.handleFuelPumpInput === 'function') {
+      U.handleFuelPumpInput(e);
     }
   }
 
@@ -211,6 +226,7 @@
     }
     if (modalBody) {
       modalBody.addEventListener('click', handleModalBodyClick);
+      modalBody.addEventListener('input', handleModalBodyInput);
       modalBody.addEventListener('pointerdown', handleModalPointerDownRouter);
     }
     if (modalCloseBtn) {
@@ -244,6 +260,9 @@
   function init() {
     if (!S.state) {
       S.state = S.createInitialState();
+    }
+    if (typeof S.checkSpaceFlightArrival === 'function') {
+      S.checkSpaceFlightArrival();
     }
     initUI();
     S.notifyUI();

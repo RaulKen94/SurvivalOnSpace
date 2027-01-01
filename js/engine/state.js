@@ -261,6 +261,19 @@
       unlockedRecipes: [],
       discoveredDrops: {},
       storyFlags: {},
+      shipSystems: {
+        propulsor: 1,
+        hull: 1,
+        tank: 1,
+        scanner: 1
+      },
+      spaceFlight: null,
+      fuelPrices: {},
+      robertPartsDelivered: {
+        parti_meccaniche: 0,
+        parti_elettroniche: 0
+      },
+      discoveredPlanets: ['earth'],
       tavern: {
         metNpcs: {},
         facts: {}
@@ -415,6 +428,9 @@
     }
     if (S.state.mission.active) {
       return { ok: false, message: 'Non puoi cambiare scheda mentre sei in missione.' };
+    }
+    if (tabId === 'mission' && typeof S.isSpaceFlightActive === 'function' && S.isSpaceFlightActive()) {
+      return { ok: false, message: 'Non puoi aprire Missione durante una traversata spaziale.' };
     }
     S.state.ui.activeTab = tabId;
     if (tabId === 'ship') {

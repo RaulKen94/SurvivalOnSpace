@@ -857,6 +857,7 @@
         <button type="button" class="tab-btn" data-tab="aliens">👽 Alieni</button>
         <button type="button" class="tab-btn" data-tab="saves">💾 Salvataggi</button>
         <button type="button" class="tab-btn" data-tab="globalscore">🏆 Global Score</button>
+        <button type="button" class="tab-btn" data-tab="fuel">⛽ Carburante</button>
       </nav>
     </div>
   </header>
@@ -876,6 +877,7 @@
     <section id="tab-aliens" class="tab-section hidden"></section>
     <section id="tab-saves" class="tab-section hidden"></section>
     <section id="tab-globalscore" class="tab-section hidden"></section>
+    <section id="tab-fuel" class="tab-section hidden"></section>
   </main>
 
   <button id="back-fab" class="back-fab hidden" type="button">← Torna indietro</button>
@@ -1485,6 +1487,7 @@
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'ship-supply\')">🪂 Capsula Rifornimenti</button>' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'ship-upgrades\')">🔬 Potenziamenti Nave</button>' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'ship-journal\')">📓 Diario di Bordo</button>' +
+              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'ship-systems\')">👨‍🔧 Moduli Nave</button>' +
             '</div>' +
           '</div>' +
 
@@ -1542,6 +1545,48 @@
           '<div class="panel" id="ship-journal">' +
             '<h3 class="panel-title">📓 Diario di Bordo</h3>' +
             '<p class="panel-sub" style="margin:0;">Il Diario di Bordo archivia automaticamente le cutscene video e le sequenze conversazionali incontrate durante la storyline e gli scontri con i Boss. Da questo pannello puoi rivivere in qualsiasi momento con un click tutte le scene già sbloccate — anche dopo aver sconfitto il Boss e superato quel capitolo della storia, quando in missione non vengono più riprodotte.</p>' +
+          '</div>' +
+
+          '<div class="panel" id="ship-systems">' +
+            '<h3 class="panel-title">👨‍🔧 Moduli della Nave Spaziale (Centro Meccanico Spaziale)</h3>' +
+            '<p class="panel-sub">Presso il <strong>Centro Meccanico Spaziale</strong> è possibile potenziare 4 moduli della Nave (dal <strong>Lv. 1</strong> al <strong>Lv. 100</strong>). Al momento sono definiti i parametri del <strong>Livello 2</strong>; i livelli successivi sono <em>TBD</em>.</p>' +
+
+            '<div class="sub-heading">🔥 Propulsore</div>' +
+            '<div class="table-wrap"><table>' +
+              '<thead><tr><th>Livello</th><th>Effetto</th><th>Costo</th><th>Stato</th></tr></thead>' +
+              '<tbody>' +
+                '<tr><td><strong>Lv. 1</strong></td><td>Base (0% riduzione tempo di viaggio)</td><td>—</td><td>Iniziale</td></tr>' +
+                '<tr><td><strong>Lv. 2</strong></td><td><strong>-1%</strong> tempo di attesa per i viaggi spaziali</td><td><ul class="doc-cell-list"><li>3.000× ' + creditsIconHtml() + ' Crediti</li><li>10× ' + itemLinkWithIcon('parti_meccaniche') + '</li><li>10× ' + itemLinkWithIcon('parti_elettroniche') + '</li></ul></td><td>Sbloccabile</td></tr>' +
+                '<tr><td><strong>Lv. 3 – 100</strong></td><td>Ulteriore <strong>-0,5%</strong> per livello (fino a <strong>-50%</strong> al Lv. 100)</td><td><em>TBD</em></td><td>Bloccato</td></tr>' +
+              '</tbody>' +
+            '</table></div>' +
+
+            '<div class="sub-heading">🚀 Scafo</div>' +
+            '<div class="table-wrap"><table>' +
+              '<thead><tr><th>Livello</th><th>Effetto</th><th>Costo</th><th>Stato</th></tr></thead>' +
+              '<tbody>' +
+                '<tr><td><strong>Lv. 1</strong></td><td>Consente la navigazione verso <strong>🌍 Terra</strong> e <strong>🌕 Luna</strong></td><td>—</td><td>Iniziale</td></tr>' +
+                '<tr><td><strong>Lv. 2</strong></td><td>Sblocca la rotta verso <strong>🔴 Marte</strong></td><td><ul class="doc-cell-list"><li>10.000× ' + creditsIconHtml() + ' Crediti</li><li>100× ' + itemLinkWithIcon('parti_meccaniche') + '</li><li>100× ' + itemLinkWithIcon('parti_elettroniche') + '</li></ul></td><td>Bloccato</td></tr>' +
+                '<tr><td><strong>Lv. 3 – 100</strong></td><td>Corpi celesti ad alta gravità/atmosfera (<em>TBD</em>)</td><td><em>TBD</em></td><td>Bloccato</td></tr>' +
+              '</tbody>' +
+            '</table></div>' +
+
+            '<div class="sub-heading">⛽ Serbatoio</div>' +
+            '<div class="table-wrap"><table>' +
+              '<thead><tr><th>Livello</th><th>Capienza Carburante</th><th>Costo</th><th>Stato</th></tr></thead>' +
+              '<tbody>' +
+                '<tr><td><strong>Lv. 1</strong></td><td><strong>100</strong> unità</td><td>—</td><td>Iniziale</td></tr>' +
+                '<tr><td><strong>Lv. 2 – 100</strong></td><td><strong>+100</strong> unità per livello (fino a <strong>10.000</strong> al Lv. 100)</td><td><em>TBD</em></td><td>Bloccato</td></tr>' +
+              '</tbody>' +
+            '</table></div>' +
+
+            '<div class="sub-heading">📡 Scanner</div>' +
+            '<div class="table-wrap"><table>' +
+              '<thead><tr><th>Livello</th><th>Effetto</th><th>Costo</th><th>Stato</th></tr></thead>' +
+              '<tbody>' +
+                '<tr><td><strong>Lv. 1 – 100</strong></td><td>Rilevamento minacce e anomalie nello spazio (<em>TBD</em>)</td><td><em>TBD</em></td><td>Disabilitato</td></tr>' +
+              '</tbody>' +
+            '</table></div>' +
           '</div>';
       }
 
@@ -2696,6 +2741,63 @@
           '</div>';
       }
 
+      function renderFuelTab() {
+        var el = document.getElementById('tab-fuel');
+        if (!el) return;
+        var planets = S.PLANETS || {};
+        var order = S.PLANET_ORDER || Object.keys(planets);
+        var tax = Number(S.FUEL_TAX_LIQUIDS || 1);
+        var pumpRows = '';
+        var routeRows = '';
+
+        order.forEach(function (pid) {
+          var p = planets[pid];
+          if (!p) return;
+          var pool = Array.isArray(p.fuelPricePool) ? p.fuelPricePool : [15, 20, 25];
+          pumpRows +=
+            '<tr>' +
+              '<td class="col-name"><strong>' + esc((p.icon || '') + ' ' + p.name) + '</strong></td>' +
+              '<td>' + esc(p.bodyType || 'Pianeta') + '</td>' +
+              '<td>' + pool.map(function (v) { return fmtNum(v) + '× ' + creditsIconHtml(); }).join(' / ') + '</td>' +
+              '<td>' + fmtNum(tax) + '× ⚗️ Liquido Plusvalente</td>' +
+            '</tr>';
+
+          var routes = p.travelRoutes || {};
+          Object.keys(routes).forEach(function (toId) {
+            var dest = planets[toId];
+            var rt = routes[toId];
+            if (!dest || !rt) return;
+            routeRows +=
+              '<tr>' +
+                '<td class="col-name">' + esc((p.icon || '') + ' ' + p.name + ' → ' + (dest.icon || '') + ' ' + dest.name) + '</td>' +
+                '<td class="num"><strong>' + fmtNum(rt.fuelCost) + '×</strong></td>' +
+                '<td class="num">⌛ ' + fmtNum(rt.durationSec) + 's</td>' +
+                '<td class="num">🚀 Lv. ' + fmtNum(rt.requiredHullLevel || 1) + '</td>' +
+              '</tr>';
+          });
+        });
+
+        el.innerHTML =
+          '<div class="panel">' +
+            '<h2 class="panel-title">⛽ Carburante &amp; Rotte Spaziali</h2>' +
+            '<p class="panel-sub">Questa sezione mostra i prezzi giornalieri delle <strong>Pompe di Rifornimento</strong> e i consumi delle rotte interplanetarie. Il prezzo per unità varia ogni giorno dopo la mezzanotte (in modo equiprobabile tra i valori elencati) ed è visibile solo visitando la Pompa di Rifornimento del corpo celeste.</p>' +
+          '</div>' +
+          '<div class="panel">' +
+            '<h3 class="panel-title">⛽ Prezzi Pompe di Rifornimento</h3>' +
+            '<div class="table-wrap"><table>' +
+              '<thead><tr><th>Corpo Celeste</th><th>Tipo</th><th>Prezzo / Unità (giornaliero)</th><th>Tassa per operazione</th></tr></thead>' +
+              '<tbody>' + pumpRows + '</tbody>' +
+            '</table></div>' +
+          '</div>' +
+          '<div class="panel">' +
+            '<h3 class="panel-title">🚀 Rotte Spaziali</h3>' +
+            '<div class="table-wrap"><table>' +
+              '<thead><tr><th>Tratta</th><th class="num">Carburante</th><th class="num">Durata Base</th><th class="num">Scafo Richiesto</th></tr></thead>' +
+              '<tbody>' + routeRows + '</tbody>' +
+            '</table></div>' +
+          '</div>';
+      }
+
       function init() {
         renderLevelsTab();
         renderTurnTab();
@@ -2711,6 +2813,7 @@
         renderAliensTab();
         renderSavesTab();
         renderGlobalScoreTab();
+        renderFuelTab();
         setupSearch();
 
         document.getElementById('tab-nav').addEventListener('click', function (ev) {

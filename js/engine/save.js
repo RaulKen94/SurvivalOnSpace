@@ -613,6 +613,73 @@
         }
       }
     }
+    if (data.shipSystems && typeof data.shipSystems === 'object' && !Array.isArray(data.shipSystems)) {
+      base.shipSystems.propulsor = S.clampInt(data.shipSystems.propulsor, 1, 100, 1);
+      base.shipSystems.hull = S.clampInt(data.shipSystems.hull, 1, 100, 1);
+      base.shipSystems.tank = S.clampInt(data.shipSystems.tank, 1, 100, 1);
+      base.shipSystems.scanner = S.clampInt(data.shipSystems.scanner, 1, 100, 1);
+    }
+    var syncedFuelMax = base.shipSystems.tank * Math.max(1, S.toInt(S.FUEL_DEFAULT_MAX, 100));
+    base.player.fuelMax = Math.max(base.player.fuelMax, syncedFuelMax);
+    base.player.fuel = S.clampInt(base.player.fuel, 0, base.player.fuelMax, 0);
+
+    if (data.spaceFlight && typeof data.spaceFlight === 'object' && !Array.isArray(data.spaceFlight)) {
+      var sfFrom = S.PLANETS[data.spaceFlight.fromPlanetId] ? data.spaceFlight.fromPlanetId : null;
+      var sfTo = S.PLANETS[data.spaceFlight.toPlanetId] ? data.spaceFlight.toPlanetId : null;
+      var sfDur = Math.max(0, S.toInt(data.spaceFlight.durationSec, 0));
+      var sfArr = Math.max(0, S.toInt(data.spaceFlight.arrivalAt, 0));
+      var sfStart = Math.max(0, S.toInt(data.spaceFlight.startedAt, 0));
+      if (sfFrom && sfTo && sfFrom !== sfTo && sfDur > 0 && sfArr > 0) {
+        base.spaceFlight = {
+          fromPlanetId: sfFrom,
+          toPlanetId: sfTo,
+          startedAt: sfStart,
+          arrivalAt: sfArr,
+          durationSec: sfDur
+        };
+      }
+    }
+
+    if (data.fuelPrices && typeof data.fuelPrices === 'object' && !Array.isArray(data.fuelPrices)) {
+      var fpPid, fpEntry, fpPlanet, fpPool, fpPrice;
+      for (fpPid in data.fuelPrices) {
+        if (Object.prototype.hasOwnProperty.call(data.fuelPrices, fpPid) && S.PLANETS[fpPid]) {
+          fpEntry = data.fuelPrices[fpPid];
+          if (fpEntry && typeof fpEntry === 'object' && typeof fpEntry.dateKey === 'string' && fpEntry.dateKey) {
+            fpPlanet = S.PLANETS[fpPid];
+            fpPool = Array.isArray(fpPlanet.fuelPricePool) && fpPlanet.fuelPricePool.length ? fpPlanet.fuelPricePool : null;
+            fpPrice = S.toInt(fpEntry.unitPrice, 0);
+            if (fpPrice > 0 && (!fpPool || fpPool.indexOf(fpPrice) !== -1)) {
+              base.fuelPrices[fpPid] = { dateKey: fpEntry.dateKey, unitPrice: fpPrice };
+            }
+          }
+        }
+      }
+    }
+
+    if (data.robertPartsDelivered && typeof data.robertPartsDelivered === 'object' && !Array.isArray(data.robertPartsDelivered)) {
+      base.robertPartsDelivered.parti_meccaniche = S.clampInt(data.robertPartsDelivered.parti_meccaniche, 0, 10, 0);
+      base.robertPartsDelivered.parti_elettroniche = S.clampInt(data.robertPartsDelivered.parti_elettroniche, 0, 10, 0);
+    }
+
+    var discMap = { earth: true };
+    if (base.player.planetId && S.PLANETS[base.player.planetId]) {
+      discMap[base.player.planetId] = true;
+    }
+    base.discoveredPlanets = ['earth'];
+    if (base.player.planetId && base.player.planetId !== 'earth' && S.PLANETS[base.player.planetId]) {
+      base.discoveredPlanets.push(base.player.planetId);
+    }
+    if (Array.isArray(data.discoveredPlanets)) {
+      var dpIdx, dpId;
+      for (dpIdx = 0; dpIdx < data.discoveredPlanets.length; dpIdx += 1) {
+        dpId = data.discoveredPlanets[dpIdx];
+        if (typeof dpId === 'string' && S.PLANETS[dpId] && !discMap[dpId]) {
+          discMap[dpId] = true;
+          base.discoveredPlanets.push(dpId);
+        }
+      }
+    }
     if (base.storyFlags.earth_bernice_choice_truth && base.storyFlags.earth_bernice_choice_lie) {
       base.storyFlags.earth_bernice_choice_lie = false;
     }
@@ -736,6 +803,11 @@
       unlockedRecipes: stateObj.unlockedRecipes,
       discoveredDrops: stateObj.discoveredDrops,
       storyFlags: stateObj.storyFlags,
+      shipSystems: stateObj.shipSystems,
+      spaceFlight: stateObj.spaceFlight || null,
+      fuelPrices: stateObj.fuelPrices || {},
+      robertPartsDelivered: stateObj.robertPartsDelivered || { parti_meccaniche: 0, parti_elettroniche: 0 },
+      discoveredPlanets: Array.isArray(stateObj.discoveredPlanets) ? stateObj.discoveredPlanets : ['earth'],
       tavern: stateObj.tavern,
       lastMissionRecap: stateObj.lastMissionRecap,
       lastDailyLoginDate: stateObj.lastDailyLoginDate || '',

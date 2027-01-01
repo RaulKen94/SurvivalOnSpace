@@ -22,16 +22,23 @@
     }
   };
 
+  S.PLANET_ORDER = ['earth', 'moon'];
+
   S.PLANETS = {
     earth: {
       id: 'earth',
       bodyType: 'Pianeta',
+      icon: '🌍',
       name: 'Terra',
       subtitle: 'Settore Orbitale Alpha-01',
       description: 'Pianeta madre contaminato da frammenti alieni. Punto di partenza della spedizione.',
       warehouseMaxWeight: 500,
       erosionBonus: 1,
       mutantDamageBonus: 1,
+      fuelPricePool: [15, 20, 25],
+      travelRoutes: {
+        moon: { fuelCost: 50, durationSec: 40, requiredHullLevel: 1 }
+      },
       weatherByDifficulty: {
         1: {
           weights: [{ id: 'cielo_limpido', chance: 100 }],
@@ -106,7 +113,7 @@
         {
           id: 'pompa_rifornimento',
           enterCostDd: 2,
-          unlockFlag: 'earth_fuel_pump_unlocked'
+          unlockFlag: 'earth_boss_leviathan_defeated'
         },
         {
           id: 'meccanico_spaziale',
@@ -265,6 +272,33 @@
           ]
         }
       }
+    },
+    moon: {
+      id: 'moon',
+      bodyType: 'Satellite',
+      icon: '🌕',
+      name: 'Luna',
+      subtitle: 'Satellite Naturale · Settore Orbitale Alpha-02',
+      description: 'Satellite naturale della Terra a bassa gravità. Punto di approdo iniziale nello spazio profondo.',
+      warehouseMaxWeight: 500,
+      erosionBonus: 1,
+      mutantDamageBonus: 1,
+      fuelPricePool: [15, 20, 25],
+      travelRoutes: {
+        earth: { fuelCost: 50, durationSec: 40, requiredHullLevel: 1 }
+      },
+      weatherByDifficulty: {},
+      locations: resolveLocs([
+        {
+          id: 'pompa_rifornimento',
+          enterCostDd: 0
+        },
+        {
+          id: 'meccanico_spaziale',
+          enterCostDd: 0
+        }
+      ]),
+      missions: {}
     }
   };
 })();

@@ -32,6 +32,75 @@
   window.Survival.CARGO_DEFAULT_WEIGHT = 500;
   window.Survival.CARGO_UPGRADE_STEP = 100;
   window.Survival.FUEL_DEFAULT_MAX = 100;
+  window.Survival.FUEL_TAX_LIQUIDS = 1;
+  window.Survival.SHIP_SYSTEM_ORDER = ['propulsor', 'hull', 'tank', 'scanner'];
+  window.Survival.SHIP_SYSTEMS = {
+    propulsor: {
+      id: 'propulsor',
+      name: 'Propulsore',
+      icon: '🔥',
+      maxLevel: 100,
+      description: 'Riduce in percentuale il tempo di attesa per i viaggi spaziali (Lv. 2: -1%, poi -0,5% a livello fino a -50% al Lv. 100).',
+      levels: {
+        2: {
+          unlocked: true,
+          credits: 3000,
+          components: [
+            { itemId: 'parti_meccaniche', qty: 10 },
+            { itemId: 'parti_elettroniche', qty: 10 }
+          ],
+          effectText: '-1% tempo di attesa per i viaggi spaziali'
+        }
+      }
+    },
+    hull: {
+      id: 'hull',
+      name: 'Scafo',
+      icon: '🚀',
+      maxLevel: 100,
+      description: 'Permette di attraversare corpi celesti la cui gravità e atmosfera richiedono un livello superiore di affidabilità.',
+      levels: {
+        2: {
+          unlocked: false,
+          comingSoon: true,
+          credits: 10000,
+          components: [
+            { itemId: 'parti_meccaniche', qty: 100 },
+            { itemId: 'parti_elettroniche', qty: 100 }
+          ],
+          effectText: 'Sblocca la rotta verso Marte'
+        }
+      }
+    },
+    tank: {
+      id: 'tank',
+      name: 'Serbatoio',
+      icon: '⛽',
+      maxLevel: 100,
+      description: 'Ogni livello aumenta la capienza massima del Carburante di +100 unità (da 100 al Lv. 1 fino a 10.000 al Lv. 100).',
+      levels: {}
+    },
+    scanner: {
+      id: 'scanner',
+      name: 'Scanner',
+      icon: '📡',
+      maxLevel: 100,
+      description: 'Modulo di rilevamento avanzato per minacce e anomalie nello spazio profondo (disponibile in un prossimo aggiornamento).',
+      disabled: true,
+      levels: {}
+    }
+  };
+  window.Survival.LAUNCHPAD_PREVIEW_BODIES = [
+    {
+      id: 'mars',
+      icon: '🔴',
+      name: 'Marte',
+      bodyType: 'Pianeta',
+      comingSoon: true,
+      requiredHullLevel: 2,
+      description: 'Pianeta rosso ad atmosfera ostile. Richiede 🚀 Scafo Lv. 2.'
+    }
+  ];
   window.Survival.WEIGHT_SCALE = 10;
   window.Survival.AMMO_WEIGHT = 0.2;
 

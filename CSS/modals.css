@@ -2255,3 +2255,352 @@
   animation: tutorialSpotlightPulse 1.7s ease-in-out infinite;
 }
 
+/* =========================================================
+   Banner Traversata Spaziale (Mappa / Nave Spaziale / Opzioni)
+   ========================================================= */
+.flight-banner-panel {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+}
+
+.flight-banner-head {
+  font-weight: 800;
+  font-size: 0.96rem;
+  color: var(--text-light);
+  margin-bottom: 12px;
+}
+
+.flight-track-row,
+.flight-bar-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 72px;
+  align-items: center;
+  gap: 10px;
+}
+
+.flight-body-icon {
+  font-size: 1.9rem;
+  text-align: center;
+  line-height: 1;
+}
+
+.flight-body-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-light);
+}
+
+.flight-lane {
+  position: relative;
+  height: 30px;
+  display: flex;
+  align-items: center;
+}
+
+.flight-lane-line {
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.9), rgba(253, 224, 71, 0.75), rgba(255, 255, 255, 0.25));
+}
+
+.flight-rocket-marker {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(45deg);
+  font-size: 1.35rem;
+  line-height: 1;
+  transition: left 0.85s linear;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+}
+
+.flight-bar-row {
+  margin-top: 6px;
+}
+
+.flight-progress-track {
+  position: relative;
+  height: 18px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(3, 27, 36, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.flight-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+  transition: width 0.85s linear;
+}
+
+.flight-progress-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.flight-banner-note {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 0.83rem;
+  color: var(--text-light-soft);
+}
+
+/* =========================================================
+   Pompa di Rifornimento
+   ========================================================= */
+.fuel-pump-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fuel-pump-tank-card,
+.fuel-pump-slider-box,
+.fuel-pump-summary {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(4, 34, 46, 0.65);
+  border: 1px solid var(--border-light);
+}
+
+.fuel-pump-tank-head,
+.fuel-pump-slider-head,
+.fuel-pump-price-row,
+.fuel-pump-sum-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.fuel-pump-price-row {
+  font-size: 0.88rem;
+  color: var(--text-light);
+}
+
+.fuel-pump-sum-row {
+  font-size: 0.86rem;
+  padding: 3px 0;
+}
+
+/* =========================================================
+   Centro Meccanico Spaziale & Ponte di lancio
+   ========================================================= */
+.mechanic-view-stage {
+  min-height: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mechanic-robert-card {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(4, 34, 46, 0.72);
+  border: 1px solid var(--border-light);
+}
+
+.mechanic-robert-portrait {
+  width: 84px;
+  height: 84px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex: 0 0 auto;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+}
+
+.mechanic-robert-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mechanic-robert-name {
+  font-weight: 800;
+  font-size: 0.94rem;
+  color: var(--text-light);
+  margin-bottom: 4px;
+}
+
+.mechanic-robert-quote {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-light-soft);
+}
+
+.mechanic-modules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mechanic-module-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(4, 34, 46, 0.65);
+  border: 1px solid var(--border-light);
+}
+
+.mechanic-module-card.is-disabled {
+  opacity: 0.68;
+}
+
+.mechanic-module-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mechanic-module-title {
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--text-light);
+}
+
+.mechanic-module-lvl {
+  font-size: 0.8rem;
+  color: #7dd3fc;
+}
+
+.mechanic-module-desc,
+.mechanic-module-cur,
+.mech-mod-next {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-light-soft);
+}
+
+.mech-cost-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mech-cost-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: rgba(3, 27, 36, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.mech-cost-chip.is-ok {
+  border-color: rgba(52, 211, 153, 0.55);
+  color: #a7f3d0;
+}
+
+.mech-cost-chip.is-miss {
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+}
+
+.mechanic-module-foot {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.mechanic-quest-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 0.86rem;
+}
+
+.launchpad-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.launchpad-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(4, 34, 46, 0.68);
+  border: 1px solid var(--border-light);
+}
+
+.launchpad-card.is-here {
+  border-color: rgba(56, 189, 248, 0.65);
+}
+
+.launchpad-card.is-locked {
+  opacity: 0.68;
+}
+
+.launchpad-card-title {
+  font-weight: 800;
+  font-size: 0.94rem;
+  color: var(--text-light);
+}
+
+.launchpad-card-desc,
+.launchpad-card-reason {
+  margin: 4px 0 0;
+  font-size: 0.81rem;
+  color: var(--text-light-soft);
+}
+
+.launchpad-card-reason {
+  color: #fcd34d;
+}
+
+.launchpad-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 0.82rem;
+  color: var(--text-light);
+}
+
+.launchpad-here-tag {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+
+@media (max-width: 680px) {
+  .mechanic-modules-grid {
+    grid-template-columns: 1fr;
+  }
+  .mechanic-robert-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .launchpad-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .flight-track-row,
+  .flight-bar-row {
+    grid-template-columns: 52px minmax(0, 1fr) 52px;
+  }
+}
+

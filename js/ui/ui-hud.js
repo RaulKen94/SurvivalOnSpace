@@ -192,7 +192,7 @@
     }
     var planetEl = hud.querySelector('[data-hud-planet]');
     if (planetEl) {
-      planetEl.textContent = U.icon('stats', 'planet') + ' ' + planet.name;
+      planetEl.textContent = (planet.icon || U.icon('stats', 'planet')) + ' ' + planet.name;
     }
     var missionFlagEl = hud.querySelector('[data-hud-mission-flag]');
     if (missionFlagEl) {
@@ -208,7 +208,7 @@
     }
     var fuelEl = hud.querySelector('[data-hud-fuel]');
     if (fuelEl) {
-      var fuelMax = Math.max(1, S.toInt(p.fuelMax, S.FUEL_DEFAULT_MAX || 100));
+      var fuelMax = typeof S.getFuelMax === 'function' ? S.getFuelMax() : Math.max(1, S.toInt(p.fuelMax, S.FUEL_DEFAULT_MAX || 100));
       var fuelVal = S.clampInt(p.fuel, 0, fuelMax, 0);
       fuelEl.textContent = U.percentInt(fuelVal, fuelMax) + '%';
     }
@@ -251,6 +251,7 @@
     }
     var active = S.state.ui.activeTab;
     var inMission = S.state.mission.active;
+    var inFlight = typeof S.isSpaceFlightActive === 'function' && S.isSpaceFlightActive();
     var selectedDiff = S.state.mission.selectedDifficulty;
     var buttons = nav.querySelectorAll('.tab-btn');
     var i, btn, tabId, isCurrent, isLocked, labelText;
@@ -265,7 +266,7 @@
       btn = buttons[i];
       tabId = btn.getAttribute('data-tab');
       isCurrent = tabId === active;
-      isLocked = inMission && tabId !== 'mission';
+      isLocked = (inMission && tabId !== 'mission') || (inFlight && tabId === 'mission');
 
       btn.classList.toggle('active', isCurrent);
       btn.classList.toggle('locked-by-mission', isLocked);
@@ -281,6 +282,9 @@
   }
 
   function refreshCooldownElements() {
+    if (typeof U.syncFlightBannerTick === 'function') {
+      U.syncFlightBannerTick();
+    }
     if (typeof S.tickPassiveHeal === 'function') {
       S.tickPassiveHeal();
     }

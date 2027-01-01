@@ -753,14 +753,24 @@
     if (active !== 'mission' && typeof U.unmountCombatArena === 'function') {
       U.unmountCombatArena();
     }
-    if (active === 'map') {
+    var inFlight = typeof S.isSpaceFlightActive === 'function' && S.isSpaceFlightActive();
+    var flightBannerHtml = inFlight && typeof U.renderFlightBannerHtml === 'function' ? U.renderFlightBannerHtml() : '';
+    if (inFlight && active === 'map') {
+      content.innerHTML = flightBannerHtml;
+    } else if (active === 'map') {
       U.renderMapTab(content);
     } else if (active === 'mission') {
       U.renderMissionTab(content);
     } else if (active === 'options') {
       U.renderOptionsTab(content);
+      if (flightBannerHtml) {
+        content.insertAdjacentHTML('afterbegin', flightBannerHtml);
+      }
     } else {
       U.renderShipTab(content);
+      if (flightBannerHtml) {
+        content.insertAdjacentHTML('afterbegin', flightBannerHtml);
+      }
     }
     lastRenderedTab = active;
     if (sameTab && scrollSnap) {
@@ -808,6 +818,14 @@
     } else if (S.uiState.activeModalKind === 'location_locanda') {
       if (typeof U.refreshTavernModal === 'function') {
         U.refreshTavernModal();
+      }
+    } else if (S.uiState.activeModalKind === 'location_fuel_pump') {
+      if (typeof U.refreshFuelPumpModal === 'function') {
+        U.refreshFuelPumpModal();
+      }
+    } else if (S.uiState.activeModalKind === 'location_mechanic') {
+      if (typeof U.refreshMechanicModal === 'function') {
+        U.refreshMechanicModal();
       }
     } else if (S.uiState.activeModalKind === 'rename_nickname') {
       if (typeof U.refreshRenameNicknameModal === 'function') {

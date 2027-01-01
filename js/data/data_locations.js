@@ -15,7 +15,7 @@
     },
     pompa_rifornimento: {
       id: 'pompa_rifornimento',
-      handler: 'unimplemented',
+      handler: 'fuel_pump',
       icon: '⛽',
       name: 'Pompa di Rifornimento',
       statVisitLabel: 'la Pompa di Rifornimento',
@@ -23,7 +23,7 @@
     },
     meccanico_spaziale: {
       id: 'meccanico_spaziale',
-      handler: 'message',
+      handler: 'mechanic',
       icon: '👨‍🔧',
       name: 'Centro Meccanico Spaziale',
       statVisitLabel: 'il Centro Meccanico Spaziale',

@@ -19,12 +19,13 @@
       '</button>'
     );
 
-    var d, m, lockInfo, isSelected;
+    var d, m, lockInfo, isSelected, hasAnyMission = false;
     for (d = 1; d <= 4; d += 1) {
       m = planet.missions[d];
       if (!m) {
         continue;
       }
+      hasAnyMission = true;
       lockInfo = S.isMissionUnlocked(planet.id, d);
       isSelected = selected === d;
       var skipRule = typeof S.getSkipRecapRule === 'function'
@@ -60,6 +61,9 @@
           '</div>' +
         '</button>'
       );
+    }
+    if (!hasAnyMission) {
+      listHtml += '<p class="section-subtitle" style="margin:8px 0 0;">Nessuna missione ancora disponibile su questo ' + U.escapeHtml((planet.bodyType || 'corpo celeste').toLowerCase()) + '.</p>';
     }
 
     var gs = S.state.globalScore;
@@ -179,7 +183,7 @@
         '</p>' +
       '</div>' +
       '<div class="panel" data-map-section="explore">' +
-        '<div class="panel-title"><span>' + U.icon('equip', 'boots') + ' Esplorazione Pianeta</span>' + bootsPillHtml + '</div>' +
+        '<div class="panel-title"><span>' + U.icon('equip', 'boots') + ' Esplorazione ' + U.escapeHtml(planet.bodyType || 'Pianeta') + '</span>' + bootsPillHtml + '</div>' +
         '<div class="grid-2">' + locsHtml + '</div>' +
       '</div>' +
       (typeof U.renderStatusBarPanel === 'function' ? U.renderStatusBarPanel() : '')
@@ -312,6 +316,10 @@
         U.openWarehouseModal(curPlanetId);
       } else if (locHandler === 'compounder' && typeof U.openCompounderModal === 'function') {
         U.openCompounderModal(curPlanetId);
+      } else if (locHandler === 'fuel_pump' && typeof U.openFuelPumpModal === 'function') {
+        U.openFuelPumpModal(curPlanetId);
+      } else if (locHandler === 'mechanic' && typeof U.openMechanicModal === 'function') {
+        U.openMechanicModal(curPlanetId);
       }
       return true;
     }
