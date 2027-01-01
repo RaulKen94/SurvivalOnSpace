@@ -21,7 +21,7 @@
         destText = '👤 Equipaggiamento';
       } else if (e.kind === 'book') {
         destText = e.alreadyOwned
-          ? ('💳 + ' + S.formatNumber(e.duplicateCredits || S.BOOK_DUPLICATE_CREDITS || 2000))
+          ? ('💳 + ' + S.formatNumber(S.toInt(e.duplicateCredits, 1000)))
           : '📚 Biblioteca';
       } else if (e.dest === 'cargo') {
         destText = 'Stiva';
@@ -219,7 +219,7 @@
         name: bk.name,
         icon: bk.icon || '📖',
         alreadyOwned: Boolean(bk.alreadyOwned),
-        duplicateCredits: S.toInt(bk.duplicateCredits, S.BOOK_DUPLICATE_CREDITS || 2000),
+        duplicateCredits: S.toInt(bk.duplicateCredits, 1000),
         weight: 0,
         qty: 1,
         origin: 'drop',
@@ -641,7 +641,7 @@
       } else if (e.kind === 'book') {
         if (e.list === 2) {
           if (typeof S.hasBook === 'function' && S.hasBook(e.id)) {
-            var dupCr = Math.max(0, S.toInt(e.duplicateCredits, S.BOOK_DUPLICATE_CREDITS || 2000));
+            var dupCr = Math.max(0, S.toInt(e.duplicateCredits, 1000));
             S.state.player.credits += dupCr;
             S.state.stats.creditsEarned += dupCr;
           } else if (typeof S.unlockBook === 'function') {

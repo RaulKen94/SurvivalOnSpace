@@ -63,7 +63,7 @@
         subHtml = '<span class="loot-item-dest">→ ' + U.icon('modules', 'equip') + ' Equipaggiamento</span>';
       } else if (e.kind === 'book') {
         subHtml = e.alreadyOwned
-          ? '<span class="loot-item-dest val-credits">' + U.creditsIconHtml() + ' + ' + S.formatNumber(e.duplicateCredits || S.BOOK_DUPLICATE_CREDITS || 2000) + '</span>'
+          ? '<span class="loot-item-dest val-credits">' + U.creditsIconHtml() + ' + ' + S.formatNumber(S.toInt(e.duplicateCredits, 1000)) + '</span>'
           : '<span class="loot-item-dest">→ ' + U.icon('modules', 'library') + ' Biblioteca</span>';
       } else {
         var destLabel = e.dest === 'cargo' ? U.icon('modules', 'cargo') + ' Stiva' : U.icon('modules', 'backpack') + ' Zaino';

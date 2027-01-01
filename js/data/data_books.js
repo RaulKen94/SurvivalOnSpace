@@ -4,8 +4,6 @@
 
   var S = (window.Survival = window.Survival || {});
 
-  S.BOOK_DUPLICATE_CREDITS = 2000;
-
   S.BOOKS = {
     segreti_degli_snack_1: {
       id: 'segreti_degli_snack_1',
@@ -39,7 +37,7 @@
       foundPlanetId: 'earth',
       foundPlanetLabel: 'Terra',
       missionDifficulty: 2,
-      valueCredits: 2000,
+      valueCredits: 1000,
       authorSignature: 'Un vecchio zoticone umano di nome Robert.',
       authorNotes: 'Forse è stato visto l\'ultima volta vicino al magazzino del pianeta Terra.',
       pages: [
@@ -63,7 +61,7 @@
       foundPlanetId: 'earth',
       foundPlanetLabel: 'Terra',
       missionDifficulty: 4,
-      valueCredits: 3000,
+      valueCredits: 1000,
       authorSignature: 'Un tizio con una divisa grigia.',
       authorNotes: 'Ci sono delle briciole tra una pagina e l\'altra. Era biondo e occhi azzurri.',
       pages: [
@@ -90,7 +88,7 @@
       foundPlanetId: 'earth',
       foundPlanetLabel: 'Terra',
       missionDifficulty: 3,
-      valueCredits: 2500,
+      valueCredits: 1000,
       authorSignature: 'Gli scienziati del polo Sud.',
       authorNotes: 'Ci sono almeno un centinaio di firme qui. Quello trattato sembra essere un tema piuttosto sentito.',
       pages: [

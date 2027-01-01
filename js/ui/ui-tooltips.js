@@ -155,7 +155,7 @@
       }
       var isOpened = typeof S.isBookOpened === 'function' && S.isBookOpened(id);
       var title = book.title + (book.chapter ? ' [Capitolo ' + book.chapter + ']' : '');
-      var val = S.toInt(book.valueCredits, S.BOOK_DUPLICATE_CREDITS || 2000);
+      var val = S.toInt(book.valueCredits, 1000);
       return (
         '<div class="entity-tt-head">' +
           '<strong class="entity-tt-name">' + U.escapeHtml((U.icon('items', 'book') || '📖') + ' ' + title) + '</strong>' +

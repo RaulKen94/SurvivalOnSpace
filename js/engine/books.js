@@ -4,7 +4,6 @@
 
   var S = (window.Survival = window.Survival || {});
 
-  var BOOK_DUPLICATE_CREDITS = S.BOOK_DUPLICATE_CREDITS !== undefined ? S.BOOK_DUPLICATE_CREDITS : 2000;
   var BOOKS = S.BOOKS || {};
 
   function getBook(bookId) {
@@ -43,7 +42,7 @@
       return {
         ok: true,
         alreadyOwned: true,
-        duplicateCredits: BOOK_DUPLICATE_CREDITS
+        duplicateCredits: S.toInt(book.valueCredits, 1000)
       };
     }
     S.state.booksUnlocked.push(bookId);
@@ -187,7 +186,6 @@
     return out;
   }
 
-  S.BOOK_DUPLICATE_CREDITS = BOOK_DUPLICATE_CREDITS;
   S.BOOKS = BOOKS;
   S.getBook = getBook;
   S.getAllBooks = getAllBooks;

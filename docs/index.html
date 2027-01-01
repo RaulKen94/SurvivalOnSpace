@@ -2096,7 +2096,6 @@
           ? S.getAllBooks()
           : Object.keys(S.BOOKS || {}).map(function (k) { return S.BOOKS[k]; });
         var planets = S.PLANETS || {};
-        var dupCr = S.BOOK_DUPLICATE_CREDITS || 2000;
 
         var html =
           '<div class="panel">' +
@@ -2147,7 +2146,7 @@
                   '<ul class="doc-cell-list">' +
                     '<li><strong>Luogo di ritrovamento:</strong> ' + esc(bk.foundPlanetLabel || '—') + '</li>' +
                     '<li><strong>Difficoltà missione:</strong> ' + fmtNum(bk.missionDifficulty) + '</li>' +
-                    '<li><strong>Valore:</strong> ' + fmtNum(bk.valueCredits) + '× ' + creditsIconHtml() + ' (duplicato: +' + fmtNum(dupCr) + '× ' + creditsIconHtml() + ')</li>' +
+                    '<li><strong>Valore (duplicato):</strong> ' + fmtNum(bk.valueCredits) + '× ' + creditsIconHtml() + '</li>' +
                     '<li><strong>Nr. di pagine:</strong> ' + fmtNum(pagesCount) + '</li>' +
                   '</ul>' +
                 '</td></tr>' +
@@ -2379,7 +2378,7 @@
                 nameHtml = '<span class="doc-emoji-row">📖</span> ' + makeJump('books', 'book-' + entry.id, bk ? (bk.title + ' [Capitolo ' + bk.chapter + ']') : entry.id);
                 tipoLabel = 'Libro';
                 if (bk) {
-                  noteHtml = esc(bk.effectText) + ' · duplicato: +' + fmtNum(S.BOOK_DUPLICATE_CREDITS || 2000) + '× ' + creditsIconHtml();
+                  noteHtml = esc(bk.effectText) + ' · duplicato: +' + fmtNum(bk.valueCredits || 1000) + '× ' + creditsIconHtml();
                 }
               } else if (entry.kind === 'ammo') {
                 nameHtml = ammoIconHtml() + ' <strong>Munizioni</strong>';

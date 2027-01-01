@@ -861,7 +861,7 @@
             name: bookDef.title + ' [Capitolo ' + bookDef.chapter + ']',
             icon: '📖',
             alreadyOwned: typeof S.hasBook === 'function' ? S.hasBook(bookDef.id) : false,
-            duplicateCredits: S.toInt(bookDef.valueCredits, S.toInt(S.BOOK_DUPLICATE_CREDITS, 2000)),
+            duplicateCredits: S.toInt(bookDef.valueCredits, 1000),
             weight: 0,
             qty: 1
           });
