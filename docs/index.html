@@ -1616,6 +1616,7 @@
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'status-sec-trigger\')">🈷️ Trigger</button>' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'status-sec-passive\')">🈂️ Passivo</button>' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'status-sec-mutants\')">☣️ Status Alieni Mutati</button>' +
+              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'status-sec-boss\')">🐲 Status Boss</button>' +
             '</div>' +
           '</div>';
 
@@ -1626,6 +1627,8 @@
           if (st.sourceCategory === 'mutant' && st.sourceAlienId) {
             var alienDef = S.ALIENS && S.ALIENS[st.sourceAlienId];
             srcHtml = makeJump('aliens', 'alien-' + st.sourceAlienId, '👽 ' + (alienDef ? alienDef.name : st.sourceAlienId));
+          } else if (st.sourceCategory === 'boss') {
+            srcHtml = makeJump('aliens', 'alien-' + (st.sourceAlienId || 'boss_leviathan_1'), '🐲 ' + (st.sourceBossName || 'Boss'));
           } else if (st.id === 'pallone_sonda_aerostatico') {
             srcHtml = itemLinkWithIcon('pallone_sonda_aerostatico');
           } else if (st.id === 'riposato') {
@@ -1659,7 +1662,7 @@
             });
             return parts.join(', ');
           }
-          var formattedEarthParams = (st.planetParams && st.planetParams.earth && st.sourceCategory !== 'mutant')
+          var formattedEarthParams = (st.planetParams && st.planetParams.earth && st.sourceCategory !== 'mutant' && st.sourceCategory !== 'boss')
             ? formatStatusPlanetParams(st.planetParams.earth)
             : '';
           var paramsNote = formattedEarthParams
@@ -1668,7 +1671,7 @@
           var tMeta = (S.STATUS_TYPES && S.STATUS_TYPES[st.type]) || { icon: '', label: st.type };
           searchIndex.push({
             name: st.name,
-            sub: 'Status' + (st.sourceCategory === 'mutant' ? ' Mutati' : '') + ' · ' + (tMeta.label || st.type),
+            sub: 'Status' + (st.sourceCategory === 'mutant' ? ' Mutati' : (st.sourceCategory === 'boss' ? ' Boss' : '')) + ' · ' + (tMeta.label || st.type),
             tab: 'statuses',
             id: 'status-' + st.id,
             iconHtml: '<img class="doc-icon-row" src="' + esc(ASSET_PREFIX + st.iconPath) + '" alt="">'
@@ -1686,7 +1689,7 @@
         }
 
         order.forEach(function (tId) {
-          var list = all.filter(function (st) { return st.type === tId && st.sourceCategory !== 'mutant'; })
+          var list = all.filter(function (st) { return st.type === tId && st.sourceCategory !== 'mutant' && st.sourceCategory !== 'boss'; })
             .sort(function (a, b) { return a.name.localeCompare(b.name, 'it'); });
           html +=
             '<div class="panel" id="status-sec-' + tId + '">' +
@@ -1728,6 +1731,26 @@
               '<div class="table-wrap"><table>' +
                 '<thead><tr><th>Icona</th><th>Nome</th><th>Tipo</th><th class="num">Durata</th><th>Descrizione / Effetto</th><th>Fonte</th></tr></thead>' +
                 '<tbody>' + mutantStatuses.map(function (st) { return buildStatusTableRow(st, true); }).join('') + '</tbody></table></div></div>';
+        }
+
+        var bossStatuses = all.filter(function (st) { return st.sourceCategory === 'boss'; })
+          .sort(function (a, b) {
+            var ma = a && a.sourceBossCode ? String(a.sourceBossCode).match(/(\d+)/) : null;
+            var mb = b && b.sourceBossCode ? String(b.sourceBossCode).match(/(\d+)/) : null;
+            var na = ma ? parseInt(ma[1], 10) : 999999;
+            var nb = mb ? parseInt(mb[1], 10) : 999999;
+            if (na !== nb) { return na - nb; }
+            var slotCmp = String(a.sourceTriggerSlot || 'ZZZ').localeCompare(String(b.sourceTriggerSlot || 'ZZZ'), 'en');
+            if (slotCmp !== 0) { return slotCmp; }
+            return a.name.localeCompare(b.name, 'it');
+          });
+        if (bossStatuses.length > 0) {
+          html +=
+            '<div class="panel" id="status-sec-boss">' +
+              '<h3 class="panel-title">🐲 Status Boss</h3>' +
+              '<div class="table-wrap"><table>' +
+                '<thead><tr><th>Icona</th><th>Nome</th><th>Tipo</th><th class="num">Durata</th><th>Descrizione / Effetto</th><th>Fonte</th></tr></thead>' +
+                '<tbody>' + bossStatuses.map(function (st) { return buildStatusTableRow(st, true); }).join('') + '</tbody></table></div></div>';
         }
 
         el.innerHTML = html;
@@ -2623,6 +2646,13 @@
         var aliensObj = S.ALIENS || {};
         var creep = aliensObj.creep || null;
         var mutants = Object.keys(aliensObj).map(function (k) { return aliensObj[k]; }).filter(function (a) { return a && a.isMutant; });
+        var bosses = Object.keys(aliensObj).map(function (k) { return aliensObj[k]; }).filter(function (a) { return a && a.isBoss; })
+          .sort(function (a, b) {
+            var ma = a && a.bossOrder !== undefined ? Number(a.bossOrder) : ((a && a.code && String(a.code).match(/(\d+)/)) ? parseInt(String(a.code).match(/(\d+)/)[1], 10) : 999999);
+            var mb = b && b.bossOrder !== undefined ? Number(b.bossOrder) : ((b && b.code && String(b.code).match(/(\d+)/)) ? parseInt(String(b.code).match(/(\d+)/)[1], 10) : 999999);
+            if (ma !== mb) { return ma - mb; }
+            return Number(a.stance || 0) - Number(b.stance || 0);
+          });
         var planets = S.PLANETS || {};
         var earth = planets.earth || {};
         var earthMutBonus = Number(earth.mutantDamageBonus || 0);
@@ -2670,8 +2700,38 @@
             iconHtml: '<img class="doc-icon-row" src="' + esc(ASSET_PREFIX + a.iconPath) + '" alt="">'
           });
           var totalDmg = Number(a.baseDamage || 0) + earthMutBonus;
-          var dmgCell = a.attackRange <= 0
-            ? (fmtNum(a.baseDamage) + ' (+' + fmtNum(earthMutBonus) + ' Terra) · <em>non attacca</em>')
+          var dmgCell = (a.attackRange <= 0 || totalDmg <= 0)
+            ? ('<strong>0</strong> (' + fmtNum(a.baseDamage) + ' + ' + fmtNum(earthMutBonus) + ' Terra) · <em>nessun danno</em>')
+            : ('<strong>' + fmtNum(totalDmg) + '</strong> (' + fmtNum(a.baseDamage) + ' + ' + fmtNum(earthMutBonus) + ' Terra)');
+          var trigList = (a.triggers || []).map(function (tr) {
+            var stDef = typeof S.getStatusDef === 'function' ? S.getStatusDef(tr.statusId) : null;
+            return '<li><strong>Trigger ' + esc(tr.slot) + '</strong> (Range ' + fmtNum(tr.range) + '): <strong>' + fmtNum(tr.chance) + '%</strong> ' + makeJump('statuses', 'status-' + tr.statusId, stDef ? stDef.name : tr.statusId) + '</li>';
+          }).join('');
+          return (
+            '<tr id="alien-' + esc(a.id) + '">' +
+              '<td><img class="status-thumb" src="' + esc(ASSET_PREFIX + a.iconPath) + '" alt="' + esc(a.name) + '" title="Clicca per ingrandire HD" data-zoom-src="' + esc(ASSET_PREFIX + a.zoomIconPath) + '" data-zoom-title="' + esc(a.name) + '"></td>' +
+              '<td class="col-name"><strong>' + esc(a.name) + '</strong></td>' +
+              '<td class="num"><strong>' + fmtNum(a.hp) + '</strong></td>' +
+              '<td class="num"><strong>' + fmtNum(a.shield) + '</strong></td>' +
+              '<td>' + dmgCell + '</td>' +
+              '<td class="num"><strong>' + fmtNum(a.attackRange) + '</strong></td>' +
+              '<td><ul class="doc-cell-list">' + (trigList || '<li>—</li>') + '</ul></td>' +
+              '<td>Immune</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        var bossRows = bosses.map(function (a) {
+          searchIndex.push({
+            name: a.name,
+            sub: 'Boss · ' + a.hp + ' Vita · Range att. ' + a.attackRange,
+            tab: 'aliens',
+            id: 'alien-' + a.id,
+            iconHtml: '<img class="doc-icon-row" src="' + esc(ASSET_PREFIX + a.iconPath) + '" alt="">'
+          });
+          var totalDmg = Number(a.baseDamage || 0) + earthMutBonus;
+          var dmgCell = (a.attackRange <= 0 || totalDmg <= 0)
+            ? ('<strong>0</strong> (' + fmtNum(a.baseDamage) + ' + ' + fmtNum(earthMutBonus) + ' Terra) · <em>nessun danno</em>')
             : ('<strong>' + fmtNum(totalDmg) + '</strong> (' + fmtNum(a.baseDamage) + ' + ' + fmtNum(earthMutBonus) + ' Terra)');
           var trigList = (a.triggers || []).map(function (tr) {
             var stDef = typeof S.getStatusDef === 'function' ? S.getStatusDef(tr.statusId) : null;
@@ -2714,8 +2774,8 @@
 
         el.innerHTML =
           '<div class="panel">' +
-            '<h2 class="panel-title">👽 Alieni &amp; Alieni Mutati</h2>' +
-            '<p class="panel-sub">Questa sezione mostra l\'alieno standard e gli Alieni Mutati presenti in gioco, con relative statistiche, trigger, immunità meteorologica e probabilità di comparsa nella Coda Alieni.</p>' +
+            '<h2 class="panel-title">👽 Alieni, Mutati &amp; Boss</h2>' +
+            '<p class="panel-sub">Questa sezione mostra l\'alieno standard, gli Alieni Mutati e i Boss presenti in gioco, con relative statistiche, trigger, immunità meteorologica e probabilità di comparsa nella Coda Alieni.</p>' +
             '<div class="intro-box">' +
               '<ul>' +
                 '<li><strong>Coda Orizzonte:</strong> ogni missione parte con una coda iniziale di <code>10</code> slot popolata solo da <strong>Creep</strong>. Ogni volta che l\'alieno in slot <code>#1</code> muore (e restano Creep da sconfiggere), spawna in fondo in ordine <strong>casuale</strong> 1 Creep più gli eventuali Alieni Mutati tirati separatamente.</li>' +
@@ -2732,6 +2792,15 @@
               '<tbody>' + mutantRows + '</tbody>' +
             '</table></div>' +
           '</div>' +
+          (bosses.length > 0
+            ? '<div class="panel" id="aliens-boss">' +
+                '<h3 class="panel-title">🐲 Boss</h3>' +
+                '<div class="table-wrap"><table>' +
+                  '<thead><tr><th>Icona</th><th>Nome</th><th class="num">❤️ Vita</th><th class="num">🛡️ Scudo</th><th>Danni (Terra)</th><th class="num">Range Attacco</th><th>Trigger Status</th><th>Meteo</th></tr></thead>' +
+                  '<tbody>' + bossRows + '</tbody>' +
+                '</table></div>' +
+              '</div>'
+            : '') +
           '<div class="panel">' +
             '<h3 class="panel-title">📊 Probabilità di Spawn per Missione</h3>' +
             '<div class="table-wrap"><table>' +

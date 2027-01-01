@@ -29,7 +29,7 @@
       hp: 2,
       shield: 0,
       baseDamage: -9,
-      attackRange: 0,
+      attackRange: 1,
       immuneWeather: true,
       iconPath: 'assets/aliens/finder.png',
       zoomIconPath: 'assets/aliens/hd/finder.jpg',
@@ -46,7 +46,7 @@
       isMutant: true,
       hp: 3,
       shield: 0,
-      baseDamage: 1,
+      baseDamage: 3,
       attackRange: 2,
       immuneWeather: true,
       iconPath: 'assets/aliens/hunter.png',
@@ -58,6 +58,78 @@
         { slot: 'C', range: 4, chance: 25, statusId: 'odore_di_zolfo' }
       ],
       description: 'Cacciatore mutato armato: attacca da range 2 e applica status pericolosi a distanza.'
+    },
+    boss_leviathan_1: {
+      id: 'boss_leviathan_1',
+      code: 'BOSS_001',
+      bossOrder: 1,
+      stance: 1,
+      name: 'Leviatano — Stance 1',
+      isMutant: false,
+      isBoss: true,
+      hp: 8,
+      shield: 0,
+      baseDamage: 2,
+      attackRange: 2,
+      immuneWeather: true,
+      iconPath: 'assets/aliens/boss_leviathan_1.png',
+      zoomIconPath: 'assets/aliens/hd/boss_leviathan_1.jpg',
+      combatSpritePath: 'assets/combat/boss_leviathan_1.png',
+      triggers: [
+        { slot: 'A', range: 5, chance: 15, statusId: 'orione_leviatano' },
+        { slot: 'B', range: 10, chance: 25, statusId: 'cunicoli_leviatano' },
+        { slot: 'C', range: 10, chance: 50, statusId: 'movimento_leviatano' }
+      ],
+      description: 'Prima forma del Boss planetario della Terra.'
+    },
+    boss_leviathan_2: {
+      id: 'boss_leviathan_2',
+      code: 'BOSS_001',
+      bossOrder: 1,
+      stance: 2,
+      name: 'Leviatano — Stance 2',
+      isMutant: false,
+      isBoss: true,
+      hp: 14,
+      shield: 0,
+      baseDamage: 2,
+      attackRange: 4,
+      immuneWeather: true,
+      iconPath: 'assets/aliens/boss_leviathan_2.png',
+      zoomIconPath: 'assets/aliens/hd/boss_leviathan_2.jpg',
+      combatSpritePath: 'assets/combat/boss_leviathan_2.png',
+      triggers: [
+        { slot: 'A', range: 5, chance: 15, statusId: 'orione_leviatano' },
+        { slot: 'B', range: 10, chance: 25, statusId: 'cunicoli_leviatano' },
+        { slot: 'C', range: 10, chance: 50, statusId: 'movimento_leviatano' },
+        { slot: 'D', range: 10, chance: 33, statusId: 'chiamata_leviatano' }
+      ],
+      description: 'Seconda forma del Leviatano: apre il terzo occhio e richiama rinforzi.'
+    },
+    boss_leviathan_3: {
+      id: 'boss_leviathan_3',
+      code: 'BOSS_001',
+      bossOrder: 1,
+      stance: 3,
+      name: 'Leviatano — Stance 3',
+      isMutant: false,
+      isBoss: true,
+      hp: 18,
+      shield: 2,
+      baseDamage: 3,
+      attackRange: 5,
+      immuneWeather: true,
+      iconPath: 'assets/aliens/boss_leviathan_3.png',
+      zoomIconPath: 'assets/aliens/hd/boss_leviathan_3.jpg',
+      combatSpritePath: 'assets/combat/boss_leviathan_3.png',
+      triggers: [
+        { slot: 'A', range: 5, chance: 15, statusId: 'orione_leviatano' },
+        { slot: 'B', range: 10, chance: 25, statusId: 'cunicoli_leviatano' },
+        { slot: 'C', range: 10, chance: 50, statusId: 'movimento_leviatano' },
+        { slot: 'D', range: 10, chance: 33, statusId: 'chiamata_leviatano' },
+        { slot: 'E', range: 10, chance: 20, statusId: 'squame_leviatano' }
+      ],
+      description: 'Forma finale furiosa del Leviatano con squame rigenerative.'
     }
   };
 })();
