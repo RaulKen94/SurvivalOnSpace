@@ -42,13 +42,22 @@
       var isCargoZone = id === 'cargo';
       var isWarehouseZone = id === 'warehouse';
       var curPid = (S.state.player && S.state.player.planetId) || 'earth';
-      var itemsW = isWarehouseZone
-        ? (typeof S.getWarehouseItemsWeight === 'function' ? S.getWarehouseItemsWeight(curPid) : 0)
-        : (isCargoZone ? S.getCargoItemsWeight() : S.getBackpackItemsWeight());
       var ammoW = isWarehouseZone
         ? (typeof S.getWarehouseAmmoWeight === 'function' ? S.getWarehouseAmmoWeight(curPid) : 0)
         : (isCargoZone ? S.getCargoAmmoWeight() : S.getBackpackAmmoWeight());
-      var totalShownW = (isCargoZone || isWarehouseZone) ? itemsW : S.getBackpackTotalWeight();
+      var compW = isWarehouseZone
+        ? (typeof S.getWarehouseComponentsWeight === 'function' ? S.getWarehouseComponentsWeight(curPid) : 0)
+        : (isCargoZone
+          ? (typeof S.getCargoComponentsWeight === 'function' ? S.getCargoComponentsWeight() : 0)
+          : (typeof S.getBackpackComponentsWeight === 'function' ? S.getBackpackComponentsWeight() : 0));
+      var regItemsW = isWarehouseZone
+        ? (typeof S.getWarehouseRegularItemsWeight === 'function' ? S.getWarehouseRegularItemsWeight(curPid) : 0)
+        : (isCargoZone
+          ? S.getCargoItemsWeight()
+          : (typeof S.getBackpackRegularItemsWeight === 'function' ? S.getBackpackRegularItemsWeight() : S.getBackpackItemsWeight()));
+      var totalShownW = isWarehouseZone
+        ? (typeof S.getWarehouseItemsWeight === 'function' ? S.getWarehouseItemsWeight(curPid) : 0)
+        : (isCargoZone ? regItemsW : S.getBackpackTotalWeight());
       var maxW = isWarehouseZone
         ? (typeof S.getWarehouseMaxWeight === 'function' ? S.getWarehouseMaxWeight(curPid) : 500)
         : (isCargoZone ? S.getCargoMaxWeight() : S.state.backpack.maxWeight);
@@ -59,6 +68,9 @@
       var ammoNote = isWarehouseZone
         ? ' <span class="entity-tt-note">(escluse dal limite Magazzino)</span>'
         : (isCargoZone ? ' <span class="entity-tt-note">(escluse dal limite Stiva)</span>' : '');
+      var compNote = isWarehouseZone
+        ? ' <span class="entity-tt-note">(esclusi dal limite Magazzino)</span>'
+        : (isCargoZone ? ' <span class="entity-tt-note">(esclusi dal limite Stiva)</span>' : '');
       return (
         '<div class="entity-tt-head">' +
           '<strong class="entity-tt-name">' + U.escapeHtml(titleLabel) + '</strong>' +
@@ -67,7 +79,8 @@
         '</div>' +
         '<div class="entity-tt-desc entity-tt-breakdown">' +
           '<div class="entity-tt-row"><span>' + U.ammoIconHtml() + ' Munizioni:</span><span class="weight-text">' + wIc + ' ' + S.formatWeight(ammoW) + ' pt.</span>' + ammoNote + '</div>' +
-          '<div class="entity-tt-row"><span>' + U.escapeHtml(U.icon('modules', 'cargo') + ' Oggetti:') + '</span><span class="weight-text">' + wIc + ' ' + S.formatWeight(itemsW) + ' pt.</span></div>' +
+          '<div class="entity-tt-row"><span>🔗 Componenti:</span><span class="weight-text">' + wIc + ' ' + S.formatWeight(compW) + ' pt.</span>' + compNote + '</div>' +
+          '<div class="entity-tt-row"><span>' + U.escapeHtml(U.icon('modules', 'cargo') + ' Oggetti:') + '</span><span class="weight-text">' + wIc + ' ' + S.formatWeight(regItemsW) + ' pt.</span></div>' +
         '</div>'
       );
     }

@@ -975,8 +975,10 @@
         if (rWeightTenths <= bpFree) {
           bpFree -= rWeightTenths;
           placements.push({ itemId: rDef.id, qty: rQty, target: 'backpack' });
-        } else if (rWeightTenths <= cgFree) {
-          cgFree -= rWeightTenths;
+        } else if (rDef.category === 'component' || rWeightTenths <= cgFree) {
+          if (rDef.category !== 'component') {
+            cgFree -= rWeightTenths;
+          }
           placements.push({ itemId: rDef.id, qty: rQty, target: 'cargo' });
         } else {
           return {

@@ -102,7 +102,7 @@
         html:
           '<p class="tutorial-slide-lead">Nella <strong>Nave Spaziale</strong> organizzi tutto ciò che porti in missione (<strong>Zaino</strong>) e tutto ciò che conservi a bordo (<strong>Stiva</strong>).</p>' +
           '<ul class="tutorial-list">' +
-            '<li><strong>Gestione peso (🟢):</strong> ogni oggetto ha un peso (anche decimale). Le munizioni in Stiva non hanno limite di quantità.</li>' +
+            '<li><strong>Gestione peso (🟢):</strong> ogni oggetto ha un peso (anche decimale). Le munizioni e i componenti in Stiva non hanno limite di peso.</li>' +
             '<li><strong>Drag &amp; Drop rapido:</strong> trascina oggetti o munizioni tra Zaino e Stiva e scegli quanti spostarne con il selettore <strong>1️⃣ (uno) / ⏩ (tutti) / 🔢 (slider)</strong>.</li>' +
             '<li><strong>Controlli di lista:</strong>' +
               '<ul class="tutorial-list" style="margin-top:4px;">' +

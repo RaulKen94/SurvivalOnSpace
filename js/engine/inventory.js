@@ -9,6 +9,10 @@
     return def ? S.fromWeightTenths(S.toWeightTenths(def.weight)) : 0;
   }
 
+  function isComponentItem(itemId) {
+    return Boolean(itemId && S.ITEMS && S.ITEMS[itemId] && S.ITEMS[itemId].category === 'component');
+  }
+
   function getItemsWeight(itemsMap) {
     var totalTenths = 0;
     var key, qty;
@@ -24,8 +28,46 @@
     return S.fromWeightTenths(totalTenths);
   }
 
+  function getComponentsWeight(itemsMap) {
+    var totalTenths = 0;
+    var key, qty;
+    if (!itemsMap || typeof itemsMap !== 'object') {
+      return 0;
+    }
+    for (key in itemsMap) {
+      if (Object.prototype.hasOwnProperty.call(itemsMap, key) && isComponentItem(key)) {
+        qty = Math.max(0, S.toInt(itemsMap[key], 0));
+        totalTenths += S.toWeightTenths(getItemWeight(key)) * qty;
+      }
+    }
+    return S.fromWeightTenths(totalTenths);
+  }
+
+  function getRegularItemsWeight(itemsMap) {
+    var totalTenths = 0;
+    var key, qty;
+    if (!itemsMap || typeof itemsMap !== 'object') {
+      return 0;
+    }
+    for (key in itemsMap) {
+      if (Object.prototype.hasOwnProperty.call(itemsMap, key) && S.ITEMS[key] && !isComponentItem(key)) {
+        qty = Math.max(0, S.toInt(itemsMap[key], 0));
+        totalTenths += S.toWeightTenths(getItemWeight(key)) * qty;
+      }
+    }
+    return S.fromWeightTenths(totalTenths);
+  }
+
   function getBackpackItemsWeight() {
     return S.fromWeightTenths(S.toWeightTenths(getItemsWeight(S.state.backpack.items)));
+  }
+
+  function getBackpackComponentsWeight() {
+    return S.fromWeightTenths(S.toWeightTenths(getComponentsWeight(S.state.backpack.items)));
+  }
+
+  function getBackpackRegularItemsWeight() {
+    return S.fromWeightTenths(S.toWeightTenths(getRegularItemsWeight(S.state.backpack.items)));
   }
 
   function getBackpackAmmoWeight() {
@@ -46,7 +88,11 @@
   }
 
   function getCargoItemsWeight() {
-    return S.fromWeightTenths(S.toWeightTenths(getItemsWeight(S.state.cargo.items)));
+    return S.fromWeightTenths(S.toWeightTenths(getRegularItemsWeight(S.state.cargo.items)));
+  }
+
+  function getCargoComponentsWeight() {
+    return S.fromWeightTenths(S.toWeightTenths(getComponentsWeight(S.state.cargo.items)));
   }
 
   function getCargoAmmoWeight() {
@@ -374,6 +420,9 @@
     if (S.toInt(srcMap && srcMap[itemId], 0) <= 0) {
       return false;
     }
+    if (!isToBackpack && isComponentItem(itemId)) {
+      return true;
+    }
     var freeTenths = S.toWeightTenths(isToBackpack ? getBackpackFreeWeight() : getCargoFreeWeight());
     var defTenths = S.toWeightTenths(def.weight);
     return defTenths === 0 || freeTenths >= defTenths;
@@ -430,9 +479,14 @@
     }
 
     var wanted = qty === 'all' ? avail : Math.max(1, S.toInt(qty, 1));
-    var freeTenths = S.toWeightTenths(isToBackpack ? getBackpackFreeWeight() : getCargoFreeWeight());
-    var defTenths = S.toWeightTenths(def.weight);
-    var maxFit = defTenths === 0 ? avail : Math.floor(freeTenths / defTenths);
+    var maxFit;
+    if (!isToBackpack && isComponentItem(itemId)) {
+      maxFit = avail;
+    } else {
+      var freeTenths = S.toWeightTenths(isToBackpack ? getBackpackFreeWeight() : getCargoFreeWeight());
+      var defTenths = S.toWeightTenths(def.weight);
+      maxFit = defTenths === 0 ? avail : Math.floor(freeTenths / defTenths);
+    }
     var actual = Math.min(avail, wanted, maxFit);
 
     if (actual <= 0) {
@@ -1160,13 +1214,19 @@
   }
 
   S.getItemWeight = getItemWeight;
+  S.isComponentItem = isComponentItem;
   S.getItemsWeight = getItemsWeight;
+  S.getComponentsWeight = getComponentsWeight;
+  S.getRegularItemsWeight = getRegularItemsWeight;
   S.getBackpackItemsWeight = getBackpackItemsWeight;
+  S.getBackpackComponentsWeight = getBackpackComponentsWeight;
+  S.getBackpackRegularItemsWeight = getBackpackRegularItemsWeight;
   S.getBackpackAmmoWeight = getBackpackAmmoWeight;
   S.getBackpackTotalWeight = getBackpackTotalWeight;
   S.getBackpackFreeWeight = getBackpackFreeWeight;
   S.getCargoMaxWeight = getCargoMaxWeight;
   S.getCargoItemsWeight = getCargoItemsWeight;
+  S.getCargoComponentsWeight = getCargoComponentsWeight;
   S.getCargoAmmoWeight = getCargoAmmoWeight;
   S.getCargoFreeWeight = getCargoFreeWeight;
   S.getCargoUpgradeInfo = getCargoUpgradeInfo;

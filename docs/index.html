@@ -1594,8 +1594,31 @@
           } else if (src === 'Meteo') {
             srcHtml = makeJump('locations', 'loc-earth-centro_ricerca_meteo', '🏬 Centro Meteorologico');
           }
-          var paramsNote = st.planetParams && st.planetParams.earth && st.sourceCategory !== 'mutant'
-            ? '<div class="mono muted" style="margin-top:4px;">Terra: ' + esc(JSON.stringify(st.planetParams.earth)) + '</div>'
+          function formatStatusPlanetParams(paramsObj) {
+            var labels = {
+              shieldPenalty: 'Scudo',
+              blockedMinWeight: 'Peso',
+              minPenalty: 'Min',
+              maxPenalty: 'Max',
+              hpPct: 'Vita %',
+              minDmg: 'Danno min',
+              shieldLoss: 'Perdita Scudo'
+            };
+            var parts = [];
+            Object.keys(paramsObj || {}).forEach(function (k) {
+              var val = paramsObj[k];
+              if (val === null || val === undefined || typeof val === 'object') {
+                return;
+              }
+              parts.push((labels[k] || k) + ': ' + val);
+            });
+            return parts.join(', ');
+          }
+          var formattedEarthParams = (st.planetParams && st.planetParams.earth && st.sourceCategory !== 'mutant')
+            ? formatStatusPlanetParams(st.planetParams.earth)
+            : '';
+          var paramsNote = formattedEarthParams
+            ? '<div class="mono muted" style="margin-top:4px;">Terra: ' + esc(formattedEarthParams) + '</div>'
             : '';
           var tMeta = (S.STATUS_TYPES && S.STATUS_TYPES[st.type]) || { icon: '', label: st.type };
           searchIndex.push({
@@ -1886,7 +1909,7 @@
         el.innerHTML =
           '<div class="panel">' +
             '<h2 class="panel-title">🔗 Componenti</h2>' +
-            '<p class="panel-sub">Questa sezione mostra l\'elenco dei Componenti presenti in gioco. I componenti servono per sbloccare e completare potenziamenti nel gioco (come i sistemi della Nave Spaziale o riparazioni speciali) e vengono raccolti principalmente durante le missioni.</p>' +
+            '<p class="panel-sub">Questa sezione mostra l\'elenco dei Componenti presenti in gioco. I componenti servono per sbloccare e completare potenziamenti nel gioco (come i sistemi della Nave Spaziale o riparazioni speciali) e vengono raccolti principalmente durante le missioni. In <strong>Stiva</strong> e in <strong>Magazzino</strong> i componenti non occupano spazio nel limite di peso.</p>' +
           '</div>' +
           '<div class="panel" id="sec-components">' +
             '<h3 class="panel-title">Elenco Componenti</h3>' +

@@ -435,6 +435,13 @@
     if (!def || avail <= 0) {
       return { avail: 0, maxMovable: 0, weight: 0 };
     }
+    if (source === 'backpack' && typeof S.isComponentItem === 'function' && S.isComponentItem(itemId)) {
+      return {
+        avail: avail,
+        maxMovable: avail,
+        weight: S.fromWeightTenths(S.toWeightTenths(def.weight))
+      };
+    }
     var freeTenths = S.toWeightTenths(source === 'backpack' ? S.getCargoFreeWeight() : S.getBackpackFreeWeight());
     var defTenths = S.toWeightTenths(def.weight);
     var maxFit = defTenths === 0 ? avail : Math.floor(freeTenths / defTenths);
@@ -602,7 +609,7 @@
     if ((!isAmmo && !def) || cfg.maxMovable <= 1) {
       return;
     }
-    var isToCargoAmmo = isAmmo && cfg.direction === 'toCargo';
+    var isToCargoUnlimited = cfg.direction === 'toCargo' && (isAmmo || (def && def.category === 'component'));
     var unitWeight = isAmmo
       ? S.AMMO_WEIGHT
       : S.fromWeightTenths(S.toWeightTenths(cfg.weight !== undefined ? cfg.weight : def.weight));
@@ -638,7 +645,7 @@
       var remTenths = Math.max(0, destFreeBeforeTenths - qty * unitWeightTenths);
       return S.formatWeight(S.fromWeightTenths(remTenths)) + ' pt.';
     }
-    var spaceRowHtml = isToCargoAmmo
+    var spaceRowHtml = isToCargoUnlimited
       ? '<div class="inv-pop-space"><span>Disponibilità:</span> <span class="inv-pop-space-unlimited">nessun limite.</span></div>'
       : '<div class="inv-pop-space"><span>Disponibilità:</span> <span class="weight-text">' + wIcon + ' <span data-pop-space="1">' + formatRemainingSpace(stateCfg.qty) + '</span></span></div>';
 
@@ -686,7 +693,7 @@
         if (weightEl) {
           weightEl.textContent = S.formatWeight(S.fromWeightTenths(curQty * S.toWeightTenths(stateCfg.weight))) + ' pt.';
         }
-        if (spaceEl && !isToCargoAmmo) {
+        if (spaceEl && !isToCargoUnlimited) {
           spaceEl.textContent = formatRemainingSpace(curQty);
         }
       });

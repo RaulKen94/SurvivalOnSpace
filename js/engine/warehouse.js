@@ -61,11 +61,23 @@
     return Math.max(0, S.toInt(planet && planet.warehouseMaxWeight, 500));
   }
 
-  function getWarehouseItemsWeight(planetId) {
+  function getWarehouseComponentsWeight(planetId) {
     var pid = planetId || (S.state && S.state.player && S.state.player.planetId) || 'earth';
     var wh = ensureWarehouse(pid);
-    var itemsTenths = S.toWeightTenths(typeof S.getItemsWeight === 'function' ? S.getItemsWeight(wh.items) : 0);
+    var compTenths = S.toWeightTenths(typeof S.getComponentsWeight === 'function' ? S.getComponentsWeight(wh.items) : 0);
+    return S.fromWeightTenths(compTenths);
+  }
+
+  function getWarehouseRegularItemsWeight(planetId) {
+    var pid = planetId || (S.state && S.state.player && S.state.player.planetId) || 'earth';
+    var wh = ensureWarehouse(pid);
+    var fn = typeof S.getRegularItemsWeight === 'function' ? S.getRegularItemsWeight : S.getItemsWeight;
+    var itemsTenths = S.toWeightTenths(typeof fn === 'function' ? fn(wh.items) : 0);
     return S.fromWeightTenths(itemsTenths);
+  }
+
+  function getWarehouseItemsWeight(planetId) {
+    return getWarehouseRegularItemsWeight(planetId);
   }
 
   function getWarehouseAmmoWeight(planetId) {
@@ -117,6 +129,10 @@
     var src = getZoneContainer(fromZone, planetId);
     if (!src || S.toInt(src.items && src.items[itemId], 0) <= 0) {
       return false;
+    }
+    var isComp = typeof S.isComponentItem === 'function' && S.isComponentItem(itemId);
+    if ((toZone === 'cargo' || toZone === 'warehouse') && isComp) {
+      return true;
     }
     if (toZone === 'warehouse' && isWarehouseOverflow(planetId)) {
       return false;
@@ -208,7 +224,8 @@
     if (def.lockedInBackpack) {
       return { ok: false, message: def.name + ' è un oggetto di scena e deve restare nello Zaino.' };
     }
-    if (toZone === 'warehouse' && isWarehouseOverflow(planetId)) {
+    var isComp = typeof S.isComponentItem === 'function' && S.isComponentItem(itemId);
+    if (toZone === 'warehouse' && !isComp && isWarehouseOverflow(planetId)) {
       return { ok: false, message: 'Magazzino in overflow: puoi solo ritirare finché il peso non rientra nel limite.' };
     }
     var src = getZoneContainer(fromZone, planetId);
@@ -218,9 +235,14 @@
       return { ok: false, message: 'Oggetto non disponibile nella sorgente.' };
     }
     var wanted = qty === 'all' ? avail : Math.max(1, S.toInt(qty, 1));
-    var defTenths = S.toWeightTenths(def.weight);
-    var freeTenths = getZoneFreeTenths(toZone, planetId);
-    var maxFit = defTenths === 0 ? avail : Math.floor(freeTenths / defTenths);
+    var maxFit;
+    if ((toZone === 'cargo' || toZone === 'warehouse') && isComp) {
+      maxFit = avail;
+    } else {
+      var defTenths = S.toWeightTenths(def.weight);
+      var freeTenths = getZoneFreeTenths(toZone, planetId);
+      maxFit = defTenths === 0 ? avail : Math.floor(freeTenths / defTenths);
+    }
     var actual = Math.min(avail, wanted, maxFit);
     if (actual <= 0) {
       return { ok: false, message: 'Spazio insufficiente nella destinazione.' };
@@ -339,10 +361,12 @@
       bpFreed += S.toWeightTenths(S.ITEMS[k].weight) * fromZoneCount.backpack[k];
     }
     for (k in fromZoneCount.cargo) {
-      cgFreed += S.toWeightTenths(S.ITEMS[k].weight) * fromZoneCount.cargo[k];
+      if (!(typeof S.isComponentItem === 'function' && S.isComponentItem(k))) {
+        cgFreed += S.toWeightTenths(S.ITEMS[k].weight) * fromZoneCount.cargo[k];
+      }
     }
     var canBp = (S.toWeightTenths(S.getBackpackFreeWeight()) + bpFreed) >= outTenths;
-    var canCg = (S.toWeightTenths(S.getCargoFreeWeight()) + cgFreed) >= outTenths;
+    var canCg = (outDef && outDef.category === 'component') ? true : ((S.toWeightTenths(S.getCargoFreeWeight()) + cgFreed) >= outTenths);
     if (!canBp && !canCg) {
       return { ok: false, message: 'Spazio insufficiente sia nello Zaino che nella Stiva per il risultato.' };
     }
@@ -375,6 +399,8 @@
   S.activateWarehouseService = activateWarehouseService;
   S.getWarehouseMaxWeight = getWarehouseMaxWeight;
   S.getWarehouseItemsWeight = getWarehouseItemsWeight;
+  S.getWarehouseComponentsWeight = getWarehouseComponentsWeight;
+  S.getWarehouseRegularItemsWeight = getWarehouseRegularItemsWeight;
   S.getWarehouseAmmoWeight = getWarehouseAmmoWeight;
   S.getWarehouseFreeWeight = getWarehouseFreeWeight;
   S.isWarehouseOverflow = isWarehouseOverflow;

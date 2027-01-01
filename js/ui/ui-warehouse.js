@@ -183,7 +183,7 @@
 
     var locDesc = typeof U.getLocationDescription === 'function' ? U.getLocationDescription(pid, 'magazzino') : '';
     var overflowHtml = overflow
-      ? '<p class="feedback-line feedback-err" style="margin:0 0 12px;">Magazzino in overflow (' + S.formatWeight(whUsed) + ' / ' + S.formatWeight(whMax) + ' pt.): puoi solo ritirare oggetti finché il peso non rientra nel limite (le munizioni restano illimitate).</p>'
+      ? '<p class="feedback-line feedback-err" style="margin:0 0 12px;">Magazzino in overflow (' + S.formatWeight(whUsed) + ' / ' + S.formatWeight(whMax) + ' pt.): puoi solo ritirare oggetti finché il peso non rientra nel limite (le munizioni e i componenti restano illimitati).</p>'
       : '';
 
     if (!warehouseSession.unlocked) {
@@ -316,10 +316,15 @@
     var avail = Math.max(0, S.toInt(srcContainer.items && srcContainer.items[itemId], 0));
     var def = S.ITEMS[itemId];
     var defT = def ? S.toWeightTenths(def.weight) : 0;
-    var dstFreeT = targetZone === 'warehouse'
-      ? S.toWeightTenths(S.getWarehouseFreeWeight(pid))
-      : (targetZone === 'cargo' ? S.toWeightTenths(S.getCargoFreeWeight()) : S.toWeightTenths(S.getBackpackFreeWeight()));
-    var maxMovable = defT === 0 ? avail : Math.min(avail, Math.floor(dstFreeT / defT));
+    var maxMovable;
+    if ((targetZone === 'cargo' || targetZone === 'warehouse') && typeof S.isComponentItem === 'function' && S.isComponentItem(itemId)) {
+      maxMovable = avail;
+    } else {
+      var dstFreeT = targetZone === 'warehouse'
+        ? S.toWeightTenths(S.getWarehouseFreeWeight(pid))
+        : (targetZone === 'cargo' ? S.toWeightTenths(S.getCargoFreeWeight()) : S.toWeightTenths(S.getBackpackFreeWeight()));
+      maxMovable = defT === 0 ? avail : Math.min(avail, Math.floor(dstFreeT / defT));
+    }
 
     if (mode === 'single' || maxMovable === 1) {
       S.transferItemBetweenZones(itemId, source, targetZone, 1, pid);

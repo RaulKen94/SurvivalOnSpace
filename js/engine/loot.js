@@ -50,6 +50,10 @@
     return summary;
   }
 
+  function isCargoWeightExempt(entry) {
+    return Boolean(entry && (entry.kind === 'ammo' || (entry.kind === 'item' && typeof S.isComponentItem === 'function' && S.isComponentItem(entry.id))));
+  }
+
   function createPendingLootDraft(rolledItems, rolledEquips, rolledBooks) {
     var startBpWeight = S.getBackpackTotalWeight();
     var ammoWeight = S.getBackpackAmmoWeight();
@@ -112,11 +116,12 @@
 
     var remBpTenths = Math.max(0, S.toWeightTenths(bpMax) - S.toWeightTenths(startBpWeight));
     var remCargoTenths = Math.max(0, S.toWeightTenths(cargoMax) - S.toWeightTenths(startCargoWeight));
-    var i, item, u, bpQty, cargoQty, groundQty, unitW, unitTenths, isAmmoDrop, entryKind;
+    var i, item, u, bpQty, cargoQty, groundQty, unitW, unitTenths, isAmmoDrop, isCompDrop, entryKind;
 
     for (i = 0; i < sortedItems.length; i += 1) {
       item = sortedItems[i];
       isAmmoDrop = item.kind === 'ammo';
+      isCompDrop = !isAmmoDrop && typeof S.isComponentItem === 'function' && S.isComponentItem(item.id);
       entryKind = isAmmoDrop ? 'ammo' : 'item';
       unitW = S.fromWeightTenths(S.toWeightTenths(item.weight));
       unitTenths = Math.max(0, S.toWeightTenths(unitW));
@@ -128,7 +133,7 @@
         if (unitTenths <= remBpTenths) {
           remBpTenths -= unitTenths;
           bpQty += 1;
-        } else if (isAmmoDrop) {
+        } else if (isAmmoDrop || isCompDrop) {
           cargoQty += 1;
         } else if (unitTenths <= remCargoTenths) {
           remCargoTenths -= unitTenths;
@@ -273,12 +278,12 @@
       } else if (e.list === 2) {
         if (e.dest === 'backpack') {
           l2BpTenths += wTenths;
-        } else if (e.dest === 'cargo' && e.kind !== 'ammo') {
+        } else if (e.dest === 'cargo' && !isCargoWeightExempt(e)) {
           l2CargoTenths += wTenths;
         }
       } else if (e.list === 3) {
         l3DirectTenths += wTenths;
-      } else if (e.list === 4 && e.kind !== 'ammo') {
+      } else if (e.list === 4 && !isCargoWeightExempt(e)) {
         l4DirectTenths += wTenths;
       }
     }
@@ -400,7 +405,7 @@
     var neededTenths = Math.max(0, S.toWeightTenths(e.weight)) * qtyStep;
     var bpFreeTenths = S.toWeightTenths(stats.bpFree);
     var cargoFreeTenths = S.toWeightTenths(stats.cargoFree);
-    var isAmmo = e.kind === 'ammo';
+    var isCargoExempt = isCargoWeightExempt(e);
     var newDest = null;
 
     if (target === 2) {
@@ -410,7 +415,7 @@
         newDest = 'book';
       } else if (bpFreeTenths >= neededTenths) {
         newDest = 'backpack';
-      } else if (isAmmo || cargoFreeTenths >= neededTenths) {
+      } else if (isCargoExempt || cargoFreeTenths >= neededTenths) {
         newDest = 'cargo';
       } else {
         return { ok: false, message: 'Spazio insufficiente in Zaino e Stiva.' };
@@ -420,7 +425,7 @@
         return { ok: false, message: 'Spazio insufficiente nello Zaino.' };
       }
     } else if (target === 4) {
-      if (!isAmmo && cargoFreeTenths < neededTenths) {
+      if (!isCargoExempt && cargoFreeTenths < neededTenths) {
         return { ok: false, message: 'Spazio insufficiente nella Stiva.' };
       }
     }
@@ -449,7 +454,7 @@
     var totalW = S.fromWeightTenths(totalTenths);
     var nextDest = e.dest === 'backpack' ? 'cargo' : 'backpack';
 
-    if (nextDest === 'cargo' && e.kind !== 'ammo' && S.toWeightTenths(stats.cargoFree) < totalTenths) {
+    if (nextDest === 'cargo' && !isCargoWeightExempt(e) && S.toWeightTenths(stats.cargoFree) < totalTenths) {
       return { ok: false, message: 'Spazio insufficiente nella Stiva (' + S.formatWeight(totalW) + ' pt. richiesti).' };
     }
     if (nextDest === 'backpack' && S.toWeightTenths(stats.bpFree) < totalTenths) {
