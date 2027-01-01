@@ -753,6 +753,7 @@
       var statFields = [
         'aliensKilled',
         'mutantsKilled',
+        'bossesDefeated',
         'durabilityRestored',
         'shotsFired',
         'deaths',

@@ -21,11 +21,18 @@
       uid: 'AL-' + nextUid,
       id: def ? def.id : 'creep',
       isMutant: Boolean(def && def.isMutant),
+      isBoss: Boolean(def && def.isBoss),
+      bossCode: (def && def.code && def.isBoss) ? def.code : null,
+      bossStance: (def && def.isBoss) ? S.toInt(def.stance, 0) : 0,
       hp: hp,
       maxHp: hp,
       shield: shield,
       maxShield: shield
     };
+  }
+
+  function isSpecialAlien(alien) {
+    return Boolean(alien && (alien.isMutant || alien.isBoss));
   }
 
   function ensureMissionQueue() {
@@ -47,7 +54,7 @@
     var count = 0;
     var i;
     for (i = 0; i < q.length; i += 1) {
-      if (q[i] && !q[i].isMutant) {
+      if (q[i] && !q[i].isMutant && !q[i].isBoss) {
         count += 1;
       }
     }
@@ -127,7 +134,7 @@
     var limit = Math.min(eff, q.length);
     var i;
     for (i = 0; i < limit; i += 1) {
-      if (q[i] && q[i].isMutant) {
+      if (isSpecialAlien(q[i])) {
         return true;
       }
     }
@@ -186,7 +193,7 @@
         continue;
       }
       pos = getAlienPositionByUid(uid);
-      if (pos >= 1 && pos <= maxPos && q[pos - 1] && q[pos - 1].isMutant && q[pos - 1].hp > 0) {
+      if (pos >= 1 && pos <= maxPos && isSpecialAlien(q[pos - 1]) && q[pos - 1].hp > 0) {
         kept.push(uid);
         used[uid] = true;
       }
@@ -195,7 +202,7 @@
     if (kept.length < maxCap) {
       var limit = Math.min(maxPos, q.length);
       for (i = 0; i < limit && kept.length < maxCap; i += 1) {
-        if (q[i] && q[i].isMutant && q[i].hp > 0 && !used[q[i].uid]) {
+        if (isSpecialAlien(q[i]) && q[i].hp > 0 && !used[q[i].uid]) {
           kept.push(q[i].uid);
           used[q[i].uid] = true;
         }
@@ -221,7 +228,7 @@
       return { ok: false, message: 'Fucile non disponibile o Dd esaurita.' };
     }
     var toPos = getAlienPositionByUid(toUid);
-    if (toPos < 1 || toPos > maxPos || !q[toPos - 1] || !q[toPos - 1].isMutant) {
+    if (toPos < 1 || toPos > maxPos || !isSpecialAlien(q[toPos - 1])) {
       return { ok: false, message: 'Bersaglio fuori dalla Vista o dal Range del Fucile.' };
     }
     refreshRifleTargets();
@@ -259,6 +266,183 @@
     return moveRifleTarget(ms.rifleTargetUids[0] || null, toUid);
   }
 
+  function isBossStanceActiveInQueue() {
+    var q = ensureMissionQueue();
+    var i;
+    for (i = 0; i < q.length; i += 1) {
+      if (q[i] && q[i].isBoss && S.toInt(q[i].hp, 0) > 0) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function refillQueueToBaseHorizon() {
+    var ms = S.state && S.state.mission;
+    if (!ms || !ms.active || isBossStanceActiveInQueue()) {
+      return 0;
+    }
+    var q = ensureMissionQueue();
+    var baseH = Math.max(1, S.toInt(S.ALIEN_QUEUE_BASE_HORIZON, 10));
+    var added = 0;
+    while (q.length < baseH && S.toInt(ms.creepsReserve, 0) > 0) {
+      q.push(makeAlienInstance('creep'));
+      ms.creepsReserve -= 1;
+      added += 1;
+    }
+    ms.horizon = Math.max(Math.max(1, S.toInt(ms.horizon, baseH)), q.length);
+    syncAliensLeft();
+    return added;
+  }
+
+  function trySpawnNextBossStance(missionCfg) {
+    var ms = S.state && S.state.mission;
+    if (!ms || !ms.active || !ms.boss || !ms.boss.enabled || isBossStanceActiveInQueue()) {
+      return null;
+    }
+    var bossCfg = missionCfg && missionCfg.bossConfig;
+    if (!bossCfg || !Array.isArray(bossCfg.stances)) {
+      return null;
+    }
+    if (!Array.isArray(ms.boss.spawnedStances)) {
+      ms.boss.spawnedStances = [];
+    }
+    if (!Array.isArray(ms.boss.defeatedStances)) {
+      ms.boss.defeatedStances = [];
+    }
+    var q = ensureMissionQueue();
+    var i, stCfg, stNum, pct, reqKills, ready;
+    for (i = 0; i < bossCfg.stances.length; i += 1) {
+      stCfg = bossCfg.stances[i];
+      if (!stCfg) {
+        continue;
+      }
+      stNum = S.toInt(stCfg.stance, i + 1);
+      if (ms.boss.spawnedStances.indexOf(stNum) !== -1) {
+        continue;
+      }
+      if (stNum > 1 && ms.boss.defeatedStances.indexOf(stNum - 1) === -1) {
+        return null;
+      }
+      pct = Math.max(1, S.toInt(stCfg.thresholdPct, 100));
+      if (pct >= 100) {
+        ready = S.toInt(ms.creepsReserve, 0) === 0 && countCreepsInQueue() === 0;
+      } else {
+        reqKills = Math.ceil((Math.max(1, S.toInt(ms.boss.initialCreepsTotal, 1)) * pct) / 100);
+        ready = S.toInt(ms.boss.creepsKilled, 0) >= reqKills;
+      }
+      if (!ready) {
+        return null;
+      }
+      var inst = makeAlienInstance(stCfg.alienId);
+      q.push(inst);
+      ms.boss.spawnedStances.push(stNum);
+      ms.boss.activeStanceUid = inst.uid;
+      ms.horizon = Math.max(Math.max(1, S.toInt(ms.horizon, 10)), q.length);
+      return inst;
+    }
+    return null;
+  }
+
+  function recordBossStanceDefeat(alien, missionCfg) {
+    var ms = S.state && S.state.mission;
+    var bossCfg = missionCfg && missionCfg.bossConfig;
+    var expBonus = bossCfg ? Math.max(0, S.toInt(bossCfg.stanceExpBonus, 10)) : 10;
+    var expRes = expBonus > 0
+      ? S.addExp(expBonus)
+      : { expAdded: 0, levelsGained: 0, leveledUp: false, newLevel: S.state.player.level };
+    if (ms) {
+      ms.expGained += expRes.expAdded;
+      ms.levelsGained += expRes.levelsGained;
+    }
+    var defeatEvent = null;
+    var defeatedAll = false;
+    if (ms && ms.boss && bossCfg && Array.isArray(bossCfg.stances)) {
+      if (!Array.isArray(ms.boss.defeatedStances)) {
+        ms.boss.defeatedStances = [];
+      }
+      var stNum = alien ? S.toInt(alien.bossStance, 0) : 0;
+      if (stNum > 0 && ms.boss.defeatedStances.indexOf(stNum) === -1) {
+        ms.boss.defeatedStances.push(stNum);
+      }
+      ms.boss.activeStanceUid = null;
+      var i;
+      for (i = 0; i < bossCfg.stances.length; i += 1) {
+        if (bossCfg.stances[i] && S.toInt(bossCfg.stances[i].stance, 0) === stNum) {
+          defeatEvent = bossCfg.stances[i].defeatEvent || null;
+          break;
+        }
+      }
+      if (ms.boss.defeatedStances.length >= bossCfg.stances.length) {
+        defeatedAll = true;
+        ms.boss.defeatedAll = true;
+        if (S.state && S.state.stats) {
+          S.state.stats.bossesDefeated = Math.max(0, S.toInt(S.state.stats.bossesDefeated, 0)) + 1;
+        }
+        if (bossCfg.defeatedFlag) {
+          if (!S.state.storyFlags || typeof S.state.storyFlags !== 'object') {
+            S.state.storyFlags = {};
+          }
+          S.state.storyFlags[bossCfg.defeatedFlag] = true;
+        }
+      }
+    }
+    return {
+      expAdded: expRes.expAdded,
+      levelsGained: expRes.levelsGained,
+      leveledUp: expRes.leveledUp,
+      newLevel: expRes.newLevel,
+      defeatEvent: defeatEvent,
+      defeatedAll: defeatedAll
+    };
+  }
+
+  function bossRetreatAndSummonCreeps(bossCode, spaces, creepsCount) {
+    var ms = S.state && S.state.mission;
+    if (!ms || !ms.active) {
+      return 0;
+    }
+    var q = ensureMissionQueue();
+    var bossIdx = -1;
+    var i;
+    for (i = 0; i < q.length; i += 1) {
+      if (q[i] && q[i].isBoss && S.toInt(q[i].hp, 0) > 0 && (!bossCode || q[i].bossCode === bossCode)) {
+        bossIdx = i;
+        break;
+      }
+    }
+    if (bossIdx === -1) {
+      return 0;
+    }
+    var toInsert = Math.max(1, S.toInt(creepsCount || spaces, 2));
+    var spawned = [];
+    for (i = 0; i < toInsert; i += 1) {
+      spawned.push(makeAlienInstance('creep'));
+    }
+    Array.prototype.splice.apply(q, [bossIdx, 0].concat(spawned));
+    ms.aliensTotal = Math.max(0, S.toInt(ms.aliensTotal, 0)) + toInsert;
+    ms.horizon = Math.max(Math.max(1, S.toInt(ms.horizon, 10)), q.length);
+    syncAliensLeft();
+    return toInsert;
+  }
+
+  function restoreBossShield(bossCode, amount) {
+    var q = ensureMissionQueue();
+    var gain = Math.max(1, S.toInt(amount, 1));
+    var i, alien, cap;
+    for (i = 0; i < q.length; i += 1) {
+      alien = q[i];
+      if (alien && alien.isBoss && S.toInt(alien.hp, 0) > 0 && (!bossCode || alien.bossCode === bossCode)) {
+        cap = Math.max(0, S.toInt(alien.maxShield, 0));
+        if (cap > 0) {
+          alien.shield = Math.min(cap, Math.max(0, S.toInt(alien.shield, 0)) + gain);
+        }
+        return alien.shield;
+      }
+    }
+    return 0;
+  }
+
   function addCreepsToActiveMission(count) {
     var add = Math.max(0, S.toInt(count, 0));
     var ms = S.state && S.state.mission;
@@ -269,9 +453,11 @@
     var baseH = Math.max(1, S.toInt(S.ALIEN_QUEUE_BASE_HORIZON, 10));
     ms.aliensTotal = Math.max(0, S.toInt(ms.aliensTotal, 0)) + add;
     ms.creepsReserve = Math.max(0, S.toInt(ms.creepsReserve, 0)) + add;
-    while (q.length < baseH && ms.creepsReserve > 0) {
-      q.push(makeAlienInstance('creep'));
-      ms.creepsReserve -= 1;
+    if (!isBossStanceActiveInQueue()) {
+      while (q.length < baseH && ms.creepsReserve > 0) {
+        q.push(makeAlienInstance('creep'));
+        ms.creepsReserve -= 1;
+      }
     }
     ms.horizon = Math.max(Math.max(1, S.toInt(ms.horizon, baseH)), q.length);
     syncAliensLeft();
@@ -384,6 +570,12 @@
   S.moveRifleTarget = moveRifleTarget;
   S.toggleTapRifleTarget = toggleTapRifleTarget;
   S.addCreepsToActiveMission = addCreepsToActiveMission;
+  S.isBossStanceActiveInQueue = isBossStanceActiveInQueue;
+  S.refillQueueToBaseHorizon = refillQueueToBaseHorizon;
+  S.trySpawnNextBossStance = trySpawnNextBossStance;
+  S.recordBossStanceDefeat = recordBossStanceDefeat;
+  S.bossRetreatAndSummonCreeps = bossRetreatAndSummonCreeps;
+  S.restoreBossShield = restoreBossShield;
   S.applyDamageToAlien = applyDamageToAlien;
   S.recordMutantKill = recordMutantKill;
   S.spawnWaveAfterSlot1Death = spawnWaveAfterSlot1Death;

@@ -305,9 +305,13 @@
       } else if (locHandler === 'shoeshine') {
         openLustrascarpeModal();
       } else if (locHandler === 'message' && locDef) {
+        var msgText = locDef.messageText || '';
+        if (locDef.id === 'casa_di_robert' && typeof S.hasStoryFlag === 'function' && S.hasStoryFlag('earth_boss_leviathan_defeated')) {
+          msgText = 'C\'è un biglietto di Robert sulla porta: «Sono tornato al Centro Meccanico Spaziale! Passa pure in officina quando vuoi!»';
+        }
         U.openModal(
           locDef.messageTitle || locDef.name,
-          '<p class="section-subtitle" style="margin:0;">' + U.escapeHtml(locDef.messageText || '') + '</p>',
+          '<p class="section-subtitle" style="margin:0;">' + U.escapeHtml(msgText) + '</p>',
           { kind: 'location_message_' + locDef.id }
         );
       } else if (locHandler === 'weather_center' && typeof U.openWeatherCenterModal === 'function') {

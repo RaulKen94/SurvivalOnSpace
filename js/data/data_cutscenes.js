@@ -197,7 +197,7 @@
       planetId: 'earth',
       suppressWhenFlag: 'earth_boss_leviathan_defeated',
       logInJournal: true,
-      src: '',
+      src: 'assets/videos/boss_leviathan_2.mp4',
       dialogueBg: 'assets/cutscenes/bg_leviathan_nest.jpg',
       fallbackBg: 'assets/cutscenes/bg_leviathan_nest.jpg',
       triggerEnemyId: 'boss_leviathan_2',
@@ -279,7 +279,7 @@
       planetId: 'earth',
       suppressWhenFlag: 'earth_boss_leviathan_defeated',
       logInJournal: true,
-      src: '',
+      src: 'assets/videos/boss_leviathan_3.mp4',
       dialogueBg: 'assets/cutscenes/bg_leviathan_nest.jpg',
       fallbackBg: 'assets/cutscenes/bg_leviathan_nest.jpg',
       triggerEnemyId: 'boss_leviathan_3',
@@ -427,6 +427,22 @@
     return out;
   }
 
+  function findCutscenesForEvent(eventName) {
+    var out = [];
+    if (!eventName || !S.CUTSCENES) {
+      return out;
+    }
+    var keys = Object.keys(S.CUTSCENES);
+    var i, def;
+    for (i = 0; i < keys.length; i += 1) {
+      def = S.CUTSCENES[keys[i]];
+      if (def && def.triggerEvent === eventName) {
+        out.push(def);
+      }
+    }
+    return out;
+  }
+
   function getJournalCutscenes() {
     var out = [];
     if (!S.CUTSCENES || !S.state || !Array.isArray(S.state.seenCutscenes)) {
@@ -460,6 +476,7 @@
   S.getCutsceneDef = getCutsceneDef;
   S.getCutsceneActor = getCutsceneActor;
   S.findCutscenesForEnemy = findCutscenesForEnemy;
+  S.findCutscenesForEvent = findCutscenesForEvent;
   S.getJournalCutscenes = getJournalCutscenes;
   S.getAllPreviewCutscenes = getAllPreviewCutscenes;
 })();

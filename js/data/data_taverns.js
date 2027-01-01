@@ -70,6 +70,12 @@
         scheduleLabel: 'Sempre presente (06:00–00:00)',
         portrait: 'assets/npcs/locandiere.jpg',
         greeting: 'Benvenuto alla Locanda Intergalattica, viaggiatore. Qui tra un drink e l\'altro girano voci da tutto il settore. Siediti pure… e se hai qualche Credito da parte, conosco dei segreti che potrebbero cambiarti la spedizione.',
+        greetings: [
+          {
+            requiresFlags: ['earth_boss_leviathan_defeated'],
+            text: 'Ben tornato, eroe! Da quando hai salvato Robert dal Leviatano non si parla d\'altro qui dentro. Robert è già tornato al Centro Meccanico Spaziale e la Pompa di Rifornimento è di nuovo attiva!'
+          }
+        ],
         chatReply: 'La sala apre alle sei del mattino e chiude a mezzanotte in punto. Passa a ore diverse se vuoi conoscere tutti: certa gente si evita anche senza saperlo.',
         facts: [
           { id: 'earth_locandiere_met', text: 'Gestisce la Locanda Intergalattica della Terra e vende informazioni preziose in cambio di Crediti.' },

@@ -176,6 +176,16 @@
     return total;
   }
 
+  function getActiveBossAttackRangeBonus() {
+    var active = getActiveStatusDefs();
+    var total = 0;
+    var i;
+    for (i = 0; i < active.length; i += 1) {
+      total += S.toInt(active[i].def.bossAttackRangeBonus, 0);
+    }
+    return total;
+  }
+
   function getActiveBlockedItemMinWeight(planetId) {
     var pid = planetId || (S.state && S.state.mission && S.state.mission.planetId) || (S.state && S.state.player && S.state.player.planetId) || 'earth';
     var active = getActiveStatusDefs();
@@ -273,6 +283,10 @@
           if (S.toInt(S.state.player.shield, 0) <= 0 && typeof ctx.applyPureDamage === 'function') {
             ctx.applyPureDamage(Math.max(1, S.toInt(ef.damage, 1)));
           }
+        } else if (ef.type === 'boss_restore_shield') {
+          if (typeof S.restoreBossShield === 'function') {
+            S.restoreBossShield(ef.bossCode, Math.max(1, S.toInt(ef.amount, 1)));
+          }
         } else if (ef.type === 'repair_equipped_slots') {
           var eqMap = (S.state.equipment && S.state.equipment.equipped) || {};
           var slotNames = Array.isArray(ef.slots) ? ef.slots : [];
@@ -319,6 +333,29 @@
       var added = S.randomInt(range.min, range.max);
       if (added > 0 && typeof S.addCreepsToActiveMission === 'function') {
         S.addCreepsToActiveMission(added);
+      }
+    } else if (expEff && expEff.type === 'normal_damage') {
+      var ndReason = (opts && opts.reason) || '';
+      var ndIgnore = Array.isArray(expEff.ignoreReasons) ? expEff.ignoreReasons : ['death', 'escape', 'complete', 'out_of_mission'];
+      if (ndIgnore.indexOf(ndReason) !== -1 || !S.state || !S.state.mission || !S.state.mission.active) {
+        return;
+      }
+      var nDmg = Math.max(0, S.toInt(expEff.damage, 0));
+      if (nDmg > 0) {
+        var nShAbs = Math.min(Math.max(0, S.toInt(S.state.player.shield, 0)), nDmg);
+        var nHpLoss = nDmg - nShAbs;
+        S.state.player.shield = Math.max(0, S.toInt(S.state.player.shield, 0) - nShAbs);
+        S.state.player.hp = Math.max(0, S.toInt(S.state.player.hp, 0) - nHpLoss);
+        S.state.mission.damageTaken = Math.max(0, S.toInt(S.state.mission.damageTaken, 0)) + nDmg;
+      }
+    } else if (expEff && expEff.type === 'boss_retreat_summon_creeps') {
+      var brReason = (opts && opts.reason) || '';
+      var brIgnore = Array.isArray(expEff.ignoreReasons) ? expEff.ignoreReasons : ['death', 'escape', 'complete', 'out_of_mission'];
+      if (brIgnore.indexOf(brReason) !== -1 || !S.state || !S.state.mission || !S.state.mission.active) {
+        return;
+      }
+      if (typeof S.bossRetreatAndSummonCreeps === 'function') {
+        S.bossRetreatAndSummonCreeps(expEff.bossCode, Math.max(1, S.toInt(expEff.spaces, 2)), Math.max(1, S.toInt(expEff.creeps, 2)));
       }
     } else if (expEff && expEff.type === 'heal_pct') {
       var lv = S.getLevelData(S.state.player.level);
@@ -514,6 +551,7 @@
   S.computeModifiedShield = computeModifiedShield;
   S.canConsumeEffervescent = canConsumeEffervescent;
   S.getActiveMutantSpawnBonusPct = getActiveMutantSpawnBonusPct;
+  S.getActiveBossAttackRangeBonus = getActiveBossAttackRangeBonus;
   S.getActiveBlockedItemMinWeight = getActiveBlockedItemMinWeight;
   S.getActiveItemUsePureDamage = getActiveItemUsePureDamage;
   S.executeStatusTurnEffects = executeStatusTurnEffects;

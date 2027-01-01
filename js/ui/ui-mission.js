@@ -168,10 +168,13 @@
         continue;
       }
       def = typeof S.getAlienDef === 'function' ? S.getAlienDef(alien.id) : null;
-      isTargeted = Boolean(alien.isMutant && targets.indexOf(alien.uid) !== -1);
-      canTarget = Boolean(alien.isMutant && pos <= targetableMaxPos);
+      var isSpecial = Boolean(alien.isMutant || alien.isBoss);
+      isTargeted = Boolean(isSpecial && targets.indexOf(alien.uid) !== -1);
+      canTarget = Boolean(isSpecial && pos <= targetableMaxPos);
       cls = 'alien-slot-card';
-      if (alien.isMutant) {
+      if (alien.isBoss) {
+        cls += ' is-boss';
+      } else if (alien.isMutant) {
         cls += ' is-mutant';
       }
       if (isTargeted) {
@@ -184,7 +187,7 @@
         '<div class="' + cls + '"' +
           ' data-alien-uid="' + U.escapeHtml(alien.uid) + '"' +
           ' data-alien-pos="' + pos + '"' +
-          (alien.isMutant ? ' data-alien-mutant="1"' : '') +
+          (isSpecial ? ' data-alien-mutant="1"' : '') +
           (isTargeted ? ' data-alien-target-uid="' + U.escapeHtml(alien.uid) + '"' : '') +
           ' data-hover-entity="alien"' +
           ' data-hover-id="' + U.escapeHtml(alien.id) + '"' +
@@ -365,9 +368,6 @@
             renderMissionBackpackItems() +
           '</div>' +
         '</div>' +
-        (ms.selectedDifficulty >= 4
-          ? '<p class="section-subtitle">Nota: le meccaniche speciali del Boss (Diff. 4) saranno completate nei prossimi aggiornamenti.</p>'
-          : '') +
         '<div class="panel">' +
           '<div class="panel-title"><span>' + U.icon('modules', 'equip') + ' Equipaggiamento</span></div>' +
           '<div class="grid-4">' +

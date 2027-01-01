@@ -763,6 +763,11 @@
   background: rgba(46, 16, 78, 0.55);
 }
 
+.alien-slot-card.is-boss {
+  border-color: rgba(239, 68, 68, 0.9);
+  background: rgba(88, 12, 18, 0.62);
+}
+
 .alien-slot-card.is-targetable {
   cursor: pointer;
 }

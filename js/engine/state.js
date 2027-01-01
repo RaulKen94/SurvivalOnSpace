@@ -287,6 +287,7 @@
       stats: {
         aliensKilled: 0,
         mutantsKilled: 0,
+        bossesDefeated: 0,
         durabilityRestored: 0,
         shotsFired: 0,
         deaths: 0,

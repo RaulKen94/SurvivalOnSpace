@@ -308,6 +308,7 @@
     var rawRows = [
       { sortText: 'Alieni eliminati', label: '👽 Alieni eliminati', val: S.formatNumber(st.aliensKilled) },
       { sortText: 'Alieni mutati eliminati', label: '☣️ Alieni mutati eliminati', val: S.formatNumber(st.mutantsKilled || 0) },
+      { sortText: 'Boss sconfitti', label: '🐲 Boss sconfitti', val: S.formatNumber(st.bossesDefeated || 0) },
       { sortText: 'Camera di Rigenerazione usata', label: U.icon('modules', 'regen') + ' Camera di Rigenerazione usata', val: S.formatNumber(st.regenUsed) },
       { sortText: 'Capsule Rifornimenti aperte', label: U.icon('modules', 'supply') + ' Capsule Rifornimenti aperte', val: S.formatNumber(st.suppliesClaimed) },
       { sortText: 'Composto Organico guadagnato', label: U.icon('stats', 'organics') + ' Composto Organico guadagnato', val: S.formatNumber(st.organicsEarned || 0) },

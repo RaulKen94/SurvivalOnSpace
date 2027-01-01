@@ -33,6 +33,11 @@
 
     var baseHorizon = Math.max(1, S.toInt(S.ALIEN_QUEUE_BASE_HORIZON, 10));
     var initialQueueCount = Math.min(baseHorizon, aliensTotal);
+    var bossCfg = missionCfg.bossConfig || null;
+    var bossEnabled = Boolean(
+      bossCfg &&
+      !(bossCfg.disableWhenFlag && typeof S.hasStoryFlag === 'function' && S.hasStoryFlag(bossCfg.disableWhenFlag))
+    );
 
     S.state.mission = {
       active: true,
@@ -56,6 +61,16 @@
       nextAlienUid: 1,
       rifleTargetUids: [],
       mutantsKilled: 0,
+      boss: {
+        enabled: bossEnabled,
+        code: bossCfg ? bossCfg.code : null,
+        initialCreepsTotal: aliensTotal,
+        creepsKilled: 0,
+        spawnedStances: [],
+        defeatedStances: [],
+        activeStanceUid: null,
+        defeatedAll: false
+      },
       lastShot: null
     };
     var qi;
@@ -270,7 +285,7 @@
     var i, alien, pos, def, tIdx, trig;
     for (i = 0; i < q.length; i += 1) {
       alien = q[i];
-      if (!alien || !alien.isMutant) {
+      if (!alien || (!alien.isMutant && !alien.isBoss)) {
         continue;
       }
       pos = i + 1;
@@ -424,17 +439,22 @@
       totalSuitRed += creepRes.suitReduced;
     }
 
-    // Alieni Mutati in range di attacco (da sx verso dx; ciascun attacco usa normalmente la Tuta)
+    // Alieni Mutati e Boss in range di attacco (da sx verso dx; ciascun attacco usa normalmente la Tuta)
     var planetMutBonus = planet ? S.toInt(planet.mutantDamageBonus, 0) : 0;
-    var i, alien, pos, def, rawMutDmg, mutRes;
+    var bossRangeBonus = typeof S.getActiveBossAttackRangeBonus === 'function' ? S.getActiveBossAttackRangeBonus() : 0;
+    var i, alien, pos, def, effRange, rawMutDmg, mutRes;
     for (i = 0; i < q.length; i += 1) {
       alien = q[i];
-      if (!alien || !alien.isMutant) {
+      if (!alien || (!alien.isMutant && !alien.isBoss)) {
         continue;
       }
       pos = i + 1;
       def = S.getAlienDef(alien.id);
-      if (!def || S.toInt(def.attackRange, 0) <= 0 || pos > S.toInt(def.attackRange, 0)) {
+      if (!def) {
+        continue;
+      }
+      effRange = S.toInt(def.attackRange, 0) + (alien.isBoss ? bossRangeBonus : 0);
+      if (effRange <= 0 || pos > effRange) {
         continue;
       }
       rawMutDmg = Math.max(0, S.toInt(def.baseDamage, 0) + planetMutBonus);
@@ -524,6 +544,12 @@
     var slot1Uid = q.length > 0 && q[0] ? q[0].uid : null;
     var slot1AlienId = q.length > 0 && q[0] ? q[0].id : null;
     var slot1Died = false;
+    var bossStanceDiedThisTurn = false;
+    var defeatedBossEvents = [];
+    var bossCfgRef = missionCfg && missionCfg.bossConfig ? missionCfg.bossConfig : null;
+    var wasBossDefeatedBeforeShot = Boolean(
+      bossCfgRef && bossCfgRef.defeatedFlag && typeof S.hasStoryFlag === 'function' && S.hasStoryFlag(bossCfgRef.defeatedFlag)
+    );
     var expAdded = 0;
     var leveledUp = false;
     var newLevel = S.state.player.level;
@@ -534,7 +560,18 @@
       var hit1 = S.applyDamageToAlien(target1, 1);
       if (hit1.killed) {
         slot1Died = true;
-        if (target1.isMutant) {
+        if (target1.isBoss) {
+          var bExp1 = S.recordBossStanceDefeat(target1, missionCfg);
+          bossStanceDiedThisTurn = true;
+          if (bExp1.defeatEvent) {
+            defeatedBossEvents.push(bExp1.defeatEvent);
+          }
+          expAdded += bExp1.expAdded;
+          if (bExp1.leveledUp) {
+            leveledUp = true;
+            newLevel = bExp1.newLevel;
+          }
+        } else if (target1.isMutant) {
           var mExp1 = S.recordMutantKill();
           expAdded += mExp1.expAdded;
           if (mExp1.leveledUp) {
@@ -543,6 +580,9 @@
           }
         } else {
           S.state.stats.aliensKilled += 1;
+          if (ms.boss && ms.boss.enabled) {
+            ms.boss.creepsKilled = Math.max(0, S.toInt(ms.boss.creepsKilled, 0)) + 1;
+          }
           var expRes = S.addExp(S.COMBAT_RULES.expPerAlien);
           ms.expGained += expRes.expAdded;
           ms.levelsGained += expRes.levelsGained;
@@ -555,7 +595,7 @@
       }
     }
 
-    // Step 2: Danni automatici del Fucile Spaziale sui target Mutati (sempre a segno, zero % miss, 1 Dd per target)
+    // Step 2: Danni automatici del Fucile Spaziale sui target Mutati/Boss (sempre a segno, zero % miss, 1 Dd per target)
     S.refreshRifleTargets();
     var rifle = S.state.equipment && S.state.equipment.equipped && S.state.equipment.equipped.rifle;
     var rifleStats = S.getRifleCombatStats();
@@ -572,7 +612,7 @@
           continue;
         }
         tAlien = q[tPos - 1];
-        if (!tAlien || !tAlien.isMutant || tAlien.hp <= 0) {
+        if (!tAlien || (!tAlien.isMutant && !tAlien.isBoss) || tAlien.hp <= 0) {
           continue;
         }
         rHit = S.applyDamageToAlien(tAlien, rifleStats.score);
@@ -581,11 +621,24 @@
           if (tAlien.uid === slot1Uid) {
             slot1Died = true;
           }
-          var mExp2 = S.recordMutantKill();
-          expAdded += mExp2.expAdded;
-          if (mExp2.leveledUp) {
-            leveledUp = true;
-            newLevel = mExp2.newLevel;
+          if (tAlien.isBoss) {
+            var bExp2 = S.recordBossStanceDefeat(tAlien, missionCfg);
+            bossStanceDiedThisTurn = true;
+            if (bExp2.defeatEvent) {
+              defeatedBossEvents.push(bExp2.defeatEvent);
+            }
+            expAdded += bExp2.expAdded;
+            if (bExp2.leveledUp) {
+              leveledUp = true;
+              newLevel = bExp2.newLevel;
+            }
+          } else {
+            var mExp2 = S.recordMutantKill();
+            expAdded += mExp2.expAdded;
+            if (mExp2.leveledUp) {
+              leveledUp = true;
+              newLevel = mExp2.newLevel;
+            }
           }
         }
       }
@@ -594,20 +647,51 @@
     // Step 3: Rimozione alieni morti (i successivi scalano da destra verso sinistra)
     ms.queue = q.filter(function (a) { return a && a.hp > 0; });
 
-    // Step 4 (Step 5 spec): Spawn Orizzonte solo se slot 1 è morto e ci sono ancora Creep in riserva
+    // Step 4: Spawn Orizzonte (bloccato finché c'è una Stance Boss attiva) + Stance Boss
     ms.lastSpawnedEnemyIds = [];
-    if (slot1Died && S.toInt(ms.creepsReserve, 0) > 0) {
+    var bossActiveNow = typeof S.isBossStanceActiveInQueue === 'function' && S.isBossStanceActiveInQueue();
+    if (bossStanceDiedThisTurn && typeof S.refillQueueToBaseHorizon === 'function') {
+      S.refillQueueToBaseHorizon();
+    } else if (slot1Died && !bossActiveNow && S.toInt(ms.creepsReserve, 0) > 0) {
       S.spawnWaveAfterSlot1Death(missionCfg);
     }
+    if (typeof S.trySpawnNextBossStance === 'function') {
+      var spawnedBoss = S.trySpawnNextBossStance(missionCfg);
+      if (spawnedBoss && spawnedBoss.id) {
+        ms.lastSpawnedEnemyIds.push(spawnedBoss.id);
+      }
+    }
 
-    // Hook Cutscene su spawn nemici appena generati
+    // Hook Cutscene su sconfitte Boss (prima) e spawn nemici (dopo)
     var triggeredCutsceneIds = [];
+    var seenTrig = {};
+    if (defeatedBossEvents.length > 0 && typeof S.findCutscenesForEvent === 'function') {
+      var evIdx, evMatches, emIdx, evCs, skipEvCs;
+      for (evIdx = 0; evIdx < defeatedBossEvents.length; evIdx += 1) {
+        evMatches = S.findCutscenesForEvent(defeatedBossEvents[evIdx]);
+        for (emIdx = 0; emIdx < evMatches.length; emIdx += 1) {
+          evCs = evMatches[emIdx];
+          if (!evCs || !evCs.id || seenTrig[evCs.id]) {
+            continue;
+          }
+          skipEvCs = (
+            (evCs.suppressWhenFlag && wasBossDefeatedBeforeShot && evCs.suppressWhenFlag === (bossCfgRef && bossCfgRef.defeatedFlag)) ||
+            (evCs.suppressWhenFlag && (!bossCfgRef || evCs.suppressWhenFlag !== bossCfgRef.defeatedFlag) && typeof S.hasStoryFlag === 'function' && S.hasStoryFlag(evCs.suppressWhenFlag)) ||
+            (evCs.playOnce === 'ever' && typeof S.hasSeenCutscene === 'function' && S.hasSeenCutscene(evCs.id)) ||
+            (evCs.playOnce === 'mission' && typeof S.hasSeenMissionCutscene === 'function' && S.hasSeenMissionCutscene(evCs.id))
+          );
+          if (!skipEvCs) {
+            seenTrig[evCs.id] = true;
+            triggeredCutsceneIds.push(evCs.id);
+          }
+        }
+      }
+    }
     if (
       Array.isArray(ms.lastSpawnedEnemyIds) &&
       ms.lastSpawnedEnemyIds.length > 0 &&
       typeof S.findCutscenesForEnemy === 'function'
     ) {
-      var seenTrig = {};
       var spIdx, matched, mCsIdx, csDef, skipCs;
       for (spIdx = 0; spIdx < ms.lastSpawnedEnemyIds.length; spIdx += 1) {
         matched = S.findCutscenesForEnemy(ms.lastSpawnedEnemyIds[spIdx]);
@@ -641,7 +725,8 @@
       newLevel: newLevel
     };
 
-    if (S.toInt(ms.creepsReserve, 0) === 0 && ms.queue.length === 0) {
+    var allBossDone = !ms.boss || !ms.boss.enabled || Boolean(ms.boss.defeatedAll);
+    if (S.toInt(ms.creepsReserve, 0) === 0 && ms.queue.length === 0 && allBossDone) {
       ms.completedReady = true;
       S.notifyUI();
       return {
@@ -823,6 +908,9 @@
     var i, entry, roll, effDrop, chance, qty;
     for (i = 0; i < table.length; i += 1) {
       entry = table[i];
+      if (entry.bossGrant && !(ms.boss && ms.boss.enabled && ms.boss.defeatedAll)) {
+        continue;
+      }
       if (typeof S.isDropDiscovered === 'function' && !S.isDropDiscovered(planet.id, diff, entry)) {
         continue;
       }

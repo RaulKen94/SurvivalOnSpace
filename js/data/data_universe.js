@@ -249,7 +249,7 @@
           description: 'Assalto finale al Boss planetario tra ondate intense, meteo e mutazioni.',
           unlock: { type: 'story', flag: 'earth_diff4_unlocked', label: 'Sblocca proseguendo nella storyline' },
           aliensMin: 100,
-          aliensMax: 180,
+          aliensMax: 150,
           enemyDamage: 3,
           creditsReward: 400,
           organicsMin: 125,
@@ -258,6 +258,22 @@
           cluesMax: 50,
           globalScoreReward: { liquids: 10, credits: 1500 },
           features: ['weather', 'mutants', 'boss'],
+          mutantSpawns: [
+            { id: 'finder', chance: 12, qty: 2 },
+            { id: 'hunter', chance: 5, qty: 1 }
+          ],
+          bossConfig: {
+            code: 'BOSS_001',
+            name: 'Leviatano',
+            defeatedFlag: 'earth_boss_leviathan_defeated',
+            disableWhenFlag: 'earth_robert_parts_quest',
+            stanceExpBonus: 10,
+            stances: [
+              { stance: 1, alienId: 'boss_leviathan_1', thresholdPct: 33, defeatEvent: 'boss_leviathan_1_defeat' },
+              { stance: 2, alienId: 'boss_leviathan_2', thresholdPct: 66, defeatEvent: 'boss_leviathan_2_defeat' },
+              { stance: 3, alienId: 'boss_leviathan_3', thresholdPct: 100, defeatEvent: 'boss_leviathan_3_defeat' }
+            ]
+          },
           dropTable: [
             { kind: 'item', id: 'parti_meccaniche', chance: 80, qty: 5 },
             { kind: 'item', id: 'parti_elettroniche', chance: 80, qty: 5 },
