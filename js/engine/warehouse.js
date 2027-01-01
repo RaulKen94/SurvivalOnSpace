@@ -111,7 +111,7 @@
       return false;
     }
     var def = S.ITEMS ? S.ITEMS[itemId] : null;
-    if (!def) {
+    if (!def || def.lockedInBackpack) {
       return false;
     }
     var src = getZoneContainer(fromZone, planetId);
@@ -204,6 +204,9 @@
     var def = S.ITEMS ? S.ITEMS[itemId] : null;
     if (!def) {
       return { ok: false, message: 'Oggetto sconosciuto.' };
+    }
+    if (def.lockedInBackpack) {
+      return { ok: false, message: def.name + ' è un oggetto di scena e deve restare nello Zaino.' };
     }
     if (toZone === 'warehouse' && isWarehouseOverflow(planetId)) {
       return { ok: false, message: 'Magazzino in overflow: puoi solo ritirare finché il peso non rientra nel limite.' };

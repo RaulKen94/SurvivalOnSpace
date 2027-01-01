@@ -649,6 +649,21 @@
     if (S.toInt(S.state.player.credits, 0) < cost) {
       return { ok: false, message: 'Crediti insufficienti.' };
     }
+    var grant = secret.grantBackpackItem;
+    if (grant && grant.id) {
+      var grantQty = Math.max(1, S.toInt(grant.qty, 1));
+      var grantWeight = typeof S.getItemWeight === 'function' ? S.getItemWeight(grant.id) : 0;
+      var reqTenths = S.toWeightTenths(grantWeight) * grantQty;
+      var freeTenths = typeof S.getBackpackFreeWeight === 'function' ? S.toWeightTenths(S.getBackpackFreeWeight()) : 0;
+      if (freeTenths < reqTenths) {
+        return {
+          ok: false,
+          insufficientSpace: true,
+          dialogReply: grant.noSpaceReply || 'Libera un po\' di spazio nello Zaino e torna da me.',
+          message: 'Libera un po\' di spazio nello Zaino.'
+        };
+      }
+    }
     S.state.player.credits -= cost;
     if (S.state.stats) {
       S.state.stats.creditsSpent = Math.max(0, S.toInt(S.state.stats.creditsSpent, 0)) + cost;
@@ -656,6 +671,9 @@
     S.state.storyFlags[secret.flag] = true;
     if (secret.unlocksFlag) {
       S.state.storyFlags[secret.unlocksFlag] = true;
+    }
+    if (grant && grant.id && S.state.backpack && S.state.backpack.items) {
+      S.addItemToMap(S.state.backpack.items, grant.id, Math.max(1, S.toInt(grant.qty, 1)));
     }
     unlockTavernFact(secret.factId);
     S.notifyUI();

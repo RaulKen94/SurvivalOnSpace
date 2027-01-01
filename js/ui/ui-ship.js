@@ -56,12 +56,21 @@
     }
     var lineWeight = S.fromWeightTenths(S.toWeightTenths(def.weight) * qty);
     var itemIcon = U.itemIconHtml(def, 'row-item-icon');
+    var itemDraggable = canDrag && !def.lockedInBackpack;
     var useAttr = sourceKey + '|' + U.escapeHtml(id);
-    var useBtnHtml = '<button type="button" class="btn btn-sm" data-use-item="' + useAttr + '">Usa</button>';
+    var isDiscard = typeof U.isZoneDiscardMode === 'function' && U.isZoneDiscardMode(sourceKey);
+    var useBtnHtml = '';
+    if (def.lockedInBackpack) {
+      useBtnHtml = '';
+    } else if (isDiscard) {
+      useBtnHtml = '<button type="button" class="btn btn-sm btn-danger" data-discard-item="' + useAttr + '">Scarta</button>';
+    } else {
+      useBtnHtml = '<button type="button" class="btn btn-sm" data-use-item="' + useAttr + '">Usa</button>';
+    }
 
     return (
-      '<div class="inv-item-card has-qty-corner' + (canDrag ? ' inv-item-draggable' : '') + '"' +
-        (canDrag ? ' data-inv-source="' + sourceKey + '" data-inv-item="' + U.escapeHtml(id) + '"' : '') +
+      '<div class="inv-item-card has-qty-corner' + (itemDraggable ? ' inv-item-draggable' : '') + '"' +
+        (itemDraggable ? ' data-inv-source="' + sourceKey + '" data-inv-item="' + U.escapeHtml(id) + '"' : '') +
         ' data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '">' +
         '<div class="inv-item-row">' +
           '<div class="inv-item-info">' +
@@ -137,6 +146,7 @@
       { id: 'slider', label: '🔢' }
     ];
     var isLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(zoneKey);
+    var isDiscard = typeof U.isZoneDiscardMode === 'function' && U.isZoneDiscardMode(zoneKey);
     var btnsHtml = '';
     var i, m, isActive;
     for (i = 0; i < modes.length; i += 1) {
@@ -153,6 +163,7 @@
         '<button type="button" class="inv-icon-toggle inv-ammo-toggle' + (showAmmo ? ' active' : '') + '" data-toggle-ammo-section="1" aria-pressed="' + (showAmmo ? 'true' : 'false') + '" aria-label="Mostra o nascondi munizioni">' + U.ammoIconHtml() + '</button>' +
         '<button type="button" class="inv-icon-toggle inv-weight-toggle' + (showWeights ? ' active' : '') + '" data-toggle-item-weights="1" aria-pressed="' + (showWeights ? 'true' : 'false') + '" aria-label="Mostra o nascondi peso oggetti">' + U.weightIconHtml() + '</button>' +
         '<button type="button" class="inv-icon-toggle inv-lock-toggle' + (isLocked ? ' active' : '') + '" data-toggle-lock-reorder="' + zoneKey + '" aria-pressed="' + (isLocked ? 'true' : 'false') + '" aria-label="Blocca o sblocca riordino oggetti" title="' + (isLocked ? 'Riordino bloccato' : 'Blocca riordino oggetti') + '">🔒</button>' +
+        '<button type="button" class="inv-icon-toggle inv-discard-toggle' + (isDiscard ? ' active' : '') + '" data-toggle-discard-mode="' + zoneKey + '" aria-pressed="' + (isDiscard ? 'true' : 'false') + '" aria-label="Attiva o disattiva modalità scarto" title="' + (isDiscard ? 'Modalità scarto attiva' : 'Modalità scarto') + '">🚮</button>' +
         '<div class="inv-mode-switch" role="radiogroup" aria-label="Modalità trascinamento">' +
           btnsHtml +
         '</div>' +
@@ -358,11 +369,16 @@
             }
             listHtml += '</div>';
           }
+          var previewList = typeof S.getAllPreviewCutscenes === 'function' ? S.getAllPreviewCutscenes() : [];
+          var previewBtns = '';
+          var pi, pDef;
+          for (pi = 0; pi < previewList.length; pi += 1) {
+            pDef = previewList[pi];
+            previewBtns += '<button type="button" class="btn btn-ghost btn-sm" data-cutscene-replay="' + U.escapeHtml(pDef.id) + '">🎬 Prova ' + (pi + 1) + '</button>';
+          }
           return (
             listHtml +
-            '<div class="journal-actions-row">' +
-              '<button type="button" class="btn btn-ghost btn-sm" data-cutscene-replay="demo_leviathan_preview">🎬 Prova Cutscene Demo</button>' +
-            '</div>'
+            (previewBtns ? '<div class="journal-actions-row">' + previewBtns + '</div>' : '')
           );
         })() +
       '</div>'
@@ -464,6 +480,25 @@
       closeDragQtyPopover();
       if (typeof S.toggleLockReorder === 'function') {
         S.toggleLockReorder(lockBtn.getAttribute('data-toggle-lock-reorder'));
+      }
+      return true;
+    }
+
+    var discardToggleBtn = e.target.closest('[data-toggle-discard-mode]');
+    if (discardToggleBtn) {
+      closeDragQtyPopover();
+      if (typeof U.toggleZoneDiscardMode === 'function') {
+        U.toggleZoneDiscardMode(discardToggleBtn.getAttribute('data-toggle-discard-mode'));
+      }
+      return true;
+    }
+
+    var discardBtn = e.target.closest('[data-discard-item]');
+    if (discardBtn) {
+      var dParts = discardBtn.getAttribute('data-discard-item').split('|');
+      var discRes = typeof S.discardItem === 'function' ? S.discardItem(dParts[0], dParts[1], 1) : { ok: false, message: 'Azione non disponibile.' };
+      if (!discRes.ok && discRes.message) {
+        U.showToast(discRes.message, 'err');
       }
       return true;
     }

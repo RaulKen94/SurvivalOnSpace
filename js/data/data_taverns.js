@@ -45,6 +45,11 @@
           unlocksFlag: 'earth_diff4_unlocked',
           unlockToast: 'Nuova missione sbloccata: Nido del Leviatano (Difficoltà 4)!',
           factId: 'earth_locandiere_secret_3',
+          grantBackpackItem: {
+            id: 'ricetrasmittente',
+            qty: 1,
+            noSpaceReply: 'Fermo lì: oltre alle coordinate devo consegnarti un dispositivo indispensabile per scendere laggiù, ma il tuo Zaino è troppo pieno. Libera un po\' di spazio nello Zaino e torna da me: per ora non ti faccio pagare nulla.'
+          },
           label: 'Segreto 3',
           text: 'Queste sono le coordinate cifrate che i soccorritori non hanno più osato ritentare: portano dritte al Nido del Leviatano (Difficoltà 4). È la tana del mostro che ha rapito Robert. Se è ancora vivo, lo troverai laggiù… preparati al peggio prima di scendere.'
         }

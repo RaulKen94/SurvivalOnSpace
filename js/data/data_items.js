@@ -174,6 +174,16 @@
       effervescent: true,
       description: 'Ripristina dal 10% al 15% della ❤️ massima e 1 punto 🛡️. Ottieni lo status {{status:effervescenza}}.',
       effect: { type: 'heal_pct_range_and_shield', minPct: 10, maxPct: 15, shield: 1, applyStatusId: 'effervescenza' }
+    },
+    ricetrasmittente: {
+      id: 'ricetrasmittente',
+      icon: '📟',
+      name: 'Ricetrasmittente',
+      category: 'story',
+      weight: 10,
+      lockedInBackpack: true,
+      description: 'Ricetrasmittente portatile consegnata dal Locandiere per mantenere il contatto radio durante la spedizione. Oggetto di scena: rimane fisso nello Zaino finché la storyline non prosegue.',
+      effect: { type: 'story_item' }
     }
   };
 

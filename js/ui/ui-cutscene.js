@@ -178,13 +178,17 @@
     var flipped = Boolean((lineOpts && lineOpts.flipX) || actorDef.flipX);
     slotEl.classList.remove('hidden', 'is-portrait', 'is-sprite');
     slotEl.classList.add(kindClass);
-    var prevImg = slotEl.querySelector('img');
-    if (!prevImg || prevImg.getAttribute('src') !== src) {
-      slotEl.innerHTML = src
-        ? '<img class="cutscene-actor-img' + (flipped ? ' is-flipped' : '') + '" src="' + U.escapeHtml(src) + '" alt="' + U.escapeHtml(resolvedName) + '" draggable="false">'
-        : '';
+    if (src) {
+      var prevImg = slotEl.querySelector('img');
+      if (!prevImg || prevImg.getAttribute('src') !== src) {
+        slotEl.innerHTML = '<img class="cutscene-actor-img' + (flipped ? ' is-flipped' : '') + '" src="' + U.escapeHtml(src) + '" alt="' + U.escapeHtml(resolvedName) + '" draggable="false">';
+      } else {
+        prevImg.classList.toggle('is-flipped', flipped);
+      }
+    } else if (actorDef.fallbackIcon) {
+      slotEl.innerHTML = '<div class="cutscene-actor-fallback" aria-label="' + U.escapeHtml(resolvedName) + '">' + U.escapeHtml(actorDef.fallbackIcon) + '</div>';
     } else {
-      prevImg.classList.toggle('is-flipped', flipped);
+      slotEl.innerHTML = '';
     }
   }
 
@@ -211,7 +215,9 @@
       actorRadioEl.innerHTML = (
         '<div class="cutscene-radio-head">📡 ' + U.escapeHtml(radioLabel) + '</div>' +
         '<div class="cutscene-radio-body">' +
-          (src ? '<img class="cutscene-radio-portrait" src="' + U.escapeHtml(src) + '" alt="' + U.escapeHtml(speakerName) + '" draggable="false">' : '') +
+          (src
+            ? '<img class="cutscene-radio-portrait" src="' + U.escapeHtml(src) + '" alt="' + U.escapeHtml(speakerName) + '" draggable="false">'
+            : (actorDef.fallbackIcon ? '<div class="cutscene-radio-fallback" aria-label="' + U.escapeHtml(speakerName) + '">' + U.escapeHtml(actorDef.fallbackIcon) + '</div>' : '')) +
           '<div class="cutscene-radio-info">' +
             '<span class="cutscene-radio-name">' + U.escapeHtml(speakerName) + '</span>' +
             '<span class="cutscene-radio-wave" aria-hidden="true">' +
@@ -262,6 +268,17 @@
     }
     currentLineIdx = idx;
     var line = lines[idx] || {};
+    if (line.bg && backdropEl) {
+      backdropEl.style.backgroundImage = 'url("' + line.bg + '")';
+      backdropEl.classList.add('is-dialogue-bg');
+      backdropEl.classList.remove('hidden');
+      if (videoEl) {
+        videoEl.classList.add('hidden');
+      }
+    }
+    if (line.clearRadio) {
+      renderRadioSlot(null, '');
+    }
     var actor = typeof S.getCutsceneActor === 'function' ? S.getCutsceneActor(line.speakerId) : null;
     var side = (line.side === 'right' || line.side === 'left' || line.side === 'radio')
       ? line.side
@@ -278,6 +295,12 @@
       renderRadioSlot(actor, speakerName);
     }
     setActorFocus(side);
+    if (actorRadioEl) {
+      actorRadioEl.classList.toggle('is-radio-static', Boolean(line.radioStatic));
+    }
+    if (dialogueBoxEl) {
+      dialogueBoxEl.classList.toggle('is-radio-static', Boolean(line.radioStatic));
+    }
 
     if (speakerNameEl) {
       speakerNameEl.textContent = speakerName;
@@ -439,6 +462,9 @@
     renderRadioSlot(null, '');
     renderActorSlot(actorLeftEl, null);
     renderActorSlot(actorRightEl, null);
+    if (dialogueBoxEl) {
+      dialogueBoxEl.classList.remove('is-radio-static');
+    }
     resetVideoElement();
 
     if (finishedDef && (!finishedItem || !finishedItem.forceReplay) && typeof S.markCutsceneSeen === 'function') {
@@ -648,6 +674,12 @@
     }
     var forceReplay = Boolean(options.forceReplay);
     if (!forceReplay) {
+      if (def.suppressWhenFlag && typeof S.hasStoryFlag === 'function' && S.hasStoryFlag(def.suppressWhenFlag)) {
+        if (typeof options.onComplete === 'function') {
+          options.onComplete(def);
+        }
+        return false;
+      }
       if (def.playOnce === 'ever' && typeof S.hasSeenCutscene === 'function' && S.hasSeenCutscene(def.id)) {
         if (typeof options.onComplete === 'function') {
           options.onComplete(def);

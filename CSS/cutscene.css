@@ -418,6 +418,63 @@ body.cutscene-open {
   50% { opacity: 1; transform: scale(1.25); }
 }
 
+.cutscene-actor-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(32vw, 176px);
+  height: min(32vw, 176px);
+  border-radius: 16px;
+  border: 2px solid rgba(125, 211, 252, 0.65);
+  background: rgba(4, 30, 44, 0.9);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+  font-size: clamp(2.8rem, 8vw, 4.4rem);
+  margin-bottom: 18px;
+}
+
+.cutscene-radio-fallback {
+  width: 58px;
+  height: 58px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(125, 211, 252, 0.65);
+  background: rgba(6, 38, 52, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.9rem;
+  flex-shrink: 0;
+}
+
+.cutscene-radio-panel.is-radio-static {
+  border-color: #f87171;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75), 0 0 18px rgba(248, 113, 113, 0.35);
+  animation: cutsceneRadioJitter 160ms steps(2, end) infinite;
+}
+
+.cutscene-radio-panel.is-radio-static .cutscene-radio-head {
+  color: #fca5a5;
+}
+
+.cutscene-radio-panel.is-radio-static .cutscene-radio-wave i {
+  background: #f87171;
+}
+
+.cutscene-dialogue-box.is-radio-static {
+  border-color: rgba(248, 113, 113, 0.65);
+}
+
+.cutscene-dialogue-box.is-radio-static .cutscene-dialogue-text {
+  color: #fecaca;
+}
+
+@keyframes cutsceneRadioJitter {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-1px, 1px); }
+  50% { transform: translate(1px, -1px); }
+  75% { transform: translate(-1px, 0); }
+  100% { transform: translate(0, 0); }
+}
+
 /* Responsive Smartphone verticale & orizzontale */
 @media (max-width: 600px) {
   .cutscene-radio-panel {

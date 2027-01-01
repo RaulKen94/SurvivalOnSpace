@@ -363,7 +363,7 @@
       return false;
     }
     var def = S.ITEMS[itemId];
-    if (!def) {
+    if (!def || def.lockedInBackpack) {
       return false;
     }
     var isToBackpack = direction === 'toBackpack';
@@ -413,6 +413,9 @@
     var def = S.ITEMS[itemId];
     if (!def) {
       return { ok: false, message: 'Oggetto sconosciuto.' };
+    }
+    if (def.lockedInBackpack) {
+      return { ok: false, message: def.name + ' è un oggetto di scena e deve restare nello Zaino.' };
     }
     var isToBackpack = direction === 'toBackpack';
     if (!isToBackpack && direction !== 'toCargo') {
@@ -856,6 +859,9 @@
     if (!def) {
       return { ok: false, message: 'Oggetto non valido.' };
     }
+    if (def.lockedInBackpack || (def.effect && def.effect.type === 'story_item')) {
+      return { ok: false, message: def.name + ' non può essere utilizzato direttamente.' };
+    }
     var srcMap = source === 'backpack' ? S.state.backpack.items : S.state.cargo.items;
     if (S.toInt(srcMap[itemId], 0) <= 0) {
       return { ok: false, message: 'Non possiedi ' + def.name + ' in questa sezione.' };
@@ -1118,6 +1124,38 @@
     return { healed: healed, changed: healed > 0 };
   }
 
+  function discardItem(zoneKey, itemId, qty, planetId) {
+    var def = S.ITEMS ? S.ITEMS[itemId] : null;
+    if (!def) {
+      return { ok: false, message: 'Oggetto non valido.' };
+    }
+    if (def.lockedInBackpack) {
+      return { ok: false, message: def.name + ' è un oggetto di scena e non può essere scartato.' };
+    }
+    if (S.state.mission && S.state.mission.active && zoneKey !== 'backpack') {
+      return { ok: false, message: 'In missione puoi scartare solo oggetti dallo Zaino.' };
+    }
+    var map = null;
+    if (zoneKey === 'backpack') {
+      map = S.state.backpack && S.state.backpack.items;
+    } else if (zoneKey === 'cargo') {
+      map = S.state.cargo && S.state.cargo.items;
+    } else if (zoneKey === 'warehouse' && typeof S.ensureWarehouse === 'function') {
+      var wh = S.ensureWarehouse(planetId || (S.state.player && S.state.player.planetId) || 'earth');
+      map = wh && wh.items;
+    }
+    if (!map) {
+      return { ok: false, message: 'Sezione non valida.' };
+    }
+    var takeQty = Math.max(1, S.toInt(qty, 1));
+    var taken = S.removeItemFromMap(map, itemId, takeQty);
+    if (taken <= 0) {
+      return { ok: false, message: 'Oggetto non presente.' };
+    }
+    S.notifyUI();
+    return { ok: true, qty: taken, itemName: def.name };
+  }
+
   S.getItemWeight = getItemWeight;
   S.getItemsWeight = getItemsWeight;
   S.getBackpackItemsWeight = getBackpackItemsWeight;
@@ -1143,6 +1181,7 @@
   S.getRepairTargetsForItem = getRepairTargetsForItem;
   S.executeItemEffect = executeItemEffect;
   S.useItem = useItem;
+  S.discardItem = discardItem;
   S.equipFromStorage = equipFromStorage;
   S.unequipSlot = unequipSlot;
   S.sellStorageEquip = sellStorageEquip;

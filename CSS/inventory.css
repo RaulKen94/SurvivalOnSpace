@@ -534,6 +534,12 @@ body.is-pointer-dragging * {
   box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.45), 0 0 8px rgba(217, 119, 6, 0.35);
 }
 
+.inv-discard-toggle.active {
+  background: #3f0e16;
+  border-color: #f87171;
+  box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.5), 0 0 8px rgba(239, 68, 68, 0.38);
+}
+
 .inv-mode-switch {
   display: inline-flex;
   align-items: center;

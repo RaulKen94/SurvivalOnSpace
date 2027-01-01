@@ -616,6 +616,7 @@
             continue;
           }
           skipCs = (
+            (csDef.suppressWhenFlag && typeof S.hasStoryFlag === 'function' && S.hasStoryFlag(csDef.suppressWhenFlag)) ||
             (csDef.playOnce === 'ever' && typeof S.hasSeenCutscene === 'function' && S.hasSeenCutscene(csDef.id)) ||
             (csDef.playOnce === 'mission' && typeof S.hasSeenMissionCutscene === 'function' && S.hasSeenMissionCutscene(csDef.id))
           );

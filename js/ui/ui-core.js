@@ -17,6 +17,7 @@
     recapRepairPicker: null,
     missionShowAmmo: false,
     missionShowWeights: false,
+    discardMode: { backpack: false, cargo: false, warehouse: false },
     combatAutoSpeed: 0,
     manualSaveExpanded: false,
     pendingWeatherRecap: null,
@@ -818,6 +819,38 @@
     }
   }
 
+  function isZoneDiscardMode(zoneKey) {
+    if (!zoneKey || !S.uiState) {
+      return false;
+    }
+    if (!S.uiState.discardMode || typeof S.uiState.discardMode !== 'object') {
+      S.uiState.discardMode = { backpack: false, cargo: false, warehouse: false };
+    }
+    return Boolean(S.uiState.discardMode[zoneKey]);
+  }
+
+  function toggleZoneDiscardMode(zoneKey) {
+    if (zoneKey !== 'backpack' && zoneKey !== 'cargo' && zoneKey !== 'warehouse') {
+      return false;
+    }
+    if (!S.uiState) {
+      return false;
+    }
+    if (!S.uiState.discardMode || typeof S.uiState.discardMode !== 'object') {
+      S.uiState.discardMode = { backpack: false, cargo: false, warehouse: false };
+    }
+    var next = !Boolean(S.uiState.discardMode[zoneKey]);
+    S.uiState.discardMode[zoneKey] = next;
+    if (S.uiState.activeModalKind === 'location_warehouse' && typeof U.refreshWarehouseModal === 'function') {
+      U.refreshWarehouseModal();
+    } else if (S.uiState.activeModalKind === 'backpack_cargo' && typeof U.refreshInventoryViews === 'function') {
+      U.refreshInventoryViews();
+    } else {
+      renderActiveTab();
+    }
+    return next;
+  }
+
   U.escapeHtml = escapeHtml;
   U.percentInt = percentInt;
   U.showToast = showToast;
@@ -836,6 +869,8 @@
   U.creditsIconHtml = creditsIconHtml;
   U.fuelIconHtml = fuelIconHtml;
   U.getExplorerSpritePath = getExplorerSpritePath;
+  U.isZoneDiscardMode = isZoneDiscardMode;
+  U.toggleZoneDiscardMode = toggleZoneDiscardMode;
   U.renderRichTextHtml = renderRichTextHtml;
   U.getLocationDescription = getLocationDescription;
   U.formatRecapValue = formatRecapValue;

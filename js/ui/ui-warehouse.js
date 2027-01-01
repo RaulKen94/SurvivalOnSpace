@@ -33,7 +33,7 @@
     return '<span>' + U.icon('modules', 'warehouse') + ' Magazzino</span>';
   }
 
-  function renderLocZoneControls(zoneKey, activeMode, showModes, showLock) {
+  function renderLocZoneControls(zoneKey, activeMode, showModes, showLock, showDiscard) {
     var modeHtml = '';
     if (showModes !== false) {
       var modes = [
@@ -55,11 +55,17 @@
       var isLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(zoneKey);
       lockHtml = '<button type="button" class="inv-icon-toggle inv-lock-toggle' + (isLocked ? ' active' : '') + '" data-toggle-lock-reorder="' + zoneKey + '" aria-pressed="' + (isLocked ? 'true' : 'false') + '" aria-label="Blocca o sblocca riordino oggetti" title="' + (isLocked ? 'Riordino bloccato' : 'Blocca riordino oggetti') + '">🔒</button>';
     }
+    var discardHtml = '';
+    if (showDiscard !== false) {
+      var isDiscard = typeof U.isZoneDiscardMode === 'function' && U.isZoneDiscardMode(zoneKey);
+      discardHtml = '<button type="button" class="inv-icon-toggle inv-discard-toggle' + (isDiscard ? ' active' : '') + '" data-toggle-discard-mode="' + zoneKey + '" aria-pressed="' + (isDiscard ? 'true' : 'false') + '" aria-label="Attiva o disattiva modalità scarto" title="' + (isDiscard ? 'Modalità scarto attiva' : 'Modalità scarto') + '">🚮</button>';
+    }
     return (
       '<div class="inv-panel-controls">' +
         '<button type="button" class="inv-icon-toggle inv-ammo-toggle' + (warehouseSession.showAmmo ? ' active' : '') + '" data-wh-toggle-ammo="1" title="Mostra/nascondi munizioni">' + U.ammoIconHtml() + '</button>' +
         '<button type="button" class="inv-icon-toggle inv-weight-toggle' + (warehouseSession.showWeights ? ' active' : '') + '" data-wh-toggle-weights="1" title="Mostra/nascondi peso">' + U.weightIconHtml() + '</button>' +
         lockHtml +
+        discardHtml +
         modeHtml +
       '</div>'
     );
@@ -94,8 +100,9 @@
       }
     }
 
+    var isDiscard = !readOnly && typeof U.isZoneDiscardMode === 'function' && U.isZoneDiscardMode(zoneKey);
     var rows = '';
-    var i, id, qty, def, lineW, iconHtml, itemCanDrag, itemDragAttrs;
+    var i, id, qty, def, lineW, iconHtml, itemCanDrag, itemDragAttrs, actionHtml;
     var zoneLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(zoneKey);
     itemCanDrag = !readOnly && !(reorderOnly && zoneLocked);
     for (i = 0; i < keys.length; i += 1) {
@@ -107,15 +114,18 @@
       }
       lineW = S.fromWeightTenths(S.toWeightTenths(def.weight) * qty);
       iconHtml = U.itemIconHtml(def, 'row-item-icon');
-      itemDragAttrs = itemCanDrag
+      itemDragAttrs = (itemCanDrag && !def.lockedInBackpack)
         ? (' data-loc-source="' + zoneKey + '" data-loc-kind="item" data-loc-item="' + U.escapeHtml(id) + '"' + (reorderOnly ? ' data-loc-reorder-only="1"' : ''))
         : '';
+      actionHtml = (isDiscard && !def.lockedInBackpack)
+        ? '<div class="inv-item-actions"><button type="button" class="btn btn-sm btn-danger" data-wh-discard-item="' + zoneKey + '|' + U.escapeHtml(id) + '">Scarta</button></div>'
+        : '';
       rows += (
-        '<div class="inv-item-card has-qty-corner' + (itemCanDrag ? ' inv-item-draggable' : '') + '"' + itemDragAttrs + ' data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '">' +
+        '<div class="inv-item-card has-qty-corner' + ((itemCanDrag && !def.lockedInBackpack) ? ' inv-item-draggable' : '') + '"' + itemDragAttrs + ' data-hover-entity="item" data-hover-id="' + U.escapeHtml(id) + '" data-hover-qty="' + qty + '">' +
           '<div class="inv-item-row"><div class="inv-item-info"><span class="inv-item-title-line">' +
             '<strong class="inv-item-name">' + (iconHtml ? iconHtml + ' ' : '') + U.escapeHtml(def.name) + '</strong>' +
             (showWeights ? '<span class="inv-item-w-sep">·</span><span class="weight-text">' + U.weightIconHtml() + ' ' + S.formatWeight(lineW) + ' pt.</span>' : '') +
-          '</span></div></div>' +
+          '</span></div>' + actionHtml + '</div>' +
           '<span class="qty-corner-badge">' + S.formatNumber(qty) + '×</span>' +
         '</div>'
       );
@@ -184,11 +194,11 @@
         '<p class="section-subtitle wh-preview-note">Anteprima contenuto (Magazzino in sola lettura · Zaino sempre riordinabile):</p>' +
         '<div class="warehouse-preview-grid-2">' +
           '<div class="panel" data-wh-zone="warehouse" data-wh-locked="1">' +
-            '<div class="panel-title"><span>' + U.icon('modules', 'warehouse') + ' Magazzino</span>' + renderLocZoneControls('warehouse', 'all', false, false) + '</div>' +
+            '<div class="panel-title"><span>' + U.icon('modules', 'warehouse') + ' Magazzino</span>' + renderLocZoneControls('warehouse', 'all', false, false, false) + '</div>' +
             renderLocZoneItemsHtml('warehouse', wh, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone', { readOnly: true }) +
           '</div>' +
           '<div class="panel inv-drop-zone" data-wh-zone="backpack" data-wh-reorder-only="1">' +
-            '<div class="panel-title"><span>' + U.icon('modules', 'backpack') + ' Zaino</span>' + renderLocZoneControls('backpack', 'all', false, true) + '</div>' +
+            '<div class="panel-title"><span>' + U.icon('modules', 'backpack') + ' Zaino</span>' + renderLocZoneControls('backpack', 'all', false, true, true) + '</div>' +
             renderLocZoneItemsHtml('backpack', S.state.backpack, warehouseSession.showWeights, warehouseSession.showAmmo, 'data-wh-zone', { reorderOnly: true }) +
           '</div>' +
         '</div>'
@@ -321,6 +331,9 @@
     if (!card) {
       return false;
     }
+    if (e.target.closest('button, input, textarea, select, a, label')) {
+      return false;
+    }
     var source = card.getAttribute('data-loc-source');
     var kind = card.getAttribute('data-loc-kind') || 'item';
     var itemId = card.getAttribute('data-loc-item');
@@ -427,6 +440,18 @@
     }
     if (e.target.closest('[data-wh-toggle-weights]')) {
       warehouseSession.showWeights = !warehouseSession.showWeights;
+      refreshWarehouseModal();
+      return true;
+    }
+    var whDiscardBtn = e.target.closest('[data-wh-discard-item]');
+    if (whDiscardBtn) {
+      var wdParts = whDiscardBtn.getAttribute('data-wh-discard-item').split('|');
+      var wdRes = typeof S.discardItem === 'function'
+        ? S.discardItem(wdParts[0], wdParts[1], 1, warehouseSession.planetId || 'earth')
+        : { ok: false, message: 'Azione non disponibile.' };
+      if (!wdRes.ok && wdRes.message) {
+        U.showToast(wdRes.message, 'err');
+      }
       refreshWarehouseModal();
       return true;
     }

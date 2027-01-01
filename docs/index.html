@@ -1074,6 +1074,18 @@
           });
         });
 
+        // Segreti Locandiere (oggetti di scena)
+        var tavernsMap = S.TAVERNS || {};
+        Object.keys(tavernsMap).forEach(function (tid) {
+          var tv = tavernsMap[tid];
+          if (!tv || !Array.isArray(tv.secrets)) return;
+          tv.secrets.forEach(function (sec) {
+            if (sec && sec.grantBackpackItem && sec.grantBackpackItem.id === itemId) {
+              sources.push(makeJump('locations', 'loc-' + tid + '-locanda', '🗣️ ' + (tv.name || 'Locanda Intergalattica')) + ' — ' + esc(sec.label || ('Segreto ' + sec.idx)) + ' del Locandiere (' + fmtNum(sec.grantBackpackItem.qty || 1) + '×)');
+            }
+          });
+        });
+
         // Premi Ricerca Meteo (sempre per ultimi)
         var weathersMap = S.WEATHERS || {};
         Object.keys(weathersMap).forEach(function (wid) {
@@ -1440,6 +1452,13 @@
             tab: 'ship',
             id: 'ship-upgrades',
             iconHtml: '<span class="doc-emoji-row">🔬</span>'
+          },
+          {
+            name: 'Diario di Bordo',
+            sub: 'Nave Spaziale · Archivio cutscene e dialoghi Boss',
+            tab: 'ship',
+            id: 'ship-journal',
+            iconHtml: '<span class="doc-emoji-row">📓</span>'
           }
         );
 
@@ -1453,6 +1472,7 @@
                 '<li>' + ammoIconHtml() + ' <strong>Mostra/Nascondi Munizioni:</strong> mostra o nasconde la sezione delle munizioni dentro Zaino e Stiva.</li>' +
                 '<li><strong>🟢 Mostra/Nascondi Pesi:</strong> mostra o nasconde il peso accanto a ciascun oggetto nella lista.</li>' +
                 '<li><strong>🔒 Blocco Riordino:</strong> quando attivo impedisce di cambiare accidentalmente l\'ordine interno degli oggetti nella zona (indipendente per Zaino, Stiva e Magazzino).</li>' +
+                '<li><strong>🚮 Modalità Scarto:</strong> quando attiva sostituisce il tasto <em>Usa</em> con <em>Scarta</em> per eliminare 1× unità dell\'oggetto a ogni click (indipendente per Zaino, Stiva e Magazzino; gli <em>Oggetti di scena</em> non possono essere scartati).</li>' +
                 '<li><strong>1️⃣ / ⏩ / 🔢 Selettore Quantità:</strong> decide quante unità spostare quando trascini un oggetto (1 unità, tutto lo stack oppure scelta manuale con slider).</li>' +
               '</ul>' +
             '</div>' +
@@ -1460,6 +1480,7 @@
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'ship-regen\')">🧬 Camera di Rigenerazione</button>' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'ship-supply\')">🪂 Capsula Rifornimenti</button>' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'ship-upgrades\')">🔬 Potenziamenti Nave</button>' +
+              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'ship-journal\')">📓 Diario di Bordo</button>' +
             '</div>' +
           '</div>' +
 
@@ -1512,6 +1533,11 @@
               '<thead><tr><th>Livello</th><th class="num">Capienza Stiva</th><th class="num">Incremento</th><th class="num">Costo Upgrade</th><th class="num">Costo Cumulativo</th></tr></thead>' +
               '<tbody>' + upgradeRows + '</tbody>' +
             '</table></div>' +
+          '</div>' +
+
+          '<div class="panel" id="ship-journal">' +
+            '<h3 class="panel-title">📓 Diario di Bordo</h3>' +
+            '<p class="panel-sub" style="margin:0;">Il Diario di Bordo archivia automaticamente le cutscene video e le sequenze conversazionali incontrate durante la storyline e gli scontri con i Boss. Da questo pannello puoi rivivere in qualsiasi momento con un click tutte le scene già sbloccate — anche dopo aver sconfitto il Boss e superato quel capitolo della storia, quando in missione non vengono più riprodotte.</p>' +
           '</div>';
       }
 
@@ -1700,6 +1726,15 @@
         var sprayDef = pick('spray_al_carbonio');
         if (sprayDef) repairItems.push(sprayDef);
 
+        // Oggetti di scena (storyline)
+        var storyItems = [];
+        Object.keys(items).forEach(function (id) {
+          if (!used[id] && items[id] && items[id].category === 'story') {
+            storyItems.push(items[id]);
+            used[id] = true;
+          }
+        });
+
         // Miscellanei + fallback automatico per futuri oggetti non ancora classificati
         var miscItems = pickList([
           'chip_identita',
@@ -1727,7 +1762,8 @@
           [ammoItems, 'Munizioni'],
           [repairItems, 'Riparatore'],
           [cleanseItems, 'Cleanse'],
-          [miscItems, 'Miscellanei']
+          [miscItems, 'Miscellanei'],
+          [storyItems, 'Oggetti di scena']
         ];
         catMap.forEach(function (pair) {
           pair[0].forEach(function (def) {
@@ -1766,6 +1802,7 @@
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-repairs\')">🔧 Riparatori</button>' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-cleanse\')">🧯 Cleanse</button>' +
               '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-misc\')">🪪 Miscellanei</button>' +
+              '<button type="button" class="pill-btn" onclick="DocsApp.scrollToId(\'sec-story\')">🎬 Oggetti di scena</button>' +
             '</div>' +
           '</div>' +
 
@@ -1808,6 +1845,12 @@
           '<div class="panel" id="sec-misc">' +
             '<h3 class="panel-title">7. Miscellanei</h3>' +
             renderItemRows(miscItems) +
+          '</div>' +
+
+          '<div class="panel" id="sec-story">' +
+            '<h3 class="panel-title">8. Oggetti di scena</h3>' +
+            '<p class="panel-sub">Oggetti specifici legati alla storyline e alle missioni narrative.</p>' +
+            renderItemRows(storyItems) +
           '</div>';
       }
 

@@ -563,6 +563,10 @@
           U.showToast(sRes.unlockToast || ('Hai scoperto: ' + sRes.secret.label), 'ok');
         }
       } else {
+        if (sRes.dialogReply) {
+          session.dialogueText = sRes.dialogReply;
+          session.dialogueMode = 'secret_nospace';
+        }
         U.showToast(sRes.message || 'Impossibile ascoltare il segreto.', 'err');
       }
       patchDialogueViewInPlace(session);
