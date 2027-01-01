@@ -254,6 +254,13 @@
           dropTable: [
             { kind: 'item', id: 'parti_meccaniche', chance: 80, qty: 5 },
             { kind: 'item', id: 'parti_elettroniche', chance: 80, qty: 5 },
+            { kind: 'item', id: 'caricatore', chance: 70, qty: 10, clueCost: 100 },
+            { kind: 'item', id: 'medikit', chance: 60, qty: 1, clueCost: 100 },
+            { kind: 'item', id: 'sette_clapp_350ml', chance: 7, qty: 15, clueCost: 100 },
+            { kind: 'item', id: 'spray_al_carbonio', chance: 50, qty: 5, clueCost: 100 },
+            { kind: 'item', id: 'rep_helmet_b', chance: 40, qty: 3, clueCost: 150 },
+            { kind: 'item', id: 'rep_suit_b', chance: 60, qty: 5, clueCost: 150 },
+            { kind: 'item', id: 'passepartout_ssd', chance: 5, qty: 1, clueCost: 150 },
             { kind: 'book', id: 'segreti_degli_snack_3', chance: 100, qty: 1, bossGrant: true }
           ]
         }

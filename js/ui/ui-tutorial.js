@@ -99,7 +99,7 @@
           '<ul class="tutorial-list">' +
             '<li><strong>Gestione peso (🟢):</strong> ogni oggetto ha un peso (anche decimale). Le munizioni in Stiva non hanno limite di quantità.</li>' +
             '<li><strong>Drag &amp; Drop rapido:</strong> trascina oggetti o munizioni tra Zaino e Stiva e scegli quanti spostarne con il selettore <strong>1️⃣ (uno) / ⏩ (tutti) / 🔢 (slider)</strong>.</li>' +
-            '<li><strong>Controlli di lista:</strong> usa il toggle ' + ammoIcon() + ' per mostrare/nascondere le Munizioni, <strong>🟢</strong> per i pesi e il lucchetto <strong>🔒</strong> per bloccare il riordino interno di ciascuna zona.</li>' +
+            '<li><strong>Controlli di lista:</strong> usa il toggle ' + ammoIcon() + ' per mostrare/nascondere le Munizioni, <strong>🟢</strong> per i pesi e il lucchetto <strong>🔒</strong> per bloccare il riordino interno di ciascuna zona. Premi <strong>🚮</strong> per attivare la modalità scarto su quella singola zona e poter buttare 1× di un oggetto a ogni click.</li>' +
             '<li><strong>Hover unificato:</strong> passando il mouse su qualsiasi oggetto vedi sempre lo stesso riquadro con descrizione, effetti, peso e valore.</li>' +
           '</ul>'
       },
