@@ -1333,6 +1333,23 @@
   border-color: #16a34a;
 }
 
+.compounder-slot.is-draggable {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.compounder-slot.dragging {
+  opacity: 0.45;
+}
+
+.compounder-recipes-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
 /* =========================================================
    Composto Organico & Locanda Intergalattica
    ========================================================= */

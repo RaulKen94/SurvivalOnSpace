@@ -597,6 +597,48 @@
         }
       }
     }
+    base.compounderSlots = {};
+    if (data.compounderSlots && typeof data.compounderSlots === 'object' && !Array.isArray(data.compounderSlots)) {
+      var csPid, csPlanetRaw, csRecId, csRecDef, csIngList, csIngMap, csItemId, csQty, csIi;
+      for (csPid in data.compounderSlots) {
+        if (!Object.prototype.hasOwnProperty.call(data.compounderSlots, csPid) || !(S.PLANETS && S.PLANETS[csPid])) {
+          continue;
+        }
+        csPlanetRaw = data.compounderSlots[csPid];
+        if (!csPlanetRaw || typeof csPlanetRaw !== 'object' || Array.isArray(csPlanetRaw)) {
+          continue;
+        }
+        for (csRecId in csPlanetRaw) {
+          if (!Object.prototype.hasOwnProperty.call(csPlanetRaw, csRecId) || !(S.COMPOUNDER_RECIPES && S.COMPOUNDER_RECIPES[csRecId])) {
+            continue;
+          }
+          csRecDef = S.COMPOUNDER_RECIPES[csRecId];
+          csIngList = Array.isArray(csRecDef.ingredients) ? csRecDef.ingredients : [];
+          csIngMap = {};
+          for (csIi = 0; csIi < csIngList.length; csIi += 1) {
+            csIngMap[csIngList[csIi].itemId] = Math.max(1, S.toInt(csIngList[csIi].qty, 1));
+          }
+          if (!csPlanetRaw[csRecId] || typeof csPlanetRaw[csRecId] !== 'object' || Array.isArray(csPlanetRaw[csRecId])) {
+            continue;
+          }
+          for (csItemId in csPlanetRaw[csRecId]) {
+            if (!Object.prototype.hasOwnProperty.call(csPlanetRaw[csRecId], csItemId) || !csIngMap[csItemId]) {
+              continue;
+            }
+            csQty = S.clampInt(csPlanetRaw[csRecId][csItemId], 0, csIngMap[csItemId], 0);
+            if (csQty > 0) {
+              if (!base.compounderSlots[csPid]) {
+                base.compounderSlots[csPid] = {};
+              }
+              if (!base.compounderSlots[csPid][csRecId]) {
+                base.compounderSlots[csPid][csRecId] = {};
+              }
+              base.compounderSlots[csPid][csRecId][csItemId] = csQty;
+            }
+          }
+        }
+      }
+    }
     if (data.discoveredDrops && typeof data.discoveredDrops === 'object' && !Array.isArray(data.discoveredDrops)) {
       var dropKey;
       for (dropKey in data.discoveredDrops) {
@@ -801,6 +843,7 @@
       weatherReports: stateObj.weatherReports,
       warehouses: stateObj.warehouses,
       unlockedRecipes: stateObj.unlockedRecipes,
+      compounderSlots: stateObj.compounderSlots || {},
       discoveredDrops: stateObj.discoveredDrops,
       storyFlags: stateObj.storyFlags,
       shipSystems: stateObj.shipSystems,

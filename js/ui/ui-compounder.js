@@ -1,4 +1,4 @@
-// js/ui/ui-compounder.js — UI Compounder planetario (sintesi ricette con drag & drop)
+// js/ui/ui-compounder.js — UI Compounder planetario (slot persistenti e drag & drop bidirezionale)
 (function () {
   'use strict';
 
@@ -8,8 +8,7 @@
   var compounderSession = {
     planetId: 'earth',
     paidOnce: false,
-    selectedRecipeId: 'medikit',
-    staged: [], // [{ itemId, sourceZone, qty }]
+    selectedRecipeId: null,
     showWeights: false
   };
 
@@ -21,80 +20,6 @@
       U.closeDragQtyPopover();
     }
     compounderSession.paidOnce = false;
-    compounderSession.staged = [];
-  }
-
-  function getStagedQtyForItem(itemId) {
-    var total = 0;
-    var i;
-    for (i = 0; i < compounderSession.staged.length; i += 1) {
-      if (compounderSession.staged[i].itemId === itemId) {
-        total += S.toInt(compounderSession.staged[i].qty, 0);
-      }
-    }
-    return total;
-  }
-
-  function stageIngredientIntoCompounder(itemId, sourceZone) {
-    var rec = S.COMPOUNDER_RECIPES && S.COMPOUNDER_RECIPES[compounderSession.selectedRecipeId];
-    if (!rec) {
-      return false;
-    }
-    var need = 0;
-    var i;
-    for (i = 0; i < rec.ingredients.length; i += 1) {
-      if (rec.ingredients[i].itemId === itemId) {
-        need = S.toInt(rec.ingredients[i].qty, 0);
-        break;
-      }
-    }
-    if (need <= 0) {
-      U.showToast('Questo oggetto non fa parte della ricetta selezionata.', 'err');
-      return false;
-    }
-    var curStaged = getStagedQtyForItem(itemId);
-    if (curStaged >= need) {
-      return false;
-    }
-    var z = sourceZone === 'cargo' ? 'cargo' : 'backpack';
-    var srcAvail = S.toInt((z === 'cargo' ? S.state.cargo.items : S.state.backpack.items)[itemId], 0);
-    var alreadyFromZone = 0;
-    for (i = 0; i < compounderSession.staged.length; i += 1) {
-      if (compounderSession.staged[i].itemId === itemId && compounderSession.staged[i].sourceZone === z) {
-        alreadyFromZone += compounderSession.staged[i].qty;
-      }
-    }
-    if (srcAvail <= alreadyFromZone) {
-      return false;
-    }
-    var found = null;
-    for (i = 0; i < compounderSession.staged.length; i += 1) {
-      if (compounderSession.staged[i].itemId === itemId && compounderSession.staged[i].sourceZone === z) {
-        found = compounderSession.staged[i];
-        break;
-      }
-    }
-    if (found) {
-      found.qty += 1;
-    } else {
-      compounderSession.staged.push({ itemId: itemId, sourceZone: z, qty: 1 });
-    }
-    refreshCompounderModal();
-    return true;
-  }
-
-  function unstageOneIngredient(itemId) {
-    var i;
-    for (i = compounderSession.staged.length - 1; i >= 0; i -= 1) {
-      if (compounderSession.staged[i].itemId === itemId) {
-        compounderSession.staged[i].qty -= 1;
-        if (compounderSession.staged[i].qty <= 0) {
-          compounderSession.staged.splice(i, 1);
-        }
-        refreshCompounderModal();
-        return;
-      }
-    }
   }
 
   function renderCompounderModalBody() {
@@ -103,11 +28,41 @@
     if (recipes.length === 0) {
       return '<p class="section-subtitle">Nessuna ricetta sbloccata su questo corpo celeste.</p>';
     }
-    var rec = S.COMPOUNDER_RECIPES[compounderSession.selectedRecipeId] || recipes[0];
+    var rec = null;
+    var rIdx;
+    for (rIdx = 0; rIdx < recipes.length; rIdx += 1) {
+      if (recipes[rIdx].id === compounderSession.selectedRecipeId) {
+        rec = recipes[rIdx];
+        break;
+      }
+    }
+    if (!rec) {
+      rec = recipes[0];
+    }
     compounderSession.selectedRecipeId = rec.id;
+
+    var recipesBarHtml = '';
+    if (recipes.length > 1) {
+      var btns = '';
+      for (rIdx = 0; rIdx < recipes.length; rIdx += 1) {
+        var rItem = recipes[rIdx];
+        var rOutDef = S.ITEMS[rItem.outputItemId];
+        var isCurRec = rItem.id === rec.id;
+        btns += (
+          '<button type="button" class="btn btn-sm ' + (isCurRec ? 'btn-primary' : 'btn-ghost') + '" data-cmp-select-recipe="' + U.escapeHtml(rItem.id) + '">' +
+            U.itemIconHtml(rOutDef, 'row-item-icon') + ' ' + U.escapeHtml(rOutDef ? rOutDef.name : rItem.outputItemId) + ' ×' + S.formatNumber(rItem.outputQty) +
+          '</button>'
+        );
+      }
+      recipesBarHtml = '<div class="compounder-recipes-bar">' + btns + '</div>';
+    }
+
     var outDef = S.ITEMS[rec.outputItemId];
     var needPay = !compounderSession.paidOnce;
     var pp = Math.max(0, S.toInt(S.state.player && S.state.player.passepartout, 0));
+    var slotsMap = typeof S.getCompounderRecipeSlots === 'function'
+      ? S.getCompounderRecipeSlots(pid, rec.id)
+      : {};
 
     var allReady = true;
     var slotsHtml = '';
@@ -115,16 +70,21 @@
     for (i = 0; i < rec.ingredients.length; i += 1) {
       ing = rec.ingredients[i];
       ingDef = S.ITEMS[ing.itemId];
-      cur = getStagedQtyForItem(ing.itemId);
+      cur = Math.max(0, S.toInt(slotsMap[ing.itemId], 0));
       done = cur >= ing.qty;
       if (!done) {
         allReady = false;
       }
       slotsHtml += (
-        '<button type="button" class="compounder-slot' + (done ? ' is-filled' : '') + '" data-cmp-unstage="' + U.escapeHtml(ing.itemId) + '" data-hover-entity="item" data-hover-id="' + U.escapeHtml(ing.itemId) + '" title="Clicca per rimuovere 1 unità">' +
+        '<div class="compounder-slot' + (done ? ' is-filled' : '') + (cur > 0 ? ' is-draggable' : '') + '"' +
+          ' data-cmp-slot-item="' + U.escapeHtml(ing.itemId) + '"' +
+          ' data-cmp-slot-qty="' + cur + '"' +
+          ' data-hover-entity="item" data-hover-id="' + U.escapeHtml(ing.itemId) + '"' +
+          (cur > 0 ? ' title="Trascina in Zaino o Stiva per ritirare 1 unità"' : '') +
+        '>' +
           '<span>' + U.itemIconHtml(ingDef, 'row-item-icon') + ' ' + U.escapeHtml(ingDef ? ingDef.name : ing.itemId) + '</span>' +
           '<strong class="mono">' + S.formatNumber(cur) + ' / ' + S.formatNumber(ing.qty) + '</strong>' +
-        '</button>'
+        '</div>'
       );
     }
 
@@ -133,16 +93,22 @@
     var locDesc = typeof U.getLocationDescription === 'function' ? U.getLocationDescription(pid, 'compounder') : '';
     var bpLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked('backpack');
     var renderZone = typeof U.renderLocZoneItemsHtml === 'function' ? U.renderLocZoneItemsHtml : function () { return ''; };
+    var wIcon = U.weightIconHtml();
+    var bpUsed = S.getBackpackTotalWeight();
+    var bpMax = S.state.backpack.maxWeight;
+    var cgUsed = S.getCargoItemsWeight();
+    var cgMax = S.getCargoMaxWeight();
 
     return (
       (locDesc ? '<p class="section-subtitle" style="margin:0 0 10px;">' + U.renderRichTextHtml(locDesc) + '</p>' : '') +
+      recipesBarHtml +
       '<div class="panel panel-highlight" style="margin-bottom:12px;">' +
         '<div class="panel-title">' +
           '<span>' + U.itemIconHtml(outDef, 'row-item-icon') + ' Ricetta: ' + U.escapeHtml(outDef ? outDef.name : rec.outputItemId) + ' ×' + S.formatNumber(rec.outputQty) + '</span>' +
           '<span class="badge ' + (needPay ? 'badge-warn' : 'badge-ok') + '">' + (needPay ? ('Richiede 1 ' + U.icon('stats', 'passepartout') + ' per accedere al servizio.') : ('Visita attiva: 0 ' + U.icon('stats', 'passepartout'))) + '</span>' +
         '</div>' +
         '<div class="compounder-drop-zone" data-cmp-drop-zone="1">' +
-          '<p class="section-subtitle" style="margin:0 0 8px;">Trascina gli ingredienti dallo Zaino o dalla Stiva qui sopra (clicca uno slot per togliere 1 unità).</p>' +
+          '<p class="section-subtitle" style="margin:0 0 8px;">Trascina gli ingredienti dallo Zaino o dalla Stiva qui sopra; trascina uno slot verso Zaino o Stiva per ritirare 1 unità.</p>' +
           '<div class="compounder-slots-grid">' + slotsHtml + '</div>' +
         '</div>' +
         '<div class="btn-row" style="margin-top:10px; justify-content:space-between; align-items:center;">' +
@@ -152,15 +118,15 @@
       '</div>' +
       '<div class="grid-2">' +
         '<div class="panel inv-drop-zone" data-cmp-zone="backpack">' +
-          '<div class="panel-title"><span>' + U.icon('modules', 'backpack') + ' Zaino</span>' +
+          '<div class="panel-title"><span>' + U.icon('modules', 'backpack') + ' Zaino <span class="weight-text" style="font-weight:600; font-size:0.8rem;">' + wIcon + ' ' + S.formatWeight(bpUsed) + ' / ' + S.formatWeight(bpMax) + ' pt.</span></span>' +
             '<div class="inv-panel-controls">' +
               '<button type="button" class="inv-icon-toggle inv-lock-toggle' + (bpLocked ? ' active' : '') + '" data-toggle-lock-reorder="backpack" aria-pressed="' + (bpLocked ? 'true' : 'false') + '" aria-label="Blocca o sblocca riordino oggetti" title="' + (bpLocked ? 'Riordino bloccato' : 'Blocca riordino oggetti') + '">🔒</button>' +
             '</div>' +
           '</div>' +
           renderZone('backpack', S.state.backpack, savedShowW, false, 'data-cmp-src') +
         '</div>' +
-        '<div class="panel">' +
-          '<div class="panel-title"><span>' + U.icon('modules', 'cargo') + ' Stiva</span></div>' +
+        '<div class="panel inv-drop-zone" data-cmp-zone="cargo">' +
+          '<div class="panel-title"><span>' + U.icon('modules', 'cargo') + ' Stiva <span class="weight-text" style="font-weight:600; font-size:0.8rem;">' + wIcon + ' ' + S.formatWeight(cgUsed) + ' / ' + S.formatWeight(cgMax) + ' pt.</span></span></div>' +
           renderZone('cargo', S.state.cargo, savedShowW, false, 'data-cmp-src') +
         '</div>' +
       '</div>'
@@ -170,7 +136,10 @@
   function openCompounderModal(planetId) {
     compounderSession.planetId = planetId || (S.state.player && S.state.player.planetId) || 'earth';
     compounderSession.paidOnce = false;
-    compounderSession.staged = [];
+    var recipes = S.getUnlockedRecipesForPlanet(compounderSession.planetId);
+    if (recipes.length > 0 && !recipes.some(function (r) { return r.id === compounderSession.selectedRecipeId; })) {
+      compounderSession.selectedRecipeId = recipes[0].id;
+    }
     compounderSession.showWeights = Boolean(S.state.preferences && S.state.preferences.showItemWeights);
     U.openModal(U.icon('modules', 'compounder') + ' Compounder', renderCompounderModalBody(), {
       kind: 'location_compounder',
@@ -192,6 +161,18 @@
     }
   }
 
+  function clearCompounderDragHighlights() {
+    var els = document.querySelectorAll('#modal-body [data-cmp-drop-zone], #modal-body [data-cmp-zone]');
+    var i;
+    for (i = 0; i < els.length; i += 1) {
+      els[i].classList.remove('inv-zone-over');
+    }
+    var cards = document.querySelectorAll('#modal-body .inv-item-card[data-loc-item]');
+    for (i = 0; i < cards.length; i += 1) {
+      cards[i].classList.remove('inv-drop-before', 'inv-drop-after');
+    }
+  }
+
   function handleCompounderPointerDown(e) {
     if (!S.uiState || S.uiState.activeModalKind !== 'location_compounder') {
       return false;
@@ -199,6 +180,60 @@
     if (typeof U.startPointerDrag !== 'function') {
       return false;
     }
+    var pid = compounderSession.planetId || 'earth';
+    var recId = compounderSession.selectedRecipeId;
+
+    // 1) Drag inverso: Slot Compounder -> Zaino / Stiva
+    var slotEl = e.target.closest('.compounder-slot[data-cmp-slot-item]');
+    if (slotEl) {
+      var slotQty = S.toInt(slotEl.getAttribute('data-cmp-slot-qty'), 0);
+      if (slotQty <= 0) {
+        return false;
+      }
+      var slotItemId = slotEl.getAttribute('data-cmp-slot-item');
+      return U.startPointerDrag(e, {
+        getGhostHtml: function () {
+          var firstSpan = slotEl.querySelector('span');
+          return firstSpan ? firstSpan.innerHTML : U.escapeHtml(slotItemId);
+        },
+        onStart: function () {
+          slotEl.classList.add('dragging');
+        },
+        onMove: function (ev, hit) {
+          clearCompounderDragHighlights();
+          if (!hit || !hit.closest) { return; }
+          var zEl = hit.closest('[data-cmp-zone]');
+          if (zEl) {
+            zEl.classList.add('inv-zone-over');
+          }
+        },
+        onDrop: function (ev, hit) {
+          if (!hit || !hit.closest) { return; }
+          var zEl = hit.closest('[data-cmp-zone]');
+          if (!zEl) { return; }
+          var targetZone = zEl.getAttribute('data-cmp-zone');
+          var wRes = typeof S.withdrawCompounderIngredient === 'function'
+            ? S.withdrawCompounderIngredient(pid, recId, slotItemId, targetZone)
+            : { ok: false, message: 'Azione non disponibile.' };
+          if (!wRes.ok) {
+            if (typeof U.triggerSoftDeny === 'function') {
+              U.triggerSoftDeny(zEl);
+            }
+            if (wRes.message) {
+              U.showToast(wRes.message, 'err');
+            }
+          }
+        },
+        onCleanup: function (didStart) {
+          if (didStart) {
+            slotEl.classList.remove('dragging');
+            clearCompounderDragHighlights();
+          }
+        }
+      });
+    }
+
+    // 2) Drag in ingresso: Zaino / Stiva -> Zona di sintesi (e riordino Zaino)
     var card = e.target.closest('.inv-item-card[data-loc-source][data-loc-item]');
     if (!card) {
       return false;
@@ -207,18 +242,6 @@
     var kind = card.getAttribute('data-loc-kind') || 'item';
     var itemId = card.getAttribute('data-loc-item');
     var sourceLocked = typeof S.isZoneReorderLocked === 'function' && S.isZoneReorderLocked(source);
-
-    function clearZones() {
-      var els = document.querySelectorAll('#modal-body [data-cmp-drop-zone], #modal-body [data-cmp-zone]');
-      var i;
-      for (i = 0; i < els.length; i += 1) {
-        els[i].classList.remove('inv-zone-over');
-      }
-      var cards = document.querySelectorAll('#modal-body .inv-item-card[data-loc-item]');
-      for (i = 0; i < cards.length; i += 1) {
-        cards[i].classList.remove('inv-drop-before', 'inv-drop-after');
-      }
-    }
 
     return U.startPointerDrag(e, {
       getGhostHtml: function () {
@@ -230,7 +253,7 @@
         card.classList.add('dragging');
       },
       onMove: function (ev, hit) {
-        clearZones();
+        clearCompounderDragHighlights();
         if (!hit || !hit.closest) { return; }
         var cEl = hit.closest('[data-cmp-drop-zone]');
         if (cEl) {
@@ -251,7 +274,12 @@
       onDrop: function (ev, hit) {
         if (!hit || !hit.closest) { return; }
         if (hit.closest('[data-cmp-drop-zone]') && kind === 'item') {
-          stageIngredientIntoCompounder(itemId, source);
+          var dRes = typeof S.depositCompounderIngredient === 'function'
+            ? S.depositCompounderIngredient(pid, recId, itemId, source)
+            : { ok: false, message: 'Azione non disponibile.' };
+          if (!dRes.ok && dRes.message) {
+            U.showToast(dRes.message, 'err');
+          }
         } else if (source === 'backpack' && kind === 'item' && !sourceLocked) {
           var cmpBpEl = hit.closest('[data-cmp-zone="backpack"]');
           if (cmpBpEl) {
@@ -272,7 +300,7 @@
       onCleanup: function (didStart) {
         if (didStart) {
           card.classList.remove('dragging');
-          clearZones();
+          clearCompounderDragHighlights();
           S.uiState.draggingInventoryItem = null;
         }
       }
@@ -280,16 +308,23 @@
   }
 
   function handleCompounderModalClick(e) {
-    var unstageBtn = e.target.closest('[data-cmp-unstage]');
-    if (unstageBtn) {
-      unstageOneIngredient(unstageBtn.getAttribute('data-cmp-unstage'));
+    if (!S.uiState || S.uiState.activeModalKind !== 'location_compounder') {
+      return false;
+    }
+    var recBtn = e.target.closest('[data-cmp-select-recipe]');
+    if (recBtn) {
+      compounderSession.selectedRecipeId = recBtn.getAttribute('data-cmp-select-recipe');
+      refreshCompounderModal();
       return true;
     }
     if (e.target.closest('#btn-compounder-craft')) {
-      var craftRes = S.craftCompounderRecipe(compounderSession.selectedRecipeId, compounderSession.staged, !compounderSession.paidOnce);
+      var craftRes = S.craftCompounderRecipe(
+        compounderSession.planetId || 'earth',
+        compounderSession.selectedRecipeId,
+        !compounderSession.paidOnce
+      );
       if (craftRes.ok) {
         compounderSession.paidOnce = true;
-        compounderSession.staged = [];
         U.showToast(craftRes.message, 'ok');
         refreshCompounderModal();
       } else {
@@ -302,7 +337,6 @@
 
   U.openCompounderModal = openCompounderModal;
   U.refreshCompounderModal = refreshCompounderModal;
-  U.stageIngredientIntoCompounder = stageIngredientIntoCompounder;
   U.resetCompounderModalSession = resetCompounderModalSession;
   U.handleCompounderPointerDown = handleCompounderPointerDown;
   U.handleCompounderModalClick = handleCompounderModalClick;

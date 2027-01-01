@@ -259,6 +259,7 @@
         return wh;
       })(),
       unlockedRecipes: [],
+      compounderSlots: {},
       discoveredDrops: {},
       storyFlags: {},
       shipSystems: {

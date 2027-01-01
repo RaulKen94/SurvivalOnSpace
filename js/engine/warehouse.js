@@ -301,10 +301,127 @@
     return out;
   }
 
-  function craftCompounderRecipe(recipeId, stagedEntries, payPassepartout) {
+  function ensureCompounderRecipeSlots(planetId, recipeId) {
+    var pid = planetId || (S.state && S.state.player && S.state.player.planetId) || 'earth';
+    if (!S.state.compounderSlots || typeof S.state.compounderSlots !== 'object' || Array.isArray(S.state.compounderSlots)) {
+      S.state.compounderSlots = {};
+    }
+    if (!S.state.compounderSlots[pid] || typeof S.state.compounderSlots[pid] !== 'object' || Array.isArray(S.state.compounderSlots[pid])) {
+      S.state.compounderSlots[pid] = {};
+    }
+    if (!S.state.compounderSlots[pid][recipeId] || typeof S.state.compounderSlots[pid][recipeId] !== 'object' || Array.isArray(S.state.compounderSlots[pid][recipeId])) {
+      S.state.compounderSlots[pid][recipeId] = {};
+    }
+    return S.state.compounderSlots[pid][recipeId];
+  }
+
+  function getCompounderRecipeSlots(planetId, recipeId) {
+    var slots = ensureCompounderRecipeSlots(planetId, recipeId);
+    var out = {};
+    var k;
+    for (k in slots) {
+      if (Object.prototype.hasOwnProperty.call(slots, k)) {
+        out[k] = Math.max(0, S.toInt(slots[k], 0));
+      }
+    }
+    return out;
+  }
+
+  function depositCompounderIngredient(planetId, recipeId, itemId, sourceZone) {
     if (S.state.mission && S.state.mission.active) {
       return { ok: false, message: 'Non disponibile durante una missione.' };
     }
+    var pid = planetId || (S.state && S.state.player && S.state.player.planetId) || 'earth';
+    var rec = S.COMPOUNDER_RECIPES && S.COMPOUNDER_RECIPES[recipeId];
+    if (!rec) {
+      return { ok: false, message: 'Ricetta non valida.' };
+    }
+    if (rec.planetId && rec.planetId !== pid) {
+      return { ok: false, message: 'Ricetta non disponibile su questo corpo celeste.' };
+    }
+    var unlocked = Array.isArray(S.state.unlockedRecipes) ? S.state.unlockedRecipes : [];
+    if (unlocked.indexOf(recipeId) === -1) {
+      return { ok: false, message: 'Ricetta non ancora sbloccata.' };
+    }
+    var need = 0;
+    var i;
+    for (i = 0; i < rec.ingredients.length; i += 1) {
+      if (rec.ingredients[i].itemId === itemId) {
+        need = Math.max(1, S.toInt(rec.ingredients[i].qty, 1));
+        break;
+      }
+    }
+    if (need <= 0) {
+      return { ok: false, message: 'Questo oggetto non fa parte della ricetta selezionata.' };
+    }
+    var slots = ensureCompounderRecipeSlots(pid, recipeId);
+    var curQty = Math.max(0, S.toInt(slots[itemId], 0));
+    if (curQty >= need) {
+      return { ok: false, message: '' };
+    }
+    var z = sourceZone === 'cargo' ? 'cargo' : 'backpack';
+    var srcMap = z === 'cargo' ? S.state.cargo.items : S.state.backpack.items;
+    if (S.toInt(srcMap && srcMap[itemId], 0) < 1) {
+      return { ok: false, message: 'Oggetto non disponibile nella sorgente.' };
+    }
+    S.removeItemFromMap(srcMap, itemId, 1);
+    slots[itemId] = curQty + 1;
+    S.notifyUI();
+    if (typeof S.cloudAutoSave === 'function') {
+      S.cloudAutoSave('compounder_deposit');
+    }
+    return { ok: true, qty: slots[itemId], needed: need };
+  }
+
+  function withdrawCompounderIngredient(planetId, recipeId, itemId, targetZone) {
+    if (S.state.mission && S.state.mission.active) {
+      return { ok: false, message: 'Non disponibile durante una missione.' };
+    }
+    var pid = planetId || (S.state && S.state.player && S.state.player.planetId) || 'earth';
+    var slots = ensureCompounderRecipeSlots(pid, recipeId);
+    var curQty = Math.max(0, S.toInt(slots[itemId], 0));
+    if (curQty < 1) {
+      return { ok: false, message: '' };
+    }
+    var def = S.ITEMS && S.ITEMS[itemId];
+    if (!def) {
+      return { ok: false, message: 'Oggetto sconosciuto.' };
+    }
+    var z = targetZone === 'cargo' ? 'cargo' : 'backpack';
+    var defTenths = S.toWeightTenths(def.weight);
+    var isComp = typeof S.isComponentItem === 'function' && S.isComponentItem(itemId);
+    if (z === 'backpack') {
+      if (S.toWeightTenths(S.getBackpackFreeWeight()) < defTenths) {
+        return { ok: false, message: 'Spazio insufficiente nello Zaino.' };
+      }
+    } else if (!isComp && S.toWeightTenths(S.getCargoFreeWeight()) < defTenths) {
+      return { ok: false, message: 'Spazio insufficiente nella Stiva.' };
+    }
+    var dstMap = z === 'cargo' ? S.state.cargo.items : S.state.backpack.items;
+    if (curQty - 1 <= 0) {
+      delete slots[itemId];
+    } else {
+      slots[itemId] = curQty - 1;
+    }
+    S.addItemToMap(dstMap, itemId, 1);
+    S.notifyUI();
+    if (typeof S.cloudAutoSave === 'function') {
+      S.cloudAutoSave('compounder_withdraw');
+    }
+    return { ok: true, destZone: z };
+  }
+
+  function craftCompounderRecipe(planetId, recipeId, payPassepartout) {
+    if (S.state.mission && S.state.mission.active) {
+      return { ok: false, message: 'Non disponibile durante una missione.' };
+    }
+    // Retrocompatibilità se chiamato con (recipeId, stagedEntries, payPassepartout)
+    if (recipeId && typeof recipeId !== 'string') {
+      payPassepartout = Boolean(arguments[2]);
+      recipeId = planetId;
+      planetId = (S.state && S.state.player && S.state.player.planetId) || 'earth';
+    }
+    var pid = planetId || (S.state && S.state.player && S.state.player.planetId) || 'earth';
     var rec = S.COMPOUNDER_RECIPES && S.COMPOUNDER_RECIPES[recipeId];
     if (!rec) {
       return { ok: false, message: 'Ricetta non valida.' };
@@ -316,57 +433,19 @@
     if (payPassepartout && S.toInt(S.state.player.passepartout, 0) < 1) {
       return { ok: false, message: 'Punti Passepartout insufficienti. Richiede 1 🫆 per accedere al servizio.' };
     }
-    var needByItem = {};
+    var slots = ensureCompounderRecipeSlots(pid, recipeId);
     var i, ing;
     for (i = 0; i < rec.ingredients.length; i += 1) {
       ing = rec.ingredients[i];
-      needByItem[ing.itemId] = S.toInt(ing.qty, 1);
-    }
-    var stagedByItem = {};
-    var fromZoneCount = { backpack: {}, cargo: {} };
-    var entries = Array.isArray(stagedEntries) ? stagedEntries : [];
-    var e, z;
-    for (i = 0; i < entries.length; i += 1) {
-      e = entries[i];
-      z = e && (e.sourceZone === 'cargo' ? 'cargo' : 'backpack');
-      if (!e || !e.itemId || !needByItem[e.itemId] || e.qty <= 0) {
-        continue;
-      }
-      stagedByItem[e.itemId] = S.toInt(stagedByItem[e.itemId], 0) + S.toInt(e.qty, 0);
-      fromZoneCount[z][e.itemId] = S.toInt(fromZoneCount[z][e.itemId], 0) + S.toInt(e.qty, 0);
-    }
-    for (i = 0; i < rec.ingredients.length; i += 1) {
-      ing = rec.ingredients[i];
-      if (S.toInt(stagedByItem[ing.itemId], 0) !== S.toInt(ing.qty, 1)) {
+      if (S.toInt(slots[ing.itemId], 0) < S.toInt(ing.qty, 1)) {
         return { ok: false, message: 'Trascina tutti gli ingredienti richiesti nella zona di sintesi.' };
-      }
-    }
-    var k;
-    for (k in fromZoneCount.backpack) {
-      if (S.toInt(S.state.backpack.items[k], 0) < fromZoneCount.backpack[k]) {
-        return { ok: false, message: 'Ingredienti non più disponibili nello Zaino.' };
-      }
-    }
-    for (k in fromZoneCount.cargo) {
-      if (S.toInt(S.state.cargo.items[k], 0) < fromZoneCount.cargo[k]) {
-        return { ok: false, message: 'Ingredienti non più disponibili nella Stiva.' };
       }
     }
 
     var outDef = S.ITEMS[rec.outputItemId];
     var outTenths = outDef ? S.toWeightTenths(outDef.weight) * Math.max(1, S.toInt(rec.outputQty, 1)) : 0;
-    var bpFreed = 0;
-    var cgFreed = 0;
-    for (k in fromZoneCount.backpack) {
-      bpFreed += S.toWeightTenths(S.ITEMS[k].weight) * fromZoneCount.backpack[k];
-    }
-    for (k in fromZoneCount.cargo) {
-      if (!(typeof S.isComponentItem === 'function' && S.isComponentItem(k))) {
-        cgFreed += S.toWeightTenths(S.ITEMS[k].weight) * fromZoneCount.cargo[k];
-      }
-    }
-    var canBp = (S.toWeightTenths(S.getBackpackFreeWeight()) + bpFreed) >= outTenths;
-    var canCg = (outDef && outDef.category === 'component') ? true : ((S.toWeightTenths(S.getCargoFreeWeight()) + cgFreed) >= outTenths);
+    var canBp = S.toWeightTenths(S.getBackpackFreeWeight()) >= outTenths;
+    var canCg = (outDef && outDef.category === 'component') ? true : (S.toWeightTenths(S.getCargoFreeWeight()) >= outTenths);
     if (!canBp && !canCg) {
       return { ok: false, message: 'Spazio insufficiente sia nello Zaino che nella Stiva per il risultato.' };
     }
@@ -374,11 +453,14 @@
     if (payPassepartout) {
       S.state.player.passepartout -= 1;
     }
-    for (k in fromZoneCount.backpack) {
-      S.removeItemFromMap(S.state.backpack.items, k, fromZoneCount.backpack[k]);
-    }
-    for (k in fromZoneCount.cargo) {
-      S.removeItemFromMap(S.state.cargo.items, k, fromZoneCount.cargo[k]);
+    for (i = 0; i < rec.ingredients.length; i += 1) {
+      ing = rec.ingredients[i];
+      var rem = S.toInt(slots[ing.itemId], 0) - S.toInt(ing.qty, 1);
+      if (rem <= 0) {
+        delete slots[ing.itemId];
+      } else {
+        slots[ing.itemId] = rem;
+      }
     }
     var targetZone = canBp ? 'backpack' : 'cargo';
     S.addItemToMap(targetZone === 'backpack' ? S.state.backpack.items : S.state.cargo.items, rec.outputItemId, rec.outputQty);
@@ -410,5 +492,8 @@
   S.transferItemBetweenZones = transferItemBetweenZones;
   S.transferAmmoBetweenZones = transferAmmoBetweenZones;
   S.getUnlockedRecipesForPlanet = getUnlockedRecipesForPlanet;
+  S.getCompounderRecipeSlots = getCompounderRecipeSlots;
+  S.depositCompounderIngredient = depositCompounderIngredient;
+  S.withdrawCompounderIngredient = withdrawCompounderIngredient;
   S.craftCompounderRecipe = craftCompounderRecipe;
 })();
