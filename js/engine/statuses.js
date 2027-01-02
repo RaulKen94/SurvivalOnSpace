@@ -139,6 +139,12 @@
     var i, def, params, cut;
     for (i = 0; i < active.length; i += 1) {
       def = active[i].def;
+      if (def.passiveMods && def.passiveMods.shieldBonusFlat) {
+        amt += Math.max(0, S.toInt(def.passiveMods.shieldBonusFlat, 0));
+      }
+    }
+    for (i = 0; i < active.length; i += 1) {
+      def = active[i].def;
       if (!def.passiveMods) {
         continue;
       }
@@ -304,6 +310,29 @@
               }
             }
           }
+        } else if (ef.type === 'repair_equipped_slots_planet') {
+          var eqMapP = (S.state.equipment && S.state.equipment.equipped) || {};
+          var slotNamesP = Array.isArray(ef.slots) ? ef.slots : [];
+          var rpParams = (def.planetParams && def.planetParams[planetId]) ||
+            (def.planetParams && def.planetParams.moon) ||
+            (def.planetParams && def.planetParams.earth) ||
+            { repairAmount: ef.fallbackAmount || 3 };
+          var repAmt = Math.max(0, S.toInt(rpParams.repairAmount, ef.fallbackAmount || 3));
+          if (repAmt > 0) {
+            var rpIdx, rpInst, rpModel, prevRpDd, actualRpGain;
+            for (rpIdx = 0; rpIdx < slotNamesP.length; rpIdx += 1) {
+              rpInst = eqMapP[slotNamesP[rpIdx]];
+              rpModel = rpInst && S.EQUIP_MODELS ? S.EQUIP_MODELS[rpInst.modelId] : null;
+              if (rpInst && rpModel) {
+                prevRpDd = Math.max(0, S.toInt(rpInst.dd, 0));
+                rpInst.dd = Math.min(rpModel.maxDd, prevRpDd + repAmt);
+                actualRpGain = rpInst.dd - prevRpDd;
+                if (actualRpGain > 0 && typeof S.recordDurabilityRestored === 'function') {
+                  S.recordDurabilityRestored(actualRpGain);
+                }
+              }
+            }
+          }
         }
       }
     }
@@ -364,6 +393,19 @@
       var effectiveHeal = computeModifiedHeal(rawHeal);
       if (effectiveHeal > 0) {
         S.state.player.hp = Math.min(lv.maxHp, S.state.player.hp + effectiveHeal);
+      }
+    } else if (expEff && expEff.type === 'shield_flat_planet') {
+      var shPid = (S.state && S.state.mission && S.state.mission.active && S.state.mission.planetId) ||
+        (S.state && S.state.player && S.state.player.planetId) || 'moon';
+      var shParams = (def.planetParams && def.planetParams[shPid]) ||
+        (def.planetParams && def.planetParams.moon) ||
+        (def.planetParams && def.planetParams.earth) ||
+        { shieldAmount: expEff.fallbackAmount || 14 };
+      var rawSh = Math.max(0, S.toInt(shParams.shieldAmount, expEff.fallbackAmount || 14));
+      var effSh = computeModifiedShield(rawSh);
+      if (effSh > 0) {
+        var shLv = S.getLevelData(S.state.player.level);
+        S.state.player.shield = Math.min(shLv.maxShield, S.state.player.shield + effSh);
       }
     } else if (expEff && expEff.type === 'weather_report_modal') {
       var meta = entry.meta && typeof entry.meta === 'object' ? entry.meta : {};

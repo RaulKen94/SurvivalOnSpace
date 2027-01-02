@@ -104,6 +104,11 @@
     var body = '';
     if (st.completed) {
       body = '<div class="entity-tt-status-meta">' + renderWeatherReportParamsHtml(weatherId, planetId, true) + '</div>';
+    } else if (st.analyzed && st.researchUnavailable) {
+      body = (
+        '<div class="entity-tt-status-meta">' + renderWeatherReportParamsHtml(weatherId, planetId, false) + '</div>' +
+        '<div class="entity-tt-desc">Ricerca Meteo: <strong>Non disponibile (TBD)</strong></div>'
+      );
     } else if (st.analyzed) {
       body = (
         '<div class="entity-tt-status-meta">' + renderWeatherReportParamsHtml(weatherId, planetId, false) + '</div>' +
@@ -163,6 +168,11 @@
       } else if (st.discovered && !st.analyzed) {
         cardTitle = U.escapeHtml(def.name);
         badgeLabel = 'Non analizzato';
+      } else if (st.analyzed && st.researchUnavailable) {
+        cardTitle = U.escapeHtml(def.name);
+        badgeLabel = 'Non disponibile';
+        detailsHtml = '<p class="section-subtitle" style="margin:6px 0 0;">Ricerca Meteo non ancora disponibile (TBD).</p>';
+        actionRow = '<button type="button" class="btn btn-ghost btn-sm" data-wc-toggle-report="' + U.escapeHtml(def.id) + '">' + U.icon('items', 'pallone_sonda_aerostatico') + ' Consulta Rilevamento</button>';
       } else {
         cardTitle = U.escapeHtml(def.name);
         if (st.completed) {

@@ -109,19 +109,21 @@
 
   function getWeatherResearchState(weatherId) {
     var def = getWeatherDef(weatherId);
-    var target = def ? Math.max(1, S.toInt(def.researchDifficulty, 1)) : 1;
+    var researchUnavailable = Boolean(def && def.researchUnavailable);
+    var target = researchUnavailable ? 0 : (def ? Math.max(1, S.toInt(def.researchDifficulty, 1)) : 1);
     var map = (S.state && S.state.weatherResearch) || {};
     var rec = map[weatherId] || { count: 0, nextReadyAt: 0, rewardClaimed: false };
     var count = Math.max(0, S.toInt(rec.count, 0));
     var nextReadyAt = Math.max(0, S.toInt(rec.nextReadyAt, 0));
     var now = Date.now();
     var remainingSec = nextReadyAt > now ? Math.ceil((nextReadyAt - now) / 1000) : 0;
-    var completed = count >= target;
+    var completed = researchUnavailable ? false : (count >= target);
     var rewardClaimed = Boolean(rec.rewardClaimed);
     return {
       weatherId: weatherId,
       discovered: isWeatherDiscovered(weatherId),
       analyzed: isWeatherAnalyzed(weatherId),
+      researchUnavailable: researchUnavailable,
       count: Math.min(count, target),
       target: target,
       completed: completed,
@@ -209,6 +211,9 @@
     if (!def) {
       return { ok: false, message: 'Condizione meteo non valida.' };
     }
+    if (def.researchUnavailable) {
+      return { ok: false, message: 'Ricerca non ancora disponibile per ' + def.name + '.' };
+    }
     var st = getWeatherResearchState(weatherId);
     if (!st.analyzed) {
       return { ok: false, message: 'Analizza prima questo meteo usando un Pallone Sonda Aerostatico.' };
@@ -250,6 +255,9 @@
     var def = getWeatherDef(weatherId);
     if (!def) {
       return { ok: false, message: 'Condizione meteo non valida.' };
+    }
+    if (def.researchUnavailable) {
+      return { ok: false, message: 'Premio ricerca non ancora disponibile per ' + def.name + '.' };
     }
     var st = getWeatherResearchState(weatherId);
     if (!st.completed) {

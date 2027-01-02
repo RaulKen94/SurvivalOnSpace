@@ -163,7 +163,6 @@
           cluesMax: 15,
           globalScoreReward: { liquids: 1, credits: 100 },
           features: [],
-          hideAlienQueue: true,
           dropTable: [
             { kind: 'item', id: 'snack_70g', chance: 60, qty: 1 },
             { kind: 'item', id: 'caricatore', chance: 35, qty: 1 },
@@ -192,7 +191,6 @@
           cluesMax: 20,
           globalScoreReward: { liquids: 2, credits: 250 },
           features: ['weather'],
-          hideAlienQueue: true,
           dropTable: [
             { kind: 'item', id: 'snack_70g', chance: 60, qty: 2 },
             { kind: 'item', id: 'snack_300g', chance: 25, qty: 1 },
@@ -299,11 +297,33 @@
       warehouseMaxWeight: 500,
       erosionBonus: 1,
       mutantDamageBonus: 1,
-      fuelPricePool: [15, 20, 25],
+      fuelPricePool: [15],
       travelRoutes: {
         earth: { fuelCost: 50, durationSec: 40, requiredHullLevel: 1 }
       },
-      weatherByDifficulty: {},
+      weatherByDifficulty: {
+        1: {
+          weights: [
+            { id: 'cielo_limpido', chance: 10 },
+            { id: 'cielo_lunare', chance: 75 },
+            { id: 'tempesta_geomagnetica', chance: 15 }
+          ],
+          statusMatrix: {
+            cielo_lunare: [
+              { chance: 65, statuses: ['universo_stellato'] },
+              { chance: 90, statuses: ['influenza_lunare'] },
+              { chance: 12, statuses: ['stella_cometa_lontana'] }
+            ],
+            tempesta_geomagnetica: [
+              { chance: 5, statuses: ['al_rifugio'] },
+              { chance: 15, statuses: ['equipaggiamento_disciolto'] },
+              { chance: 15, statuses: ['fumarie_di_vapore'] },
+              { chance: 42, statuses: ['instabilita_molecolare', 'interferenza_radio'] },
+              { chance: 33, statuses: ['geomagnetismo'] }
+            ]
+          }
+        }
+      },
       locations: resolveLocs([
         {
           id: 'pompa_rifornimento',

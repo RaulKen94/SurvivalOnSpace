@@ -6,6 +6,7 @@
 
   S.WEATHER_ORDER = [
     'cielo_limpido',
+    'cielo_lunare',
     'pulsazioni_radio_intermittenti',
     'pioggia_acida',
     'tempesta_geomagnetica'
@@ -20,7 +21,7 @@
       missChancePct: 0,
       expBonus: 0,
       expBonusChancePct: 0,
-      bannedItemsByPlanet: { earth: [] },
+      bannedItemsByPlanet: { earth: [], moon: [] },
       researchDifficulty: 15,
       researchCooldownMin: 1,
       researchReward: {
@@ -32,6 +33,25 @@
           { id: 'spray_al_carbonio', qty: 10 },
           { id: 'passepartout_digitale', qty: 1 }
         ],
+        unlocks: []
+      }
+    },
+    cielo_lunare: {
+      id: 'cielo_lunare',
+      name: 'Cielo Lunare',
+      erosionValue: 0,
+      erosionChancePct: 0,
+      missChancePct: 0,
+      expBonus: 0,
+      expBonusChancePct: 0,
+      bannedItemsByPlanet: { moon: [] },
+      researchUnavailable: true,
+      researchDifficulty: 0,
+      researchCooldownMin: 0,
+      researchReward: {
+        credits: 0,
+        liquids: 0,
+        items: [],
         unlocks: []
       }
     },
@@ -95,7 +115,10 @@
       missChancePct: 12,
       expBonus: 10,
       expBonusChancePct: 20,
-      bannedItemsByPlanet: { earth: ['sciroppo_500ml', 'spray_al_carbonio'] },
+      bannedItemsByPlanet: {
+        earth: ['sciroppo_500ml', 'spray_al_carbonio'],
+        moon: ['sciroppo_500ml', 'spray_al_carbonio']
+      },
       researchDifficulty: 30,
       researchCooldownMin: 60,
       researchReward: {

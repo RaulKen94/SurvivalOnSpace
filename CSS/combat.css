@@ -320,6 +320,12 @@
     linear-gradient(180deg, #061826 0%, #0b2a3e 62%, #133146 100%);
 }
 
+.combat-arena-stage[data-weather="cielo_lunare"] {
+  background:
+    radial-gradient(circle at 74% 20%, rgba(226, 232, 240, 0.24), rgba(148, 163, 184, 0.08) 32%, transparent 58%),
+    linear-gradient(180deg, #090e1c 0%, #111b31 62%, #192642 100%);
+}
+
 .combat-arena-weather-canvas {
   position: absolute;
   inset: 0;

@@ -931,12 +931,15 @@
         equipaggiamento_disciolto: 'Meteo',
         fumarie_di_vapore: 'Meteo',
         geomagnetismo: 'Meteo',
+        influenza_lunare: 'Meteo',
         instabilita_molecolare: 'Meteo',
         interferenza_radio: 'Meteo',
         lustrascarpe: 'Location: Lustrascarpe',
         pallone_sonda_aerostatico: 'Oggetto: Pallone Sonda Aerostatico',
         riposato: 'Camera di Rigenerazione',
-        spray_ristorativo: 'Oggetto: Spray al Carbonio'
+        spray_ristorativo: 'Oggetto: Spray al Carbonio',
+        stella_cometa_lontana: 'Meteo',
+        universo_stellato: 'Meteo'
       };
 
       function esc(str) {
@@ -1621,7 +1624,10 @@
           '</div>';
 
         function buildStatusTableRow(st, showTypeCol) {
-          var desc = (typeof S.getStatusDescription === 'function') ? S.getStatusDescription(st.id, 'earth') : (st.description || '');
+          var defaultPlanetForDesc = (st.planetParams && !st.planetParams.earth)
+            ? Object.keys(st.planetParams)[0]
+            : 'earth';
+          var desc = (typeof S.getStatusDescription === 'function') ? S.getStatusDescription(st.id, defaultPlanetForDesc) : (st.description || '');
           var src = STATUS_SOURCES[st.id] || '—';
           var srcHtml = esc(src);
           if (st.sourceCategory === 'mutant' && st.sourceAlienId) {
@@ -1650,7 +1656,9 @@
               maxPenalty: 'Max',
               hpPct: 'Vita %',
               minDmg: 'Danno min',
-              shieldLoss: 'Perdita Scudo'
+              shieldLoss: 'Perdita Scudo',
+              repairAmount: 'Ripristino Dd',
+              shieldAmount: 'Scudo'
             };
             var parts = [];
             Object.keys(paramsObj || {}).forEach(function (k) {
@@ -1662,12 +1670,27 @@
             });
             return parts.join(', ');
           }
-          var formattedEarthParams = (st.planetParams && st.planetParams.earth && st.sourceCategory !== 'mutant' && st.sourceCategory !== 'boss')
-            ? formatStatusPlanetParams(st.planetParams.earth)
-            : '';
-          var paramsNote = formattedEarthParams
-            ? '<div class="mono muted" style="margin-top:4px;">Terra: ' + esc(formattedEarthParams) + '</div>'
-            : '';
+          var paramsLines = [];
+          if (st.planetParams && st.sourceCategory !== 'mutant' && st.sourceCategory !== 'boss') {
+            var planetOrderList = Array.isArray(S.PLANET_ORDER) ? S.PLANET_ORDER.slice() : Object.keys(S.PLANETS || {});
+            Object.keys(st.planetParams).forEach(function (pk) {
+              if (planetOrderList.indexOf(pk) === -1) {
+                planetOrderList.push(pk);
+              }
+            });
+            planetOrderList.forEach(function (pk) {
+              if (!st.planetParams[pk]) {
+                return;
+              }
+              var formattedParams = formatStatusPlanetParams(st.planetParams[pk]);
+              if (!formattedParams) {
+                return;
+              }
+              var pName = (S.PLANETS && S.PLANETS[pk] && S.PLANETS[pk].name) ? S.PLANETS[pk].name : pk;
+              paramsLines.push('<div class="mono muted" style="margin-top:4px;">' + esc(pName) + ': ' + esc(formattedParams) + '</div>');
+            });
+          }
+          var paramsNote = paramsLines.join('');
           var tMeta = (S.STATUS_TYPES && S.STATUS_TYPES[st.type]) || { icon: '', label: st.type };
           searchIndex.push({
             name: st.name,
@@ -2103,7 +2126,7 @@
 
           html +=
             '<div class="panel" id="weather-planet-' + esc(pid) + '">' +
-              '<h3 class="panel-title">🌍 ' + esc(p.name) + ' — Probabilità e Combinazioni per Difficoltà</h3>' +
+              '<h3 class="panel-title">' + esc((p.icon || '🌍') + ' ' + p.name) + ' — Probabilità e Combinazioni per Difficoltà</h3>' +
               '<p class="panel-sub">Erosione ambientale ' + esc(p.name) + ': <span class="erosion-planet-val">+' + fmtNum(p.erosionBonus || 0) + '</span> (sommata all\'erosione base di ogni condizione meteo con erosione &gt; 0).</p>' +
               '<div class="table-wrap"><table><thead><tr><th>Difficoltà</th><th>Probabilità Meteo</th><th>Status associati</th></tr></thead><tbody>' + diffRows + '</tbody></table></div>' +
             '</div>';
@@ -2113,29 +2136,55 @@
         var allRows = wOrder.map(function (wid) {
           var w = S.WEATHERS && S.WEATHERS[wid];
           if (!w) return '';
-          var banIds = (w.bannedItemsByPlanet && w.bannedItemsByPlanet.earth) || [];
-          var banHtml = banIds.length
-            ? '<ul class="doc-cell-list">' + banIds.map(function (id) {
-                return '<li>' + itemLinkWithIcon(id) + '</li>';
-              }).join('') + '</ul>'
-            : 'Nessuno';
+          var banMap = w.bannedItemsByPlanet || {};
+          var banKeys = Object.keys(banMap);
+          var banHtml = 'Nessuno';
+          if (banKeys.length > 0) {
+            var firstKey = banKeys[0];
+            var firstSig = JSON.stringify(banMap[firstKey] || []);
+            var allSameBan = banKeys.every(function (bk) {
+              return JSON.stringify(banMap[bk] || []) === firstSig;
+            });
+            if (allSameBan) {
+              var sharedIds = banMap[firstKey] || [];
+              banHtml = sharedIds.length
+                ? '<ul class="doc-cell-list">' + sharedIds.map(function (id) {
+                    return '<li>' + itemLinkWithIcon(id) + '</li>';
+                  }).join('') + '</ul>'
+                : 'Nessuno';
+            } else {
+              banHtml = banKeys.map(function (bk) {
+                var pObj = S.PLANETS && S.PLANETS[bk];
+                var pLabel = pObj ? ((pObj.icon || '') + ' ' + pObj.name) : bk;
+                var ids = banMap[bk] || [];
+                var listPart = ids.length
+                  ? '<ul class="doc-cell-list">' + ids.map(function (id) { return '<li>' + itemLinkWithIcon(id) + '</li>'; }).join('') + '</ul>'
+                  : '<span>Nessuno</span>';
+                return '<div style="margin-bottom:4px;"><strong>' + esc(pLabel) + ':</strong> ' + listPart + '</div>';
+              }).join('');
+            }
+          }
           var rew = w.researchReward || {};
           var rewParts = [];
-          if (rew.credits > 0) rewParts.push(fmtNum(rew.credits) + '× ' + creditsIconHtml() + ' Crediti');
-          if (rew.liquids > 0) rewParts.push(fmtNum(rew.liquids) + '× ⚗️ Liquidi Plusvalenti');
-          (rew.items || []).forEach(function (ri) {
-            rewParts.push(fmtNum(ri.qty || 1) + '× ' + itemLinkWithIcon(ri.id));
-          });
-          (rew.unlocks || []).forEach(function (u) {
-            if (u.type === 'location' && u.flag === 'earth_compounder_unlocked') {
-              rewParts.push('Sblocca: ' + makeJump('locations', 'loc-' + (u.planetId || 'earth') + '-compounder', '🎋 Compounder'));
-            } else {
-              rewParts.push('Sblocca: ' + esc(u.label || ''));
-            }
-          });
+          if (!w.researchUnavailable) {
+            if (rew.credits > 0) rewParts.push(fmtNum(rew.credits) + '× ' + creditsIconHtml() + ' Crediti');
+            if (rew.liquids > 0) rewParts.push(fmtNum(rew.liquids) + '× ⚗️ Liquidi Plusvalenti');
+            (rew.items || []).forEach(function (ri) {
+              rewParts.push(fmtNum(ri.qty || 1) + '× ' + itemLinkWithIcon(ri.id));
+            });
+            (rew.unlocks || []).forEach(function (u) {
+              if (u.type === 'location' && u.flag === 'earth_compounder_unlocked') {
+                rewParts.push('Sblocca: ' + makeJump('locations', 'loc-' + (u.planetId || 'earth') + '-compounder', '🎋 Compounder'));
+              } else {
+                rewParts.push('Sblocca: ' + esc(u.label || ''));
+              }
+            });
+          }
           searchIndex.push({
             name: w.name,
-            sub: 'Condizione Meteo · Ricerca: ' + w.researchDifficulty + '× · ' + w.researchCooldownMin + ' min',
+            sub: w.researchUnavailable
+              ? 'Condizione Meteo · Ricerca: TBD'
+              : ('Condizione Meteo · Ricerca: ' + w.researchDifficulty + '× · ' + w.researchCooldownMin + ' min'),
             tab: 'weather',
             id: 'weather-' + wid,
             iconHtml: '<span class="doc-emoji-row">🏬</span>'
@@ -2156,11 +2205,15 @@
               '<div class="weather-param-row"><span class="weather-param-lbl">EXP:</span><strong>+' + fmtNum(w.expBonus) + ' ⭐</strong></div>' +
               '<div class="weather-param-row"><span class="weather-param-lbl">Probabilità:</span><strong>' + fmtNum(w.expBonusChancePct) + '%</strong></div>' +
             '</div></td>';
-          var researchCell =
-            '<td><div class="weather-param-lines">' +
-              '<div class="weather-param-row"><span class="weather-param-lbl">Ricerche:</span><strong>' + fmtNum(w.researchDifficulty) + '×</strong></div>' +
-              '<div class="weather-param-row"><span class="weather-param-lbl">Attesa:</span><strong>' + fmtNum(w.researchCooldownMin) + ' min</strong></div>' +
-            '</div></td>';
+          var researchCell = w.researchUnavailable
+            ? '<td><span class="muted"><em>TBD</em></span></td>'
+            : '<td><div class="weather-param-lines">' +
+                '<div class="weather-param-row"><span class="weather-param-lbl">Ricerche:</span><strong>' + fmtNum(w.researchDifficulty) + '×</strong></div>' +
+                '<div class="weather-param-row"><span class="weather-param-lbl">Attesa:</span><strong>' + fmtNum(w.researchCooldownMin) + ' min</strong></div>' +
+              '</div></td>';
+          var rewardCellHtml = w.researchUnavailable
+            ? '<span class="muted"><em>TBD</em></span>'
+            : (rewParts.length ? ('<ul class="doc-cell-list">' + rewParts.map(function (pt) { return '<li>' + pt + '</li>'; }).join('') + '</ul>') : '—');
           return '<tr id="weather-' + esc(wid) + '">' +
             '<td class="col-name"><strong>' + esc(w.name) + '</strong></td>' +
             erosionCell +
@@ -2168,7 +2221,7 @@
             expCell +
             researchCell +
             '<td class="col-weather-banned">' + banHtml + '</td>' +
-            '<td class="col-weather-reward">' + (rewParts.length ? ('<ul class="doc-cell-list">' + rewParts.map(function (pt) { return '<li>' + pt + '</li>'; }).join('') + '</ul>') : '—') + '</td>' +
+            '<td class="col-weather-reward">' + rewardCellHtml + '</td>' +
           '</tr>';
         }).join('');
 
@@ -2823,11 +2876,14 @@
           var p = planets[pid];
           if (!p) return;
           var pool = Array.isArray(p.fuelPricePool) ? p.fuelPricePool : [15, 20, 25];
+          var priceCellHtml = pool.length === 1
+            ? (fmtNum(pool[0]) + '× ' + creditsIconHtml() + ' <span class="muted">(Fisso)</span>')
+            : pool.map(function (v) { return fmtNum(v) + '× ' + creditsIconHtml(); }).join(' / ');
           pumpRows +=
             '<tr>' +
               '<td class="col-name"><strong>' + esc((p.icon || '') + ' ' + p.name) + '</strong></td>' +
               '<td>' + esc(p.bodyType || 'Pianeta') + '</td>' +
-              '<td>' + pool.map(function (v) { return fmtNum(v) + '× ' + creditsIconHtml(); }).join(' / ') + '</td>' +
+              '<td>' + priceCellHtml + '</td>' +
               '<td>' + fmtNum(tax) + '× ⚗️ Liquido Plusvalente</td>' +
             '</tr>';
 
@@ -2849,7 +2905,7 @@
         el.innerHTML =
           '<div class="panel">' +
             '<h2 class="panel-title">⛽ Carburante &amp; Rotte Spaziali</h2>' +
-            '<p class="panel-sub">Questa sezione mostra i prezzi giornalieri delle <strong>Pompe di Rifornimento</strong> e i consumi delle rotte interplanetarie. Il prezzo per unità varia ogni giorno dopo la mezzanotte (in modo equiprobabile tra i valori elencati) ed è visibile solo visitando la Pompa di Rifornimento del corpo celeste.</p>' +
+            '<p class="panel-sub">Questa sezione mostra i prezzi delle <strong>Pompe di Rifornimento</strong> e i consumi delle rotte interplanetarie. In base al corpo celeste, il prezzo per unità può essere fisso oppure variare ogni giorno dopo la mezzanotte (in modo equiprobabile tra i valori elencati) ed è visibile visitando la Pompa di Rifornimento locale.</p>' +
           '</div>' +
           '<div class="panel">' +
             '<h3 class="panel-title">⛽ Prezzi Pompe di Rifornimento</h3>' +

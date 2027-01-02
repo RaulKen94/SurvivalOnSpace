@@ -77,7 +77,8 @@
       iconPath: 'assets/status/geomagnetismo.png',
       zoomIconPath: 'assets/status/hd/geomagnetismo.jpg',
       planetParams: {
-        earth: { shieldPenalty: 2, blockedMinWeight: 10 }
+        earth: { shieldPenalty: 2, blockedMinWeight: 10 },
+        moon: { shieldPenalty: 2, blockedMinWeight: 10 }
       },
       passiveMods: {
         shieldPenaltyFlatFromPlanet: true,
@@ -96,7 +97,8 @@
       iconPath: 'assets/status/instabilita_molecolare.png',
       zoomIconPath: 'assets/status/hd/instabilita_molecolare.jpg',
       planetParams: {
-        earth: { minPenalty: 4, maxPenalty: 6 }
+        earth: { minPenalty: 4, maxPenalty: 6 },
+        moon: { minPenalty: 4, maxPenalty: 6 }
       },
       passiveMods: {
         healPenaltyRangeFromPlanet: true,
@@ -115,7 +117,8 @@
       iconPath: 'assets/status/interferenza_radio.png',
       zoomIconPath: 'assets/status/hd/interferenza_radio.jpg',
       planetParams: {
-        earth: { shieldLoss: 2 }
+        earth: { shieldLoss: 2 },
+        moon: { shieldLoss: 2 }
       },
       turnEffects: [
         { type: 'shield_loss_planet', fallbackLoss: 2 }
@@ -170,6 +173,52 @@
         { type: 'turn_miss_bonus', permille: 20 }
       ],
       description: 'Ad ogni turno ripristina da 1 a 2 {{dd}} al Casco, da 1 a 2 {{dd}} alla Tuta e da 1 a 2 {{dd}} al Fucile. Aumenta la probabilità di missare un colpo del 2% per il turno in corso.'
+    },
+    universo_stellato: {
+      id: 'universo_stellato',
+      name: 'Universo Stellato',
+      type: 'trigger',
+      duration: 4,
+      iconPath: 'assets/status/universo_stellato.png',
+      zoomIconPath: 'assets/status/hd/universo_stellato.jpg',
+      planetParams: {
+        moon: { repairAmount: 3 }
+      },
+      turnEffects: [
+        { type: 'repair_equipped_slots_planet', slots: ['helmet', 'suit'], fallbackAmount: 3 }
+      ],
+      getDescription: function (planetId) {
+        var params = (this.planetParams && this.planetParams[planetId || 'moon']) || this.planetParams.moon || { repairAmount: 3 };
+        return 'Ad ogni turno ripristina la {{dd}} di Casco e Tuta di ' + params.repairAmount + ' punti. Valore legato al corpo celeste in cui ci si trova.';
+      }
+    },
+    influenza_lunare: {
+      id: 'influenza_lunare',
+      name: 'Influenza Lunare',
+      type: 'passive',
+      duration: 4,
+      iconPath: 'assets/status/influenza_lunare.png',
+      zoomIconPath: 'assets/status/hd/influenza_lunare.jpg',
+      passiveMods: {
+        shieldBonusFlat: 4
+      },
+      description: 'Finché questo status è attivo il ripristino di 🛡️ è aumentato di 4 punti.'
+    },
+    stella_cometa_lontana: {
+      id: 'stella_cometa_lontana',
+      name: 'Stella Cometa Lontana',
+      type: 'expiry',
+      duration: 6,
+      iconPath: 'assets/status/stella_cometa_lontana.png',
+      zoomIconPath: 'assets/status/hd/stella_cometa_lontana.jpg',
+      planetParams: {
+        moon: { shieldAmount: 14 }
+      },
+      expiryEffect: { type: 'shield_flat_planet', fallbackAmount: 14 },
+      getDescription: function (planetId) {
+        var params = (this.planetParams && this.planetParams[planetId || 'moon']) || this.planetParams.moon || { shieldAmount: 14 };
+        return 'Alla scadenza ripristina ' + params.shieldAmount + ' punti 🛡️. Valore legato al corpo celeste in cui ci si trova.';
+      }
     },
     nemico_individuato: {
       id: 'nemico_individuato',
